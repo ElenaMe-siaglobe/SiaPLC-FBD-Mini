@@ -29,6 +29,37 @@
     }
   }
 
+  // Учебный пример Атласа открывается для просмотра. Сохранение на месте и сборка
+  // закрыты; Shift+Ctrl+S (или кнопка сохранения с плюсом) создаёт мою копию.
+  function applyReadOnlyUi() {
+    const readOnly = state.readOnly === true;
+    const badge = document.getElementById('readOnlyBadge');
+    if (badge) badge.classList.toggle('hidden', !readOnly);
+    const save = document.getElementById('saveBtn');
+    if (save) {
+      save.disabled = readOnly;
+      save.title = readOnly ? 'Системный пример только для чтения' : 'Сохранить (Ctrl+S)';
+      save.setAttribute('aria-label', readOnly ? 'Сохранение недоступно: только чтение' : 'Сохранить, Ctrl+S');
+    }
+    const saveAs = document.getElementById('saveAsBtn');
+    if (saveAs) {
+      saveAs.title = readOnly ? 'Создать копию у меня (Ctrl+Shift+S)' : 'Сохранить как (Ctrl+Shift+S)';
+      saveAs.setAttribute('aria-label', readOnly ? 'Создать копию у меня, Ctrl+Shift+S' : 'Сохранить как, Ctrl+Shift+S');
+    }
+    const build = document.getElementById('buildBtn');
+    if (build) {
+      build.disabled = readOnly;
+      build.title = readOnly ? 'Сначала создайте свою копию примера' : '';
+    }
+    const panel = document.getElementById('panelBtn');
+    if (panel) {
+      panel.disabled = readOnly;
+      panel.title = readOnly
+        ? 'Сначала создайте свою копию примера для работы с панелью'
+        : 'Открыть панель проекта в отдельной программе SiaPLC-HMI-Mini';
+    }
+  }
+
   // ── Связи панели и схемы ──────────────────────────────────────────────
   // Связь хранится в виджете панели (panel.json), поэтому схема спрашивает
   // панель: сколько виджетов ссылается на каждый веб-кубик и как их зовут.
@@ -598,6 +629,8 @@
       case 'project': {
         if (FBD.studioActive) break;
         state.currentProjectPath = message.path || '';
+        state.readOnly = message.readOnly === true;
+        applyReadOnlyUi();
         // Стартовый проект приходит сразу после «projects» — не закрываем диспетчер.
         // Переключение проекта из Студии (/api/open) закрывает его.
         if (state.keepProjectsOpen) {
@@ -610,7 +643,9 @@
         const projectFile = String(message.path || '');
         document.title = 'SiaPLC-FBD-Mini — мини-редактор FBD' + (projectFile ? ' — ' + projectFile : ' — новый проект');
         // В тонкой полосе сверху — полный путь scheme.json: там больше всего места.
-        FBD.setStatus(projectFile ? 'схема: ' + projectFile : 'проект: не открыт');
+        FBD.setStatus(state.readOnly
+          ? 'Учебный пример Атласа · только чтение · Ctrl+Shift+S — создать копию у меня'
+          : projectFile ? 'схема: ' + projectFile : 'проект: не открыт');
         FBD.autoFitAfterOpen();
         refreshPanelLinks();
         startLinksRefresh();

@@ -14,9 +14,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-FBD-Mini — мини-редактор FBD-схем на scheme.json</Description>
     <FileDescription>SiaPLC-FBD-Mini — мини-редактор FBD-схем</FileDescription>
-    <Version>0.5.351</Version>
-    <FileVersion>0.5.351</FileVersion>
-    <AssemblyVersion>0.5.351</AssemblyVersion>
+    <Version>0.5.352</Version>
+    <FileVersion>0.5.352</FileVersion>
+    <AssemblyVersion>0.5.352</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -51,6 +51,12 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
     <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Автономный сервисный smoke-тест примеров лежит в tools и не входит в WinExe. -->
+    <Compile Remove="tools\ExampleSmoke\**\*.cs" />
+    <InternalsVisibleTo Include="SiaPLC-FBD-Mini.ExampleSmoke" />
   </ItemGroup>
 
   <ItemGroup>

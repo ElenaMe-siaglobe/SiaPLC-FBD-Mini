@@ -2154,6 +2154,12 @@ public partial class MainWindow : ChromeWindow
     /// </summary>
     private Task SaveSchemeShotAsync(string reason)
     {
+        // Открытие учебного примера не должно оставлять пользовательские снимки в каноне.
+        if (_projects.IsCurrentReadOnly)
+        {
+            return Task.CompletedTask;
+        }
+
         var saved = SaveWindowShot(reason);
         if (saved is not null)
         {
@@ -2167,6 +2173,12 @@ public partial class MainWindow : ChromeWindow
     /// <summary>Кнопка «Снимок программы»: весь кадр окна плюс сообщение с путём к файлу.</summary>
     private Task SaveProgramShotWithNoticeAsync(string reason)
     {
+        if (_projects.IsCurrentReadOnly)
+        {
+            _vm.ShowFlash(SystemExamples.ReadOnlyMessage, MainViewModel.MessageKind.Error);
+            return Task.CompletedTask;
+        }
+
         var saved = SaveWindowShot(reason);
         if (saved is null)
         {
@@ -2184,6 +2196,12 @@ public partial class MainWindow : ChromeWindow
     {
         try
         {
+            if (_projects.IsCurrentReadOnly)
+            {
+                _vm.ShowFlash(SystemExamples.ReadOnlyMessage, MainViewModel.MessageKind.Error);
+                return;
+            }
+
             // Кадр схемы — без открытой Доп. панели: она живёт отдельным окном
             // и не должна попадать в кадр или мешать «Вписать» по центру окна.
             if (_formOpen)
@@ -2452,6 +2470,11 @@ public partial class MainWindow : ChromeWindow
     {
         try
         {
+            if (_projects.IsCurrentReadOnly)
+            {
+                return null;
+            }
+
             var folder = ShotStore.FolderFor(_projects.CurrentProjectPath);
             var file = ShotStore.Unique(Path.Combine(folder, ShotStore.NameFor(_projects.CurrentProjectName, string.Empty)));
 
@@ -3499,7 +3522,8 @@ public partial class MainWindow : ChromeWindow
                     // Страница перезагрузилась: отдаём схему открытого проекта.
                     _projects.NotifyScheme(_projects.StartupSchemeJson ?? _projects.CurrentSchemeJson());
                     PostJson("{\"type\":\"project\",\"path\":" +
-                             JsonSerializer.Serialize(_projects.CurrentProjectPath ?? string.Empty) + "}");
+                             JsonSerializer.Serialize(_projects.CurrentProjectPath ?? string.Empty) +
+                             ",\"readOnly\":" + (_projects.IsCurrentReadOnly ? "true" : "false") + "}");
                     // Спрашиваем у редактора текущую сетку и состояние панелей.
                     PostJson("{\"type\":\"cmd:grid-size\"}");
                     PostJson("{\"type\":\"cmd:panels-state\"}");
@@ -3732,6 +3756,45 @@ public partial class MainWindow : ChromeWindow
                     break;
                 }
 
+                case "copy-example":
+                {
+                    // Единственный способ получить редактируемую версию канона:
+                    // исходник читается, новая папка создаётся у реального пользователя.
+                    var path = Text(root, "path");
+                    string? edited = null;
+                    var currentPath = _projects.CurrentProjectPath;
+                    if (!string.IsNullOrWhiteSpace(path)
+                        && !string.IsNullOrWhiteSpace(currentPath)
+                        && string.Equals(Path.GetFullPath(path), Path.GetFullPath(currentPath),
+                            StringComparison.OrdinalIgnoreCase)
+                        && root.TryGetProperty("scheme", out var exampleScheme))
+                    {
+                        edited = exampleScheme.GetRawText();
+                    }
+
+                    Action makeCopy = () =>
+                    {
+                        var copy = _projects.CopyExampleToUser(path, null, edited);
+                        if (!string.IsNullOrWhiteSpace(copy))
+                        {
+                            RefreshUserCatalog();
+                            _vm.ShowFlash("Создана ваша копия учебного примера — теперь её можно редактировать и собирать.");
+                        }
+                    };
+
+                    if (edited is not null)
+                    {
+                        // Копируем именно открытую в памяти версию примера: правки не теряются.
+                        makeCopy();
+                    }
+                    else
+                    {
+                        // Другой пример из диспетчера: несохранённую работу текущего проекта не теряем.
+                        _ = GuardThen(makeCopy, "Создать вашу копию примера?");
+                    }
+                    break;
+                }
+
                 case "delete-project":
                     _projects.DeleteProject(Text(root, "path"));
                     RefreshUserCatalog();
@@ -3743,6 +3806,12 @@ public partial class MainWindow : ChromeWindow
                 {
                     var path = Text(root, "path");
                     var folder = Path.GetDirectoryName(path);
+                    if (!string.IsNullOrWhiteSpace(folder) && _projects.IsReadOnlyPath(Path.Combine(folder, "scheme.json")))
+                    {
+                        _vm.ShowFlash(SystemExamples.ReadOnlyMessage, MainViewModel.MessageKind.Error);
+                        break;
+                    }
+
                     var caseId = string.IsNullOrWhiteSpace(folder)
                         ? string.Empty
                         : Path.GetRelativePath(_projects.ProjectsDir, folder).Replace('\\', '/');
@@ -3754,6 +3823,12 @@ public partial class MainWindow : ChromeWindow
                 {
                     var path = Text(root, "path");
                     var folder = Directory.Exists(path) ? path : Path.GetDirectoryName(path);
+                    if (!string.IsNullOrWhiteSpace(folder) && _projects.IsReadOnlyPath(Path.Combine(folder, "scheme.json")))
+                    {
+                        _vm.ShowFlash(SystemExamples.ReadOnlyMessage, MainViewModel.MessageKind.Error);
+                        break;
+                    }
+
                     if (!string.IsNullOrWhiteSpace(folder))
                     {
                         TryOpenAiStudio(folder);
@@ -3820,6 +3895,12 @@ public partial class MainWindow : ChromeWindow
                 }
 
                 case "panel-editor":
+                    if (_projects.IsCurrentReadOnly)
+                    {
+                        _vm.ShowFlash(SystemExamples.ReadOnlyMessage, MainViewModel.MessageKind.Error);
+                        break;
+                    }
+
                     Dispatcher.UIThread.Post(OpenPanelEditor);
                     break;
 
@@ -6106,6 +6187,20 @@ public partial class MainWindow : ChromeWindow
             reason = "api";
         }
 
+        if (_projects.IsCurrentReadOnly)
+        {
+            // Отдельная ранняя ветка: нельзя даже открывать пульт ради кадра или
+            // вычислять папку через ShotStore.FolderFor — он создаёт «Скриншоты».
+            return MiniResponse.Json(JsonSerializer.Serialize(new
+            {
+                ok = false,
+                target,
+                files = Array.Empty<string>(),
+                errors = new[] { SystemExamples.ReadOnlyMessage },
+                folder = string.Empty
+            }));
+        }
+
         var files = new List<string>();
         var errors = new List<string>();
 
@@ -6327,7 +6422,15 @@ public partial class MainWindow : ChromeWindow
     {
         try
         {
-            if (TryOpenHmiApp(caseId))
+            var exampleScheme = Path.Combine(_projects.ProjectsDir,
+                (caseId ?? string.Empty).Replace('/', Path.DirectorySeparatorChar), "scheme.json");
+            if (_projects.IsReadOnlyPath(exampleScheme))
+            {
+                _vm.ShowFlash(SystemExamples.ReadOnlyMessage, MainViewModel.MessageKind.Error);
+                return;
+            }
+
+            if (TryOpenHmiApp(caseId ?? string.Empty))
             {
                 _vm.ShowFlash("панель открыта в SiaPLC-HMI-Mini");
                 return;

@@ -208,7 +208,8 @@ public sealed class ApiService : IDisposable
             {
                 blocks,
                 wires,
-                path = _projects.CurrentProjectPath ?? string.Empty
+                path = _projects.CurrentProjectPath ?? string.Empty,
+                readOnly = _projects.IsCurrentReadOnly
             },
             ["serial"] = SerialState?.Invoke() ?? new
             {

@@ -57,6 +57,13 @@ public static class UserCatalog
 
             foreach (var projectDir in ChildDirs(projectsDir))
             {
+                // Учебные примеры Атласа — системная библиотека, а не пользователь.
+                // В пользовательский каталог сайта, счётчики и ленту снимков не входят.
+                if (SystemExamples.IsReservedName(projectDir.Name))
+                {
+                    continue;
+                }
+
                 var project = projectDir.Name;
                 // Головные папки — пользователи: Projects\ElenaMe\… .
                 users.Add(project);

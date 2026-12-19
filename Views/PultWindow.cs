@@ -198,6 +198,11 @@ public sealed class PultWindow : ChromeWindow
     public async Task<List<ShotResult>> ShotAsync(string reason, int waitMs = 0)
     {
         var saved = new List<ShotResult>();
+        if (_projects.IsCurrentReadOnly)
+        {
+            ShowStatus(SystemExamples.ReadOnlyMessage, sticky: true);
+            return saved;
+        }
 
         if (waitMs > 0)
         {

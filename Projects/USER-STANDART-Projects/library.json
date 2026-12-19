@@ -1,0 +1,11 @@
+{
+  "schema": "siaplc/fbd-mini/examples-library/1",
+  "name": "USER-STANDART-Projects",
+  "title": {
+    "ru": "Учебные примеры SiaPLC-FBD-Mini для Атласа",
+    "en": "SiaPLC-FBD-Mini learning examples for Atlas",
+    "zh": "供 Atlas 使用的 SiaPLC-FBD-Mini 学习示例"
+  },
+  "examplesFolder": "examples",
+  "exampleSchema": "siaplc/fbd-mini/example/1"
+}

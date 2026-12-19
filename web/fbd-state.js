@@ -78,6 +78,7 @@
     palette: [],
     projects: [],
     currentProjectPath: '',
+    readOnly: false,
     panelLinks: {},
     panelLinkNames: {},
     panelLinksReady: false,

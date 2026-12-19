@@ -299,13 +299,32 @@
 
     const isCurrent = String(project.path || '').replace(/\\/g, '/').toLowerCase() ===
       String(state.currentProjectPath || '').replace(/\\/g, '/').toLowerCase();
+    const isExample = project.systemExample === true || project.readOnly === true;
     document.getElementById('pdTitle').textContent = project.folder || project.name || project.title || 'Проект';
     document.getElementById('pdPath').textContent = project.path || '';
     document.getElementById('pdBadges').innerHTML =
+      (isExample ? '<span class="pc-badge example">Учебный пример · только чтение</span>' : '') +
       (isCurrent ? '<span class="pc-badge active">Открыт сейчас</span>' : '') +
       '<span class="pc-badge">' + FBD.html(project.board || 'контроллер не задан') + '</span>' +
       '<span class="pc-badge">' + FBD.html(project.statusLabel || 'Черновик') + '</span>' +
       (project.hasPanel ? '<span class="pc-badge">панель HMI</span>' : '');
+
+    // У канона Атласа только просмотр и явная пользовательская копия.
+    // Редактирование, удаление, упаковка и внешние редакторы остаются для копии.
+    const detailActions = document.querySelector('#projectDetail .ps-actions');
+    if (detailActions) {
+      const openButton = detailActions.querySelector('[data-action="open"]');
+      const copyButton = detailActions.querySelector('[data-action="copy-example"]');
+      if (openButton) {
+        openButton.textContent = isExample ? 'Открыть для просмотра' : 'Открыть в FBD';
+        openButton.classList.toggle('primary', !isExample);
+      }
+      if (copyButton) copyButton.classList.toggle('hidden', !isExample);
+      ['open-hmi', 'open-aistudio', 'duplicate', 'zip', 'delete'].forEach((action) => {
+        const button = detailActions.querySelector('[data-action="' + action + '"]');
+        if (button) button.classList.toggle('hidden', isExample);
+      });
+    }
 
     document.getElementById('pdFbdCount').textContent = Number(project.blocks || 0) + ' блоков · ' +
       Number(project.wires || 0) + ' связей';
@@ -333,7 +352,7 @@
     document.getElementById('pdFiles').innerHTML = fileHtml || shotNote('Файлов нет');
 
     const summary = [
-      ['Пользователь', project.user || 'без папки'],
+      [isExample ? 'Источник' : 'Пользователь', isExample ? 'Учебные примеры Атласа' : (project.user || 'без папки')],
       ['Плата проекта', project.board || 'не задана'],
       ['Цель сборки', project.target || 'не найдена'],
       ['Блоков схемы', String(Number(project.blocks || 0))],
@@ -379,8 +398,11 @@
     document.getElementById('projectsCount').textContent = '· ' + filtered.length + ' из ' + projects.length;
     document.getElementById('psTreeCount').textContent = String(filtered.length);
     const users = new Set(projects.map((project) => String(project.user || '')).filter(Boolean));
+    const exampleCount = projects.filter((project) => project.systemExample === true).length;
+    const ownCount = projects.length - exampleCount;
     document.getElementById('projectsStatusText').textContent = projects.length
-      ? 'Пользователей: ' + users.size + ' · проектов: ' + projects.length
+      ? 'Пользователей: ' + users.size + ' · проектов: ' + ownCount
+        + (exampleCount ? ' · учебных примеров: ' + exampleCount : '')
       : 'В папке Projects пока нет проектов.';
     document.getElementById('projectsEmpty').classList.toggle('hidden', filtered.length !== 0);
 
@@ -388,7 +410,7 @@
     const root = { name: '', children: new Map(), projects: [] };
     filtered.forEach((project) => {
       const parts = String(project.relPath || project.name || '').split(/[\\/]/).filter(Boolean);
-      const folders = parts.slice(0, -1);
+      const folders = project.systemExample === true ? ['Учебные примеры Атласа'] : parts.slice(0, -1);
       let node = root;
       folders.forEach((part) => {
         if (!node.children.has(part)) node.children.set(part, { name: part, children: new Map(), projects: [] });
@@ -406,7 +428,9 @@
       return '<button class="ps-tree-item' + active + '" type="button" style="--depth:' + depth + '" data-path="' + FBD.html(project.path) + '">' +
         '<span class="ps-tree-icon">' + (project.hasPanel ? '▦' : '▤') + '</span>' +
         '<span class="ps-tree-name"><b>' + FBD.html(project.folder || project.name || project.title) + '</b>' +
-        '<span>' + FBD.html(project.user ? project.user + ' · ' + project.folder : (project.folderPath || project.name)) +
+        '<span>' + FBD.html(project.systemExample === true
+          ? 'Атлас · только чтение'
+          : project.user ? project.user + ' · ' + project.folder : (project.folderPath || project.name)) +
         (project.hasPanel ? ' · панель' : '') + '</span></span>' +
         '<span class="ps-tree-meta">' + (open ? '● ' : '') + FBD.html(project.updated || '') + '</span></button>';
     };
@@ -474,7 +498,16 @@
     const button = event.target.closest('button[data-action]');
     if (!button || !selectedProjectPath) return;
     const action = button.getAttribute('data-action');
-    if (action === 'open') {
+    if (action === 'copy-example') {
+      const copyRequest = { type: 'copy-example', path: selectedProjectPath };
+      const currentPath = String(state.currentProjectPath || '').replace(/\\/g, '/').toLowerCase();
+      const selectedPath = String(selectedProjectPath).replace(/\\/g, '/').toLowerCase();
+      if (currentPath && selectedPath === currentPath && state.readOnly === true && state.scheme) {
+        copyRequest.scheme = state.scheme;
+      }
+      document.getElementById('projectsModal').classList.add('hidden');
+      FBD.post(copyRequest);
+    } else if (action === 'open') {
       document.getElementById('projectsModal').classList.add('hidden');
       FBD.post({ type: 'open-path', path: selectedProjectPath });
     } else if (action === 'open-hmi') {

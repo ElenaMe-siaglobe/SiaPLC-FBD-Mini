@@ -1,0 +1,177 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+using System;
+using System.IO;
+
+namespace SiaPLC.FbdMini.Services;
+
+/// <summary>
+/// Зарезервированная системная библиотека учебных примеров Атласа:
+/// <c>Projects\USER-STANDART-Projects\examples\&lt;slug&gt;\project</c>.
+/// Она лежит внутри Projects, но не является пользователем. Все пути записи
+/// проверяют принадлежность к ней; обычный пользователь получает только копию.
+/// </summary>
+public static class SystemExamples
+{
+    public const string FolderName = "USER-STANDART-Projects";
+
+    public const string ReadOnlyMessage =
+        "Это системный учебный пример Атласа. Он открыт только для чтения — создайте свою копию.";
+
+    public static string Root(string projectsDir) => Path.Combine(projectsDir, FolderName);
+
+    /// <summary>Имя головной папки зарезервировано, даже если регистр или хвостовые точки другие.</summary>
+    public static bool IsReservedName(string? name)
+    {
+        var clean = (name ?? string.Empty).Trim().TrimEnd('.', ' ');
+        return clean.Equals(FolderName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Путь лежит в системной библиотеке или ведёт в неё через каталог-ссылка.
+    /// Проверяем и лексический полный путь, и цепочку существующих ссылок.
+    /// </summary>
+    public static bool IsSystemPath(string projectsDir, string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            var logicalRoot = Normalize(Root(projectsDir));
+            var logicalPath = Normalize(path);
+            if (IsSameOrInside(logicalRoot, logicalPath))
+            {
+                return true;
+            }
+
+            var resolvedRoot = ResolveLinks(logicalRoot);
+            var resolvedPath = ResolveLinks(logicalPath);
+            return IsSameOrInside(resolvedRoot, resolvedPath);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Путь сам содержит зарезервированную цепочку Projects\USER-STANDART-Projects.
+    /// Нужен упаковщику: он получает только root и путь схемы и обязан отказать,
+    /// даже если root передан от другой копии запуска.
+    /// </summary>
+    public static bool IsSystemPathAnywhere(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            return HasReservedProjectPair(Normalize(path))
+                   || HasReservedProjectPair(ResolveLinks(Normalize(path)));
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Slug канонического пакета для папки project; иначе null.</summary>
+    public static string? ExampleSlugForProject(string projectsDir, string? projectDir)
+    {
+        if (string.IsNullOrWhiteSpace(projectDir))
+        {
+            return null;
+        }
+
+        try
+        {
+            var root = Normalize(Root(projectsDir));
+            var full = Normalize(projectDir);
+            if (!IsSameOrInside(root, full))
+            {
+                return null;
+            }
+
+            var relative = Path.GetRelativePath(root, full);
+            var parts = relative.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar },
+                StringSplitOptions.RemoveEmptyEntries);
+            return parts.Length == 3
+                   && parts[0].Equals("examples", StringComparison.OrdinalIgnoreCase)
+                   && parts[2].Equals("project", StringComparison.OrdinalIgnoreCase)
+                ? parts[1]
+                : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static string Normalize(string path) =>
+        Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+    private static bool IsSameOrInside(string root, string path) =>
+        path.Equals(root, StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+    private static bool HasReservedProjectPair(string fullPath)
+    {
+        var parts = fullPath.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar },
+            StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 0; i + 1 < parts.Length; i++)
+        {
+            if (parts[i].Equals("Projects", StringComparison.OrdinalIgnoreCase)
+                && IsReservedName(parts[i + 1]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Разрешает существующие звенья каталогов и файла; недостающий хвост дописывает.</summary>
+    private static string ResolveLinks(string fullPath)
+    {
+        var full = Normalize(fullPath);
+        var root = Path.GetPathRoot(full) ?? string.Empty;
+        var rest = full[root.Length..]
+            .Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar },
+                StringSplitOptions.RemoveEmptyEntries);
+        var current = root;
+        for (var i = 0; i < rest.Length; i++)
+        {
+            var next = Path.Combine(current, rest[i]);
+            FileSystemInfo? entry = Directory.Exists(next)
+                ? new DirectoryInfo(next)
+                : File.Exists(next) ? new FileInfo(next) : null;
+            if (entry is null)
+            {
+                current = Path.Combine(new[] { next }.Concat(rest[(i + 1)..]).ToArray());
+                break;
+            }
+
+            try
+            {
+                if (entry.LinkTarget is not null && entry.ResolveLinkTarget(true) is { } target)
+                {
+                    current = Normalize(target.FullName);
+                }
+                else
+                {
+                    current = next;
+                }
+            }
+            catch
+            {
+                current = next;
+            }
+        }
+
+        return Normalize(current);
+    }
+}

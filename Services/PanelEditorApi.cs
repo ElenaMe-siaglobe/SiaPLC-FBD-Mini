@@ -71,6 +71,7 @@ public sealed class PanelEditorApi
         var projectPath = Path.GetFullPath(directory);
         var projectId = Path.GetFileName(projectPath);
         var file = Path.Combine(projectPath, "panel.json");
+        var isSystemExample = SystemExamples.IsSystemPath(_projectsDir, projectPath);
         var relative = Path.Combine("Projects", projectId, "panel.json");
         // Папка проекта и файл схемы — для info-ответа редактору: пути всегда реальные
         // для этого case, редактор показывает их в заголовке и в подсказках.
@@ -78,6 +79,11 @@ public sealed class PanelEditorApi
 
         if (isWebCube)
         {
+            if (isSystemExample)
+            {
+                return Error(403, SystemExamples.ReadOnlyMessage);
+            }
+
             return CreateWebCube(method, schemePath, body);
         }
 
@@ -105,10 +111,21 @@ public sealed class PanelEditorApi
             }, JsonOptions));
         }
 
+        if (isSystemExample && method != "GET")
+        {
+            return Error(403, SystemExamples.ReadOnlyMessage);
+        }
+
         if (method == "GET")
         {
             if (!File.Exists(file))
             {
+                if (isSystemExample)
+                {
+                    // Даже чтение отсутствующей панели раньше создавало файл. Канон не трогаем.
+                    return Error(404, "У учебного примера нет panel.json; создайте свою копию для работы с панелью.");
+                }
+
                 // Панели ещё нет: кладём пустую по образцу Projects\blink\panel.json и отдаём её же.
                 var empty = BuildEmptyPanel(projectId, schemePath);
                 Directory.CreateDirectory(directory);

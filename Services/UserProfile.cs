@@ -39,7 +39,7 @@ public static class UserProfile
             return true;
         }
 
-        name = SharedName();
+        name = SharedName(root);
         return name.Length > 0;
     }
 
@@ -100,11 +100,11 @@ public static class UserProfile
         }
     }
 
-    private static string SharedName()
+    private static string SharedName(string root)
     {
         try
         {
-            var path = SharedPath();
+            var path = SharedPath(root);
             if (path is null || !File.Exists(path))
             {
                 return string.Empty;
@@ -125,9 +125,9 @@ public static class UserProfile
     /// UserProjects\profile.json: ищем корень контура по двум приметам рядом —
     /// папке UserProjects и мастер-базе. Путь не выдумывается и не хардкодится.
     /// </summary>
-    private static string? SharedPath()
+    private static string? SharedPath(string? startDirectory = null)
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        var dir = new DirectoryInfo(string.IsNullOrWhiteSpace(startDirectory) ? AppContext.BaseDirectory : startDirectory);
         for (var i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
         {
             if (Directory.Exists(Path.Combine(dir.FullName, "UserProjects")) &&

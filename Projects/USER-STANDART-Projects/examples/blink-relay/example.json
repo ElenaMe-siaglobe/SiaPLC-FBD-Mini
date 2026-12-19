@@ -1,0 +1,42 @@
+{
+  "schema": "siaplc/fbd-mini/example/1",
+  "id": "blink-relay",
+  "slug": "blink-relay",
+  "contentVersion": "1.0.0",
+  "title": {
+    "ru": "Основы: мигалка управляет реле",
+    "en": "Basics: a blink block drives a relay",
+    "zh": "基础：闪烁模块控制继电器"
+  },
+  "summary": {
+    "ru": "Мигалка периодически меняет логический выход, а реле повторяет её состояние: минимальный пример генератора и исполнительного выхода.",
+    "en": "A blink block periodically toggles its logical output and a relay follows it: a minimal generator-to-output example.",
+    "zh": "闪烁模块周期性改变逻辑输出，继电器跟随其状态：最小化的信号发生与执行输出示例。"
+  },
+  "learn": {
+    "ru": [
+      "Задавать период logic.blink и наблюдать чередование true и false.",
+      "Передавать логический сигнал на вход реле без промежуточной логики.",
+      "Сверять период мигания с ожидаемым поведением выхода.",
+      "Изменить период в своей копии и сравнить результат."
+    ],
+    "en": [
+      "Set the logic.blink period and observe alternating true and false values.",
+      "Pass the logical signal to the relay input without intermediate logic.",
+      "Compare the blink period with the expected output behavior.",
+      "Change the period in your copy and compare the result."
+    ],
+    "zh": [
+      "设置 logic.blink 的周期并观察 true 和 false 交替变化。",
+      "无需中间逻辑，直接将布尔信号送入继电器输入。",
+      "将闪烁周期与预期的输出行为进行核对。",
+      "在自己的副本中修改周期并比较结果。"
+    ]
+  },
+  "difficulty": "basic",
+  "relatedBlocks": [
+    "logic.blink",
+    "logic.relay"
+  ],
+  "publication": "published"
+}

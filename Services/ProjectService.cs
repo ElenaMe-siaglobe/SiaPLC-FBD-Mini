@@ -14,14 +14,19 @@ public sealed class ProjectService
     // Корень проектов — один на все сборки. Когда EXE запущен из publish/publish-debug,
     // проекты всё равно берутся из папки проекта, а не из копии рядом со сборкой:
     // иначе правки схемы и снимки расходятся между двумя папками.
-    private readonly string _root = ResolveRoot();
+    private readonly string _root;
+    private readonly string _stateDir;
 
     /// <summary>Файлы проекта пишем с отступами: их читает человек.</summary>
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    public ProjectService()
+    public ProjectService(string? root = null, string? projectsDir = null, string? stateDir = null)
     {
-        ProjectsDir = Path.Combine(_root, "Projects");
+        _root = string.IsNullOrWhiteSpace(root) ? ResolveRoot() : Path.GetFullPath(root);
+        _stateDir = string.IsNullOrWhiteSpace(stateDir) ? _root : Path.GetFullPath(stateDir);
+        ProjectsDir = string.IsNullOrWhiteSpace(projectsDir)
+            ? Path.Combine(_root, "Projects")
+            : Path.GetFullPath(projectsDir);
     }
 
     private static string ResolveRoot()
@@ -44,6 +49,12 @@ public sealed class ProjectService
     /// <summary>Папка проектов рядом с программой.</summary>
     public string ProjectsDir { get; }
 
+    /// <summary>Путь принадлежит системной библиотеке примеров Атласа.</summary>
+    public bool IsReadOnlyPath(string? path) => SystemExamples.IsSystemPath(ProjectsDir, path);
+
+    /// <summary>Открытый сейчас пример Атласа редактировать и сохранять на месте нельзя.</summary>
+    public bool IsCurrentReadOnly => IsReadOnlyPath(CurrentProjectPath);
+
     /// <summary>
     /// Пользователь — это головная папка проектов: Projects\&lt;Имя&gt;\&lt;проект&gt;.
     /// Проект любой глубины всегда лежит под папкой пользователя, поэтому имя
@@ -65,6 +76,11 @@ public sealed class ProjectService
     {
         try
         {
+            if (IsReadOnlyPath(folder))
+            {
+                return string.Empty;
+            }
+
             var rel = Path.GetRelativePath(ProjectsDir, folder);
             if (rel.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(rel))
             {
@@ -94,6 +110,7 @@ public sealed class ProjectService
             return Directory.EnumerateDirectories(ProjectsDir)
                 .Select(dir => Path.GetFileName(dir))
                 .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Where(name => !SystemExamples.IsReservedName(name))
                 .Select(name => name!)
                 .OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
@@ -109,9 +126,9 @@ public sealed class ProjectService
     public string? CurrentProjectPath { get; private set; }
 
     /// <summary>Куда писать, если проект ни разу не сохраняли.</summary>
-    public string SchemePath => Path.Combine(_root, "scheme.json");
+    public string SchemePath => Path.Combine(_stateDir, "scheme.json");
 
-    public string ConfigPath => Path.Combine(_root, "last-project.txt");
+    public string ConfigPath => Path.Combine(_stateDir, "last-project.txt");
 
     /// <summary>Схема, прочитанная при старте: отдаётся странице на её «ready».</summary>
     public string? StartupSchemeJson { get; private set; }
@@ -195,6 +212,15 @@ public sealed class ProjectService
                 return;
             }
 
+            // Учебный пример нельзя закрепить как последний редактируемый проект:
+            // после перезапуска человек должен вернуться к своей работе или чистому листу.
+            if (IsReadOnlyPath(path))
+            {
+                SessionLog.System("последний проект указывает на системный пример — пропущен: " + path);
+                OpenNewestProject();
+                return;
+            }
+
             CurrentProjectPath = path;
             StartupSchemeJson = File.ReadAllText(path);
             SessionLog.System("последний проект: " + path);
@@ -221,6 +247,11 @@ public sealed class ProjectService
             var newestTime = DateTime.MinValue;
             foreach (var file in Directory.EnumerateFiles(ProjectsDir, "scheme.json", SearchOption.AllDirectories))
             {
+                if (IsReadOnlyPath(file))
+                {
+                    continue;
+                }
+
                 var time = File.GetLastWriteTimeUtc(file);
                 if (time > newestTime)
                 {
@@ -251,6 +282,15 @@ public sealed class ProjectService
 
     public void RememberProject(string path)
     {
+        if (IsReadOnlyPath(path))
+        {
+            // Просмотр примера не меняет last-project.txt: его содержимое — только
+            // пользовательские проекты. Текущий путь при этом нужен редактору.
+            CurrentProjectPath = path;
+            ProjectChanged?.Invoke(path);
+            return;
+        }
+
         try
         {
             File.WriteAllText(ConfigPath, path);
@@ -351,6 +391,12 @@ public sealed class ProjectService
                 return false;
             }
 
+            if (IsReadOnlyPath(CurrentProjectPath))
+            {
+                Error(SystemExamples.ReadOnlyMessage);
+                return false;
+            }
+
             var dir = Path.GetDirectoryName(CurrentProjectPath);
             if (string.IsNullOrWhiteSpace(dir))
             {
@@ -417,7 +463,8 @@ public sealed class ProjectService
             Message?.Invoke(new Dictionary<string, object?>
             {
                 ["type"] = "project",
-                ["path"] = path
+                ["path"] = path,
+                ["readOnly"] = IsReadOnlyPath(path)
             });
         }
         catch (Exception ex)
@@ -437,6 +484,21 @@ public sealed class ProjectService
         try
         {
             var path = CurrentProjectPath;
+
+            // Канон не перезаписываем даже присланной из редактора схемой.
+            // Обычное сохранение — отказ; «Сохранить как» создаёт пользовательскую
+            // копию с уже сделанными в памяти правками и дальше работает с ней.
+            if (IsReadOnlyPath(path))
+            {
+                if (!saveAs)
+                {
+                    Error(SystemExamples.ReadOnlyMessage);
+                    return false;
+                }
+
+                return !string.IsNullOrWhiteSpace(CopyExampleToUser(path!, null, schemeJson));
+            }
+
             if (saveAs || string.IsNullOrWhiteSpace(path))
             {
                 path = await pickSave(string.IsNullOrWhiteSpace(path) ? "project.json" : Path.GetFileName(path));
@@ -457,7 +519,8 @@ public sealed class ProjectService
             Message?.Invoke(new Dictionary<string, object?>
             {
                 ["type"] = "project",
-                ["path"] = path
+                ["path"] = path,
+                ["readOnly"] = IsReadOnlyPath(path)
             });
             SessionLog.System("схема сохранена: " + path);
             return true;
@@ -474,10 +537,131 @@ public sealed class ProjectService
     {
         var scheme = document.TryGetProperty("scheme", out var element) ? element.GetRawText() : "{}";
         var path = CurrentProjectPath ?? SchemePath;
+        if (IsReadOnlyPath(path))
+        {
+            throw new InvalidOperationException(SystemExamples.ReadOnlyMessage);
+        }
+
         File.WriteAllText(path, scheme);
         RememberProject(path);
         SessionLog.System("схема сохранена: " + path);
         return path;
+    }
+
+    /// <summary>
+    /// Создать принадлежащий пользователю проект из системного примера Атласа.
+    /// Без <paramref name="owner"/> владелец берётся из UserProfile (не из открытого
+    /// примера). Копируются только исходники верхнего уровня папки project:
+    /// схема, настройки, панель, программы и настройки устройства. Медиа, снимки,
+    /// журналы и сборки остаются в библиотеке и в копию не попадают.
+    /// Возвращает путь scheme.json копии; она уже открыта как обычный проект.
+    /// </summary>
+    public string? CopyExampleToUser(string sourceSchemePath, string? owner = null, string? editedSchemeJson = null)
+    {
+        string? created = null;
+        try
+        {
+            if (string.IsNullOrWhiteSpace(sourceSchemePath) || !File.Exists(sourceSchemePath))
+            {
+                throw new InvalidOperationException("Исходный пример не найден.");
+            }
+
+            var sourceScheme = Path.GetFullPath(sourceSchemePath);
+            if (!IsReadOnlyPath(sourceScheme))
+            {
+                throw new InvalidOperationException("Это не системный пример библиотеки Атласа.");
+            }
+
+            var sourceDir = Path.GetDirectoryName(sourceScheme)
+                            ?? throw new InvalidOperationException("Не найдена папка примера.");
+            var slug = Path.GetFileName(Path.GetDirectoryName(sourceDir))
+                           ?? throw new InvalidOperationException("Не найдено имя примера.");
+            if (string.IsNullOrWhiteSpace(slug))
+            {
+                throw new InvalidOperationException("Пустое имя примера.");
+            }
+
+            var ownerName = ResolveCopyOwner(owner);
+            var ownerDir = Path.Combine(ProjectsDir, ownerName);
+            if (!Directory.Exists(ownerDir))
+            {
+                throw new InvalidOperationException("Папка пользователя не найдена: " + ownerName);
+            }
+
+            var destination = UniqueFolder(slug, ownerDir);
+            Directory.CreateDirectory(destination);
+            created = destination;
+
+            var allowed = new[]
+            {
+                "scheme.json", "settings.json", "panel.json", "programs.json", "device-settings.json"
+            };
+            foreach (var name in allowed)
+            {
+                var source = Path.Combine(sourceDir, name);
+                if (File.Exists(source))
+                {
+                    File.Copy(source, Path.Combine(destination, name), overwrite: false);
+                }
+            }
+
+            var copiedScheme = Path.Combine(destination, "scheme.json");
+            if (!File.Exists(copiedScheme))
+            {
+                throw new InvalidOperationException("В примере нет scheme.json.");
+            }
+
+            if (editedSchemeJson is not null)
+            {
+                File.WriteAllText(copiedScheme, editedSchemeJson, new System.Text.UTF8Encoding(false));
+            }
+
+            created = null;
+            LoadProject(copiedScheme);
+            return copiedScheme;
+        }
+        catch (Exception ex)
+        {
+            if (created is not null)
+            {
+                try
+                {
+                    Directory.Delete(created, recursive: true);
+                }
+                catch
+                {
+                    // Уборка не должна скрыть исходную ошибку копирования.
+                }
+            }
+
+            Error("Создание копии примера: " + ex.Message);
+            return null;
+        }
+    }
+
+    private string ResolveCopyOwner(string? requested)
+    {
+        var raw = (requested ?? string.Empty).Trim();
+        if (raw.Length == 0)
+        {
+            raw = UserProfile.LoadName(_root);
+        }
+
+        if (raw.Length == 0)
+        {
+            throw new InvalidOperationException("Не удалось определить пользователя для копии.");
+        }
+
+        var safe = Sanitize(raw).Trim().TrimEnd('.', ' ');
+        if (!safe.Equals(raw, StringComparison.OrdinalIgnoreCase)
+            || safe is "." or ".."
+            || SystemExamples.IsReservedName(safe)
+            || !Directory.Exists(Path.Combine(ProjectsDir, safe)))
+        {
+            throw new InvalidOperationException("Владелец копии не найден среди пользователей: " + raw);
+        }
+
+        return safe;
     }
 
     /// <summary>Схема текущего проекта для страницы редактора.</summary>
@@ -537,7 +721,9 @@ public sealed class ProjectService
                     continue;
                 }
 
-                var name = Path.GetFileName(dir);
+                var isSystemExample = IsReadOnlyPath(scheme);
+                var exampleSlug = isSystemExample ? SystemExamples.ExampleSlugForProject(ProjectsDir, dir) : null;
+                var name = exampleSlug ?? Path.GetFileName(dir);
                 var title = name;
                 var board = string.Empty;
                 var description = string.Empty;
@@ -710,7 +896,8 @@ public sealed class ProjectService
                 var folderPath = Path.GetDirectoryName(relPath)?.Replace('\\', '/') ?? string.Empty;
                 var depth = folderPath.Length == 0 ? 0 : folderPath.Split('/').Length;
                 // Головная папка — пользователь: Projects\<Имя>\<проект>.
-                var user = relPath.Contains('/') ? relPath.Split('/')[0] : string.Empty;
+                // Системная библиотека Атласа пользователем не является.
+                var user = !isSystemExample && relPath.Contains('/') ? relPath.Split('/')[0] : string.Empty;
 
                 result.Add((name, new
                 {
@@ -723,7 +910,9 @@ public sealed class ProjectService
                     folderPath,
                     depth,
                     user,
-                    userLabel = user.Length > 0 ? user : "без пользователя",
+                    userLabel = isSystemExample ? "Учебные примеры Атласа" : user.Length > 0 ? user : "без пользователя",
+                    systemExample = isSystemExample,
+                    readOnly = isSystemExample,
                     board = boardLabel,
                     boardRaw = board,
                     target = target?.Name ?? string.Empty,
@@ -923,6 +1112,14 @@ public sealed class ProjectService
                 return;
             }
 
+            if (IsReadOnlyPath(sourcePath))
+            {
+                // «Дублировать» системного примера — это всегда пользовательская копия,
+                // а не новая папка внутри канона.
+                CopyExampleToUser(sourcePath);
+                return;
+            }
+
             var sourceDir = Path.GetDirectoryName(sourcePath)!;
             // Копия живёт рядом с оригиналом: в той же папке пользователя.
             var parent = Path.GetDirectoryName(sourceDir) ?? ProjectsDir;
@@ -950,6 +1147,12 @@ public sealed class ProjectService
                 return;
             }
 
+            if (IsReadOnlyPath(path))
+            {
+                Error(SystemExamples.ReadOnlyMessage);
+                return;
+            }
+
             var dir = Path.GetDirectoryName(path);
             var wasCurrent = !string.IsNullOrWhiteSpace(CurrentProjectPath)
                              && !string.IsNullOrWhiteSpace(dir)
@@ -969,6 +1172,7 @@ public sealed class ProjectService
                     // Ищем следующий проект по всем папкам пользователей: папка
                     // пользователя сама проектом не является, scheme.json в ней нет.
                     var next = Directory.EnumerateFiles(ProjectsDir, "scheme.json", SearchOption.AllDirectories)
+                        .Where(file => !IsReadOnlyPath(file))
                         .FirstOrDefault();
                     if (next is not null)
                     {
@@ -986,7 +1190,8 @@ public sealed class ProjectService
                     Message?.Invoke(new Dictionary<string, object?>
                     {
                         ["type"] = "project",
-                        ["path"] = string.Empty
+                        ["path"] = string.Empty,
+                        ["readOnly"] = false
                     });
                 }
                 catch (Exception ex)
@@ -1266,10 +1471,16 @@ public sealed class ProjectService
 
         if (raw.Length == 0)
         {
-            raw = UserProfile.LoadName(AppContext.BaseDirectory);
+            raw = UserProfile.LoadName(_root);
         }
 
-        var safe = Sanitize(raw);
+        var safe = Sanitize(raw).TrimEnd('.', ' ');
+        if (safe is "." or ".." || SystemExamples.IsReservedName(safe))
+        {
+            throw new InvalidOperationException(
+                "Имя «" + raw + "» зарезервировано системной библиотекой учебных примеров. Выберите другого пользователя.");
+        }
+
         return safe.Length == 0 ? UserProfile.DefaultName : safe;
     }
 

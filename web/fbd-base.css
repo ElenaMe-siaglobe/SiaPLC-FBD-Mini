@@ -70,6 +70,18 @@ button { font: inherit; cursor: pointer; }
 
 .brand small { color: var(--muted); font-size: 12px; }
 
+.example-badge {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border: 1px solid var(--acc);
+  border-radius: 999px;
+  color: var(--acc);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .topbar-status {
   grid-area: status;
   min-width: 0;
@@ -102,6 +114,8 @@ button { font: inherit; cursor: pointer; }
 }
 
 .toolbar button:hover { border-color: var(--acc); }
+
+.toolbar button:disabled { opacity: .4; cursor: not-allowed; border-color: var(--line); }
 
 .toolbar select.port {
   padding: 8px 10px;
@@ -571,6 +585,8 @@ body.serial-collapsed .serial { display: none; }
 .pc-badge { padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--panel2); color: var(--muted); font-size: 10px; font-weight: 700; }
 
 .pc-badge.active { border-color: var(--acc); background: var(--acc); color: #fff; }
+
+.pc-badge.example { border-color: var(--acc); color: var(--acc); }
 
 .pc-desc { margin: 0; color: var(--text); font-size: 12px; line-height: 1.4; min-height: 34px; }
 

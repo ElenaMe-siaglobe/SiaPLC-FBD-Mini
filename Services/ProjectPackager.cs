@@ -26,6 +26,7 @@ public static class ProjectPackager
     /// <summary>Упаковать проект в файл. Возвращает сводку для уведомления.</summary>
     public static Result Pack(string root, string schemePath, string zipPath)
     {
+        EnsurePackable(root, schemePath);
         using var stream = new FileStream(zipPath, FileMode.Create, FileAccess.Write, FileShare.None);
         var summary = Pack(root, schemePath, stream);
         return summary with { ZipPath = zipPath };
@@ -34,6 +35,7 @@ public static class ProjectPackager
     /// <summary>Упаковать проект в поток (когда файловый путь недоступен).</summary>
     public static Result Pack(string root, string schemePath, Stream output)
     {
+        EnsurePackable(root, schemePath);
         if (!File.Exists(schemePath))
         {
             throw new FileNotFoundException("scheme.json не найден", schemePath);
@@ -244,6 +246,16 @@ public static class ProjectPackager
         AddText("manifest.json", manifest.ToJsonString(JsonOptions));
 
         return new Result(null, used.Count, templates.Count, widgetCount, fileCount);
+    }
+
+    private static void EnsurePackable(string root, string schemePath)
+    {
+        if (SystemExamples.IsSystemPath(Path.Combine(root, "Projects"), schemePath)
+            || SystemExamples.IsSystemPathAnywhere(schemePath))
+        {
+            throw new UnauthorizedAccessException(
+                SystemExamples.ReadOnlyMessage + " Упаковка доступна только для пользовательской копии.");
+        }
     }
 
     private static void CollectWidgets(JsonObject? pages, ISet<string> into)
