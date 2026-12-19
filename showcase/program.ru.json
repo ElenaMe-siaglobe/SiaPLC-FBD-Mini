@@ -62,6 +62,12 @@
   ],
   "themes": [
     {
+      "id": "qubit-11",
+      "title": "QUBIT-11",
+      "preview": "preview-qubit-11.webp",
+      "screen": "screen-qubit-11.png"
+    },
+    {
       "id": "luma-1",
       "title": "LUMA-1",
       "preview": "preview-luma-1.webp",
@@ -78,12 +84,6 @@
       "title": "KIBER-7",
       "preview": "preview-kiber-7.webp",
       "screen": "screen-kiber-7.png"
-    },
-    {
-      "id": "qubit-11",
-      "title": "QUBIT-11",
-      "preview": "preview-qubit-11.webp",
-      "screen": "screen-qubit-11.png"
     }
   ]
 }
