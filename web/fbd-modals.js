@@ -11,10 +11,12 @@
   const ideaModal = FBD.el.ideaModal;
   const ideaKind = FBD.el.ideaKind;
   const ideaCategory = FBD.el.ideaCategory;
+  const ideaProject = FBD.el.ideaProject;
   const ideaAuthor = FBD.el.ideaAuthor;
   const ideaText = FBD.el.ideaText;
   const ideaStatus = FBD.el.ideaStatus;
   const ideaSend = FBD.el.ideaSend;
+  const ideaSendAnon = FBD.el.ideaSendAnon;
   const ideaTabForm = FBD.el.ideaTabForm;
   const ideaTabFeed = FBD.el.ideaTabFeed;
   const ideaFormPane = FBD.el.ideaFormPane;
@@ -564,6 +566,23 @@
 
   let ideaFeedCategory = '';
 
+  function applyIdeaProjects(projects) {
+    if (!projects || typeof projects !== 'object') return;
+    const ids = Object.keys(projects);
+    if (!ids.length) return;
+    const selected = ideaProject.value || 'SiaPLC-FBD-Mini';
+    ideaProject.innerHTML = '';
+    ids.forEach((id) => {
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = projects[id] || id;
+      ideaProject.appendChild(option);
+    });
+    ideaProject.value = ids.indexOf(selected) >= 0
+      ? selected
+      : (ids.indexOf('SiaPLC-FBD-Mini') >= 0 ? 'SiaPLC-FBD-Mini' : ids[0]);
+  }
+
 
   function switchIdeaTab(feed) {
     ideaTabForm.classList.toggle('on', !feed);
@@ -588,6 +607,7 @@
 
   function renderIdeaFeed(payload) {
     ideaFeedStatus.textContent = '';
+    if (payload && payload.filters) applyIdeaProjects(payload.filters.projects);
     const items = payload && Array.isArray(payload.items) ? payload.items : [];
     if (!items.length) {
       ideaFeedList.innerHTML = '<div class="props-empty">Пока одобренных идей нет.</div>';
@@ -612,6 +632,7 @@
   function openIdeaModal() {
     ideaStatus.textContent = '';
     ideaSend.disabled = false;
+    ideaSendAnon.disabled = false;
     ideaModal.classList.remove('hidden');
     switchIdeaTab(false);
     loadIdeaFeed(ideaFeedCategory);
@@ -624,7 +645,7 @@
   }
 
 
-  function sendIdea() {
+  function sendIdea(anonymous) {
     const text = ideaText.value.trim();
     if (text.length < 5) {
       ideaStatus.textContent = 'Напишите хотя бы несколько слов.';
@@ -633,13 +654,16 @@
     }
 
     ideaSend.disabled = true;
-    ideaStatus.textContent = 'Отправляю…';
+    ideaSendAnon.disabled = true;
+    ideaStatus.textContent = anonymous ? 'Отправляю анонимно…' : 'Отправляю…';
     FBD.post({
       type: 'send-idea',
       kind: ideaKind.value,
       category: ideaCategory.value,
+      project: ideaProject.value || 'SiaPLC-FBD-Mini',
       author: ideaAuthor.value.trim(),
-      text
+      text,
+      anonymous: !!anonymous
     });
   }
 
@@ -650,7 +674,9 @@
 
   document.getElementById('ideaCancel').addEventListener('click', closeIdeaModal);
 
-  document.getElementById('ideaSend').addEventListener('click', sendIdea);
+  document.getElementById('ideaSend').addEventListener('click', () => sendIdea(false));
+
+  document.getElementById('ideaSendAnon').addEventListener('click', () => sendIdea(true));
 
   ideaTabForm.addEventListener('click', () => switchIdeaTab(false));
 
@@ -869,5 +895,3 @@
     fitStudioBlock, enterStudio, openStudioGallery, renderProjects, ideaLabels, ideaStatusLabels, reloadIdeaFeed, switchIdeaTab, loadIdeaFeed, renderIdeaFeed, openIdeaModal, closeIdeaModal, sendIdea, showLayerEl, showCaption, showTag, applyShowState, animateView, showFocus, showOff, runShowAction, runShowActions
   });
 })(window.FBD = window.FBD || {});
-
-

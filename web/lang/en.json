@@ -340,7 +340,13 @@
     "SiaPLC-Atlas не запущен": "SiaPLC-Atlas is not running",
     "Чтобы открыть атлас, запустите локальный SiaPLC-Atlas на этом компьютере и повторите попытку.": "To open the atlas, start local SiaPLC-Atlas on this computer and try again.",
     "SiaPLC-FBD-Mini — SiaPLC-Atlas не запущен": "SiaPLC-FBD-Mini — SiaPLC-Atlas is not running",
-    "Не удалось открыть браузер для SiaPLC-Atlas": "Could not open the browser for SiaPLC-Atlas"
+    "Не удалось открыть браузер для SiaPLC-Atlas": "Could not open the browser for SiaPLC-Atlas",
+    "Отправить анонимно": "Send anonymously",
+    "Анонимно: полный текст увидит только Основатель, на сайте он появится со звёздочками.": "Anonymously: only the Founder sees the full text; on the website it will appear with asterisks.",
+    "Отправляю анонимно…": "Sending anonymously…",
+    "Спасибо! Анонимная заявка опубликована.": "Thank you! The anonymous request has been published.",
+    "Сайт недоступен — анонимная идея сохранена локально: idea-outbox.jsonl": "The site is unavailable — the anonymous idea was saved locally: idea-outbox.jsonl",
+    "Напишите хотя бы несколько слов.": "Please write at least a few words."
   },
   "patterns": [
     {

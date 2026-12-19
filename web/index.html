@@ -293,6 +293,38 @@
             </select>
           </label>
         </div>
+        <label>Программа
+          <select id="ideaProject">
+            <option value="ecosystem">Вся экосистема</option>
+            <option value="SiaPLC-FBD-Mini" selected>SiaPLC-FBD-Mini</option>
+            <option value="SiaPLC-HMI-Mini">SiaPLC-HMI-Mini</option>
+            <option value="SiaPLC-Designer-Prof">SiaPLC-Designer-Prof</option>
+            <option value="SiaPLC-StackDispatcher">SiaPLC-StackDispatcher</option>
+            <option value="SiaEdit">SiaEdit</option>
+            <option value="SiaTaskRun">SiaTaskRun</option>
+            <option value="SiaVolumeControl">SiaVolumeControl</option>
+            <option value="NET10DesktopRuntime">NET 10.0 Desktop Runtime</option>
+            <option value="SiaActivityWidget">SiaActivityWidget — индикатор активности DeepSeek и OpenCode</option>
+            <option value="SiaAI-Status">SiaAI-Status (статус помощника: работа → дом)</option>
+            <option value="SiaBarClock">SiaBarClock — часы для узких мониторов</option>
+            <option value="SiaCoder">SiaCoder (генератор прошивки .ino)</option>
+            <option value="SiaHelp">SiaHelp</option>
+            <option value="SiaMaxStart">SiaMaxStart (запуск MAX)</option>
+            <option value="SiaNumLockOn">SiaNumLockOn (Num Lock)</option>
+            <option value="SiaOffice">SiaOffice — офисный портал</option>
+            <option value="SiaPLC-Flasher">SiaPLC-Flasher — прошивка ESP32/ESP32-S3, Serial-монитор и Wi-Fi через NVS</option>
+            <option value="SiaPogoda">SiaPogoda — погода в своём городе</option>
+            <option value="SiaPowerCalc">SiaPowerCalc</option>
+            <option value="SiaRadioPlayer">SiaRadioPlayer (интернет-радио)</option>
+            <option value="SiaRadioPlayerProf">SiaRadioPlayerProf (интернет-радио)</option>
+            <option value="SiaScreens">SiaScreens (снимки экрана)</option>
+            <option value="SiaTaskClock">SiaTaskClock (часы и виджеты поверх панели задач)</option>
+            <option value="SiaUpdater">SiaUpdater</option>
+            <option value="SiaWebProf">SiaWebProf</option>
+            <option value="SiaZapretYoutube">SiaZapretYoutube — доступ к YouTube</option>
+            <option value="SiaCert1cEdo">Сертификаты для 1С-ЭДО</option>
+          </select>
+        </label>
         <label>Как к вам обращаться
           <input id="ideaAuthor" type="text" maxlength="80" placeholder="необязательно">
         </label>
@@ -306,7 +338,9 @@
           <span id="ideaStatus" class="modal-status"></span>
           <button id="ideaCancel" class="ghost" type="button">Отмена</button>
           <button id="ideaSend" class="primary" type="button">Отправить</button>
+          <button id="ideaSendAnon" class="ghost" type="button">Отправить анонимно</button>
         </div>
+        <p class="idea-anon-hint">Анонимно: полный текст увидит только Основатель, на сайте он появится со звёздочками.</p>
       </div>
 
       <div id="ideaFeedPane" class="hidden">

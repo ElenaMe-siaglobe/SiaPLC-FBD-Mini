@@ -47,12 +47,19 @@ public sealed class IdeaService
         }
     }
 
-    public (bool Ok, string Message) Send(string kind, string category, string text, string author, bool queueOnFailure = true)
+    public (bool Ok, string Message) Send(
+        string kind, string category, string text, string author,
+        bool queueOnFailure = true, bool anonymous = false, string project = "")
     {
         text = (text ?? string.Empty).Trim();
         if (text.Length == 0)
         {
             return (false, "Пустая идея — напишите пару слов.");
+        }
+
+        if (text.Length < 5)
+        {
+            return (false, "Напишите хотя бы несколько слов.");
         }
 
         if (text.Length > 4000)
@@ -70,6 +77,11 @@ public sealed class IdeaService
             ? category
             : "other";
         var cleanAuthor = string.IsNullOrWhiteSpace(author) ? AppConfig.ProgramName : author.Trim();
+        var cleanProject = string.IsNullOrWhiteSpace(project) ? AppConfig.ProgramName : project.Trim();
+        if (cleanProject.Length > 80)
+        {
+            cleanProject = cleanProject[..80];
+        }
 
         try
         {
@@ -81,9 +93,10 @@ public sealed class IdeaService
                 text,
                 kind = cleanKind,
                 category = cleanCategory,
-                project = AppConfig.ProgramName,
+                project = cleanProject,
                 source = "app",
                 website = "",
+                anonymous,
                 challenge = token,
                 solution
             }, JsonOptions);
@@ -96,8 +109,17 @@ public sealed class IdeaService
                 using var json = JsonDocument.Parse(responseText);
                 if (json.RootElement.TryGetProperty("ok", out var ok) && ok.GetBoolean())
                 {
-                    Log.Write("идея отправлена: " + cleanKind + " / " + cleanCategory);
-                    return (true, "Спасибо! Заявка опубликована.");
+                    var message = "Спасибо! Заявка опубликована.";
+                    if (json.RootElement.TryGetProperty("message", out var serverMessage)
+                        && serverMessage.ValueKind == JsonValueKind.String
+                        && !string.IsNullOrWhiteSpace(serverMessage.GetString()))
+                    {
+                        message = serverMessage.GetString()!;
+                    }
+
+                    Log.Write((anonymous ? "анонимная идея отправлена: " : "идея отправлена: ") +
+                              cleanKind + " / " + cleanCategory);
+                    return (true, message);
                 }
             }
 
@@ -121,10 +143,14 @@ public sealed class IdeaService
                 kind = cleanKind,
                 category = cleanCategory,
                 author = cleanAuthor,
-                text
+                text,
+                anonymous,
+                project = cleanProject
             }, JsonOptions);
             File.AppendAllText(Path.Combine(_root, "idea-outbox.jsonl"), line + Environment.NewLine, new UTF8Encoding(false));
-            return (false, "Сайт недоступен — идея сохранена локально: idea-outbox.jsonl");
+            return (false, anonymous
+                ? "Сайт недоступен — анонимная идея сохранена локально: idea-outbox.jsonl"
+                : "Сайт недоступен — идея сохранена локально: idea-outbox.jsonl");
         }
         catch (Exception ex)
         {
@@ -157,12 +183,17 @@ public sealed class IdeaService
                 {
                     using var doc = JsonDocument.Parse(line);
                     var root = doc.RootElement;
+                    var anonymous = root.TryGetProperty("anonymous", out var anonymousElement)
+                                    && anonymousElement.ValueKind == JsonValueKind.True;
+                    var project = root.TryGetProperty("project", out var projectElement)
+                        ? projectElement.GetString() ?? string.Empty
+                        : string.Empty;
                     var result = Send(
                         root.TryGetProperty("kind", out var kind) ? kind.GetString() ?? "idea" : "idea",
                         root.TryGetProperty("category", out var category) ? category.GetString() ?? "other" : "other",
                         root.TryGetProperty("text", out var text) ? text.GetString() ?? string.Empty : string.Empty,
                         root.TryGetProperty("author", out var author) ? author.GetString() ?? string.Empty : string.Empty,
-                        false);
+                        false, anonymous, project);
                     if (!result.Ok)
                     {
                         left.Add(line);

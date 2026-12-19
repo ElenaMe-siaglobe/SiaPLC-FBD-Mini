@@ -280,6 +280,7 @@
 
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 14px;
@@ -299,6 +300,8 @@
 }
 
 .modal-actions .ghost:hover { border-color: var(--acc); }
+
+.modal-actions .ghost:disabled { opacity: .55; cursor: default; }
 
 .modal-actions .primary {
   padding: 7px 16px;
@@ -322,6 +325,13 @@
 .modal-consent a { color: var(--muted); text-decoration: underline; }
 
 .modal-consent a:hover { color: var(--acc); }
+
+.idea-anon-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
 
 .modal-row {
   display: grid;

@@ -3845,9 +3845,12 @@ public partial class MainWindow : ChromeWindow
                     var text = Text(root, "text");
                     var author = Text(root, "author");
                     var category = Text(root, "category") is { Length: > 0 } c ? c : "other";
+                    var project = Text(root, "project") is { Length: > 0 } p ? p : AppConfig.ProgramName;
+                    var anonymous = root.TryGetProperty("anonymous", out var anonymousElement)
+                                    && anonymousElement.ValueKind == JsonValueKind.True;
                     _ = Task.Run(() =>
                     {
-                        var result = _ideas.Send(kind, category, text, author);
+                        var result = _ideas.Send(kind, category, text, author, true, anonymous, project);
                         PostJson(JsonSerializer.Serialize(new Dictionary<string, object?>
                         {
                             ["type"] = "idea-result",

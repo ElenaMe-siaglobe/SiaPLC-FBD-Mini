@@ -15,6 +15,7 @@
   const ideaText = FBD.el.ideaText;
   const ideaStatus = FBD.el.ideaStatus;
   const ideaSend = FBD.el.ideaSend;
+  const ideaSendAnon = FBD.el.ideaSendAnon;
   const ideaFeedStatus = FBD.el.ideaFeedStatus;
   const state = FBD.state;
   const studioPassport = FBD.studioPassport;
@@ -625,6 +626,7 @@
         break;
       case 'idea-result':
         ideaSend.disabled = false;
+        ideaSendAnon.disabled = false;
         if (message.ok) {
           ideaStatus.textContent = '';
           ideaText.value = '';

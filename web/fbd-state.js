@@ -43,6 +43,8 @@
 
   const ideaCategory = document.getElementById('ideaCategory');
 
+  const ideaProject = document.getElementById('ideaProject');
+
   const ideaAuthor = document.getElementById('ideaAuthor');
 
   const ideaText = document.getElementById('ideaText');
@@ -50,6 +52,8 @@
   const ideaStatus = document.getElementById('ideaStatus');
 
   const ideaSend = document.getElementById('ideaSend');
+
+  const ideaSendAnon = document.getElementById('ideaSendAnon');
 
   const ideaTabForm = document.getElementById('ideaTabForm');
 
@@ -518,9 +522,9 @@
 
 
   FBD.el = {
-    canvas, canvasWrap, blocksEl, wiresSvg, groupsEl, propsEl, searchEl, portSel, serialPortLabel, serialBaud, serialToggle, serialAutoScroll, portLabel, serialLog, serialState, projectName, ideaModal, ideaKind, ideaCategory, ideaAuthor, ideaText, ideaStatus, ideaSend, ideaTabForm, ideaTabFeed, ideaFormPane, ideaFeedPane, ideaFeedFilters, ideaFeedList, ideaFeedStatus, statusEl, emptyHint
+    canvas, canvasWrap, blocksEl, wiresSvg, groupsEl, propsEl, searchEl, portSel, serialPortLabel, serialBaud, serialToggle, serialAutoScroll, portLabel, serialLog, serialState, projectName, ideaModal, ideaKind, ideaCategory, ideaProject, ideaAuthor, ideaText, ideaStatus, ideaSend, ideaSendAnon, ideaTabForm, ideaTabFeed, ideaFormPane, ideaFeedPane, ideaFeedFilters, ideaFeedList, ideaFeedStatus, statusEl, emptyHint
   };
   Object.assign(FBD, {
-    canvas, canvasWrap, blocksEl, wiresSvg, groupsEl, propsEl, searchEl, portSel, serialPortLabel, serialBaud, serialToggle, serialAutoScroll, portLabel, serialLog, serialState, projectName, ideaModal, ideaKind, ideaCategory, ideaAuthor, ideaText, ideaStatus, ideaSend, ideaTabForm, ideaTabFeed, ideaFormPane, ideaFeedPane, ideaFeedFilters, ideaFeedList, ideaFeedStatus, statusEl, emptyHint, state, studioParams, studioPassport, studioClean, numericTypes, GRID, loadGrid, saveGrid, applyGrid, BG, loadBg, saveBg, applyBg, gridStep, snapTo, gridUp, gridDown, html, setStatus, toastTimer, toast, flashFooter, setFooterLeft, blockById, passportById, groupById, groupForBlock, groupOfBlock, newGroupId, VISUAL_MULTI, visualChannels, portsOf, paramDefs, defaultParam, newBlockId, blockSizeEstimate, deleteBlock, deleteWire, isBlockSelected, setSelection, clearSelection, typeCompatible, wireToInput, makeWire, normalizeScheme,
+    canvas, canvasWrap, blocksEl, wiresSvg, groupsEl, propsEl, searchEl, portSel, serialPortLabel, serialBaud, serialToggle, serialAutoScroll, portLabel, serialLog, serialState, projectName, ideaModal, ideaKind, ideaCategory, ideaProject, ideaAuthor, ideaText, ideaStatus, ideaSend, ideaSendAnon, ideaTabForm, ideaTabFeed, ideaFormPane, ideaFeedPane, ideaFeedFilters, ideaFeedList, ideaFeedStatus, statusEl, emptyHint, state, studioParams, studioPassport, studioClean, numericTypes, GRID, loadGrid, saveGrid, applyGrid, BG, loadBg, saveBg, applyBg, gridStep, snapTo, gridUp, gridDown, html, setStatus, toastTimer, toast, flashFooter, setFooterLeft, blockById, passportById, groupById, groupForBlock, groupOfBlock, newGroupId, VISUAL_MULTI, visualChannels, portsOf, paramDefs, defaultParam, newBlockId, blockSizeEstimate, deleteBlock, deleteWire, isBlockSelected, setSelection, clearSelection, typeCompatible, wireToInput, makeWire, normalizeScheme,
   });
 })(window.FBD = window.FBD || {});
