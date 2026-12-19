@@ -1,0 +1,41 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_text_part",
+  "version": "1.0.0",
+  "name": "CAN фрагмент строки (номер + текст)",
+  "human": {
+    "icon": "🧵",
+    "problem": "Нужно упаковать номер части и текст в один CAN-кадр до 8 байт для последующей сборки строки.",
+    "how": "Собирает строку части: цифра номера 1..8 плюс до 7 байт текста — всего не больше 8 байт. Номер вне 1..8 даёт пустую строку.",
+    "tip": "Передайте part в io.can_tx_data (payload text) или io.can_string_to_bytes → io.can_tx. На приёме io.can_text_collector сам отделит цифру номера от текста."
+  },
+  "inputs": [
+    { "id": "number", "type": "integer" },
+    { "id": "text", "type": "string" }
+  ],
+  "outputs": [
+    { "id": "part", "type": "string" }
+  ],
+  "parameters": {},
+  "codegenKey": "io-can-text-part",
+  "codegen": {
+    "class": "CanTextPart",
+    "snippet": "blocks/can_text_part.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": {},
+    "inputs": {
+      "number": { "type": "integer", "method": "setNumber", "default": "1" },
+      "text": { "type": "string", "method": "setText", "default": "" }
+    },
+    "outputs": {
+      "part": { "type": "string", "method": "part" }
+    },
+    "state": { "part": "string" }
+  }
+}

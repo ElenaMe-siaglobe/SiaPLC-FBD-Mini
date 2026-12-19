@@ -1,0 +1,45 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_float_to_bytes",
+  "version": "1.0.0",
+  "name": "CAN float32 → 4 байта",
+  "human": {
+    "icon": "🔢",
+    "problem": "Нужно разложить float32 на 4 байта для CAN-кадра.",
+    "how": "IEEE-754 float32 раскладывается little-endian: data0 — младший байт, data3 — старший (как float в памяти ESP32/Arduino).",
+    "tip": "В io.can_tx отправьте data0..data3, length = 4. Обратное преобразование — io.can_bytes_to_float."
+  },
+  "inputs": [
+    { "id": "value", "type": "real" }
+  ],
+  "outputs": [
+    { "id": "data0", "type": "integer" },
+    { "id": "data1", "type": "integer" },
+    { "id": "data2", "type": "integer" },
+    { "id": "data3", "type": "integer" }
+  ],
+  "parameters": {},
+  "codegenKey": "io-can-float-to-bytes",
+  "codegen": {
+    "class": "CanFloatToBytes",
+    "snippet": "blocks/can_float_to_bytes.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": {},
+    "inputs": {
+      "value": { "type": "real", "method": "setValue", "default": "0" }
+    },
+    "outputs": {
+      "data0": { "type": "integer", "method": "data0" },
+      "data1": { "type": "integer", "method": "data1" },
+      "data2": { "type": "integer", "method": "data2" },
+      "data3": { "type": "integer", "method": "data3" }
+    },
+    "state": { "data0": "integer", "data1": "integer", "data2": "integer", "data3": "integer" }
+  }
+}

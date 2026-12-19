@@ -641,6 +641,78 @@
     "io.can": {
       "name": "CAN (TWAI ESP32-S3)"
     },
+    "io.can_tx": {
+      "name": "CAN send frame (8 bytes)",
+      "problem": "You need to send a CAN frame of up to 8 bytes with your own ID: standard (11-bit) or extended (29-bit).",
+      "how": "Builds a frame from id, extended, length (0..8) and data0..data7 and hands it to the shared ESP32-S3 TWAI driver. intervalMs = 0 sends on the rising edge of send; intervalMs > 0 repeats the frame every intervalMs while send is on (the first one goes on the rising edge). sent — the driver accepted the frame (ESP_OK), valid — the TWAI driver is up.",
+      "tip": "One TWAI driver per firmware: io.can, io.can_tx, io.can_rx and the typed blocks share it. Pins and bitrate come from the first CAN block in setup. A CAN transceiver (SN65HVD230) and 120 Ohm terminators at both bus ends are required."
+    },
+    "io.can_rx": {
+      "name": "CAN receive frame (8 bytes)",
+      "problem": "You need to receive CAN frames of up to 8 bytes: several IDs, standard and extended, with the real length.",
+      "how": "Listens to the shared ESP32-S3 TWAI bus and, on a new matching frame, sets id, extended, length (0..8), data0..data7 and a received pulse for one scan. Previous data stays until the next frame. filterId = -1 accepts every frame; otherwise only the frame with that ID and the filterExtended flag. valid — the TWAI driver is up.",
+      "tip": "One TWAI driver per firmware; every RX block reads the shared ring with its own cursor, so blocks do not steal frames from each other. For decoding connect data0..data3 to io.can_bytes_to_float, data4 to io.can_byte_to_bool, data0..data7 and length to io.can_bytes_to_string."
+    },
+    "io.can_tx_data": {
+      "name": "CAN send data (float+bool / text)",
+      "problem": "You need to send not raw bytes over CAN, but a sensor value: float32, bool or a string fragment.",
+      "how": "The payload parameter selects the layout. value: bytes 0..3 are float32 little-endian, byte 4 is bool (0/1), frame length 5. text: up to 8 bytes of the string (UTF-8), length is the byte count. intervalMs = 0 sends on the rising edge of send; intervalMs > 0 repeats while send is on. sent and valid work as in io.can_tx.",
+      "tip": "For numbered string fragments build the text with io.can_text_part (number 1..8 + up to 7 bytes) and pass it to text. Receive with io.can_rx_data using the same payload and the filterId of that frame."
+    },
+    "io.can_rx_data": {
+      "name": "CAN receive data (float+bool / text)",
+      "problem": "You need to receive a sensor value (float32 + bool) or a string fragment over CAN and get it in a usable form.",
+      "how": "The payload parameter selects the layout. value: bytes 0..3 are float32 little-endian, byte 4 is bool (0/1); a frame shorter than 5 bytes gives floatValue = 0 and flag = false. text: a string from the first up to 8 bytes of the frame (until a zero byte). filterId < 0 accepts every frame; otherwise only the frame with that ID and filterExtended. received is a one-scan pulse; id/extended/length come from the received frame.",
+      "tip": "To join string fragments connect text to io.can_text_collector.part and received to collector.newPart. Use the fragment frame's filterId for strings and another filterId for float+bool."
+    },
+    "io.can_float_to_bytes": {
+      "name": "CAN float32 → 4 bytes",
+      "problem": "You need to split a float32 into 4 bytes for a CAN frame.",
+      "how": "IEEE-754 float32 is stored little-endian: data0 is the least significant byte, data3 the most significant (as a float in ESP32/Arduino memory).",
+      "tip": "Send data0..data3 in io.can_tx with length = 4. The reverse conversion is io.can_bytes_to_float."
+    },
+    "io.can_bytes_to_float": {
+      "name": "CAN 4 bytes → float32",
+      "problem": "You need to assemble a float32 from 4 bytes received over CAN.",
+      "how": "Combines the little-endian bytes data0..data3 into an IEEE-754 float32: data0 is least significant, data3 most significant.",
+      "tip": "Connect io.can_rx data0..data3. The value follows the last received frame on every scan."
+    },
+    "io.can_bool_to_byte": {
+      "name": "CAN bool → byte",
+      "problem": "You need to put a bool into a CAN frame byte.",
+      "how": "True → 1, false → 0.",
+      "tip": "Connect byte to data4 of the raw io.can_tx frame. In the typed io.can_tx_data (payload value) the bool is already part of the layout, so no separate byte is needed."
+    },
+    "io.can_byte_to_bool": {
+      "name": "CAN byte → bool",
+      "problem": "You need to turn a CAN frame byte into a bool.",
+      "how": "Any non-zero byte → true, zero → false.",
+      "tip": "Connect it to data4 of a received io.can_rx frame. For typed float+bool reception use io.can_rx_data.flag."
+    },
+    "io.can_string_to_bytes": {
+      "name": "CAN string → 8 bytes",
+      "problem": "You need to lay out a short string into CAN frame bytes.",
+      "how": "The first up to 8 bytes of the string (UTF-8) go to data0..data7, their count to length; the tail of the frame is zero.",
+      "tip": "Length is in bytes, not characters: Cyrillic letters take 2 bytes each. Split long strings into fragments with io.can_text_part and collect them with io.can_text_collector."
+    },
+    "io.can_bytes_to_string": {
+      "name": "CAN 8 bytes → string",
+      "problem": "You need to build a string from CAN bytes and their length.",
+      "how": "Takes length (clamped to 0..8) bytes from data0..data7 and builds a string; stops at the first zero byte.",
+      "tip": "Connect data0..data7 and length from io.can_rx. The resulting text can go to io.can_text_collector.part."
+    },
+    "io.can_text_part": {
+      "name": "CAN text fragment (number + text)",
+      "problem": "You need to pack a part number and text into one CAN frame of up to 8 bytes for later string assembly.",
+      "how": "Builds the part string: the digit of number 1..8 plus up to 7 bytes of text — 8 bytes at most. A number outside 1..8 gives an empty string.",
+      "tip": "Pass part to io.can_tx_data (payload text) or io.can_string_to_bytes → io.can_tx. On reception io.can_text_collector separates the number digit from the text."
+    },
+    "io.can_text_collector": {
+      "name": "CAN string collector",
+      "problem": "You need to assemble a long string from several short fragments received over CAN (up to 8 bytes each).",
+      "how": "The first character of part is the part number '1'..'8'; the remainder (up to 8 bytes) is its text. When all partsCount parts are filled, text = parts 1..partsCount concatenated, complete = true for one scan, and the buffer is cleared. A fragment is accepted on the rising edge of newPart (connect rx.received) or, when newPart is not connected, when the part string changes. clear resets the buffer.",
+      "tip": "partsCount defaults to 8. After complete the previous text stays until the next full set; filled shows how many parts are already buffered."
+    },
     "logic.wifi-fallback": {
       "name": "Fallback STA → AP"
     },

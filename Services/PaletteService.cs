@@ -345,6 +345,11 @@ public static class PaletteService
 
         Add("Связь и сеть",
             "net.wifi", "net.ntp", "net.web_client", "io.can",
+            "io.can_tx", "io.can_rx", "io.can_tx_data", "io.can_rx_data",
+            "io.can_float_to_bytes", "io.can_bytes_to_float",
+            "io.can_bool_to_byte", "io.can_byte_to_bool",
+            "io.can_string_to_bytes", "io.can_bytes_to_string",
+            "io.can_text_part", "io.can_text_collector",
             "logic.uart", "logic.modbus_master", "logic.modbus_slave",
             "logic.wifi", "logic.wifi-fallback", "system.ntp_schedule");
 

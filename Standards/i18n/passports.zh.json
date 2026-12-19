@@ -20,7 +20,13 @@
   "Период обновления, мс": "刷新周期（毫秒）",
   "ПИН-код запуска симуляции": "仿真启动 PIN",
   "Смещение часового пояса": "时区偏移",
-  "NTP-сервер": "NTP 服务器"
+  "NTP-сервер": "NTP 服务器",
+  "Скорость шины, кбит/с": "总线速率（kbit/s）",
+  "Период, мс (0 — по фронту send)": "周期（毫秒，0 表示按 send 上升沿）",
+  "ID фильтра (-1 — все кадры)": "过滤 ID（-1 表示全部帧）",
+  "Фильтр по расширенному ID (29 бит)": "按扩展 ID（29 位）过滤",
+  "Раскладка полезных данных": "数据布局",
+  "Число частей строки": "字符串部件数"
  },
  "passports": {
   "hmi.web_button": {
@@ -99,6 +105,78 @@
    "human.problem": "需要所选时区的日期、时间和星期，而不只是 UTC epoch。",
    "human.how": "将 gmtOffset 偏移量加到 epoch，然后用 gmtime_r 拆分为时、分、秒、日期和星期。不使用网络。",
    "human.tip": "偏移量单位为秒：符拉迪沃斯托克 +10 = 36000。请连接 NTP 时钟的 epoch；gmtOffset 也可从面板修改。epoch <= 0 时输出零值和 00:00:00。"
+  },
+  "io.can_tx": {
+   "name": "CAN 发送帧（8 字节）",
+   "human.problem": "需要通过 CAN 发送最长 8 字节、带自定义 ID 的帧：标准（11 位）或扩展（29 位）。",
+   "human.how": "由 id、extended、length（0..8）和 data0..data7 组装帧，并交给 ESP32-S3 共享的 TWAI 驱动。intervalMs = 0：在 send 上升沿发送一次；intervalMs > 0：send 保持开启时每隔 intervalMs 重复发送（第一帧在上升沿发出）。sent — 驱动已接受该帧（ESP_OK），valid — TWAI 驱动已启动。",
+   "human.tip": "整个固件只有一个 TWAI 驱动：io.can、io.can_tx、io.can_rx 和类型化块共用它。引脚和速率取自 setup 中第一个 CAN 块的参数。需要 CAN 收发器（SN65HVD230）以及总线两端的 120 欧姆终端电阻。"
+  },
+  "io.can_rx": {
+   "name": "CAN 接收帧（8 字节）",
+   "human.problem": "需要通过 CAN 接收最长 8 字节的帧：多个不同 ID、标准和扩展帧，并得到真实长度。",
+   "human.how": "监听共享的 ESP32-S3 TWAI 总线；收到新的匹配帧时输出 id、extended、length（0..8）、data0..data7，并让 received 在一个扫描周期内为 true。旧数据保留到下一帧。filterId = -1 接收所有帧，否则只接收该 ID 且 extended 与 filterExtended 一致的帧。valid — TWAI 驱动已启动。",
+   "human.tip": "整个固件只有一个 TWAI 驱动；每个 RX 块用自己的游标读取共享环形缓冲，块之间不会互相抢帧。解码时把 data0..data3 接到 io.can_bytes_to_float，data4 接到 io.can_byte_to_bool，data0..data7 和 length 接到 io.can_bytes_to_string。"
+  },
+  "io.can_tx_data": {
+   "name": "CAN 发送数据（float+bool / 文本）",
+   "human.problem": "需要通过 CAN 发送的不是原始字节，而是传感器数值：float32、bool 或字符串片段。",
+   "human.how": "payload 参数决定布局。value：字节 0..3 为 float32 小端，字节 4 为 bool（0/1），帧长 5。text：字符串最多 8 字节（UTF-8），length 为字节数。intervalMs = 0 在 send 上升沿发送；intervalMs > 0 在 send 开启期间周期发送。sent 和 valid 与 io.can_tx 相同。",
+   "human.tip": "带编号的字符串片段用 io.can_text_part 生成（编号 1..8 + 最多 7 字节），再接到 text。接收端用相同 payload 和该帧 filterId 的 io.can_rx_data。"
+  },
+  "io.can_rx_data": {
+   "name": "CAN 接收数据（float+bool / 文本）",
+   "human.problem": "需要通过 CAN 接收传感器数值（float32 + bool）或字符串片段，并直接得到可用的结果。",
+   "human.how": "payload 参数决定布局。value：字节 0..3 为 float32 小端，字节 4 为 bool（0/1）；短于 5 字节的帧得到 floatValue = 0、flag = false。text：从帧的前最多 8 个字节取字符串（遇到零字节停止）。filterId < 0 接收所有帧，否则只接收该 ID 且 extended 与 filterExtended 一致的帧。received 只在一个扫描周期为 true；id/extended/length 来自所接收的帧。",
+   "human.tip": "拼接字符串片段时把 text 接到 io.can_text_collector.part，把 received 接到 collector.newPart。字符串片段用片段帧的 filterId，float+bool 用另一个 filterId。"
+  },
+  "io.can_float_to_bytes": {
+   "name": "CAN float32 → 4 字节",
+   "human.problem": "需要把 float32 拆成 4 个字节用于 CAN 帧。",
+   "human.how": "IEEE-754 float32 按小端存放：data0 为最低字节，data3 为最高字节（与 ESP32/Arduino 内存中的 float 一致）。",
+   "human.tip": "在 io.can_tx 中发送 data0..data3，length = 4。反向转换为 io.can_bytes_to_float。"
+  },
+  "io.can_bytes_to_float": {
+   "name": "CAN 4 字节 → float32",
+   "human.problem": "需要用通过 CAN 收到的 4 个字节还原 float32。",
+   "human.how": "把 data0..data3 这 4 个小端字节组合为 IEEE-754 float32：data0 最低，data3 最高。",
+   "human.tip": "接到 io.can_rx 的 data0..data3。每个扫描周期都会按最近收到的帧更新数值。"
+  },
+  "io.can_bool_to_byte": {
+   "name": "CAN bool → 字节",
+   "human.problem": "需要把 bool 放进 CAN 帧的一个字节。",
+   "human.how": "真 → 1，假 → 0。",
+   "human.tip": "把 byte 接到原始 io.can_tx 的 data4。类型化的 io.can_tx_data（payload value）已包含 bool 的布局，不需要单独字节。"
+  },
+  "io.can_byte_to_bool": {
+   "name": "CAN 字节 → bool",
+   "human.problem": "需要把 CAN 帧的一个字节转成 bool。",
+   "human.how": "任何非零字节 → true，零 → false。",
+   "human.tip": "接到接收帧 io.can_rx 的 data4。类型化的 float+bool 接收请使用 io.can_rx_data.flag。"
+  },
+  "io.can_string_to_bytes": {
+   "name": "CAN 字符串 → 8 字节",
+   "human.problem": "需要把短字符串拆成 CAN 帧的字节。",
+   "human.how": "字符串的前最多 8 个字节（UTF-8）放入 data0..data7，字节数放入 length；帧的剩余部分为 0。",
+   "human.tip": "长度按字节计而不是按字符：西里尔字母每个占 2 字节。长字符串用 io.can_text_part 切成片段，再在接收端用 io.can_text_collector 拼接。"
+  },
+  "io.can_bytes_to_string": {
+   "name": "CAN 8 字节 → 字符串",
+   "human.problem": "需要用 CAN 字节和长度拼出字符串。",
+   "human.how": "从 data0..data7 取 length 个字节（限制在 0..8）组成字符串；遇到第一个零字节停止。",
+   "human.tip": "把 io.can_rx 的 data0..data7 和 length 接过来。得到的 text 可以送入 io.can_text_collector.part。"
+  },
+  "io.can_text_part": {
+   "name": "CAN 文本片段（编号 + 文本）",
+   "human.problem": "需要把编号和文本打包进一个不超过 8 字节的 CAN 帧，以便之后拼接字符串。",
+   "human.how": "生成部件字符串：编号 1..8 的数字加上最多 7 个字节的文本——总共不超过 8 字节。编号不在 1..8 时得到空字符串。",
+   "human.tip": "把 part 送入 io.can_tx_data（payload text）或 io.can_string_to_bytes → io.can_tx。接收端 io.can_text_collector 会自动区分编号数字和文本。"
+  },
+  "io.can_text_collector": {
+   "name": "CAN 字符串收集器",
+   "human.problem": "需要把通过 CAN 收到的多个短片段（每个最多 8 字节）拼成长字符串。",
+   "human.how": "part 的第一个字符是部件编号 '1'..'8'，其余部分（最多 8 字节）是它的文本。当 partsCount 个部件全部填满时，text = 部件 1..partsCount 的拼接，complete 在一个扫描周期内为 true，缓冲随后清空。片段在 newPart 的上升沿被接受（连接 rx.received）；如果 newPart 未连接，则在 part 字符串变化时接受。clear 清空缓冲。",
+   "human.tip": "partsCount 默认为 8。complete 之后上一次的 text 会保留到下一次完整收集；filled 显示缓冲中已有多少部件。"
   }
  }
 }

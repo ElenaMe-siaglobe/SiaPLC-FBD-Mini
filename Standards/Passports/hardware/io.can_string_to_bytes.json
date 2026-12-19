@@ -1,0 +1,65 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_string_to_bytes",
+  "version": "1.0.0",
+  "name": "CAN строка → 8 байт",
+  "human": {
+    "icon": "🔤",
+    "problem": "Нужно разложить короткую строку по байтам CAN-кадра.",
+    "how": "Первые до 8 байт строки (UTF-8) попадают в data0..data7, их число — в length; хвост кадра — нули.",
+    "tip": "Длина в байтах, а не в символах: кириллица занимает по 2 байта. Длинную строку режьте на фрагменты блоком io.can_text_part и собирайте на приёме io.can_text_collector."
+  },
+  "inputs": [
+    { "id": "text", "type": "string" }
+  ],
+  "outputs": [
+    { "id": "length", "type": "integer" },
+    { "id": "data0", "type": "integer" },
+    { "id": "data1", "type": "integer" },
+    { "id": "data2", "type": "integer" },
+    { "id": "data3", "type": "integer" },
+    { "id": "data4", "type": "integer" },
+    { "id": "data5", "type": "integer" },
+    { "id": "data6", "type": "integer" },
+    { "id": "data7", "type": "integer" }
+  ],
+  "parameters": {},
+  "codegenKey": "io-can-string-to-bytes",
+  "codegen": {
+    "class": "CanStringToBytes",
+    "snippet": "blocks/can_string_to_bytes.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": {},
+    "inputs": {
+      "text": { "type": "string", "method": "setText", "default": "" }
+    },
+    "outputs": {
+      "length": { "type": "integer", "method": "length" },
+      "data0": { "type": "integer", "method": "data0" },
+      "data1": { "type": "integer", "method": "data1" },
+      "data2": { "type": "integer", "method": "data2" },
+      "data3": { "type": "integer", "method": "data3" },
+      "data4": { "type": "integer", "method": "data4" },
+      "data5": { "type": "integer", "method": "data5" },
+      "data6": { "type": "integer", "method": "data6" },
+      "data7": { "type": "integer", "method": "data7" }
+    },
+    "state": {
+      "length": "integer",
+      "data0": "integer",
+      "data1": "integer",
+      "data2": "integer",
+      "data3": "integer",
+      "data4": "integer",
+      "data5": "integer",
+      "data6": "integer",
+      "data7": "integer"
+    }
+  }
+}

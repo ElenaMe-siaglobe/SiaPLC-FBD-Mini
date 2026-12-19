@@ -1,0 +1,45 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_bytes_to_float",
+  "version": "1.0.0",
+  "name": "CAN 4 байта → float32",
+  "human": {
+    "icon": "🔣",
+    "problem": "Нужно собрать float32 из 4 принятых по CAN байт.",
+    "how": "Собирает little-endian байты data0..data3 (IEEE-754 float32): data0 — младший, data3 — старший.",
+    "tip": "Подключите к io.can_rx data0..data3. Значение обновляется каждый скан из последнего принятого кадра."
+  },
+  "inputs": [
+    { "id": "data0", "type": "integer" },
+    { "id": "data1", "type": "integer" },
+    { "id": "data2", "type": "integer" },
+    { "id": "data3", "type": "integer" }
+  ],
+  "outputs": [
+    { "id": "value", "type": "real" }
+  ],
+  "parameters": {},
+  "codegenKey": "io-can-bytes-to-float",
+  "codegen": {
+    "class": "CanBytesToFloat",
+    "snippet": "blocks/can_bytes_to_float.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": {},
+    "inputs": {
+      "data0": { "type": "integer", "method": "setData0", "default": "0" },
+      "data1": { "type": "integer", "method": "setData1", "default": "0" },
+      "data2": { "type": "integer", "method": "setData2", "default": "0" },
+      "data3": { "type": "integer", "method": "setData3", "default": "0" }
+    },
+    "outputs": {
+      "value": { "type": "real", "method": "value" }
+    },
+    "state": { "value": "real" }
+  }
+}

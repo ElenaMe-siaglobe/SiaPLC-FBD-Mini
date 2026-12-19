@@ -1,0 +1,39 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_bool_to_byte",
+  "version": "1.0.0",
+  "name": "CAN bool → байт",
+  "human": {
+    "icon": "🔘",
+    "problem": "Нужно положить bool в байт CAN-кадра.",
+    "how": "Истина → 1, ложь → 0.",
+    "tip": "Подключите byte к data4 сырого кадра io.can_tx. В типизированном io.can_tx_data (payload value) bool уже входит в раскладку — отдельный байт не нужен."
+  },
+  "inputs": [
+    { "id": "value", "type": "bool" }
+  ],
+  "outputs": [
+    { "id": "byte", "type": "integer" }
+  ],
+  "parameters": {},
+  "codegenKey": "io-can-bool-to-byte",
+  "codegen": {
+    "class": "CanBoolToByte",
+    "snippet": "blocks/can_bool_to_byte.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": {},
+    "inputs": {
+      "value": { "type": "bool", "method": "setValue", "default": "false" }
+    },
+    "outputs": {
+      "byte": { "type": "integer", "method": "byte" }
+    },
+    "state": { "byte": "integer" }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_bytes_to_string",
+  "version": "1.0.0",
+  "name": "CAN 8 байт → строка",
+  "human": {
+    "icon": "🔡",
+    "problem": "Нужно собрать строку из принятых по CAN байт и их длины.",
+    "how": "Берёт length (обрезается до 0..8) байт из data0..data7 и собирает строку; на первом нулевом байте останавливается.",
+    "tip": "Подключите data0..data7 и length от io.can_rx. Готовый text можно отдать в io.can_text_collector.part."
+  },
+  "inputs": [
+    { "id": "length", "type": "integer" },
+    { "id": "data0", "type": "integer" },
+    { "id": "data1", "type": "integer" },
+    { "id": "data2", "type": "integer" },
+    { "id": "data3", "type": "integer" },
+    { "id": "data4", "type": "integer" },
+    { "id": "data5", "type": "integer" },
+    { "id": "data6", "type": "integer" },
+    { "id": "data7", "type": "integer" }
+  ],
+  "outputs": [
+    { "id": "text", "type": "string" }
+  ],
+  "parameters": {},
+  "codegenKey": "io-can-bytes-to-string",
+  "codegen": {
+    "class": "CanBytesToString",
+    "snippet": "blocks/can_bytes_to_string.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": {},
+    "inputs": {
+      "length": { "type": "integer", "method": "setLength", "default": "0" },
+      "data0": { "type": "integer", "method": "setData0", "default": "0" },
+      "data1": { "type": "integer", "method": "setData1", "default": "0" },
+      "data2": { "type": "integer", "method": "setData2", "default": "0" },
+      "data3": { "type": "integer", "method": "setData3", "default": "0" },
+      "data4": { "type": "integer", "method": "setData4", "default": "0" },
+      "data5": { "type": "integer", "method": "setData5", "default": "0" },
+      "data6": { "type": "integer", "method": "setData6", "default": "0" },
+      "data7": { "type": "integer", "method": "setData7", "default": "0" }
+    },
+    "outputs": {
+      "text": { "type": "string", "method": "text" }
+    },
+    "state": { "text": "string" }
+  }
+}

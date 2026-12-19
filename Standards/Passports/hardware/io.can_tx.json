@@ -1,0 +1,68 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_tx",
+  "version": "1.0.0",
+  "name": "CAN передача кадра (8 байт)",
+  "human": {
+    "icon": "📤",
+    "problem": "Нужно отправить по CAN кадр до 8 байт со своим ID: стандартным (11 бит) или расширенным (29 бит).",
+    "how": "Собирает кадр из id, extended, length (0..8) и data0..data7 и отдаёт его в общий TWAI ESP32-S3. intervalMs = 0 — отправка по фронту send; intervalMs > 0 — пока send включён, кадр повторяется каждые intervalMs, первый уходит по фронту. sent — драйвер принял кадр (ESP_OK), valid — драйвер TWAI поднят.",
+    "tip": "Драйвер TWAI один на всю прошивку: io.can, io.can_tx, io.can_rx и типизированные блоки делят его. Пины и скорость берутся у первого CAN-блока в setup. Нужен CAN-трансивер (SN65HVD230) и терминаторы 120 Ом на концах шины."
+  },
+  "inputs": [
+    { "id": "send", "type": "bool" },
+    { "id": "id", "type": "integer" },
+    { "id": "extended", "type": "bool" },
+    { "id": "length", "type": "integer" },
+    { "id": "data0", "type": "integer" },
+    { "id": "data1", "type": "integer" },
+    { "id": "data2", "type": "integer" },
+    { "id": "data3", "type": "integer" },
+    { "id": "data4", "type": "integer" },
+    { "id": "data5", "type": "integer" },
+    { "id": "data6", "type": "integer" },
+    { "id": "data7", "type": "integer" }
+  ],
+  "outputs": [
+    { "id": "sent", "type": "bool" },
+    { "id": "valid", "type": "bool" }
+  ],
+  "parameters": {
+    "txPin": { "type": "integer", "title": "TX GPIO", "default": 4, "min": 0, "max": 48, "step": 1 },
+    "rxPin": { "type": "integer", "title": "RX GPIO", "default": 5, "min": 0, "max": 48, "step": 1 },
+    "baudKbps": { "type": "integer", "title": "Скорость шины, кбит/с", "default": 500, "min": 25, "max": 1000, "step": 25 },
+    "intervalMs": { "type": "integer", "title": "Период, мс (0 — по фронту send)", "default": 0, "min": 0, "max": 3600000, "step": 1 }
+  },
+  "codegenKey": "io-can-tx",
+  "codegen": {
+    "class": "CanFrameTx",
+    "snippet": "blocks/can_tx.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@txPin, @rxPin, @baudKbps, @intervalMs)",
+    "libraries": {},
+    "inputs": {
+      "send": { "type": "bool", "method": "setSend", "default": "false" },
+      "id": { "type": "integer", "method": "setId", "default": "0" },
+      "extended": { "type": "bool", "method": "setExtended", "default": "false" },
+      "length": { "type": "integer", "method": "setLength", "default": "0" },
+      "data0": { "type": "integer", "method": "setData0", "default": "0" },
+      "data1": { "type": "integer", "method": "setData1", "default": "0" },
+      "data2": { "type": "integer", "method": "setData2", "default": "0" },
+      "data3": { "type": "integer", "method": "setData3", "default": "0" },
+      "data4": { "type": "integer", "method": "setData4", "default": "0" },
+      "data5": { "type": "integer", "method": "setData5", "default": "0" },
+      "data6": { "type": "integer", "method": "setData6", "default": "0" },
+      "data7": { "type": "integer", "method": "setData7", "default": "0" }
+    },
+    "outputs": {
+      "sent": { "type": "bool", "method": "sent" },
+      "valid": { "type": "bool", "method": "valid" }
+    },
+    "state": { "sent": "bool", "valid": "bool" }
+  }
+}

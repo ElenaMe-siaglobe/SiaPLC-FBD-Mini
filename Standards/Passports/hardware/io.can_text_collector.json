@@ -1,0 +1,49 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_text_collector",
+  "version": "1.0.0",
+  "name": "CAN сборщик строки",
+  "human": {
+    "icon": "🧺",
+    "problem": "Нужно собрать длинную строку из нескольких коротких фрагментов, пришедших по CAN (до 8 байт каждый).",
+    "how": "Первый символ part — номер части '1'..'8', остаток (до 8 байт) — её текст. Когда заполнены все partsCount частей, text = склейка частей 1..partsCount, complete = true на один скан, буфер очищается. Фрагмент принимается по фронту newPart (подключите rx.received) или, если newPart не подключён, по изменению строки part. clear сбрасывает буфер.",
+    "tip": "partsCount по умолчанию 8. После complete прежний text хранится до следующего полного набора; filled показывает, сколько частей уже в буфере."
+  },
+  "inputs": [
+    { "id": "part", "type": "string" },
+    { "id": "newPart", "type": "bool" },
+    { "id": "clear", "type": "bool" }
+  ],
+  "outputs": [
+    { "id": "text", "type": "string" },
+    { "id": "complete", "type": "bool" },
+    { "id": "filled", "type": "integer" }
+  ],
+  "parameters": {
+    "partsCount": { "type": "integer", "title": "Число частей строки", "default": 8, "min": 1, "max": 8, "step": 1 }
+  },
+  "codegenKey": "io-can-text-collector",
+  "codegen": {
+    "class": "CanTextCollector",
+    "snippet": "blocks/can_text_collector.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@partsCount)",
+    "libraries": {},
+    "inputs": {
+      "part": { "type": "string", "method": "setPart", "default": "" },
+      "newPart": { "type": "bool", "method": "setNewPart", "default": "true" },
+      "clear": { "type": "bool", "method": "setClear", "default": "false" }
+    },
+    "outputs": {
+      "text": { "type": "string", "method": "text" },
+      "complete": { "type": "bool", "method": "complete" },
+      "filled": { "type": "integer", "method": "filled" }
+    },
+    "state": { "text": "string", "complete": "bool", "filled": "integer" }
+  }
+}

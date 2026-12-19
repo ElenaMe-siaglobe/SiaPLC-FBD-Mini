@@ -1,0 +1,79 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_rx",
+  "version": "1.0.0",
+  "name": "CAN приём кадра (8 байт)",
+  "human": {
+    "icon": "📥",
+    "problem": "Нужно принимать по CAN кадры до 8 байт: несколько разных ID, стандартные и расширенные, с реальной длиной.",
+    "how": "Слушает общий TWAI ESP32-S3 и при новом подходящем кадре выставляет id, extended, length (0..8), data0..data7 и импульс received на один скан. Прежние данные хранятся до следующего кадра. filterId = -1 — принимать все кадры, иначе только кадр с этим ID и признаком filterExtended. valid — драйвер TWAI поднят.",
+    "tip": "Один драйвер TWAI один на всю прошивку; каждый RX-блок читает общее кольцо своим курсором, кадры между блоками не теряются. Для декодирования подключите data0..data3 к io.can_bytes_to_float, data4 — к io.can_byte_to_bool, data0..data7 и length — к io.can_bytes_to_string."
+  },
+  "inputs": [],
+  "outputs": [
+    { "id": "id", "type": "integer" },
+    { "id": "extended", "type": "bool" },
+    { "id": "length", "type": "integer" },
+    { "id": "data0", "type": "integer" },
+    { "id": "data1", "type": "integer" },
+    { "id": "data2", "type": "integer" },
+    { "id": "data3", "type": "integer" },
+    { "id": "data4", "type": "integer" },
+    { "id": "data5", "type": "integer" },
+    { "id": "data6", "type": "integer" },
+    { "id": "data7", "type": "integer" },
+    { "id": "received", "type": "bool" },
+    { "id": "valid", "type": "bool" }
+  ],
+  "parameters": {
+    "txPin": { "type": "integer", "title": "TX GPIO", "default": 4, "min": 0, "max": 48, "step": 1 },
+    "rxPin": { "type": "integer", "title": "RX GPIO", "default": 5, "min": 0, "max": 48, "step": 1 },
+    "baudKbps": { "type": "integer", "title": "Скорость шины, кбит/с", "default": 500, "min": 25, "max": 1000, "step": 25 },
+    "filterId": { "type": "integer", "title": "ID фильтра (-1 — все кадры)", "default": -1, "min": -1, "max": 536870911, "step": 1 },
+    "filterExtended": { "type": "bool", "title": "Фильтр по расширенному ID (29 бит)", "default": false }
+  },
+  "codegenKey": "io-can-rx",
+  "codegen": {
+    "class": "CanFrameRx",
+    "snippet": "blocks/can_rx.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@txPin, @rxPin, @baudKbps, @filterId, @filterExtended)",
+    "libraries": {},
+    "inputs": {},
+    "outputs": {
+      "id": { "type": "integer", "method": "id" },
+      "extended": { "type": "bool", "method": "extended" },
+      "length": { "type": "integer", "method": "length" },
+      "data0": { "type": "integer", "method": "data0" },
+      "data1": { "type": "integer", "method": "data1" },
+      "data2": { "type": "integer", "method": "data2" },
+      "data3": { "type": "integer", "method": "data3" },
+      "data4": { "type": "integer", "method": "data4" },
+      "data5": { "type": "integer", "method": "data5" },
+      "data6": { "type": "integer", "method": "data6" },
+      "data7": { "type": "integer", "method": "data7" },
+      "received": { "type": "bool", "method": "received" },
+      "valid": { "type": "bool", "method": "valid" }
+    },
+    "state": {
+      "id": "integer",
+      "extended": "bool",
+      "length": "integer",
+      "data0": "integer",
+      "data1": "integer",
+      "data2": "integer",
+      "data3": "integer",
+      "data4": "integer",
+      "data5": "integer",
+      "data6": "integer",
+      "data7": "integer",
+      "received": "bool",
+      "valid": "bool"
+    }
+  }
+}

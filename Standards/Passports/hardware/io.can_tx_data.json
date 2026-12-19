@@ -1,0 +1,65 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_tx_data",
+  "version": "1.0.0",
+  "name": "CAN передача данных (float+bool / текст)",
+  "human": {
+    "icon": "📦",
+    "problem": "Нужно отправить по CAN не сырые байты, а значение датчика: float32, bool или строковый фрагмент.",
+    "how": "Раскладку задаёт параметр payload. value: байты 0..3 — float32 little-endian, байт 4 — bool (0/1), длина кадра 5. text: до 8 байт строки (UTF-8), длина — число байт. intervalMs = 0 — отправка по фронту send, intervalMs > 0 — периодически, пока send включён. sent и valid — как у io.can_tx.",
+    "tip": "Для строковых фрагментов с номерами частей соберите текст блоком io.can_text_part (номер 1..8 + до 7 байт) и передайте в text. Для приёма используйте io.can_rx_data с тем же payload и filterId этого кадра."
+  },
+  "inputs": [
+    { "id": "send", "type": "bool" },
+    { "id": "id", "type": "integer" },
+    { "id": "extended", "type": "bool" },
+    { "id": "floatValue", "type": "real" },
+    { "id": "flag", "type": "bool" },
+    { "id": "text", "type": "string" }
+  ],
+  "outputs": [
+    { "id": "sent", "type": "bool" },
+    { "id": "valid", "type": "bool" }
+  ],
+  "parameters": {
+    "txPin": { "type": "integer", "title": "TX GPIO", "default": 4, "min": 0, "max": 48, "step": 1 },
+    "rxPin": { "type": "integer", "title": "RX GPIO", "default": 5, "min": 0, "max": 48, "step": 1 },
+    "baudKbps": { "type": "integer", "title": "Скорость шины, кбит/с", "default": 500, "min": 25, "max": 1000, "step": 25 },
+    "intervalMs": { "type": "integer", "title": "Период, мс (0 — по фронту send)", "default": 0, "min": 0, "max": 3600000, "step": 1 },
+    "payload": {
+      "type": "select",
+      "title": "Раскладка полезных данных",
+      "default": "value",
+      "options": [
+        { "value": "value", "label": "float32 + bool (5 байт)" },
+        { "value": "text", "label": "Строка до 8 байт (UTF-8)" }
+      ]
+    }
+  },
+  "codegenKey": "io-can-tx-data",
+  "codegen": {
+    "class": "CanDataTx",
+    "snippet": "blocks/can_data_tx.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@txPin, @rxPin, @baudKbps, @intervalMs, @payload)",
+    "libraries": {},
+    "inputs": {
+      "send": { "type": "bool", "method": "setSend", "default": "false" },
+      "id": { "type": "integer", "method": "setId", "default": "0" },
+      "extended": { "type": "bool", "method": "setExtended", "default": "false" },
+      "floatValue": { "type": "real", "method": "setFloatValue", "default": "0" },
+      "flag": { "type": "bool", "method": "setFlag", "default": "false" },
+      "text": { "type": "string", "method": "setText", "default": "" }
+    },
+    "outputs": {
+      "sent": { "type": "bool", "method": "sent" },
+      "valid": { "type": "bool", "method": "valid" }
+    },
+    "state": { "sent": "bool", "valid": "bool" }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "io.can_rx_data",
+  "version": "1.0.0",
+  "name": "CAN приём данных (float+bool / текст)",
+  "human": {
+    "icon": "🧩",
+    "problem": "Нужно принимать по CAN значение датчика (float32 + bool) или строковый фрагмент и сразу получить его в удобном виде.",
+    "how": "Раскладку задаёт payload. value: байты 0..3 — float32 little-endian, байт 4 — bool (0/1); кадр короче 5 байт даёт floatValue = 0 и flag = false. text: строка из первых до 8 байт кадра (до нулевого байта). filterId < 0 — принимать все кадры, иначе только кадр с этим ID и filterExtended. received — импульс на один скан, id/extended/length — из принятого кадра.",
+    "tip": "Для склейки строковых фрагментов подключите text к io.can_text_collector.part, а received — к collector.newPart. Для строковых фрагментов используйте filterId кадра фрагментов; для float+bool — свой filterId."
+  },
+  "inputs": [],
+  "outputs": [
+    { "id": "floatValue", "type": "real" },
+    { "id": "flag", "type": "bool" },
+    { "id": "text", "type": "string" },
+    { "id": "length", "type": "integer" },
+    { "id": "id", "type": "integer" },
+    { "id": "extended", "type": "bool" },
+    { "id": "received", "type": "bool" },
+    { "id": "valid", "type": "bool" }
+  ],
+  "parameters": {
+    "txPin": { "type": "integer", "title": "TX GPIO", "default": 4, "min": 0, "max": 48, "step": 1 },
+    "rxPin": { "type": "integer", "title": "RX GPIO", "default": 5, "min": 0, "max": 48, "step": 1 },
+    "baudKbps": { "type": "integer", "title": "Скорость шины, кбит/с", "default": 500, "min": 25, "max": 1000, "step": 25 },
+    "filterId": { "type": "integer", "title": "ID фильтра (-1 — все кадры)", "default": -1, "min": -1, "max": 536870911, "step": 1 },
+    "filterExtended": { "type": "bool", "title": "Фильтр по расширенному ID (29 бит)", "default": false },
+    "payload": {
+      "type": "select",
+      "title": "Раскладка полезных данных",
+      "default": "value",
+      "options": [
+        { "value": "value", "label": "float32 + bool (5 байт)" },
+        { "value": "text", "label": "Строка до 8 байт (UTF-8)" }
+      ]
+    }
+  },
+  "codegenKey": "io-can-rx-data",
+  "codegen": {
+    "class": "CanDataRx",
+    "snippet": "blocks/can_data_rx.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@txPin, @rxPin, @baudKbps, @filterId, @filterExtended, @payload)",
+    "libraries": {},
+    "inputs": {},
+    "outputs": {
+      "floatValue": { "type": "real", "method": "floatValue" },
+      "flag": { "type": "bool", "method": "flag" },
+      "text": { "type": "string", "method": "text" },
+      "length": { "type": "integer", "method": "length" },
+      "id": { "type": "integer", "method": "id" },
+      "extended": { "type": "bool", "method": "extended" },
+      "received": { "type": "bool", "method": "received" },
+      "valid": { "type": "bool", "method": "valid" }
+    },
+    "state": {
+      "floatValue": "real",
+      "flag": "bool",
+      "text": "string",
+      "length": "integer",
+      "id": "integer",
+      "extended": "bool",
+      "received": "bool",
+      "valid": "bool"
+    }
+  }
+}

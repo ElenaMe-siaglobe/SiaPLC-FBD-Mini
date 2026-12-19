@@ -18,6 +18,26 @@
 Начиная с версии 0.5.0 — новая архитектура: своя кастомная панель, ViewModel, сервисы.
 Прежняя сборка осталась в `..\SiaPLC-FBD-Mini-Old` со своим API на порту 48841.
 
+## CAN на ESP32-S3 (TWAI): блоки `io.can_*`
+
+Старый `io.can` работает как раньше: 4 байта, стандартный ID, отправка по фронту `send`. Новые блоки — в той же группе палитры «Связь и сеть»:
+
+| id | Назначение |
+|---|---|
+| `io.can_tx` | Сырой кадр 0..8 байт: `send`, `id`, `extended`, `length`, `data0..data7` → `sent`, `valid`. `intervalMs` (по умолчанию 0): 0 — отправка по фронту `send`; > 0 — пока `send` включён, кадр повторяется каждые `intervalMs` мс, первый — по фронту. |
+| `io.can_rx` | Сырой приём 0..8 байт: `id`, `extended`, `length`, `data0..data7`, `received` (импульс на скан), `valid`. `filterId = -1` — все кадры; иначе только кадр с этим ID и признаком `filterExtended`. |
+| `io.can_tx_data` | Типизированная отправка: `payload = value` — float32 little-endian (байты 0..3) + bool (байт 4), длина 5; `payload = text` — до 8 байт строки (UTF-8). Входы `send`, `id`, `extended`, `floatValue`, `flag`, `text`. |
+| `io.can_rx_data` | Типизированный приём с тем же `payload` и фильтром `filterId`/`filterExtended`: `floatValue`, `flag`, `text`, `length`, `id`, `extended`, `received`, `valid`. |
+| `io.can_float_to_bytes` / `io.can_bytes_to_float` | float32 ↔ 4 байта little-endian (IEEE-754). |
+| `io.can_bool_to_byte` / `io.can_byte_to_bool` | bool ↔ байт 0/1 (байт → bool: ненулевой = true). |
+| `io.can_string_to_bytes` / `io.can_bytes_to_string` | Строка ↔ до 8 байт и `length` (длина в байтах, UTF-8; декодер останавливается на нулевом байте). |
+| `io.can_text_part` | Фрагмент для сборки: `number` 1..8 + до 7 байт текста → `part` (первый символ — цифра номера, всего ≤ 8 байт). |
+| `io.can_text_collector` | Сборщик: `part` ('1'..'8' + текст), `newPart` (импульс нового фрагмента), `clear`; параметр `partsCount` (по умолчанию 8) → `text`, `complete` (один скан), `filled`. Когда все части собраны, `text` — полная строка, буфер очищается. |
+
+Все CAN-блоки одной прошивки делят один драйвер TWAI (`FbdCanBus`): `twai_driver_install` вызывается один раз, пины и скорость (`txPin`, `rxPin`, `baudKbps`) берутся у первого CAN-блока в setup (скорости 100/125/250/500/800/1000 кбит/с). Принятые кадры лежат в общем кольце на 16 кадров, каждый RX-блок читает его своим курсором, поэтому несколько RX-блоков не отнимают кадры друг у друга. `valid` — драйвер TWAI поднят. Нужны CAN-трансивер (SN65HVD230 и т. п.) и терминаторы 120 Ом на концах шины.
+
+Сценарий «датчик → CAN → строка»: `float` → `io.can_tx_data` (`payload = value`, свой `id`) и `bool` → `flag`; строка режется на `io.can_text_part` по частям (номер 1..N) и уходит через второй `io.can_tx_data` (`payload = text`, свой `id`). На приёме `io.can_rx_data` с `filterId` кадра float+bool даёт `floatValue`/`flag`; второй `io.can_rx_data` (`payload = text`, свой `filterId`) отдаёт `text` в `io.can_text_collector.part`, а `received` — в `newPart`; `complete` отмечает готовую строку в `collector.text`.
+
 ## Связи панели и схемы
 
 Связь виджета панели с веб-кубиком схемы хранится в самом виджете (`panel.json`):
