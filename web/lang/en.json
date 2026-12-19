@@ -346,7 +346,25 @@
     "Отправляю анонимно…": "Sending anonymously…",
     "Спасибо! Анонимная заявка опубликована.": "Thank you! The anonymous request has been published.",
     "Сайт недоступен — анонимная идея сохранена локально: idea-outbox.jsonl": "The site is unavailable — the anonymous idea was saved locally: idea-outbox.jsonl",
-    "Напишите хотя бы несколько слов.": "Please write at least a few words."
+      "Напишите хотя бы несколько слов.": "Please write at least a few words.",
+      "Проверьте, есть ли новая версия на сайте и в GitHub.": "Check whether a new version is available on the website and on GitHub.",
+      "Проверяю обновления…": "Checking for updates…",
+      "Есть новая версия.": "A new version is available.",
+      "У вас последняя версия.": "You have the latest version.",
+      "Публичного обновления нет.": "No public update is available.",
+      "Не удалось проверить обновления.": "Could not check for updates.",
+      "Проверка обновлений": "Update check",
+      "Доступна новая версия {version}": "New version {version} is available",
+      "У вас последняя версия {version}": "You have the latest version {version}",
+      "Публичного обновления нет": "No public update is available",
+      "Не удалось проверить обновления": "Could not check for updates",
+      "Текущая версия: {version}. Скачайте новую версию по доступной ссылке.": "Current version: {version}. Download the new version using one of the available links.",
+      "Публичная версия программы пока не опубликована. Установленная версия: {version}.": "No public version of this program has been released yet. Installed version: {version}.",
+      "Обновление не требуется.": "No update is required.",
+      "Проверьте подключение к интернету и попробуйте ещё раз.": "Check your internet connection and try again.",
+      "Не удалось проверить часть источников. Показаны только доступные варианты.": "Some sources could not be checked. Only the available options are shown.",
+      "Скачать с сайта": "Download from website",
+      "Скачать с GitHub": "Download from GitHub"
   },
   "patterns": [
     {

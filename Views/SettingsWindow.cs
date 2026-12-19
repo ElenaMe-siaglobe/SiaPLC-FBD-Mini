@@ -4,15 +4,19 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Threading;
 using SiaPLC.FbdMini.Controls;
 using SiaPLC.FbdMini.Models;
 using SiaPLC.FbdMini.Services;
+using SiaPLC.FbdMini.Services.UpdateCheck;
 
 namespace SiaPLC.FbdMini.Views;
 
@@ -36,11 +40,14 @@ public partial class SettingsWindow : Window
 {
     private static SettingsWindow? _open;
     private const double TitleBarHeight = 56;
+    private const string InitialUpdateStatus = "Проверьте, есть ли новая версия на сайте и в GitHub.";
 
     private readonly SettingsContext _context;
     private readonly Action<string>? _setLanguage;
     private readonly double _heightAtScaleOne;
     private bool _loading = true;
+    private bool _updateCheckInFlight;
+    private string _updateStatusSource = InitialUpdateStatus;
 
     public SettingsWindow(SettingsContext context, Action<string>? setLanguage = null)
     {
@@ -48,7 +55,7 @@ public partial class SettingsWindow : Window
         _setLanguage = setLanguage;
         InitializeComponent();
         UiLocalizer.Attach(this);
-        UiLocalizer.SetText(UpdateStatusText, "Обновления выпускает SiaPublish.");
+        UiLocalizer.SetText(UpdateStatusText, _updateStatusSource);
 
         WindowChrome.ApplyWorkAreaFit(this, 940, 712, 760, 600);
         _heightAtScaleOne = Height;
@@ -122,7 +129,12 @@ public partial class SettingsWindow : Window
 
     private void OnAppearanceChanged() => Dispatcher.UIThread.Post(UpdateActive);
 
-    private void OnLanguageChanged() => Dispatcher.UIThread.Post(UpdateActive);
+    private void OnLanguageChanged() => Dispatcher.UIThread.Post(() =>
+    {
+        // HMI не вызывает UiLocalizer.ReapplyAll при смене языка — обновляем свою строку сами.
+        UiLocalizer.SetText(UpdateStatusText, _updateStatusSource);
+        UpdateActive();
+    });
 
     private void OnSettingsChanged() => Dispatcher.UIThread.Post(() =>
     {
@@ -230,10 +242,44 @@ public partial class SettingsWindow : Window
         if (sender is Button { Tag: string code }) _setLanguage?.Invoke(code);
     }
 
-    private void OnUpdateClick(object? sender, RoutedEventArgs e)
+    private async void OnUpdateClick(object? sender, RoutedEventArgs e)
     {
-        UpdateStatusText.Text = Loc.T("Обновления выпускает SiaPublish.");
+        if (_updateCheckInFlight) return;
+        _updateCheckInFlight = true;
+        SetUpdateStatus("Проверяю обновления…");
+        try
+        {
+            // Только чтение публичных источников и сравнение версий. Ни скачивания, ни установки.
+            UpdateCheckResult result = await UpdateCheckService.CheckAsync(AppConfig.ProgramId, AppConfig.Version);
+            if (!IsVisible) return;
+            SetUpdateStatus(UpdateSummarySource(result));
+            var dialog = new UpdateResultDialog(result);
+            await dialog.ShowDialog(this);
+        }
+        catch (Exception error)
+        {
+            Log.Write("проверка обновлений в окне настроек: " + error.GetType().Name + ": " + error.Message);
+            if (IsVisible) SetUpdateStatus("Не удалось проверить обновления.");
+        }
+        finally
+        {
+            _updateCheckInFlight = false;
+        }
     }
+
+    private void SetUpdateStatus(string russianSource)
+    {
+        _updateStatusSource = russianSource;
+        UiLocalizer.SetText(UpdateStatusText, russianSource);
+    }
+
+    private static string UpdateSummarySource(UpdateCheckResult result) => result.Outcome switch
+    {
+        UpdateCheckOutcome.UpdateAvailable => "Есть новая версия.",
+        UpdateCheckOutcome.UpToDate => "У вас последняя версия.",
+        UpdateCheckOutcome.NoPublicRelease => "Публичного обновления нет.",
+        _ => "Не удалось проверить обновления."
+    };
 
     private void OnMinimizeClick(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void OnMaximizeClick(object? sender, RoutedEventArgs e) => WindowChrome.ToggleMaximize(this);
@@ -245,5 +291,286 @@ public partial class SettingsWindow : Window
     {
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
         catch { /* ссылка не критична для работы */ }
+    }
+}
+
+/// <summary>
+/// Программное окно результата проверки обновлений (владелец — SettingsWindow).
+/// Только показывает версию и кнопки перехода в браузер; сама ничего не скачивает и не устанавливает.
+/// </summary>
+internal sealed class UpdateResultDialog : Window
+{
+    private const string TitleSource = "Проверка обновлений";
+    private const string SiteButtonSource = "Скачать с сайта";
+    private const string GitHubButtonSource = "Скачать с GitHub";
+    private const string CloseButtonSource = "Закрыть";
+    private const string PartialNoteSource = "Не удалось проверить часть источников. Показаны только доступные варианты.";
+
+    private readonly UpdateCheckResult _result;
+    private readonly string _headingSource;
+    private readonly string _detailsSource;
+    private readonly string? _noteSource;
+    private readonly Border _outerFrame;
+    private readonly Border _innerFrame;
+    private readonly TextBlock _title;
+    private readonly TextBlock _heading;
+    private readonly TextBlock _details;
+    private readonly TextBlock? _note;
+    private readonly Button? _siteButton;
+    private readonly Button? _gitHubButton;
+    private readonly Button _closeButton;
+
+    public UpdateResultDialog(UpdateCheckResult result)
+    {
+        _result = result;
+        (_headingSource, _detailsSource, _noteSource) = DescribeSources(result);
+
+        Title = TitleSource;
+        WindowDecorations = WindowDecorations.None;
+        TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
+        Background = Brushes.Transparent;
+        ShowInTaskbar = false;
+        CanResize = false;
+        CanMinimize = false;
+        CanMaximize = false;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        SizeToContent = SizeToContent.Height;
+        Width = 640;
+        AutomationProperties.SetAutomationId(this, "UpdateCheckDialog");
+
+        _title = new TextBlock
+        {
+            Text = TitleSource,
+            FontWeight = FontWeight.Bold,
+            TextWrapping = TextWrapping.Wrap
+        };
+        _heading = new TextBlock
+        {
+            FontWeight = FontWeight.Bold,
+            TextWrapping = TextWrapping.Wrap
+        };
+        AutomationProperties.SetAutomationId(_heading, "UpdateCheckHeading");
+
+        _details = new TextBlock
+        {
+            TextWrapping = TextWrapping.Wrap
+        };
+        AutomationProperties.SetAutomationId(_details, "UpdateCheckDetails");
+
+        var body = new StackPanel
+        {
+            Margin = new Thickness(24, 20, 24, 22),
+            Spacing = 12
+        };
+        body.Children.Add(_title);
+        body.Children.Add(_heading);
+        body.Children.Add(_details);
+
+        if (_noteSource is not null)
+        {
+            _note = new TextBlock { TextWrapping = TextWrapping.Wrap };
+            AutomationProperties.SetAutomationId(_note, "UpdateCheckNote");
+            body.Children.Add(_note);
+        }
+
+        if (result.HasNewVersion)
+        {
+            var links = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+            if (!string.IsNullOrWhiteSpace(result.SiteDownloadUrl))
+            {
+                _siteButton = MakeButton(SiteButtonSource, "UpdateCheckSite", "primary", result.SiteDownloadUrl!);
+                _siteButton.Margin = new Thickness(0, 0, 10, 8);
+                links.Children.Add(_siteButton);
+            }
+
+            if (!string.IsNullOrWhiteSpace(result.GitHubDownloadUrl))
+            {
+                _gitHubButton = MakeButton(GitHubButtonSource, "UpdateCheckGitHub", "soft", result.GitHubDownloadUrl!);
+                _gitHubButton.Margin = new Thickness(0, 0, 10, 8);
+                links.Children.Add(_gitHubButton);
+            }
+
+            if (links.Children.Count > 0) body.Children.Add(links);
+        }
+
+        _closeButton = MakeButton(CloseButtonSource, "UpdateCheckClose", "soft", null);
+        _closeButton.IsDefault = true;
+        _closeButton.Click += (_, _) => Close();
+        var closeRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 4, 0, 0)
+        };
+        closeRow.Children.Add(_closeButton);
+        body.Children.Add(closeRow);
+
+        _innerFrame = new Border { Child = body };
+        _outerFrame = new Border
+        {
+            BorderThickness = new Thickness(1.5),
+            Child = _innerFrame
+        };
+        Content = _outerFrame;
+
+        KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape) return;
+            e.Handled = true;
+            Close();
+        };
+
+        Loc.Changed += OnLanguageChanged;
+        ThemeManager.Changed += ApplyLook;
+        UiSettingsStore.Changed += ApplyLook;
+        Closed += (_, _) =>
+        {
+            Loc.Changed -= OnLanguageChanged;
+            ThemeManager.Changed -= ApplyLook;
+            UiSettingsStore.Changed -= ApplyLook;
+        };
+
+        ApplyLanguage();
+        ApplyLook();
+    }
+
+    private static (string Heading, string Details, string? Note) DescribeSources(UpdateCheckResult result)
+    {
+        return result.Outcome switch
+        {
+            UpdateCheckOutcome.UpdateAvailable => (
+                "Доступна новая версия {version}",
+                "Текущая версия: {version}. Скачайте новую версию по доступной ссылке.",
+                result.HasUnavailableSources ? PartialNoteSource : null),
+            UpdateCheckOutcome.UpToDate => (
+                "У вас последняя версия {version}",
+                "Обновление не требуется.",
+                null),
+            UpdateCheckOutcome.NoPublicRelease => (
+                "Публичного обновления нет",
+                "Публичная версия программы пока не опубликована. Установленная версия: {version}.",
+                null),
+            _ => (
+                "Не удалось проверить обновления",
+                "Проверьте подключение к интернету и попробуйте ещё раз.",
+                null)
+        };
+    }
+
+    private Button MakeButton(string source, string automationId, string styleClass, string? url)
+    {
+        var button = new Button
+        {
+            Content = source,
+            Classes = { styleClass },
+            MinWidth = 140,
+            MinHeight = 44,
+            Padding = new Thickness(18, 9),
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Cursor = new Cursor(StandardCursorType.Hand)
+        };
+        AutomationProperties.SetAutomationId(button, automationId);
+        if (url is not null)
+        {
+            button.Click += (_, _) => OpenInBrowser(url);
+        }
+
+        return button;
+    }
+
+    private void OnLanguageChanged() => Dispatcher.UIThread.Post(ApplyLanguage);
+
+    private void ApplyLanguage()
+    {
+        Title = Loc.T(TitleSource);
+        AutomationProperties.SetName(this, Loc.T(TitleSource));
+        string targetVersion = _result.HasNewVersion
+            ? _result.LatestVersion ?? _result.CurrentVersion
+            : _result.CurrentVersion;
+        _title.Text = Loc.T(TitleSource);
+        _heading.Text = Loc.T(_headingSource).Replace("{version}", targetVersion);
+        _details.Text = Loc.T(_detailsSource).Replace("{version}", _result.CurrentVersion);
+        AutomationProperties.SetName(_heading, _heading.Text);
+        AutomationProperties.SetName(_details, _details.Text);
+        if (_note is not null && _noteSource is not null)
+        {
+            _note.Text = Loc.T(_noteSource);
+            AutomationProperties.SetName(_note, _note.Text);
+        }
+
+        if (_siteButton is not null)
+        {
+            _siteButton.Content = Loc.T(SiteButtonSource);
+            AutomationProperties.SetName(_siteButton, Loc.T(SiteButtonSource));
+        }
+
+        if (_gitHubButton is not null)
+        {
+            _gitHubButton.Content = Loc.T(GitHubButtonSource);
+            AutomationProperties.SetName(_gitHubButton, Loc.T(GitHubButtonSource));
+        }
+
+        _closeButton.Content = Loc.T(CloseButtonSource);
+        AutomationProperties.SetName(_closeButton, Loc.T(CloseButtonSource));
+    }
+
+    private void ApplyLook()
+    {
+        ThemeSpec theme = ThemeManager.Current;
+        double radius = Math.Max(0, theme.CardRadius);
+        double border = Math.Max(1.0, theme.WindowBorderThickness);
+        FontFamily = new FontFamily(theme.UiFont);
+        _outerFrame.BorderBrush = ThemeManager.Br("ThBorderBrush");
+        _outerFrame.BorderThickness = new Thickness(border);
+        _outerFrame.CornerRadius = new CornerRadius(radius);
+        _outerFrame.Padding = new Thickness(border);
+        _innerFrame.Background = ThemeManager.Br("ThPanelBrush");
+        _innerFrame.CornerRadius = new CornerRadius(Math.Max(0, radius - border));
+        _title.Foreground = ThemeManager.Br("ThTextBrush");
+        _details.Foreground = ThemeManager.Br("ThTextBrush");
+        _heading.Foreground = _result.Outcome switch
+        {
+            UpdateCheckOutcome.UpdateAvailable => ThemeManager.Br("ThAccentBrush"),
+            UpdateCheckOutcome.UpToDate => ThemeManager.Br("ThGreenBrush"),
+            UpdateCheckOutcome.NoPublicRelease => ThemeManager.Br("ThTextBrush"),
+            _ => ThemeManager.Br("ThAlarmBrush")
+        };
+
+        double size = Math.Clamp(UiSettingsStore.Current.FontSize, 16, 22);
+        _title.FontSize = Math.Max(17, size * 0.96);
+        _heading.FontSize = Math.Max(22, size * 1.32);
+        _heading.LineHeight = Math.Max(28, size * 1.55);
+        _details.FontSize = Math.Max(18, size);
+        _details.LineHeight = Math.Max(25, size * 1.38);
+        if (_note is not null)
+        {
+            _note.Foreground = ThemeManager.Br("ThTextBrush");
+            _note.FontSize = Math.Max(15, size * 0.86);
+            _note.LineHeight = Math.Max(21, size * 1.22);
+        }
+
+        foreach (Button? button in new[] { _siteButton, _gitHubButton, _closeButton })
+        {
+            if (button is not null) button.FontSize = Math.Max(15, size * 0.9);
+        }
+    }
+
+    private static void OpenInBrowser(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+            || !uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception error)
+        {
+            Log.Write("не удалось открыть ссылку обновления: " + error.Message);
+        }
     }
 }
