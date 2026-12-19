@@ -1,0 +1,61 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_control",
+  "version": "1.0.0",
+  "name": "Веб-кнопка/переключатель",
+  "human": {
+    "icon": "🖱",
+    "problem": "Нужно управлять схемой из веб-панели.",
+    "how": "Виртуальный переключатель с сохранением в NVS через debounce.",
+    "tip": "Используйте action web1_toggle из панели."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "value",
+      "type": "bool"
+    },
+    {
+      "id": "number",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "key": {
+      "type": "string",
+      "default": "web1"
+    }
+  },
+  "codegenKey": "web-control",
+  "codegen": {
+    "class": "WebControl",
+    "snippet": "blocks/web_control.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "libraries": [],
+    "outputs": {
+      "value": {
+        "type": "bool",
+        "method": "value"
+      },
+      "number": {
+        "type": "real",
+        "method": "number"
+      }
+    },
+    "state": {
+      "value": "bool",
+      "number": "real"
+    },
+    "commands": {
+      "toggle": "action",
+      "set": "bool",
+      "setNumber": "real"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.change_number",
+    "version":  "1.0.0",
+    "name":  "Детектор изменения числа",
+    "human":  {
+                  "icon":  "Δ",
+                  "problem":  "Нужно знать, что числовое значение изменилось.",
+                  "how":  "Импульс на один проход при изменении больше epsilon.",
+                  "tip":  "Уставки, счётчики, контроль датчика."
+              },
+    "inputs":  [
+                   {
+                       "id":  "in",
+                       "type":  "real"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "pulse",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "epsilon":  {
+                                       "type":  "number",
+                                       "default":  0.001
+                                   }
+                   },
+    "codegenKey":  "logic-change-number",
+    "codegen":  {
+                    "class":  "ChangeNumberBlock",
+                    "snippet":  "blocks/change_number.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@epsilon)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "in":  {
+                                              "type":  "real",
+                                              "method":  "setIn",
+                                              "default":  "0"
+                                          }
+                               },
+                    "outputs":  {
+                                    "pulse":  {
+                                                  "type":  "bool",
+                                                  "method":  "pulse"
+                                              }
+                                },
+                    "state":  {
+                                  "pulse":  "bool"
+                              }
+                }
+}

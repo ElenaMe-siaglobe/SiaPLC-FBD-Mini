@@ -1,0 +1,60 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.bounce",
+  "version": "1.0.0",
+  "name": "Антидребезг Bounce",
+  "human": {
+    "icon": "⏱",
+    "problem": "Концевик дребезжит — счётчик щёлкает лишние импульсы.",
+    "how": "Выход меняется только после стабильного уровня debounceMs.",
+    "tip": "Кнопки, герконы, концевики там, где нет готового input.button."
+  },
+  "inputs": [
+    {
+      "id": "in",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "debounceMs": {
+      "type": "integer",
+      "default": 30
+    }
+  },
+  "codegenKey": "logic-bounce",
+  "codegen": {
+    "class": "BounceBlock",
+    "snippet": "blocks/bounce.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@debounceMs)",
+    "libraries": [],
+    "inputs": {
+      "in": {
+        "type": "bool",
+        "method": "setIn",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "out": {
+        "type": "bool",
+        "method": "out"
+      }
+    },
+    "state": {
+      "out": "bool"
+    }
+  },
+  "short": "DB"
+}

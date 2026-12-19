@@ -1,0 +1,58 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_length",
+    "version":  "1.0.0",
+    "name":  "Длина строки",
+    "human":  {
+                  "icon":  "🔤",
+                  "problem":  "Нужно знать длину строки (обрезка, проверка).",
+                  "how":  "out = число символов.",
+                  "tip":  "Для LCD 16×2 полезно держать строки короче 17."
+              },
+    "inputs":  [
+                   {
+                       "id":  "in",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "length",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-length",
+    "codegen":  {
+                    "class":  "StringLengthBlock",
+                    "snippet":  "blocks/string_length.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "in":  {
+                                              "type":  "string",
+                                              "method":  "setIn",
+                                              "default":  "\"\""
+                                          }
+                               },
+                    "outputs":  {
+                                    "length":  {
+                                                   "type":  "integer",
+                                                   "method":  "length"
+                                               }
+                                },
+                    "state":  {
+                                  "length":  "integer"
+                              }
+                }
+}

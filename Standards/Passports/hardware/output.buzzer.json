@@ -1,0 +1,79 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "output",
+  "scope": "standard",
+  "id": "output.buzzer",
+  "version": "1.0.0",
+  "name": "Зуммер",
+  "human": {
+    "icon": "🔔",
+    "problem": "Аварию не видно из другой комнаты — звук обязателен.",
+    "how": "Пьезо-зуммер на GPIO; прошивка даёт короткие сигналы на события.",
+    "tip": "Пассивному зуммеру нужна ШИМ-частота; пищалку с током >30 мА — через транзистор."
+  },
+  "terminals": [
+    {
+      "id": "vcc",
+      "kind": "power",
+      "voltage": 3.3
+    },
+    {
+      "id": "gnd",
+      "kind": "ground"
+    },
+    {
+      "id": "sig",
+      "kind": "gpio-input"
+    }
+  ],
+  "parameters": {
+    "type": {
+      "type": "enum",
+      "options": [
+        "active",
+        "passive"
+      ],
+      "default": "active"
+    },
+    "activeHigh": {
+      "type": "boolean",
+      "default": true
+    },
+    "pin": {
+      "type": "integer",
+      "default": 17
+    }
+  },
+  "codegenKey": "buzzer",
+  "codegen": {
+    "class": "Buzzer",
+    "snippet": "blocks/buzzer.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @activeHigh)",
+    "libraries": [],
+    "inputs": {
+      "on": {
+        "type": "bool",
+        "method": "set",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "on": {
+        "type": "bool",
+        "method": "isOn"
+      }
+    },
+    "state": {
+      "on": "bool"
+    },
+    "commands": {
+      "set": "bool",
+      "toggle": "action"
+    }
+  },
+  "short": "BUZZ"
+}

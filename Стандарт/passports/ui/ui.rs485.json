@@ -1,0 +1,22 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "ui",
+  "category": "hardware-ui",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "ui.rs485",
+  "name": "Интерфейс RS-485 (Modbus RTU)",
+  "human": {
+    "icon": "🔌",
+    "problem": "Промышленный ПЛК без RS-485 — не промышленный ПЛК.",
+    "how": "Дифференциальные линии A/B, гальваническая изоляция и терминатор 120 Ом; сигнал проходит сквозь блок.",
+    "tip": "Визуальный слой: RS-485 A/B · Modbus RTU · терминатор 120 Ом."
+  },
+  "inputs": [ { "id": "in", "type": "any" } ],
+  "outputs": [ { "id": "out", "type": "any" } ],
+  "parameters": {
+    "label": { "type": "string", "default": "RS-485 A / B" },
+    "note": { "type": "string", "default": "Гальваническая изоляция · Modbus RTU · терминатор 120 Ом" }
+  }
+}

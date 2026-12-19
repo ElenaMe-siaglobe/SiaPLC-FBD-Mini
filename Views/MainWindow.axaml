@@ -1,0 +1,391 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<chrome:ChromeWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="using:SiaPLC.FbdMini.Controls"
+        xmlns:ctl="using:SiaPLC.FbdMini.Controls"
+        xmlns:svc="using:SiaPLC.FbdMini.Services"
+        xmlns:vm="using:SiaPLC.FbdMini.ViewModels"
+        x:Class="SiaPLC.FbdMini.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="SiaPLC-FBD-Mini"
+        Width="1500" Height="950"
+        MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ThBgBrush}"
+        FontSize="14"
+        FontFamily="Segoe UI">
+
+  <Window.Styles>
+    <!-- Виды кнопок и полей общие с окном формы «Доп. настройки»: одно описание
+         на два окна, чтобы форма выглядела так же, как главное окно. -->
+    <StyleInclude Source="avares://SiaPLC-FBD-Mini/Views/FormStyles.axaml" />
+
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.mono">
+      <Setter Property="FontFamily" Value="{DynamicResource ThMonoFont}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+    </Style>
+
+    <!-- Название проекта на третьей панели: обычное текстовое поле, не кнопка.
+         Клик по нему ничего не открывает — можно просто прочитать имя или
+         переименовать проект (Enter — записать, Esc — вернуть). -->
+    <Style Selector="TextBox.project">
+      <Setter Property="Background" Value="{DynamicResource ThInputBgBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThLineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.project /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource ThInputBgBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThLineBrush}" />
+    </Style>
+
+    <!-- Живой монитор: компактная кнопка ▶ и статус рядом с ней (IP и число сигналов). -->
+    <Style Selector="ToggleButton.tool.icon">
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="MinWidth" Value="32" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.monitor-status">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Margin" Value="4,0,0,0" />
+      <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Бейдж цели сборки: приглушённая капсула, чтобы не спорить с бирюзовым
+         статусом монитора. Не кнопка — кликов не принимает. -->
+    <Style Selector="Border.target-badge">
+      <Setter Property="Background" Value="{DynamicResource ThPanelAltBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThLineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.target-badge-label">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.target-badge-value">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Пользователь проекта: головная папка «Projects\Имя». Бирюзовая капсула —
+         это человек, чьи проекты сейчас открыты, а не настройка кнопки. -->
+    <Style Selector="Border.user-badge">
+      <Setter Property="Background" Value="{DynamicResource ThGreenSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThGreenBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="10,3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.user-badge-value">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource ThGreenBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Виды журнала (log-title, log-hint, log-line, log-ok, log-error) лежат в общем
+         FormStyles.axaml: журнал живёт в своём окне поверх холста, а стили между
+         окнами Avalonia не наследуются. -->
+
+    <!-- Маленькие кнопки в заголовках колонок журнала: только глиф Segoe MDL2 -->
+    <!-- Они описаны в FormStyles.axaml как Button.log-mini — там же, где журнал. -->
+    <!-- Текст кнопок панели кита: цвет берётся из настроек кита (button_text).
+         Кит рисует кнопки сам, поэтому подстраховываемся ресурсом окна. -->
+    <Style Selector="Button.panel-btn">
+      <Setter Property="Foreground" Value="{DynamicResource PanelButtonText}" />
+    </Style>
+    <Style Selector="Button.panel-btn /template/ ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource PanelButtonText}" />
+    </Style>
+    <Style Selector="ToggleButton.panel-toggle /template/ ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource PanelButtonText}" />
+    </Style>
+    <!-- Кнопки шапки — как в SiaBlank: спокойный HeaderText, Accent на наведении,
+         AccentSoft+Accent рамка у активного пункта, Accent-заливка у нажатого. -->
+    <Style Selector="Button.panelbar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource PanelButtonText}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ThButtonRadius}" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.panelbar:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource ThAccentBrush}" />
+    </Style>
+    <Style Selector="Button.panelbar:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ThAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+      <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.panelbar /template/ ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource PanelButtonText}" />
+    </Style>
+    <Style Selector="Button.panelbar.active">
+      <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    </Style>
+    <Style Selector="Button.panelbar.active /template/ ContentPresenter">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource ThAccentBrush}" />
+    </Style>
+    <Style Selector="Button.panelbar.active:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ThAccentBrush}" />
+      <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+    </Style>
+  </Window.Styles>
+
+  <chrome:ChromeWindow.Body>
+    <LayoutTransformControl x:Name="GlobalScale">
+      <LayoutTransformControl.LayoutTransform>
+        <ScaleTransform ScaleX="1" ScaleY="1" />
+      </LayoutTransformControl.LayoutTransform>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+
+      <!-- Вторая панель: то, что не помещается на панели кита.
+           Справа закреплён бейдж цели сборки: спокойная капсула, не кнопка.
+           При нехватке ширины он скрывается первым, кнопки не вытесняет. -->
+      <Border Grid.Row="0" x:Name="SecondaryBar" Background="{DynamicResource ThPanelAltBrush}" BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <!-- Две полки в одну строку: слева работа со схемой, справа порт и сборка —
+                 правая группа всегда прижата к правому краю панели. -->
+            <Grid ColumnDefinitions="Auto,*">
+              <StackPanel Grid.Column="0" x:Name="ToolBarHost" Orientation="Horizontal" Spacing="8" Margin="12,6" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" x:Name="ToolBarHostRight" Orientation="Horizontal" Spacing="8"
+                          Margin="12,6" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+          </ScrollViewer>
+          <Border Grid.Column="1" x:Name="TargetBadge" Classes="target-badge" IsVisible="False"
+                  Margin="8,0,12,0" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Text="ЦЕЛЬ" Classes="target-badge-label" />
+              <TextBlock x:Name="TargetBadgeText" Classes="target-badge-value" Text="—" />
+            </StackPanel>
+          </Border>
+          <!-- «Свойства» — справа от названия платы: панель свойств живёт у цели сборки. -->
+          <StackPanel Grid.Column="2" x:Name="PropertiesHost" Orientation="Horizontal" Spacing="6"
+                      VerticalAlignment="Center" Margin="0,0,12,0" />
+        </Grid>
+      </Border>
+
+      <!-- Строка состояния: сразу под панелью кнопок, постоянная. Здесь живут сборка,
+           прошивка, прогресс, симуляция и любые сообщения программы — то, за чем человек
+           следит, не отводя глаз от схемы. В покое строка пустая: точку и текст показываем
+           только когда что-то происходит. -->
+      <Border Grid.Row="1" x:Name="TopStatusLine" Height="28" Background="{DynamicResource ThBgBrush}"
+              BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" Margin="12,0" VerticalAlignment="Center">
+          <Ellipse Grid.Column="0" x:Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource ThGreenBrush}"
+                   VerticalAlignment="Center" Margin="0,0,8,0" IsVisible="{Binding TaskActive}" />
+          <TextBlock Grid.Column="1" x:Name="TaskText" Classes="mono" Text="{Binding TaskLine}"
+                     Foreground="{Binding TaskBrush}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" MaxWidth="460" />
+          <ProgressBar Grid.Column="2" x:Name="TaskPulse" Width="200" Height="3" MinHeight="3"
+                       Margin="12,0,0,0" HorizontalAlignment="Left"
+                       IsIndeterminate="{Binding TaskActive}" IsVisible="{Binding TaskActive}"
+                       VerticalAlignment="Center" />
+          <TextBlock Grid.Column="3" x:Name="SimBadge" Text="СИМУЛЯЦИЯ" IsVisible="False"
+                     Classes="mono" Foreground="{DynamicResource ThWarnBrush}" FontWeight="SemiBold"
+                     VerticalAlignment="Center" Margin="16,0,0,0" />
+          <TextBlock Grid.Column="4" x:Name="StatusFlash" Classes="mono" Text="{Binding Flash}"
+                     Foreground="{Binding MessageBrush}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" Margin="16,0,0,0" MaxWidth="620" />
+        </Grid>
+      </Border>
+
+      <!-- Третья панель: вид схемы. Палитра блоков, свойства и «Вписать» —
+           то, что жмут часто, поэтому у них своя тонкая полоса сразу под
+           второй панелью, а не форма «Доп. настройки». -->
+      <Border Grid.Row="2" x:Name="MiniBar" Background="{DynamicResource ThBgBrush}"
+              BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="Auto,*">
+          <StackPanel Grid.Column="0" x:Name="MiniBarHost" Orientation="Horizontal" Spacing="6"
+                      Margin="12,5,0,5" VerticalAlignment="Center" />
+
+          <!-- Название проекта — сразу справа от «Вписать». Это текстовое поле,
+               а не кнопка: клик ничего не открывает. Длинное имя прокручивается
+               внутри поля, а Enter записывает новое имя в настройки проекта.
+               Правее — пользователь: головная папка проекта (Projects\&lt;Имя&gt;\…).
+               Она есть у проекта любой глубины, поэтому имя человека видно всегда. -->
+          <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto,Auto" Margin="14,0,12,0"
+                VerticalAlignment="Center">
+            <!-- «ПРОЕКТ» и поле имени убраны: полный путь виден в нижней строке.
+                 Поле оставлено в разметке скрытым, чтобы код переименования проекта
+                 не менялся; при возврате достаточно поставить IsVisible="True". -->
+            <TextBlock Grid.Column="0" Text="ПРОЕКТ" Classes="toolbar-label"
+                       IsVisible="False" Margin="0,0,8,0" />
+            <TextBox Grid.Column="1" x:Name="ProjectNameBox" Classes="project"
+                     IsVisible="False"
+                     MinWidth="220" MaxWidth="760" HorizontalAlignment="Left"
+                     Watermark="Имя проекта" />
+            <TextBlock Grid.Column="2" x:Name="ProjectDirtyMark" Text="✱"
+                       IsVisible="False" Margin="8,0,0,0"
+                       FontSize="13" Foreground="{DynamicResource ThWarnBrush}"
+                       VerticalAlignment="Center"
+                       ToolTip.Tip="Есть несохранённые изменения схемы" />
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- Информационная строка: полный путь к открытому проекту. Спокойная и постоянная —
+           не прыгает и не мешает; длинный путь обрезается многоточием, полный виден
+           во всплывающей подсказке. Сборка и прогресс переехали наверх, под панель кнопок. -->
+      <Border Grid.Row="4" Height="26" Background="{DynamicResource ThBgBrush}"
+              BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,0" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0" x:Name="ProjectPathText" Classes="mono"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="Путь к файлу проекта" />
+          <!-- Справа: предупреждение схемы (пересечения блоков), если оно есть. -->
+          <TextBlock Grid.Column="1" x:Name="OverlapWarningText" Classes="mono"
+                     Text="{Binding OverlapWarning}" IsVisible="{Binding HasOverlaps}"
+                     Foreground="{Binding OverlapBrush}" FontWeight="SemiBold"
+                     VerticalAlignment="Center" Margin="16,0,0,0"
+                     ToolTip.Tip="{Binding OverlapHint}" />
+          <!-- Пользователь переехал сюда: справа, рядом с полным путём проекта. -->
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                      VerticalAlignment="Center" Margin="16,0,0,0">
+            <TextBlock Text="ПОЛЬЗОВАТЕЛЬ" Classes="toolbar-label" />
+            <Border x:Name="UserBadge" Classes="user-badge">
+              <TextBlock x:Name="UserBadgeText" Classes="user-badge-value" Text="—" />
+            </Border>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Журнал: открывается по кнопке «Лог» из второй панели и живёт в своём окне
+           ПОВЕРХ холста (как форма «Доп. настройки»), а не строкой раскладки: иначе он
+           сдвигал бы схему и сужал WebView. Здесь он только до первого открытия —
+           код переносит эту панель в окно журнала (MainWindow.axaml.cs → EnsureLogWindow).
+           Слева — события программы (38 %), справа — сборка и библиотеки (62 %),
+           потому что строки путей и ошибок PlatformIO длинные. -->
+      <Border Grid.Row="3" x:Name="LogPanel" Height="0" ClipToBounds="True"
+              Background="{DynamicResource ThBgBrush}" BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="0,0,0,1">
+        <Border.Transitions>
+          <Transitions>
+            <DoubleTransition Property="Height" Duration="0:0:0.18" Easing="CubicEaseOut" />
+          </Transitions>
+        </Border.Transitions>
+        <Grid ColumnDefinitions="38*,1,62*" Margin="12,5,12,7">
+
+          <!-- Левая колонка: события и система -->
+          <Grid Grid.Column="0" RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+              <TextBlock Grid.Column="0" Text="СИСТЕМА" Classes="log-title" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="log-hint" VerticalAlignment="Center"
+                         Margin="10,0,0,0" TextTrimming="CharacterEllipsis"
+                         Text="схемы, проекты, порты, API" />
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <Button x:Name="LogSysCopy" Classes="log-mini" Content="&#xE8C8;" />
+                <Button x:Name="LogSysClear" Classes="log-mini" Content="&#xE74D;" />
+              </StackPanel>
+            </Grid>
+            <ScrollViewer Grid.Row="1" x:Name="LogSysScroll" Margin="0,4,8,0"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="LogSysList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="svc:LogRow">
+                    <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" Classes="log-line" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+
+          <Border Grid.Column="1" Width="1" Background="{DynamicResource ThLineBrush}" Margin="4,2" />
+
+          <!-- Правая колонка: сборка и библиотеки -->
+          <Grid Grid.Column="2" RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Center">
+              <TextBlock Grid.Column="0" Text="СБОРКА" Classes="log-title" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" x:Name="LogBuildHint" Classes="log-hint" VerticalAlignment="Center"
+                         Margin="10,0,0,0" TextTrimming="CharacterEllipsis"
+                         Text="PlatformIO: компиляция, линковка, прошивка" />
+              <TextBlock Grid.Column="2" x:Name="LogMetrics" Classes="log-summary" VerticalAlignment="Center"
+                         Margin="10,0,0,0" Text="" />
+              <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center"
+                          Margin="8,0,0,0">
+                <Button x:Name="LogBuildErrors" Classes="log-mini" Content="&#xE7BA;" />
+                <Button x:Name="LogBuildCopy" Classes="log-mini" Content="&#xE8C8;" />
+                <Button x:Name="LogBuildClear" Classes="log-mini" Content="&#xE74D;" />
+              </StackPanel>
+            </Grid>
+            <ScrollViewer Grid.Row="1" x:Name="LogBuildScroll" Margin="0,4,0,0"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="LogBuildList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="svc:LogRow">
+                    <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" Classes="log-line" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+
+        </Grid>
+      </Border>
+
+      <!-- Ручка высоты журнала: тянется мышью и переезжает в окно журнала вместе с панелью.
+           Высота сохраняется в ui.json (ключ log_panel.height). -->
+      <Border Grid.Row="3" x:Name="LogSplitter" Height="7" IsVisible="False"
+              AutomationProperties.AutomationId="LogSplitter"
+              Background="{DynamicResource ThPanelAltBrush}" BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="0,1,0,0"
+              Cursor="SizeNorthSouth">
+        <Border Width="46" Height="3" CornerRadius="2" Background="{DynamicResource ThLineStrongBrush}"
+                HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+
+      <!-- Редактор: HTML-страница в WebView2. Холст начинается сразу от третьей панели:
+           полоса сообщений ушла вниз, поэтому форма «Доп. настройки», журнал и «Диспетчер
+           проектов» открываются от нижнего края кастомной панели и не двигают схему. -->
+      <ctl:WebView2Panel Grid.Row="3" x:Name="WebHost" UserDataName="FBDMini" Source="{Binding WebSource}" />
+
+      <!-- Подвал окна: авторская строка по LICENSE_STYLE.md (раздел 3.1).
+           MANIFEST-FOOTER-FREE остаётся маркером в разметке, в видимый текст не попадает. -->
+      <Border Grid.Row="5" x:Name="StatusFooter" Height="38" Background="{DynamicResource ThHeaderBrush}"
+              BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="*,Auto,*" Margin="10,0" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0" Classes="mono" Text="{Binding ZoomText}"
+                     Foreground="{DynamicResource ThHeaderTextBrush}"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <StackPanel x:Name="FooterCenter" Grid.Column="1" Orientation="Horizontal"
+                      Spacing="14" VerticalAlignment="Center" Margin="12,0" />
+          <!-- Версия из метаданных EXE и местное время. Размер шрифта задаётся кодом
+               от настройки «шрифт» (не мельче 18 px), цвет — основной цвет текста программы. -->
+          <TextBlock Grid.Column="2" x:Name="BuildStampText" FontFamily="{DynamicResource ThUiFont}"
+                     FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThHeaderTextBrush}"
+                     Text="{Binding BuildStamp}"
+                     HorizontalAlignment="Right" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+        </Grid>
+      </Border>
+
+    </Grid>
+    </LayoutTransformControl>
+  </chrome:ChromeWindow.Body>
+</chrome:ChromeWindow>

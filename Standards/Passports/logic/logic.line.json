@@ -1,0 +1,140 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.line",
+  "version": "1.2.0",
+  "name": "Линия квартиры",
+  "human": {
+    "icon": "☎",
+    "problem": "Панель должна понимать, что с трубкой в квартире: лежит, снята, нажата кнопка или линии нет вовсе.",
+    "how": "По напряжению выбранной линии (милливольты с делителя или АЦП) различает пороги: ниже «кнопка» — замыкание линии, до «трубка снята» — разговор, ниже «обрыв» — трубка лежит, выше — линии нет. Кнопкой считается только замыкание при снятой трубке: пока трубка лежит, 0 мВ — это неисправность линии, а не «открыть дверь». Считать события блок начинает только после того, как линия выбрана и устоялась: первое прочитанное состояние — точка отсчёта, а не событие, иначе проверка занятой линии писала бы «Трубку взяли». Дребезг гасится временем, события пишутся на переходе: взяли трубку (7), кнопка (8), обрыв (9), положили (13), замыкание (14).",
+    "tip": "Пороги — из документа Метакома по компаратору, но схема своя: делитель и ключи на наших деталях. Без настоящей линии включайте рядом «Стендовую линию», а вход «разрешение» держите от активного вызова — мерить линию можно только у выбранной квартиры."
+  },
+  "inputs": [
+    {
+      "id": "mv",
+      "type": "integer"
+    },
+    {
+      "id": "enabled",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "state",
+      "type": "integer"
+    },
+    {
+      "id": "offHook",
+      "type": "bool"
+    },
+    {
+      "id": "button",
+      "type": "integer"
+    },
+    {
+      "id": "openLine",
+      "type": "bool"
+    },
+    {
+      "id": "mv",
+      "type": "integer"
+    },
+    {
+      "id": "event",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "shortMax": {
+      "type": "integer",
+      "title": "Порог «кнопка/КЗ», мВ",
+      "default": 180,
+      "min": 0,
+      "max": 4000,
+      "step": 10
+    },
+    "offHookMax": {
+      "type": "integer",
+      "title": "Порог «трубка снята», мВ",
+      "default": 510,
+      "min": 10,
+      "max": 4000,
+      "step": 10
+    },
+    "openMin": {
+      "type": "integer",
+      "title": "Порог «обрыв», мВ",
+      "default": 1000,
+      "min": 100,
+      "max": 5000,
+      "step": 10
+    },
+    "debounceMs": {
+      "type": "integer",
+      "title": "Дребезг, мс",
+      "default": 150,
+      "min": 0,
+      "max": 5000,
+      "step": 10
+    }
+  },
+  "codegenKey": "logic-line",
+  "codegen": {
+    "class": "LineSense",
+    "snippet": "blocks/line_sense.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@shortMax, @offHookMax, @openMin, @debounceMs)",
+    "libraries": [],
+    "inputs": {
+      "mv": {
+        "type": "integer",
+        "method": "setMv",
+        "default": "0"
+      },
+      "enabled": {
+        "type": "bool",
+        "method": "setEnabled",
+        "default": "true"
+      }
+    },
+    "outputs": {
+      "state": {
+        "type": "integer",
+        "method": "state"
+      },
+      "offHook": {
+        "type": "bool",
+        "method": "offHook"
+      },
+      "button": {
+        "type": "integer",
+        "method": "button"
+      },
+      "openLine": {
+        "type": "bool",
+        "method": "openLine"
+      },
+      "mv": {
+        "type": "integer",
+        "method": "mv"
+      },
+      "event": {
+        "type": "integer",
+        "method": "event"
+      }
+    },
+    "state": {
+      "state": "int",
+      "offHook": "bool",
+      "openLine": "bool",
+      "event": "int"
+    }
+  },
+  "short": "LINE"
+}

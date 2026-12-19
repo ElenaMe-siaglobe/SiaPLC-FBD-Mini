@@ -1,0 +1,24 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "safety",
+  "scope": "standard",
+  "id": "safety.pressure-relief",
+  "version": "1.0.0",
+  "name": "Предохранительный клапан",
+  "human": {
+    "icon": "🛡",
+    "problem": "Клапан не даёт автоклаву разорваться, если защита не успела.",
+    "how": "Механический предохранительный клапан открывается при превышении давления; статус контролируется.",
+    "tip": "Ставьте на 10–15% выше рабочего давления; проверяйте вручную перед сезоном."
+  },
+  "terminals": [],
+  "parameters": {
+    "openAtBar": {
+      "type": "number",
+      "default": null
+    }
+  },
+  "codegenKey": "pressure-relief"
+}

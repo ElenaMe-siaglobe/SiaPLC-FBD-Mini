@@ -1,0 +1,98 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "input",
+    "scope":  "standard",
+    "id":  "input.keypad",
+    "version":  "1.0.0",
+    "name":  "Матричная клавиатура 4×4",
+    "human":  {
+                  "icon":  "⌨",
+                  "problem":  "Нужен ввод с клавиатуры без телефона.",
+                  "how":  "4 строки × 4 столбца: key 0..15 или -1, pressed.",
+                  "tip":  "Строки — выходы, столбцы — входы с подтяжкой; антидребезг внутри."
+              },
+    "inputs":  [
+
+               ],
+    "outputs":  [
+                    {
+                        "id":  "key",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "pressed",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "row1":  {
+                                    "type":  "integer",
+                                    "default":  7
+                                },
+                       "row2":  {
+                                    "type":  "integer",
+                                    "default":  15
+                                },
+                       "row3":  {
+                                    "type":  "integer",
+                                    "default":  16
+                                },
+                       "row4":  {
+                                    "type":  "integer",
+                                    "default":  17
+                                },
+                       "col1":  {
+                                    "type":  "integer",
+                                    "default":  18
+                                },
+                       "col2":  {
+                                    "type":  "integer",
+                                    "default":  21
+                                },
+                       "col3":  {
+                                    "type":  "integer",
+                                    "default":  38
+                                },
+                       "col4":  {
+                                    "type":  "integer",
+                                    "default":  39
+                                },
+                       "scanMs":  {
+                                      "type":  "integer",
+                                      "default":  10
+                                  }
+                   },
+    "codegenKey":  "keypad",
+    "codegen":  {
+                    "class":  "MatrixKeypad",
+                    "snippet":  "blocks/keypad.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@row1, @row2, @row3, @row4, @col1, @col2, @col3, @col4, @scanMs)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+
+                               },
+                    "outputs":  {
+                                    "key":  {
+                                                "type":  "integer",
+                                                "method":  "key"
+                                            },
+                                    "pressed":  {
+                                                    "type":  "bool",
+                                                    "method":  "pressed"
+                                                }
+                                },
+                    "state":  {
+                                  "key":  "integer",
+                                  "pressed":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

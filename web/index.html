@@ -1,0 +1,347 @@
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiaPLC-FBD-Mini</title>
+  <link rel="stylesheet" href="fbd-base.css">
+  <link rel="stylesheet" href="fbd-canvas.css">
+  <link rel="stylesheet" href="fbd-overlays.css">
+  <link rel="stylesheet" href="fbd-monitor.css">
+</head>
+<body class="native-chrome">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">FBD</span>
+      <div>
+        <b id="projectName">SiaPLC-FBD-Mini</b>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button id="openBtn" class="icon-btn" type="button" title="Открыть проект (Ctrl+O)" aria-label="Открыть проект, Ctrl+O">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.6 7.4V5.6c0-.7.6-1.3 1.3-1.3h3l1.4 1.7h6.8c.7 0 1.3.6 1.3 1.3v1"/>
+          <path d="M2.6 7.4h13.1c.8 0 1.4.8 1.2 1.6l-1.2 5.2c-.2.7-.8 1.2-1.5 1.2H4.2c-.8 0-1.4-.7-1.2-1.5z"/>
+        </svg>
+      </button>
+      <button id="saveBtn" class="icon-btn" type="button" title="Сохранить (Ctrl+S)" aria-label="Сохранить, Ctrl+S">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 3h9.2L17 6.8V16c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1V4c0-.6.4-1 1-1z"/>
+          <path d="M6.5 3v4.4h6.4V3"/>
+          <path d="M6.5 17v-5h7v5"/>
+        </svg>
+      </button>
+      <button id="saveAsBtn" class="icon-btn" type="button" title="Сохранить как (Ctrl+Shift+S)" aria-label="Сохранить как, Ctrl+Shift+S">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.4 4.2c0-.5.4-.9.9-.9h7.4l3.1 3.1v9.5c0 .5-.4.9-.9.9H4.3c-.5 0-.9-.4-.9-.9z"/>
+          <path d="M6.2 3.3v3.6h5V3.3"/>
+          <path d="M6.2 16.8v-4h6.2v4"/>
+          <path d="M17.4 1.8v4M15.4 3.8h4"/>
+        </svg>
+      </button>
+      <button id="fitBtn" class="icon-btn" type="button" title="Вписать схему в окно (F4)" aria-label="Вписать схему в окно, F4">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="7" width="6" height="6" rx="1"/>
+          <path d="M9.4 9.4L3.4 3.4M3.4 3.4h4.2M3.4 3.4v4.2"/>
+          <path d="M10.6 9.4l6-6M16.6 3.4h-4.2M16.6 3.4v4.2"/>
+          <path d="M9.4 10.6l-6 6M3.4 16.6h4.2M3.4 16.6v-4.2"/>
+          <path d="M10.6 10.6l6 6M16.6 16.6h-4.2M16.6 16.6v-4.2"/>
+        </svg>
+      </button>
+      <label class="grid-control" title="Размер сетки холста, px">
+        <span>Сетка</span>
+        <select id="gridSize" aria-label="Размер сетки, px">
+          <option value="8">8</option>
+          <option value="12">12</option>
+          <option value="16">16</option>
+          <option value="24">24</option>
+          <option value="32">32</option>
+          <option value="48">48</option>
+        </select>
+      </label>
+      <button id="snapBtn" class="icon-btn" type="button" aria-pressed="true" aria-label="Привязка блоков к сетке" title="Привязка блоков к сетке">▦</button>
+      <button id="toggleLeft" class="icon-btn" type="button" title="Свернуть/показать блоки" aria-label="Свернуть/показать блоки">◧</button>
+      <button id="toggleRight" class="icon-btn" type="button" title="Свернуть/показать свойства" aria-label="Свернуть/показать свойства">◨</button>
+      <button id="toggleSerial" class="icon-btn" type="button" title="Свернуть/показать Serial-монитор" aria-label="Свернуть/показать Serial-монитор">▤</button>
+      <button id="studioBtn" class="icon-btn" type="button" title="Фотостудия блоков" aria-label="Фотостудия блоков">📷</button>
+      <button id="ideaBtn" class="ghost" type="button">Идея</button>
+      <button id="panelBtn" class="ghost" type="button" title="Открыть панель проекта в отдельной программе SiaPLC-HMI-Mini">Панель</button>
+      <button id="settingsBtn" class="ghost" type="button" title="Шрифт, масштаб, тема, обновление">Настройки</button>
+      <select id="portSel" class="port" title="COM-порт для прошивки"></select>
+      <span id="portLabel" class="port-label">порт не выбран</span>
+      <button id="buildBtn" class="primary" type="button">Собрать и прошить</button>
+      <button id="clearBtn" class="ghost danger" type="button">Очистить</button>
+    </div>
+    <div class="topbar-status" aria-live="polite">
+      <span id="overlapWarn" class="overlap-warn" hidden></span>
+      <span id="status" class="status">загрузка паспортов…</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="palette">
+      <div class="palette-head">
+        <div class="panel-head-row">
+          <h2>Блоки</h2>
+          <div class="palette-tools">
+            <button id="groupsCollapseAll" class="icon-btn small" type="button" title="Свернуть все группы" aria-label="Свернуть все группы">⊟</button>
+            <button id="groupsExpandAll" class="icon-btn small" type="button" title="Развернуть все группы" aria-label="Развернуть все группы">⊞</button>
+          </div>
+        </div>
+        <input id="search" type="search" placeholder="Поиск: таймер, И, GPIO…" autocomplete="off">
+      </div>
+      <div id="groups" class="groups"></div>
+    </aside>
+
+    <main id="canvasWrap" class="canvas-wrap">
+      <div id="canvas" class="canvas">
+        <svg id="wires" class="wires" width="1" height="1"></svg>
+        <div id="blocks" class="blocks"></div>
+        <!-- Слой живого монитора: плашки значений над проводами (мышь не ловит). -->
+        <svg id="monitorLayer" class="monitor-layer" width="1" height="1"></svg>
+      </div>
+      <div id="emptyHint" class="empty-hint">
+        <b>Пустая схема</b>
+        <span>Нажмите блок в палитре или перетащите его сюда.</span>
+      </div>
+    </main>
+
+    <aside id="props" class="props">
+      <div class="props-empty">Выберите блок или провод</div>
+    </aside>
+  </div>
+
+  <section class="serial">
+    <div class="serial-head">
+      <div class="serial-caption">
+        <b>Serial-монитор</b>
+        <span id="serialPortLabel" class="serial-port">порт не выбран</span>
+        <span class="serial-sep" aria-hidden="true">·</span>
+        <label class="serial-baud-control" title="Скорость монитора">
+          <select id="serialBaud" class="port serial-baud" aria-label="Скорость монитора">
+            <option value="9600">9600</option>
+            <option value="57600">57600</option>
+            <option value="115200" selected>115200</option>
+            <option value="230400">230400</option>
+            <option value="460800">460800</option>
+            <option value="921600">921600</option>
+          </select>
+          <span>бод</span>
+        </label>
+        <span id="serialState" class="serial-state sr-only" role="status" aria-live="polite">Свободен</span>
+      </div>
+      <div class="serial-actions">
+        <button id="serialAutoScroll" class="ghost" type="button" aria-pressed="true">Автопрокрутка: вкл</button>
+        <button id="serialClear" class="ghost" type="button">Очистить</button>
+        <button id="serialToggle" class="ghost" type="button">Открыть монитор</button>
+      </div>
+    </div>
+    <pre id="serialLog" class="serial-log"></pre>
+  </section>
+
+  <!-- Статус-бар: тонкая полоса на всю ширину окна, видна всегда.
+       По центру подпись проекта; слева и справа пока пусто — места под будущую индикацию. -->
+  <footer class="app-footer">
+    <span class="status-left" id="footerLeft"></span>
+    <span class="status-center">
+      SiaPLC-FBD-Mini · © 2026 Elena Me · MIT ·
+      <a href="https://siaplc.ru" target="_blank" rel="noopener">siaplc.ru</a> ·
+      <a href="https://sourcecraft.dev/siaglobe/siaplc-aistudio" target="_blank" rel="noopener">открытый код на SourceCraft</a>
+    </span>
+    <span class="status-right" id="footerRight"></span>
+  </footer>
+
+  <div id="studioBar" class="studio-bar">
+    <button id="studioBack" class="ghost" type="button">← Назад</button>
+    <div class="studio-title">
+      <b id="studioName">Блок</b>
+      <span>фотостудия · чистый кадр</span>
+    </div>
+    <button id="studioClose" class="studio-close" type="button" aria-label="Закрыть фотостудию">×</button>
+  </div>
+
+  <script src="lang/current.js"></script>
+  <script src="i18n.js"></script>
+  <script src="palette.js"></script>
+
+  <div id="projectsModal" class="projects-screen hidden" role="dialog" aria-modal="true" aria-labelledby="projectsTitle">
+    <div class="ps-head">
+      <div>
+        <b id="projectsTitle">Диспетчер проектов</b>
+        <span id="projectsCount" class="ps-count">0 проектов</span>
+      </div>
+      <div class="ps-head-actions">
+        <input id="projectsNewName" class="ps-new-name hidden" type="text" maxlength="60" placeholder="Имя проекта" autocomplete="off">
+        <button id="projectsShortcut" class="ghost" type="button" title="Создать ярлык на рабочем столе: сразу диспетчер проектов">Создать ярлык</button>
+        <button id="projectsNew" class="primary" type="button">+ Создать проект</button>
+        <button id="projectsClose" class="ps-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+    </div>
+    <div class="ps-tools">
+      <input id="projectsSearch" type="search" placeholder="Поиск: название, описание, компонент…" autocomplete="off">
+      <select id="projectsBoard"><option value="">Все контроллеры</option></select>
+      <select id="projectsStatus">
+        <option value="">Все статусы</option>
+        <option value="ready">Готов к открытию</option>
+        <option value="draft">Черновик</option>
+      </select>
+      <select id="projectsSort">
+        <option value="updated">Сначала изменённые</option>
+        <option value="name">По имени</option>
+        <option value="blocks">По числу блоков</option>
+      </select>
+      <button id="projectsReset" class="ghost" type="button">Сбросить</button>
+    </div>
+    <div class="ps-split">
+      <aside class="ps-tree" aria-label="Дерево проектов">
+        <div class="ps-tree-head"><span>Иерархия папок</span><span id="psTreeCount" class="ps-count">0</span></div>
+        <div id="projectsList" class="ps-tree-list"></div>
+        <div id="projectsEmpty" class="ps-empty hidden">Ничего не найдено — измените поиск или фильтры.</div>
+      </aside>
+      <section class="ps-detail" id="projectsDetail">
+        <div id="projectDetailEmpty" class="ps-detail-empty">
+          <b>Выберите проект</b>
+          <span>Слева — папки и проекты. Справа появятся схема, панель и стенд.</span>
+        </div>
+        <div id="projectDetail" class="ps-detail-body hidden">
+          <div class="ps-detail-scroll">
+            <header class="ps-detail-head">
+            <div>
+              <h2 id="pdTitle">Проект</h2>
+              <div id="pdPath" class="pd-path"></div>
+            </div>
+            <div id="pdBadges" class="pc-badges"></div>
+          </header>
+          <div class="ps-previews">
+            <figure class="ps-preview">
+              <figcaption><span>Схема FBD</span><span id="pdFbdCount" class="ps-pv-count"></span></figcaption>
+              <div id="pdPreviewFbd" class="ps-shot fbd-shot"></div>
+            </figure>
+            <figure class="ps-preview">
+              <figcaption><span>Скриншот FBD</span><span id="pdShotFbdCount" class="ps-pv-count"></span></figcaption>
+              <div id="pdPreviewShotFbd" class="ps-shot shot-shot"></div>
+            </figure>
+            <figure class="ps-preview">
+              <figcaption><span>Скриншот HMI</span><span id="pdShotHmiCount" class="ps-pv-count"></span></figcaption>
+              <div id="pdPreviewShotHmi" class="ps-shot shot-shot"></div>
+            </figure>
+          </div>
+          <div class="ps-lower">
+            <section class="ps-block">
+              <h3>Файлы проекта</h3>
+              <div id="pdFiles" class="pd-files"></div>
+            </section>
+            <section class="ps-block">
+              <h3>Сводка</h3>
+              <div id="pdSummary" class="pd-summary"></div>
+            </section>
+          </div>
+          </div>
+          <div id="pdDelete" class="ps-delete hidden">
+            <div class="ps-delete-text">Удаление проекта целиком: схема, панель и все файлы папки. Потяните ползунок вправо — кнопка удаления станет доступна.</div>
+            <div class="ps-delete-row">
+              <input id="pdDeleteSlider" type="range" min="0" max="100" step="1" value="0" aria-label="Ползунок удаления">
+              <span id="pdDeleteValue" class="ps-delete-value">0%</span>
+              <button id="pdDeleteConfirm" class="danger" type="button" disabled>Удалить навсегда</button>
+              <button id="pdDeleteCancel" class="ghost" type="button">Отмена</button>
+            </div>
+          </div>
+          <div class="ps-actions">
+            <button class="primary" type="button" data-action="open">Открыть в FBD</button>
+            <button type="button" data-action="open-hmi">Открыть панель HMI</button>
+            <button type="button" data-action="open-aistudio">Открыть в SiaPLC-AiStudio</button>
+            <button type="button" data-action="duplicate">Дублировать</button>
+            <button type="button" data-action="zip">Упаковать в ZIP</button>
+            <button class="danger" type="button" data-action="delete">Удалить…</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="ps-foot"><span id="projectsStatusText" class="muted"></span><button id="projectsCancel" class="ghost" type="button">Закрыть</button></div>
+  </div>
+
+  <div id="ideaModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ideaTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <b id="ideaTitle">Идея или доработка</b>
+        <button id="ideaClose" class="modal-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="idea-tabs">
+        <button id="ideaTabForm" class="idea-tab on" type="button">Новая заявка</button>
+        <button id="ideaTabFeed" class="idea-tab" type="button">Что уже предложили</button>
+      </div>
+
+      <div id="ideaFormPane">
+        <p class="modal-hint">Напишите, что хочется добавить или поправить. Заявка сразу появится на сайте SiaGlobe в общей ленте; Основатель может скрыть её или изменить статус.</p>
+        <div class="modal-row">
+          <label>Тип
+            <select id="ideaKind">
+              <option value="idea">Идея</option>
+              <option value="improvement">Доработка</option>
+              <option value="error">Ошибка</option>
+            </select>
+          </label>
+          <label>Раздел
+            <select id="ideaCategory">
+              <option value="hardware">Блоки и железо</option>
+              <option value="logic">Логика и прошивка</option>
+              <option value="ui">Интерфейс и кнопки</option>
+              <option value="errors">Ошибки</option>
+              <option value="cooperation">Сотрудничество</option>
+              <option value="other">Другое</option>
+            </select>
+          </label>
+        </div>
+        <label>Как к вам обращаться
+          <input id="ideaAuthor" type="text" maxlength="80" placeholder="необязательно">
+        </label>
+        <label>Что предложить
+          <textarea id="ideaText" maxlength="4000" rows="5" placeholder="Например: хочу соединять несколько источников в один вход…"></textarea>
+        </label>
+        <p class="modal-consent">Отправляя идею, вы <a id="ideaTerms" href="https://siaplc.ru/terms" target="_blank" rel="noopener">соглашаетесь</a>
+          на её свободное и безвозмездное использование автором в любых версиях программы.
+          Пожалуйста, не присылайте чужой закрытый код.</p>
+        <div class="modal-actions">
+          <span id="ideaStatus" class="modal-status"></span>
+          <button id="ideaCancel" class="ghost" type="button">Отмена</button>
+          <button id="ideaSend" class="primary" type="button">Отправить</button>
+        </div>
+      </div>
+
+      <div id="ideaFeedPane" class="hidden">
+        <p class="modal-hint">Что уже предложили другие. Показаны только одобренные заявки.</p>
+        <div id="ideaFeedFilters" class="idea-feed-filters">
+          <button type="button" class="idea-filter on" data-cat="">Все</button>
+          <button type="button" class="idea-filter" data-cat="hardware">Блоки и железо</button>
+          <button type="button" class="idea-filter" data-cat="logic">Логика и прошивка</button>
+          <button type="button" class="idea-filter" data-cat="ui">Интерфейс и кнопки</button>
+          <button type="button" class="idea-filter" data-cat="errors">Ошибки</button>
+          <button type="button" class="idea-filter" data-cat="cooperation">Сотрудничество</button>
+        </div>
+        <div id="ideaFeedList" class="idea-feed-list"></div>
+        <p id="ideaFeedStatus" class="modal-status"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Снимок проекта во весь экран: щелчок по карточке «Скриншот FBD/HMI» -->
+  <div id="shotZoom" class="shot-zoom hidden" role="dialog" aria-modal="true" aria-label="Снимок проекта">
+    <button id="shotZoomClose" class="shot-zoom-close" type="button" aria-label="Закрыть">×</button>
+    <figure class="shot-zoom-box">
+      <img id="shotZoomImage" alt="">
+      <figcaption id="shotZoomCaption"></figcaption>
+    </figure>
+  </div>
+
+  <script src="fbd-state.js"></script>
+  <script src="fbd-routing.js"></script>
+  <script src="fbd-theme.js"></script>
+  <script src="fbd-card.js"></script>
+  <script src="fbd-canvas.js"></script>
+  <script src="fbd-panels.js"></script>
+  <script src="fbd-modals.js"></script>
+  <script src="fbd-bridge.js"></script>
+  <script src="fbd-monitor.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "version": "1.0.13",
+  "updated": "12.12.2026",
+  "approved_at": "12.12.2026 11:18",
+  "sha256": "ace75b6f530de1e5bd63e9d87144b843df3e2b576853da7e7388dc8351bbe5eb",
+  "bytes": 7227132,
+  "parts": {
+    "Passports": 182,
+    "Help": 14,
+    "Images": 171
+  }
+}

@@ -1,0 +1,56 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ===== Кнопки панели: один размер и выравнивание для всех ===== -->
+  <Style Selector="Button.panel-btn">
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="MinWidth" Value="32"/>
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+    <Setter Property="Background" Value="#234C86"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="Button.panel-btn.primary">
+    <Setter Property="Background" Value="#1A56DB"/>
+  </Style>
+  <Style Selector="Button.panel-btn.danger">
+    <Setter Property="Background" Value="#C42B1C"/>
+  </Style>
+  <Style Selector="Button.panel-btn.white">
+    <Setter Property="Background" Value="#FFFFFF"/>
+    <Setter Property="Foreground" Value="#173D6E"/>
+  </Style>
+
+  <!-- Значки панели: без рамки, только лёгкое затемнение при наведении. -->
+  <Style Selector="Button.panel-btn.panel-icon">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+  <!-- ===== Тумблер панели ===== -->
+  <Style Selector="ToggleButton.panel-toggle">
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="MinWidth" Value="32"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+    <Setter Property="Background" Value="#1B3C6B"/>
+    <Setter Property="Foreground" Value="#C7D8F2"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="ToggleButton.panel-toggle:checked">
+    <Setter Property="Background" Value="#22C55E"/>
+    <Setter Property="Foreground" Value="#06301B"/>
+  </Style>
+
+</Styles>

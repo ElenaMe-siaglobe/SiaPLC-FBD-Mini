@@ -1,0 +1,85 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.purge",
+  "version": "1.0.0",
+  "name": "Продувка",
+  "human": {
+    "icon": "💨",
+    "problem": "Перед нагревом из камеры надо выгнать воздух, иначе давление и стерилизация идут не так.",
+    "how": "Ждём порог температуры, держим заданное время, отдаём «готово». Есть таймаут.",
+    "tip": "Порог продувки ниже рабочей температуры на 15–20 °C."
+  },
+  "inputs": [
+    {
+      "id": "start",
+      "type": "bool"
+    },
+    {
+      "id": "temperature",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "done",
+      "type": "bool"
+    },
+    {
+      "id": "atTemp",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "targetC": {
+      "type": "number",
+      "default": 125
+    },
+    "holdSeconds": {
+      "type": "integer",
+      "default": 60
+    },
+    "timeoutSeconds": {
+      "type": "integer",
+      "default": 600
+    }
+  },
+  "codegenKey": "logic-purge",
+  "codegen": {
+    "class": "Purge",
+    "snippet": "blocks/purge.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@targetC, @holdSeconds, @timeoutSeconds)",
+    "libraries": [],
+    "inputs": {
+      "start": {
+        "type": "bool",
+        "method": "setStart",
+        "default": "false"
+      },
+      "temperature": {
+        "type": "real",
+        "method": "setTemperature",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "done": {
+        "type": "bool",
+        "method": "done"
+      },
+      "atTemp": {
+        "type": "bool",
+        "method": "atTemp"
+      }
+    },
+    "state": {
+      "done": "bool",
+      "atTemp": "bool"
+    }
+  }
+}

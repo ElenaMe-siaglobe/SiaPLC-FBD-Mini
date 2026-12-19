@@ -1,0 +1,63 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "system",
+  "scope": "standard",
+  "id": "system.nvs_value",
+  "version": "1.0.0",
+  "name": "NVS-уставка",
+  "human": {
+    "icon": "💾",
+    "problem": "Уставка должна переживать перезагрузку.",
+    "how": "Запись в Preferences с debounce 1.5с.",
+    "tip": "Команда nvs1_set."
+  },
+  "inputs": [
+    {
+      "id": "value",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "value",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "key": {
+      "type": "string",
+      "default": "nvs1"
+    }
+  },
+  "codegenKey": "nvs-value",
+  "codegen": {
+    "class": "NvsValue",
+    "snippet": "blocks/nvs_value.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "libraries": [],
+    "inputs": {
+      "value": {
+        "type": "real",
+        "method": "setValue",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "value": {
+        "type": "real",
+        "method": "value"
+      }
+    },
+    "state": {
+      "value": "real"
+    },
+    "commands": {
+      "set": "real"
+    }
+  },
+  "short": "NVS"
+}

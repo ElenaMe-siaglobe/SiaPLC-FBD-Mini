@@ -1,0 +1,87 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Настройки теста MAX7219</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="mp" id="root">
+    <div class="mp-head">
+      <div class="mp-head-text">
+        <div class="mp-title" id="title">ТЕСТ MAX7219</div>
+        <div class="mp-hint" id="hint">Меняйте раскладку и узор — матрица на плате обновится сразу.</div>
+      </div>
+      <span class="mp-badge" id="badge">на плате</span>
+    </div>
+
+    <div class="mp-now" aria-live="polite">
+      <span class="mp-now-label">Сейчас</span>
+      <b class="mp-now-value" id="variant">Строки в регистрах</b>
+      <span class="mp-now-sep">·</span>
+      <span class="mp-now-pattern" id="patternName">Строка времени и даты</span>
+    </div>
+
+    <div class="mp-grid">
+      <section class="mp-card">
+        <h2>Раскладка</h2>
+        <label class="mp-field">
+          <span>Что в регистрах MAX7219</span>
+          <select id="map" data-field="map">
+            <option value="row">Строки — как у AlexGyver</option>
+            <option value="column">Столбцы — Generic 8×8</option>
+          </select>
+        </label>
+        <label class="mp-check">
+          <input id="flipColumns" data-field="flipColumns" type="checkbox">
+          <span>Зеркало столбцов внутри модуля</span>
+        </label>
+        <label class="mp-check">
+          <input id="flipRows" data-field="flipRows" type="checkbox">
+          <span>Перевернуть строки</span>
+        </label>
+        <label class="mp-check">
+          <input id="reverseModules" data-field="reverseModules" type="checkbox">
+          <span>Обратный порядок модулей</span>
+        </label>
+        <label class="mp-check mp-check-auto">
+          <input id="auto" data-field="auto" type="checkbox">
+          <span>Автоперебор раскладки</span>
+        </label>
+      </section>
+
+      <section class="mp-card">
+        <h2>Узор и яркость</h2>
+        <label class="mp-field">
+          <span>Тестовый узор</span>
+          <select id="pattern" data-field="pattern">
+            <option value="text">Строка времени и даты</option>
+            <option value="dot">Точка в левом верхнем углу</option>
+            <option value="outline">Рамка 64×8</option>
+            <option value="rows">Полосы по строкам</option>
+            <option value="columns">Полосы по столбцам</option>
+            <option value="diagonal">Диагональ по модулям</option>
+            <option value="modules">Кресты в каждом модуле</option>
+            <option value="checker">Шахматка</option>
+            <option value="walk">Бегущая точка</option>
+          </select>
+        </label>
+        <label class="mp-field mp-range">
+          <span>Яркость <b id="brightnessValue">3</b> из 15</span>
+          <input id="brightness" data-field="brightness" type="range" min="0" max="15" step="1" value="3">
+        </label>
+        <div class="mp-actions">
+          <button id="next" class="mp-btn primary" type="button">Следующий вариант</button>
+          <button id="reset" class="mp-btn ghost" type="button">Сбросить</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="mp-message" id="message" aria-live="polite"></div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

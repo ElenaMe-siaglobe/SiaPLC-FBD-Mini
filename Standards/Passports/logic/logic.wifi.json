@@ -1,0 +1,37 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.wifi",
+  "version": "1.0.0",
+  "name": "WiFi",
+  "human": {
+    "icon": "📶",
+    "problem": "Без WiFi нет веб-панели и удалённого контроля.",
+    "how": "Подключается к сети, ждёт DHCP, отдаёт IP-адрес.",
+    "tip": "Пароль сети — в секретах и NVS, не в коде; длина до 32 символов."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "staConnected",
+      "type": "bool"
+    },
+    {
+      "id": "apActive",
+      "type": "bool"
+    },
+    {
+      "id": "ip",
+      "type": "string"
+    }
+  ],
+  "parameters": {
+    "componentId": {
+      "type": "component"
+    }
+  },
+  "codegenKey": "logic-wifi"
+}

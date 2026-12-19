@@ -1,0 +1,59 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "sensor",
+  "scope": "standard",
+  "id": "sensor.dht22",
+  "version": "1.0.0",
+  "name": "Датчик DHT22",
+  "human": {
+    "icon": "💧",
+    "problem": "Нужны температура и влажность.",
+    "how": "DHT22 по одному проводу.",
+    "tip": "Опрос не чаще 1 раза в 2 с."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "humidity",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "pin": {
+      "type": "integer",
+      "default": 13
+    }
+  },
+  "codegenKey": "sensor-dht22",
+  "codegen": {
+    "class": "DhtSensor",
+    "snippet": "blocks/dht22.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin)",
+    "libraries": [
+      "adafruit/DHT sensor library@^1.4.6",
+      "adafruit/Adafruit Unified Sensor@^1.1.14"
+    ],
+    "outputs": {
+      "temperature": {
+        "type": "real",
+        "method": "temperature"
+      },
+      "humidity": {
+        "type": "real",
+        "method": "humidity"
+      }
+    },
+    "state": {
+      "temperature": "real",
+      "humidity": "real"
+    }
+  }
+}

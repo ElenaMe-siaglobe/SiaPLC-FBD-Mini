@@ -1,0 +1,73 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.in_range",
+  "version": "1.0.0",
+  "name": "Проверка диапазона IN_RANGE",
+  "human": {
+    "icon": "↔",
+    "problem": "Нужно проверить попадание в диапазон.",
+    "how": "Выход истинен при min<=x<=max.",
+    "tip": "Для защит."
+  },
+  "inputs": [
+    {
+      "id": "x",
+      "type": "real"
+    },
+    {
+      "id": "min",
+      "type": "real"
+    },
+    {
+      "id": "max",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "logic-in_range",
+  "codegen": {
+    "class": "InRange",
+    "snippet": "blocks/in_range.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "inputs": {
+      "x": {
+        "type": "real",
+        "method": "setX",
+        "default": "0"
+      },
+      "min": {
+        "type": "real",
+        "method": "setMin",
+        "default": "0"
+      },
+      "max": {
+        "type": "real",
+        "method": "setMax",
+        "default": "100"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "q": "bool"
+    },
+    "libraries": []
+  },
+  "short": "RANGE"
+}

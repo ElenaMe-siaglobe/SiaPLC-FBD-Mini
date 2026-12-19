@@ -1,0 +1,180 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.program",
+  "version": "1.1.0",
+  "name": "Программа-рецепт",
+  "human": {
+    "icon": "📋",
+    "problem": "Параметры этапов зависят от продукта и режима, а не только от аппарата.",
+    "how": "Программа — набор пресетов (температура, время, продувка). Запуск: продувка → нагрев → выдержка → готово. Авария датчика или супервизора останавливает цикл.",
+    "tip": "Порог продувки всегда ниже рабочей температуры; тестовый прогон может иметь свои 35 °C / 20 с."
+  },
+  "inputs": [
+    {
+      "id": "start",
+      "type": "bool"
+    },
+    {
+      "id": "reset",
+      "type": "bool"
+    },
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "sensorValid",
+      "type": "bool"
+    },
+    {
+      "id": "fault",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "target",
+      "type": "real"
+    },
+    {
+      "id": "heating",
+      "type": "bool"
+    },
+    {
+      "id": "remaining",
+      "type": "real"
+    },
+    {
+      "id": "progress",
+      "type": "real"
+    },
+    {
+      "id": "status",
+      "type": "string"
+    },
+    {
+      "id": "done",
+      "type": "bool"
+    },
+    {
+      "id": "purgeActive",
+      "type": "bool"
+    },
+    {
+      "id": "purgeAtTemp",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "presets": {
+      "type": "string",
+      "default": "121:1200:105:60"
+    },
+    "count": {
+      "type": "integer",
+      "default": 1
+    },
+    "toleranceC": {
+      "type": "number",
+      "min": 0.1,
+      "max": 5,
+      "default": 0.5
+    },
+    "purgeTimeoutSeconds": {
+      "type": "integer",
+      "min": 30,
+      "max": 3600,
+      "default": 600
+    }
+  },
+  "codegenKey": "logic-program",
+  "codegen": {
+    "class": "ProgramRun",
+    "snippet": "blocks/program.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@presets, @count, @toleranceC, @purgeTimeoutSeconds)",
+    "libraries": [],
+    "inputs": {
+      "start": {
+        "type": "bool",
+        "method": "setStart",
+        "default": "false"
+      },
+      "reset": {
+        "type": "bool",
+        "method": "setReset",
+        "default": "false"
+      },
+      "temperature": {
+        "type": "real",
+        "method": "setTemperature",
+        "default": "0"
+      },
+      "sensorValid": {
+        "type": "bool",
+        "method": "setSensorValid",
+        "default": "false"
+      },
+      "fault": {
+        "type": "bool",
+        "method": "setFault",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "target": {
+        "type": "real",
+        "method": "target"
+      },
+      "heating": {
+        "type": "bool",
+        "method": "heating"
+      },
+      "remaining": {
+        "type": "real",
+        "method": "remaining"
+      },
+      "progress": {
+        "type": "real",
+        "method": "progress"
+      },
+      "status": {
+        "type": "string",
+        "method": "status"
+      },
+      "done": {
+        "type": "bool",
+        "method": "done"
+      },
+      "purgeActive": {
+        "type": "bool",
+        "method": "purgeActive"
+      },
+      "purgeAtTemp": {
+        "type": "bool",
+        "method": "purgeAtTemp"
+      }
+    },
+    "state": {
+      "target": "real",
+      "heating": "bool",
+      "remaining": "real",
+      "progress": "real",
+      "status": "string",
+      "done": "bool",
+      "purgeActive": "bool",
+      "purgeAtTemp": "bool"
+    },
+    "commands": {
+      "setPreset": "int",
+      "start": "action",
+      "reset": "action"
+    }
+  },
+  "short": "PROG"
+}

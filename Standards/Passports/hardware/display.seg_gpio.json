@@ -1,0 +1,120 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "display",
+    "scope":  "standard",
+    "id":  "display.seg_gpio",
+    "version":  "1.0.0",
+    "name":  "7-сегмент · прямое GPIO",
+    "human":  {
+                  "icon":  "7",
+                  "problem":  "Нужен индикатор без сдвиговых регистров: сегменты и разряды прямо на GPIO.",
+                  "how":  "4 цифры мультиплексируются напрямую; 7 сегментов + dp + 4 общих.",
+                  "tip":  "Проверьте общий анод/катод; ток резисторов на сегмент 220–330 Ом."
+              },
+    "inputs":  [
+                   {
+                       "id":  "value",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "colon",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+
+                ],
+    "parameters":  {
+                       "segA":  {
+                                    "type":  "integer",
+                                    "default":  2
+                                },
+                       "segB":  {
+                                    "type":  "integer",
+                                    "default":  6
+                                },
+                       "segC":  {
+                                    "type":  "integer",
+                                    "default":  7
+                                },
+                       "segD":  {
+                                    "type":  "integer",
+                                    "default":  10
+                                },
+                       "segE":  {
+                                    "type":  "integer",
+                                    "default":  14
+                                },
+                       "segF":  {
+                                    "type":  "integer",
+                                    "default":  18
+                                },
+                       "segG":  {
+                                    "type":  "integer",
+                                    "default":  21
+                                },
+                       "segDp":  {
+                                     "type":  "integer",
+                                     "default":  38
+                                 },
+                       "dig1":  {
+                                    "type":  "integer",
+                                    "default":  39
+                                },
+                       "dig2":  {
+                                    "type":  "integer",
+                                    "default":  40
+                                },
+                       "dig3":  {
+                                    "type":  "integer",
+                                    "default":  41
+                                },
+                       "dig4":  {
+                                    "type":  "integer",
+                                    "default":  42
+                                },
+                       "commonAnode":  {
+                                           "type":  "boolean",
+                                           "default":  false
+                                       },
+                       "leadingZeros":  {
+                                            "type":  "boolean",
+                                            "default":  true
+                                        }
+                   },
+    "codegenKey":  "display-seg-gpio",
+    "codegen":  {
+                    "class":  "SegGpioDisplay",
+                    "snippet":  "blocks/seg_gpio.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@segA, @segB, @segC, @segD, @segE, @segF, @segG, @segDp, @dig1, @dig2, @dig3, @dig4, @commonAnode, @leadingZeros)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "value":  {
+                                                 "type":  "real",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             },
+                                   "colon":  {
+                                                 "type":  "bool",
+                                                 "method":  "setColon",
+                                                 "default":  "false"
+                                             }
+                               },
+                    "outputs":  {
+
+                                },
+                    "state":  {
+                                  "value":  "real",
+                                  "colon":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

@@ -1,0 +1,23 @@
+{
+  "format": "siaplc/target/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "esp32-s3",
+  "name": "ESP32-S3",
+  "mcu": "esp32s3",
+  "board": "esp32-s3-devkitc-1",
+  "platform": "espressif32@6.13.0",
+  "framework": "arduino",
+  "features": ["wifi", "ble", "littlefs", "psram"],
+  "pio": {
+    "board_build.filesystem": "littlefs",
+    "monitor_speed": "115200",
+    "upload_speed": "921600",
+    "board_build.flash_mode": "qio",
+    "board_build.psram_type": "opi",
+    "board_build.arduino.memory_type": "qio_opi",
+    "board_build.flash_size": "16MB",
+    "board_upload.flash_size": "16MB",
+    "board_build.partitions": "default_16MB.csv"
+  },
+  "note": "Единственная цель сборки SiaPLC-FBD-Mini: микроконтроллер ESP32-S3 (PlatformIO board esp32-s3-devkitc-1). Сюда генерируется C++ из схемы и отсюда же уходят прошивка и образ LittleFS. Память — как у платы с экраном: 16 МБ флеш Quad и 8 МБ PSRAM Octal, поэтому memory_type qio_opi; другого сочетания ждать не нужно."
+}

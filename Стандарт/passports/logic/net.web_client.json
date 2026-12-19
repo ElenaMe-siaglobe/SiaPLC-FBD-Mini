@@ -1,0 +1,83 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "net.web_client",
+    "version":  "1.0.0",
+    "name":  "WebClient (HTTP GET)",
+    "human":  {
+                  "icon":  "🌐",
+                  "problem":  "Нужно отправить показания на сервер или забрать уставку по HTTP.",
+                  "how":  "По фронту trigger: GET url; status/ok/body (до 256 символов).",
+                  "tip":  "Вызов блокирующий до timeoutMs — не ставьте в быстрый цикл; нужен Wi-Fi."
+              },
+    "inputs":  [
+                   {
+                       "id":  "trigger",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "status",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "ok",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "body",
+                        "type":  "string"
+                    }
+                ],
+    "parameters":  {
+                       "url":  {
+                                   "type":  "string",
+                                   "default":  "http://example.com/"
+                               },
+                       "timeoutMs":  {
+                                         "type":  "integer",
+                                         "default":  1500
+                                     }
+                   },
+    "codegenKey":  "net-web-client",
+    "codegen":  {
+                    "class":  "WebClientBlock",
+                    "snippet":  "blocks/web_client.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@url, @timeoutMs)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "trigger":  {
+                                                   "type":  "bool",
+                                                   "method":  "setTrigger",
+                                                   "default":  "false"
+                                               }
+                               },
+                    "outputs":  {
+                                    "status":  {
+                                                   "type":  "integer",
+                                                   "method":  "status"
+                                               },
+                                    "ok":  {
+                                               "type":  "bool",
+                                               "method":  "ok"
+                                           },
+                                    "body":  {
+                                                 "type":  "string",
+                                                 "method":  "body"
+                                             }
+                                },
+                    "state":  {
+                                  "status":  "integer",
+                                  "ok":  "bool",
+                                  "body":  "string"
+                              }
+                }
+}

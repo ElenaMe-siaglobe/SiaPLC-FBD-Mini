@@ -1,0 +1,34 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; overflow: hidden; }
+.thermo-card {
+  box-sizing: border-box; width: 100%; height: 100%;
+  padding: 10px 12px; border-radius: 14px;
+  background: #101a2b; border: 1px solid #1e2f4d;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.thermo-title {
+  font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #8fa3c8;
+  text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.thermo-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; gap: 14px; }
+.thermo-gauge { position: relative; width: 34px; height: 100%; max-height: 170px; min-height: 80px; display: flex; flex-direction: column; align-items: center; }
+.thermo-tube {
+  position: relative; width: 16px; flex: 1 1 auto; min-height: 0;
+  border: 2px solid #64748b; border-bottom: none; border-radius: 10px 10px 0 0;
+  background: #0b1220; overflow: hidden;
+}
+.thermo-merc {
+  position: absolute; left: 50%; bottom: 0; width: 8px; margin-left: -4px; height: 20%;
+  border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #fb923c, #dc2626);
+  transition: height .4s ease;
+}
+.thermo-bulb {
+  width: 28px; height: 28px; margin-top: -4px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c);
+  border: 2px solid #64748b; box-shadow: 0 0 10px rgba(220,38,38,.35);
+}
+.thermo-readout { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 100%; }
+.thermo-value { font-family: Consolas, "Courier New", ui-monospace, monospace; font-size: 28px; font-weight: 700; color: #e8f0ff; line-height: 1; }
+.thermo-unit { font-size: 14px; font-weight: 600; color: #38bdf8; margin-left: 4px; }
+.thermo-scale { font-family: Consolas, "Courier New", monospace; font-size: 10px; color: #6f84a8; display: flex; flex-direction: column; justify-content: space-between; height: 70px; }

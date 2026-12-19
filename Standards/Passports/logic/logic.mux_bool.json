@@ -1,0 +1,72 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "logic.mux_bool",
+  "name": "Мультиплексор bool",
+  "human": {
+    "icon": "⇄",
+    "problem": "Нужен выбор bool-канала.",
+    "how": "Sel=false — A, Sel=true — B.",
+    "tip": "Строгая типизация без угадывания."
+  },
+  "inputs": [
+    {
+      "id": "a",
+      "type": "bool"
+    },
+    {
+      "id": "b",
+      "type": "bool"
+    },
+    {
+      "id": "sel",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out",
+      "type": "bool"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "mux-bool",
+  "codegen": {
+    "class": "MuxBool",
+    "snippet": "blocks/mux_bool.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": [],
+    "inputs": {
+      "a": {
+        "type": "bool",
+        "method": "setA",
+        "default": "false"
+      },
+      "b": {
+        "type": "bool",
+        "method": "setB",
+        "default": "false"
+      },
+      "sel": {
+        "type": "bool",
+        "method": "setSel",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "out": {
+        "type": "bool",
+        "method": "out"
+      }
+    },
+    "state": {
+      "out": "bool"
+    }
+  }
+}

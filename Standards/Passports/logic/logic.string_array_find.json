@@ -1,0 +1,76 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_array_find",
+    "version":  "1.0.0",
+    "name":  "Список строк: поиск",
+    "human":  {
+                  "icon":  "🔎",
+                  "problem":  "Нужно найти пункт меню/рецепт по тексту.",
+                  "how":  "index первого совпадения или -1; found.",
+                  "tip":  "Регистрозависимо; для команд используйте string_trim/case."
+              },
+    "inputs":  [
+                   {
+                       "id":  "items",
+                       "type":  "array_string"
+                   },
+                   {
+                       "id":  "text",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "index",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "found",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-array-find",
+    "codegen":  {
+                    "class":  "StringArrayFindBlock",
+                    "snippet":  "blocks/string_array_find.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "items":  {
+                                                 "type":  "array_string",
+                                                 "method":  "setItems",
+                                                 "default":  "StringArray()"
+                                             },
+                                   "text":  {
+                                                "type":  "string",
+                                                "method":  "setText",
+                                                "default":  "\"\""
+                                            }
+                               },
+                    "outputs":  {
+                                    "index":  {
+                                                  "type":  "integer",
+                                                  "method":  "index"
+                                              },
+                                    "found":  {
+                                                  "type":  "bool",
+                                                  "method":  "found"
+                                              }
+                                },
+                    "state":  {
+                                  "index":  "integer",
+                                  "found":  "bool"
+                              }
+                }
+}

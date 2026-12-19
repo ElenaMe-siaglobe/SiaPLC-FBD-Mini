@@ -1,0 +1,46 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "ui",
+    "category":  "hardware-ui",
+    "scope":  "standard",
+    "version":  "1.0.0",
+    "id":  "ui.relay_out",
+    "name":  "Релейный выход (сухой контакт)",
+    "human":  {
+                  "icon":  "⚡",
+                  "problem":  "Релейный выход должен быть развязан и защищён.",
+                  "how":  "Катушка, контакт и снаббер; гальваническая развязка 5 А / 250 В AC; сигнал проходит сквозь блок.",
+                  "tip":  "Визуальный слой: электромагнитное реле · 5 А / 250 В AC."
+              },
+    "inputs":  [
+                   {
+                       "id":  "in",
+                       "type":  "any"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out",
+                        "type":  "any"
+                    }
+                ],
+    "parameters":  {
+                       "label":  {
+                                     "type":  "string",
+                                     "default":  "Y0 / COM · 250V AC"
+                                 },
+                       "note":  {
+                                    "type":  "string",
+                                    "default":  "Реле 5 А / 250 В AC · гальваника · RC-снаббер"
+                                },
+                       "channels":  {
+                                        "type":  "number",
+                                        "default":  1,
+                                        "min":  1,
+                                        "max":  16,
+                                        "step":  1,
+                                        "title":  "Каналов"
+                                    }
+                   }
+}

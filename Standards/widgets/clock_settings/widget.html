@@ -1,0 +1,102 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Настройки часов</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="clock-settings" id="root">
+    <div class="cs-head">
+      <div class="cs-head-text">
+        <div class="cs-title" id="title">НАСТРОЙКИ ЧАСОВ</div>
+        <div class="cs-hint" id="hint">Переключатели сохраняются на плате сразу.</div>
+      </div>
+      <span class="cs-badge" id="state">на плате</span>
+    </div>
+
+    <div class="cs-preview" aria-live="polite">
+      <span class="cs-preview-label">Образец</span>
+      <span class="cs-preview-time" id="previewTime">09:05 45</span>
+      <span class="cs-preview-sep">·</span>
+      <span class="cs-preview-date" id="previewDate">16 декабря</span>
+    </div>
+
+    <div class="cs-grid">
+      <div class="cs-card">
+        <div class="cs-card-title">Экран</div>
+        <div class="cs-field cs-range">
+          <label for="brightness">Яркость <b id="brightnessValue">8</b> <span class="cs-unit">из 15</span></label>
+          <input id="brightness" data-field="brightness" type="range" min="0" max="15" step="1" value="8">
+        </div>
+        <label class="cs-switch">
+          <input id="showSeconds" data-field="showSeconds" type="checkbox">
+          <span class="cs-track"><span class="cs-thumb"></span></span>
+          <span>Показывать секунды</span>
+        </label>
+        <label class="cs-switch">
+          <input id="secondsSmall" data-field="secondsSmall" type="checkbox">
+          <span class="cs-track"><span class="cs-thumb"></span></span>
+          <span>Секунды мелким шрифтом</span>
+        </label>
+        <label class="cs-switch">
+          <input id="secondsColon" data-field="secondsColon" type="checkbox">
+          <span class="cs-track"><span class="cs-thumb"></span></span>
+          <span>Точки слева от секунд</span>
+        </label>
+        <label class="cs-switch">
+          <input id="blinkColon" data-field="blinkColon" type="checkbox">
+          <span class="cs-track"><span class="cs-thumb"></span></span>
+          <span>Мигать двоеточием</span>
+        </label>
+        <label class="cs-switch">
+          <input id="padHour" data-field="padHour" type="checkbox">
+          <span class="cs-track"><span class="cs-thumb"></span></span>
+          <span>Ведущий ноль у часов</span>
+        </label>
+      </div>
+
+      <div class="cs-card">
+        <div class="cs-card-title">Время и дата</div>
+        <label class="cs-switch">
+          <input id="alternate" data-field="alternate" type="checkbox">
+          <span class="cs-track"><span class="cs-thumb"></span></span>
+          <span>Чередовать время и дату</span>
+        </label>
+        <div class="cs-field">
+          <label for="timeSeconds">Сколько показывать время, с</label>
+          <input id="timeSeconds" data-field="timeSeconds" type="number" min="1" max="3600" step="1" value="55">
+        </div>
+        <div class="cs-field">
+          <label for="dateSeconds">Сколько показывать дату, с</label>
+          <input id="dateSeconds" data-field="dateSeconds" type="number" min="1" max="3600" step="1" value="5">
+        </div>
+        <div class="cs-field">
+          <label for="dateFormat">Показывать вместо времени</label>
+          <select id="dateFormat" data-field="dateFormat">
+            <option value="date_word">16 декабря</option>
+            <option value="date_dot">16.12</option>
+            <option value="date_space">16 12</option>
+            <option value="weekday">вторник</option>
+            <option value="weekday_short">вт</option>
+          </select>
+        </div>
+        <label class="cs-switch">
+          <input id="showYear" data-field="showYear" type="checkbox">
+          <span class="cs-track"><span class="cs-thumb"></span></span>
+          <span>Добавлять год (16.12.26)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="cs-actions">
+      <button type="button" id="reset" class="cs-btn ghost">Сбросить настройки</button>
+      <span class="cs-message" id="message"></span>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

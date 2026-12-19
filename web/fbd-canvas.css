@@ -1,0 +1,773 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Холст: сетка, карточки блоков, порты, заметки, визуальные блоки и провода. */
+
+
+
+.canvas-wrap {
+  grid-column: 2;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 500px at 20% 0%, rgba(79, 140, 255, .10), transparent 60%),
+    var(--canvas-bg, var(--bg, var(--bg)));
+  cursor: default;
+  touch-action: none;
+}
+
+/* Бесконечная сетка привязана к камере и не зависит от границ рабочей области. */
+.canvas-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+ linear-gradient(var(--grid-line, var(--theme-grid-line, rgba(79, 140, 255, .06))) 1px, transparent 1px),
+ linear-gradient(90deg, var(--grid-line, var(--theme-grid-line, rgba(79, 140, 255, .06))) 1px, transparent 1px);
+  background-size: var(--grid-screen-size, 8px) var(--grid-screen-size, 8px);
+  background-position: var(--grid-offset-x, 0px) var(--grid-offset-y, 0px);
+}
+
+/* Холст по умолчанию — стрелка; рука появляется только при панорамировании средней кнопкой. */
+.canvas-wrap.panning,
+.canvas-wrap.panning .canvas { cursor: grabbing; }
+
+/* Рамка выделения: тянут левой кнопкой по пустому холсту. */
+.marquee {
+  position: absolute;
+  display: none;
+  border: 1px dashed var(--blue);
+  background: rgba(79, 140, 255, .12);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  z-index: 1;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.canvas-wrap > .empty-hint {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+}
+
+/* Провода рисуются поверх карточек: линия идёт от кружка порта, а не прячется под блоком. */
+.wires { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; overflow: visible; z-index: 2; }
+
+.wires path { fill: none; stroke-width: 2.4; pointer-events: stroke; cursor: pointer; stroke-linecap: round; transition: opacity .15s ease, stroke-width .12s ease; }
+
+.wires path.selected { stroke-width: 4; filter: drop-shadow(0 0 6px currentColor); }
+
+/* Наведение на карточку: её провода на виду, остальные приглушены. */
+.wires path.hot { stroke-width: 3.6; opacity: 1; }
+
+.wires path.dimmed { opacity: .32; }
+
+.empty-hint {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.empty-hint b { color: var(--text); font-size: 18px; }
+
+.fbd-block {
+  position: absolute;
+  width: 250px;
+  border-radius: var(--radius-card, 12px);
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, var(--panel), var(--panel2));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
+  user-select: none;
+}
+
+/* Компактный вид «чип»: заголовок ТИП[номер], входы слева, выходы справа. */
+.fbd-block.fbd-chip { width: var(--chip-w, 132px); }
+
+.fbd-chip-head { padding: 2px 6px; justify-content: center; }
+
+.chip-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .2px;
+  color: var(--text);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fbd-chip-body { display: flex; justify-content: space-between; gap: 6px; padding: 6px 0 7px; }
+
+.chip-col { display: flex; flex-direction: column; gap: 4px; }
+
+.chip-col.out { align-items: flex-end; }
+
+.chip-port { display: flex; align-items: center; gap: 4px; padding: 0 6px; }
+
+.chip-col.out .chip-port { justify-content: flex-end; }
+
+.chip-port .fbd-port { width: 10px; height: 10px; min-width: 10px; }
+
+.chip-col.in .chip-port .fbd-port { margin-left: -5px; }
+
+.chip-col.out .chip-port .fbd-port { margin-right: -5px; }
+
+.chip-label { font-size: 11px; font-weight: 800; color: var(--text); white-space: nowrap; }
+
+.view-switch { display: inline-flex; gap: 4px; }
+
+.view-option {
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  font: 700 13px/1.2 var(--font);
+  cursor: pointer;
+}
+
+.view-option:hover { color: #fff; border-color: var(--acc); }
+
+.view-option.active { background: var(--acc); border-color: var(--acc); color: #fff; }
+
+.fbd-block.selected { border-color: var(--acc); box-shadow: 0 0 0 2px rgba(79, 140, 255, .35), 0 12px 26px rgba(0, 0, 0, .4); cursor: default; }
+
+/* Взяли карточку (одну или группу) — курсор сжимается в кулак. */
+.fbd-block.dragging { cursor: grabbing; }
+
+.fbd-block.pin-conflict { border-color: var(--warn); box-shadow: 0 0 0 2px rgba(245, 183, 61, .28); }
+
+/* Наложение карточек: обе рамки красные, чтобы было видно, что именно перекрыто. */
+.fbd-block.overlap { border-color: var(--err); box-shadow: 0 0 0 2px rgba(248, 113, 113, .38), 0 10px 24px rgba(0, 0, 0, .35); }
+.fbd-block.overlap.selected { border-color: var(--err); box-shadow: 0 0 0 2px rgba(248, 113, 113, .55), 0 12px 26px rgba(0, 0, 0, .4); }
+
+.fbd-note {
+  width: 360px;
+  background: linear-gradient(180deg, var(--panel), var(--panel2));
+  border-color: var(--line-strong);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35), inset 3px 0 0 var(--blue);
+}
+
+.fbd-note .fbd-head { cursor: default; }
+
+.fbd-note .fbd-head .nm { color: var(--text); }
+
+/* Текст скрыт — остаётся только шапка заметки на всю ширину. */
+.fbd-note.text-hidden .fbd-note-text { display: none; }
+
+.fbd-note.text-hidden .fbd-head { border-bottom: 0; }
+
+/* Свёрнутая заметка — маленькая плашка с иконкой; клик разворачивает. */
+.fbd-note.collapsed { overflow: hidden; }
+
+.fbd-note.collapsed .fbd-head {
+  min-height: 0;
+  height: 43px;
+  padding: 0 8px;
+  gap: 6px;
+  justify-content: center;
+  border-bottom: 0;
+  cursor: pointer;
+}
+
+.fbd-note.collapsed .fbd-head .ic { font-size: 18px; }
+
+.fbd-note.collapsed .fbd-head .nm,
+.fbd-note.collapsed .fbd-head .pid,
+.fbd-note.collapsed .fbd-head .del,
+.fbd-note.collapsed .fbd-head .note-view { display: none; }
+
+.fbd-note.collapsed .fbd-note-text { display: none; }
+
+/* Кнопки в шапке заметки — тот же тёмный стиль, что у кнопок панелей ◧ / ◨. */
+.fbd-head .note-view,
+.fbd-head .note-collapse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  font: 13px/1 var(--mono);
+  cursor: pointer;
+}
+
+.fbd-head .note-view:hover,
+.fbd-head .note-collapse:hover { border-color: var(--acc); color: var(--acc2); }
+
+.fbd-head .note-view:focus-visible,
+.fbd-head .note-collapse:focus-visible { outline: 1px solid var(--acc); outline-offset: 1px; }
+
+/* Пиктограмма — квадрат панели, повёрнутый на 90°: заполнение уходит вниз или вверх. */
+.note-view .glyph,
+.note-collapse .glyph { display: inline-block; line-height: 1; }
+
+.note-view .glyph.down { transform: rotate(-90deg); }
+
+.note-collapse .glyph.up { transform: rotate(90deg); }
+
+.fbd-note-text {
+  padding: 10px 12px 12px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.fbd-visual {
+  width: 300px;
+  background: linear-gradient(180deg, var(--panel), var(--panel2));
+  border-color: var(--line-strong);
+}
+
+.fbd-visual .fbd-head .nm { color: var(--text); }
+
+.visual-flow {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 74px;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 2px;
+}
+
+.visual-port .port-row { padding: 0; min-height: 18px; gap: 3px; }
+
+.visual-port .ptype { display: none; }
+
+.visual-port .plabel { font-size: 10px; color: var(--muted); }
+
+.visual-art { min-width: 0; display: flex; align-items: center; justify-content: center; }
+
+.visual-art svg { display: block; width: 100%; max-height: 58px; }
+
+.visual-art-small { max-height: 34px; margin: 4px 8px 0; }
+
+.visual-count { margin-left: auto; padding: 2px 6px; border-radius: 5px; background: var(--acc-soft); color: var(--blue); font: 800 10px var(--mono); }
+
+.visual-comb { padding: 4px 8px 2px; display: flex; flex-direction: column; gap: 1px; }
+
+.visual-comb-head { display: grid; grid-template-columns: 1fr 58px 1fr; padding: 0 2px 3px; color: var(--muted); font: 9px var(--mono); text-transform: uppercase; }
+
+.visual-comb-head span:nth-child(2) { text-align: center; }
+
+.visual-comb-head span:last-child { text-align: right; }
+
+.visual-comb-row { display: grid; grid-template-columns: 1fr 58px 1fr; align-items: center; min-height: 23px; border-top: 1px solid var(--line); }
+
+.visual-comb-side { display: flex; align-items: center; gap: 4px; padding: 0 3px; color: var(--muted); font: 9px var(--mono); }
+
+.visual-comb-side.in { justify-content: flex-start; }
+
+.visual-comb-side.out { justify-content: flex-end; }
+
+.visual-comb-side.in .fbd-port { margin-left: -10px; }
+
+.visual-comb-side.out .fbd-port { margin-right: -10px; }
+
+.visual-comb-ch { text-align: center; color: var(--text); font: 700 9px var(--mono); }
+
+.visual-comb-row .fbd-port { width: 10px; height: 10px; min-width: 10px; }
+
+.fbd-mcu { width: 380px; }
+
+.mcu-body { display: grid; grid-template-columns: 74px minmax(0, 1fr) 82px; align-items: center; gap: 4px; padding: 8px 6px 2px; }
+
+.mcu-left, .mcu-right { display: flex; flex-direction: column; gap: 2px; }
+
+.mcu-port-row { display: flex; align-items: center; gap: 4px; color: var(--muted); font: 9px var(--mono); min-height: 20px; }
+
+.mcu-port-row.out { justify-content: flex-end; }
+
+.mcu-port-row.in .fbd-port { margin-left: -12px; }
+
+.mcu-port-row.out .fbd-port { margin-right: -12px; }
+
+.mcu-core svg { display: block; width: 100%; max-height: 82px; }
+
+.visual-label { padding: 4px 10px 0; color: var(--warn); font: 700 11px var(--mono); text-align: center; overflow-wrap: anywhere; }
+
+.visual-note { padding: 3px 10px 10px; color: var(--muted); font-size: 10px; line-height: 1.35; text-align: center; }
+
+.note-fields textarea { min-height: 130px; resize: vertical; font: 13px/1.45 var(--mono); }
+
+.fbd-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  /* Шапка у всех блоков одной высоты — ровно две строки названия. */
+  min-height: 50px;
+  border-bottom: 1px solid var(--line);
+  cursor: default;
+}
+
+.fbd-head .ic { font-size: 15px; }
+
+.fbd-head .nm {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 13px;
+  white-space: normal;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.fbd-head .pid { margin-left: auto; color: var(--muted); font: 9px var(--mono); }
+
+.pin-badge {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--green-soft);
+  border: 1px solid var(--green);
+  color: var(--green);
+  font: 800 9px var(--mono);
+  white-space: nowrap;
+}
+
+.fbd-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 4px 9px 6px;
+  border-top: 1px solid var(--line);
+}
+
+.link-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--link-badge-border, var(--line));
+  border-radius: 999px;
+  background: var(--link-badge-bg, var(--panel2));
+  color: var(--link-badge-fg, var(--muted));
+  font: 800 10px/14px var(--mono);
+  white-space: nowrap;
+  outline: none;
+}
+
+.link-badge-icon {
+  display: block;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.link-badge-count {
+  min-width: 1ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ключ есть, а виджетов панели на нём нет — мягкий сигнал из токена warn. */
+.link-badge.is-zero {
+  color: var(--link-badge-zero-fg, var(--warn));
+  border-color: var(--link-badge-zero-border, rgba(245, 183, 61, .42));
+  background: var(--link-badge-zero-bg, rgba(245, 183, 61, .12));
+}
+
+.link-badge:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 1px;
+}
+
+/* Всплывающая подсказка вместо системного белого title: фон, рамка 1 px,
+   текст и скругление приходят из темы холста (web/themes/*.json). */
+.link-tip {
+  position: fixed;
+  z-index: 100000;
+  box-sizing: border-box;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 7px 10px;
+  border: 1px solid var(--link-tip-border, var(--line));
+  border-radius: var(--link-tip-radius, 10px);
+  background: var(--link-tip-bg, var(--panel2));
+  color: var(--link-tip-fg, var(--text));
+  font-family: var(--link-tip-font, 'Segoe UI', system-ui, Arial, sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: var(--link-tip-shadow, 0 10px 26px rgba(0, 0, 0, .35));
+  pointer-events: none;
+}
+
+.link-tip[hidden] {
+  display: none;
+}
+
+/* Блок без своего названия: веб-кубик просит имя, а не притворяется понятным.
+   Рамка и метка заметны, но не мешают работать со схемой. */
+.fbd-block.needs-name {
+  border-color: var(--warn);
+  box-shadow: inset 0 0 0 1px rgba(245, 183, 61, .18);
+}
+
+.fbd-block.needs-name .fbd-head .nm { color: var(--warn); }
+
+.name-need {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--panel2);
+  border: 1px solid var(--warn);
+  color: var(--warn);
+  font: 800 9px var(--mono);
+  white-space: nowrap;
+  margin-right: auto;
+}
+
+.fbd-chip.needs-name .chip-title { color: var(--warn); }
+
+/* Пояснение в свойствах блока: почему пустое название — это проблема. */
+.hint-name {
+  margin: 2px 0 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--warn);
+  background: var(--panel2);
+  color: var(--warn);
+  line-height: 1.35;
+}
+
+/* Сводка настроек внизу карточки: короткие строки из паспорта блока.
+   Верх карточки (имя, порты) не трогаем — сводка живёт под ними. */
+.fbd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 9px 7px;
+  border-top: 1px dashed var(--line);
+  font: 10px/1.35 var(--mono);
+  color: var(--muted);
+}
+
+.fbd-card span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fbd-block.selected .fbd-card { color: var(--text); }
+
+.fbd-head .del {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.fbd-head .del:hover { color: var(--err); }
+
+.fbd-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 7px 0 9px; }
+
+.port-col { display: flex; flex-direction: column; gap: 3px; }
+
+.port-col.out { align-items: flex-end; }
+
+.port-row { position: relative; display: flex; align-items: center; gap: 6px; padding: 2px 9px; min-height: 22px; }
+
+.port-col.out .port-row { flex-direction: row-reverse; }
+
+.fbd-port {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--acc);
+  background: var(--bg);
+  flex: 0 0 auto;
+  cursor: crosshair;
+}
+
+.fbd-port:hover { box-shadow: 0 0 0 4px rgba(79, 140, 255, .2); }
+
+.fbd-port.t-bool { border-color: var(--bool); background: var(--panel2); }
+
+.fbd-port.t-float, .fbd-port.t-real, .fbd-port.t-number { border-color: var(--float); }
+
+.fbd-port.t-string { border-color: var(--string); }
+
+.fbd-port.t-int { border-color: var(--int); }
+
+.fbd-port.connected { background: currentColor; }
+
+.port-col.out .ptype { margin-left: 0; margin-right: auto; }
+
+/* ── конец холста ─────────────────────────────────────────────────────── */
+
+/* ── свёрнутый узел (visual block grouping) ───────────────────────────── */
+/* Узел — витрина внешних связей: внутренние блоки спрятаны, но их провода
+   остаются в схеме. Контакты макроблока ведут к тем же точкам, что были внутри. */
+.fbd-group {
+  width: 268px;
+  border-color: var(--acc);
+  background: linear-gradient(180deg, var(--panel), var(--panel2));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .42), inset 3px 0 0 var(--acc);
+}
+
+.fbd-group .fbd-head { min-height: 44px; }
+
+.fbd-group-head .ic { color: var(--blue); }
+
+.fbd-group-members {
+  padding: 7px 10px 5px;
+  border-bottom: 1px dashed var(--line);
+  color: var(--muted);
+  font: 10px/1.35 var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fbd-group-ports { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0 7px; }
+
+.group-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.group-col.out { align-items: flex-end; }
+
+.group-port { display: flex; align-items: center; gap: 5px; padding: 0 8px; min-height: 20px; max-width: 100%; }
+
+.group-port.out { flex-direction: row-reverse; }
+
+.group-port .fbd-port { width: 10px; height: 10px; min-width: 10px; }
+
+.group-port.in .fbd-port { margin-left: -5px; }
+
+.group-port.out .fbd-port { margin-right: -5px; }
+
+.group-pin {
+  color: var(--text);
+  font: 800 10px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.group-empty { padding: 0 8px; color: var(--muted); font: 9px var(--mono); }
+
+.fbd-group-foot {
+  padding: 5px 10px 6px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 9px var(--mono);
+  text-align: center;
+}
+
+.fbd-group.selected {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 2px rgba(79, 140, 255, .4), 0 14px 30px rgba(0, 0, 0, .45), inset 3px 0 0 var(--blue);
+}
+
+/* Развёрнутый узел: пунктирная рамка вокруг участников и кнопка «свернуть». */
+.fbd-group-frame {
+  position: absolute;
+  border: 1px dashed rgba(79, 140, 255, .8);
+  border-radius: 16px;
+  background: rgba(79, 140, 255, .045);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.group-frame-btn {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  pointer-events: auto;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel2);
+  color: var(--text);
+  font: 700 11px var(--font);
+  cursor: pointer;
+}
+
+.group-frame-btn:hover { border-color: var(--acc); color: #fff; }
+
+.props .group-action {
+  margin-top: 8px;
+  width: 100%;
+  padding: 9px;
+  border-radius: 9px;
+  border: 1px solid var(--acc);
+  background: var(--acc-soft);
+  color: var(--text);
+  font: 800 13px var(--font);
+}
+
+.props .group-action:hover { border-color: var(--acc); color: #fff; }
+
+
+/* ── режим «Симуляция»: значения пинов и телеметрия карточек ───────────── */
+.mon-pin {
+  margin-left: auto;
+  padding: 0 4px;
+  border-radius: 5px;
+  font: 800 10px/1.4 "Consolas", monospace;
+  color: var(--warn);
+  background: rgba(15, 23, 42, 0.65);
+  white-space: nowrap;
+}
+.mon-pin.on { color: var(--bg); background: var(--green); }
+.mon-pin.off { color: var(--text); background: var(--panel2); }
+.mon-pin.unknown { color: var(--muted); background: transparent; }
+.mon-telemetry {
+  margin: 0;
+  padding: 4px 9px 6px;
+  border-top: 1px dashed var(--line-strong);
+  font: 700 10.5px/1.35 "Consolas", monospace;
+  color: var(--blue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.sim-mode .fbd-block { outline: 1px solid rgba(245, 158, 11, 0.35); }
+
+/* ── VECTRA-9 · космический HUD (по черновику space-ui-sidebar.html) ─────── */
+/* Не копия наброска: только его характер — прямоугольные модули, неоновый
+   скобочный угол, моноширинные подписи и светящиеся линии. */
+html[data-canvas-theme="vectra-9"] .canvas-wrap {
+  background:
+    radial-gradient(900px 500px at 20% 0%, color-mix(in srgb, var(--acc) 10%, transparent), transparent 60%),
+    var(--canvas-bg, var(--bg));
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-block {
+  border-radius: var(--radius-card, 0px);
+  background: linear-gradient(180deg, var(--panel), var(--panel2));
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-block:not(.selected):not(.overlap):not(.pin-conflict):not(.fbd-group) {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--acc) 10%, transparent),
+    0 0 18px color-mix(in srgb, var(--acc) 9%, transparent),
+    0 10px 24px rgba(0, 0, 0, .5);
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-block.selected {
+  border-color: var(--acc);
+  box-shadow:
+    0 0 0 1px var(--acc),
+    0 0 22px color-mix(in srgb, var(--acc) 36%, transparent),
+    0 0 46px color-mix(in srgb, var(--acc) 16%, transparent),
+    0 12px 26px rgba(0, 0, 0, .55);
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-block:not(.fbd-note)::before,
+html[data-canvas-theme="vectra-9"] .fbd-block:not(.fbd-note)::after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-block:not(.fbd-note)::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--acc);
+  border-left: 2px solid var(--acc);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--acc) 65%, transparent));
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-block:not(.fbd-note)::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 2px solid var(--line-strong);
+  border-bottom: 2px solid var(--line-strong);
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-block.selected:not(.fbd-note)::after {
+  border-color: var(--acc);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--acc) 65%, transparent));
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-head {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 7%, transparent), transparent 58%);
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-head .nm,
+html[data-canvas-theme="vectra-9"] .fbd-chip .chip-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-head .pid {
+  color: var(--acc);
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--acc) 45%, transparent);
+}
+
+html[data-canvas-theme="vectra-9"] .link-badge,
+html[data-canvas-theme="vectra-9"] .pin-badge {
+  border-radius: 0;
+  font-weight: 700;
+  letter-spacing: .6px;
+}
+
+html[data-canvas-theme="vectra-9"] .link-badge {
+  background: transparent;
+  color: var(--acc);
+  border-color: var(--line-strong);
+}
+
+html[data-canvas-theme="vectra-9"] .wires path {
+  filter: drop-shadow(0 0 2.5px color-mix(in srgb, currentColor 50%, transparent));
+}
+
+html[data-canvas-theme="vectra-9"] .wires path.selected {
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-port:hover {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 20%, transparent), 0 0 10px var(--acc);
+}
+
+html[data-canvas-theme="vectra-9"] .fbd-port.connected {
+  box-shadow: 0 0 7px color-mix(in srgb, var(--acc) 65%, transparent);
+}

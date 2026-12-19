@@ -1,0 +1,43 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.delay_float",
+  "version": "1.0.0",
+  "name": "Задержка числа",
+  "human": {
+    "icon": "↺",
+    "problem": "Числовая обратная связь (команда панели → имитатор тепла) тоже замыкает контур: композер циклы не собирает.",
+    "how": "Выход равен входу с предыдущего скана. Композер читает вход задержки в конце скана, поэтому задержка ровно один такт и не зависит от порядка блоков в схеме.",
+    "tip": "Ставьте на числовой провод, который возвращается назад: панель → задержка → объект."
+  },
+  "inputs": [
+    { "id": "in", "type": "real" }
+  ],
+  "outputs": [
+    { "id": "out", "type": "real" }
+  ],
+  "parameters": {},
+  "card": {
+    "lines": [
+      "один такт · numeric"
+    ]
+  },
+  "codegenKey": "logic-delay_float",
+  "codegen": {
+    "class": "FloatDelay",
+    "snippet": "blocks/delay_float.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "breaksCycle": true,
+    "inputs": {
+      "in": { "type": "real", "method": "setIn", "default": "NAN" }
+    },
+    "outputs": {
+      "out": { "type": "real", "method": "out" }
+    },
+    "libraries": []
+  }
+}

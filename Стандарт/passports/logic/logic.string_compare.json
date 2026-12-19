@@ -1,0 +1,67 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_compare",
+    "version":  "1.0.0",
+    "name":  "Сравнение строк",
+    "human":  {
+                  "icon":  "🔤",
+                  "problem":  "Нужно проверить строку на равенство (команды, меню).",
+                  "how":  "eq = (a == b).",
+                  "tip":  "Регистрозависимо."
+              },
+    "inputs":  [
+                   {
+                       "id":  "a",
+                       "type":  "string"
+                   },
+                   {
+                       "id":  "b",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "eq",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-compare",
+    "codegen":  {
+                    "class":  "StringCompareBlock",
+                    "snippet":  "blocks/string_compare.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "a":  {
+                                             "type":  "string",
+                                             "method":  "setA",
+                                             "default":  "\"\""
+                                         },
+                                   "b":  {
+                                             "type":  "string",
+                                             "method":  "setB",
+                                             "default":  "\"\""
+                                         }
+                               },
+                    "outputs":  {
+                                    "eq":  {
+                                               "type":  "bool",
+                                               "method":  "eq"
+                                           }
+                                },
+                    "state":  {
+                                  "eq":  "bool"
+                              }
+                }
+}

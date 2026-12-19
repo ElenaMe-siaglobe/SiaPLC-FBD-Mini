@@ -1,0 +1,55 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.effects",
+  "version": "1.0.0",
+  "name": "Движок эффектов гирлянды",
+  "human": {
+    "icon": "🌠",
+    "problem": "Восемь эффектов, плавные переходы и память настроек — это десятки условий, которые легко запутать.",
+    "how": "Движок держит номер эффекта, яркость и скорость, считает кадр и передаёт цвета на ленту; настройки сохраняет в NVS.",
+    "tip": "Смена эффекта идёт через плавное гашение 0,5 с — не мигайте лентой на полной яркости."
+  },
+  "inputs": [
+    {
+      "id": "button",
+      "type": "bool"
+    },
+    {
+      "id": "brightness",
+      "type": "number"
+    },
+    {
+      "id": "speed",
+      "type": "number"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "strip",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "effectCount": {
+      "type": "integer",
+      "default": 8
+    },
+    "transitionMs": {
+      "type": "integer",
+      "default": 500
+    },
+    "autoOffSeconds": {
+      "type": "integer",
+      "default": 21600
+    },
+    "holdMs": {
+      "type": "integer",
+      "default": 2000
+    }
+  },
+  "codegenKey": "effects"
+}

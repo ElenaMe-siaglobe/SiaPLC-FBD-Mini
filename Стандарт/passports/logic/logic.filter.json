@@ -1,0 +1,62 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.filter",
+  "version": "1.0.0",
+  "name": "Цифровой фильтр",
+  "human": {
+    "icon": "〰️",
+    "problem": "Сырые показания датчика дрожат — реле щёлкает без нужды.",
+    "how": "Экспоненциальный фильтр: новое = α·сырое + (1−α)·старое.",
+    "tip": "α = 0.1–0.3 для температуры; слишком малый α даёт запаздывание."
+  },
+  "inputs": [
+    {
+      "id": "in",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "alpha": {
+      "type": "number",
+      "min": 0.01,
+      "max": 1,
+      "default": 0.2
+    }
+  },
+  "codegenKey": "logic-filter",
+  "codegen": {
+    "class": "LowPassFilter",
+    "snippet": "blocks/filter.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "inputs": {
+      "in": {
+        "type": "real",
+        "method": "setIn",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "out": {
+        "type": "real",
+        "method": "out"
+      }
+    },
+    "state": {
+      "out": "float"
+    },
+    "constructor": "(@alpha)",
+    "libraries": []
+  },
+  "short": "FILTER"
+}

@@ -1,0 +1,78 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_list",
+    "version":  "1.0.0",
+    "name":  "Список строк",
+    "human":  {
+                  "icon":  "[ ]",
+                  "problem":  "Нужны текстовые пункты меню на LCD/OLED.",
+                  "how":  "Параметры item0..item3 → массив строк count.",
+                  "tip":  "Для длинных текстов держите строки короткими (LCD 16 символов)."
+              },
+    "inputs":  [
+
+               ],
+    "outputs":  [
+                    {
+                        "id":  "items",
+                        "type":  "array_string"
+                    },
+                    {
+                        "id":  "count",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+                       "count":  {
+                                     "type":  "integer",
+                                     "default":  4
+                                 },
+                       "item0":  {
+                                     "type":  "string",
+                                     "default":  "Пункт 1"
+                                 },
+                       "item1":  {
+                                     "type":  "string",
+                                     "default":  "Пункт 2"
+                                 },
+                       "item2":  {
+                                     "type":  "string",
+                                     "default":  "Пункт 3"
+                                 },
+                       "item3":  {
+                                     "type":  "string",
+                                     "default":  "Пункт 4"
+                                 }
+                   },
+    "codegenKey":  "logic-string-list",
+    "codegen":  {
+                    "class":  "StringListBlock",
+                    "snippet":  "blocks/string_list.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@count, @item0, @item1, @item2, @item3)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+
+                               },
+                    "outputs":  {
+                                    "items":  {
+                                                  "type":  "array_string",
+                                                  "method":  "items"
+                                              },
+                                    "count":  {
+                                                  "type":  "integer",
+                                                  "method":  "count"
+                                              }
+                                },
+                    "state":  {
+                                  "count":  "integer"
+                              }
+                }
+}

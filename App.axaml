@@ -1,0 +1,16 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC.FbdMini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SiaPLC.FbdMini.App"
+             RequestedThemeVariant="Dark">
+
+  <Application.Styles>
+    <FluentTheme />
+    <!-- Выбор цвета — из того же пакета, что в настройках программы: свой самодельный не нужен. -->
+    <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+    <!-- Собственные стили оболочки: мягкие/основные кнопки, галочки и Slider.aged из Стандарта №2.
+         Раньше их приносил прежний кит настроек; теперь тема ставит те же роли сама. -->
+    <StyleInclude Source="avares://SiaPLC-FBD-Mini/Views/SettingsTheme.axaml" />
+  </Application.Styles>
+
+</Application>

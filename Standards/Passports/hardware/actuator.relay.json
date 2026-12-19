@@ -1,0 +1,93 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "actuator",
+  "scope": "standard",
+  "id": "actuator.relay",
+  "version": "1.0.0",
+  "name": "Реле",
+  "human": {
+    "icon": "⚡",
+    "problem": "Реле не умеет «полуяркость», но без него ТЭН к плате не подключить.",
+    "how": "Слабый сигнал с платы включает катушку — контакты замыкают силовую цепь.",
+    "tip": "Берите реле с запасом по току и ставьте RC-снаббер; контакты NC — аварийное отключение."
+  },
+  "terminals": [
+    {
+      "id": "in",
+      "kind": "gpio-input"
+    },
+    {
+      "id": "vcc",
+      "kind": "power",
+      "voltage": 5
+    },
+    {
+      "id": "gnd",
+      "kind": "ground"
+    },
+    {
+      "id": "com",
+      "kind": "contact"
+    },
+    {
+      "id": "no",
+      "kind": "contact"
+    },
+    {
+      "id": "nc",
+      "kind": "contact"
+    }
+  ],
+  "parameters": {
+    "activeLow": {
+      "type": "boolean",
+      "default": true
+    },
+    "maxCurrentA": {
+      "type": "number",
+      "default": 10
+    },
+    "safeState": {
+      "type": "enum",
+      "options": [
+        "off"
+      ]
+    },
+    "pin": {
+      "type": "integer",
+      "default": 0
+    }
+  },
+  "codegenKey": "relay",
+  "codegen": {
+    "class": "DigitalOutput",
+    "snippet": "blocks/digital_output.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @activeLow)",
+    "libraries": [],
+    "inputs": {
+      "command": {
+        "type": "bool",
+        "method": "set",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "on": {
+        "type": "bool",
+        "method": "isOn"
+      }
+    },
+    "state": {
+      "on": "bool"
+    },
+    "commands": {
+      "toggle": "action",
+      "set": "bool"
+    }
+  },
+  "short": "RELAY"
+}

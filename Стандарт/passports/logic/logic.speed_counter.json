@@ -1,0 +1,83 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.speed_counter",
+    "version":  "1.0.0",
+    "name":  "Скоростной счётчик",
+    "human":  {
+                  "icon":  "⏲",
+                  "problem":  "Нужны частота, обороты и период импульсов (тахометр, расходомер).",
+                  "how":  "Считает фронты за окно windowMs; выдаёт Гц, об/мин и период.",
+                  "tip":  "ppr — импульсов на оборот; для расходомера ppr = импульсов на литр и читайте hz."
+              },
+    "inputs":  [
+                   {
+                       "id":  "pulse",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "hz",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "rpm",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "periodMs",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+                       "windowMs":  {
+                                        "type":  "integer",
+                                        "default":  1000
+                                    },
+                       "ppr":  {
+                                   "type":  "integer",
+                                   "default":  1
+                               }
+                   },
+    "codegenKey":  "logic-speed-counter",
+    "codegen":  {
+                    "class":  "SpeedCounterBlock",
+                    "snippet":  "blocks/speed_counter.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@windowMs, @ppr)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "pulse":  {
+                                                 "type":  "bool",
+                                                 "method":  "setPulse",
+                                                 "default":  "false"
+                                             }
+                               },
+                    "outputs":  {
+                                    "hz":  {
+                                               "type":  "real",
+                                               "method":  "hz"
+                                           },
+                                    "rpm":  {
+                                                "type":  "real",
+                                                "method":  "rpm"
+                                            },
+                                    "periodMs":  {
+                                                     "type":  "integer",
+                                                     "method":  "periodMs"
+                                                 }
+                                },
+                    "state":  {
+                                  "hz":  "real",
+                                  "rpm":  "real",
+                                  "periodMs":  "integer"
+                              }
+                }
+}

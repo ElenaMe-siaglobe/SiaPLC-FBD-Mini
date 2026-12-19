@@ -1,0 +1,61 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "output",
+  "scope": "standard",
+  "id": "io.servo",
+  "version": "1.0.0",
+  "name": "Сервопривод",
+  "human": {
+    "icon": "🦾",
+    "problem": "Нужно управлять заслонкой/лотком.",
+    "how": "Угол 0–180° через ESP32Servo.",
+    "tip": "Питание сервы — отдельное 5 В."
+  },
+  "inputs": [
+    {
+      "id": "angle",
+      "type": "real"
+    }
+  ],
+  "outputs": [],
+  "parameters": {
+    "pin": {
+      "type": "integer",
+      "default": 11
+    },
+    "minUs": {
+      "type": "integer",
+      "default": 500
+    },
+    "maxUs": {
+      "type": "integer",
+      "default": 2500
+    }
+  },
+  "codegenKey": "io-servo",
+  "codegen": {
+    "class": "ServoAxis",
+    "snippet": "blocks/servo.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @minUs, @maxUs)",
+    "libraries": [
+      "madhephaestus/ESP32Servo@^3.0.5"
+    ],
+    "inputs": {
+      "angle": {
+        "type": "real",
+        "method": "setAngle",
+        "default": "0"
+      }
+    },
+    "state": {
+      "angle": "real"
+    },
+    "commands": {
+      "set": "real"
+    }
+  }
+}

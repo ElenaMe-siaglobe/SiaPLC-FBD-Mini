@@ -1,0 +1,46 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "ui",
+    "category":  "hardware-ui",
+    "scope":  "standard",
+    "version":  "1.0.0",
+    "id":  "ui.terminal",
+    "name":  "Клеммная колодка",
+    "human":  {
+                  "icon":  "🔩",
+                  "problem":  "Схема без клемм выглядит как «ноги процессора в воздухе».",
+                  "how":  "Показывает маркировку полевых клемм, сечение и защиту TVS/варистором; сигнал проходит сквозь блок.",
+                  "tip":  "Визуальный слой: композер пропускает сигнал напрямую и не генерирует код."
+              },
+    "inputs":  [
+                   {
+                       "id":  "in",
+                       "type":  "any"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out",
+                        "type":  "any"
+                    }
+                ],
+    "parameters":  {
+                       "label":  {
+                                     "type":  "string",
+                                     "default":  "X0 / S/S · 24V DC"
+                                 },
+                       "note":  {
+                                    "type":  "string",
+                                    "default":  "TVS / варистор · 2.5 мм²"
+                                },
+                       "channels":  {
+                                        "type":  "number",
+                                        "default":  1,
+                                        "min":  1,
+                                        "max":  16,
+                                        "step":  1,
+                                        "title":  "Каналов"
+                                    }
+                   }
+}

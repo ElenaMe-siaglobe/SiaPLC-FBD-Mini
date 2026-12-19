@@ -1,0 +1,51 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.constant",
+  "version": "1.0.0",
+  "name": "Уставка (число)",
+  "human": {
+    "icon": "🔢",
+    "problem": "Нужно задать число: код ключа, порог, время, уставку.",
+    "how": "Блок отдаёт на выходе то число, которое вписано в его свойствах.",
+    "tip": "Число меняется в свойствах блока — без проводов и лишних блоков."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "value",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "value": {
+      "type": "number",
+      "min": -1000000,
+      "max": 1000000,
+      "step": 1,
+      "default": 0
+    }
+  },
+  "codegenKey": "logic-constant",
+  "codegen": {
+    "class": "ConstValue",
+    "snippet": "blocks/constant.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@value)",
+    "libraries": [],
+    "inputs": {},
+    "outputs": {
+      "value": {
+        "type": "real",
+        "method": "value"
+      }
+    },
+    "state": {
+      "value": "double"
+    }
+  }
+}

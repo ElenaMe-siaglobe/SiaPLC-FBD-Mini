@@ -1,0 +1,76 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_char_at",
+    "version":  "1.0.0",
+    "name":  "Символ строки",
+    "human":  {
+                  "icon":  "🔤",
+                  "problem":  "Нужен один символ (парсинг протокола, меню).",
+                  "how":  "index → ch (строка из 1 символа), valid.",
+                  "tip":  "Индекс с нуля; вне строки valid=false."
+              },
+    "inputs":  [
+                   {
+                       "id":  "text",
+                       "type":  "string"
+                   },
+                   {
+                       "id":  "index",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "ch",
+                        "type":  "string"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-char-at",
+    "codegen":  {
+                    "class":  "StringCharAtBlock",
+                    "snippet":  "blocks/string_char_at.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "text":  {
+                                                "type":  "string",
+                                                "method":  "setText",
+                                                "default":  "\"\""
+                                            },
+                                   "index":  {
+                                                 "type":  "integer",
+                                                 "method":  "setIndex",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+                                    "ch":  {
+                                               "type":  "string",
+                                               "method":  "ch"
+                                           },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "ch":  "string",
+                                  "valid":  "bool"
+                              }
+                }
+}

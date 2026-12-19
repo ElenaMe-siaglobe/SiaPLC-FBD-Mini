@@ -1,0 +1,82 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_display",
+  "version": "1.2.0",
+  "status": "visual",
+  "name": "Веб-табло",
+  "human": {
+    "icon": "🔢",
+    "problem": "Оператору нужно видеть на экране число или текст с платы.",
+    "how": "Берёт значение по проводу и показывает его на странице. Само ничего не решает.",
+    "tip": "Число и текст — разные пины: подключайте тот, который показывает виджет."
+  },
+  "purpose": "показывает на панели число или текст с платы",
+  "inputs": [
+    {
+      "id": "value",
+      "type": "real"
+    },
+    {
+      "id": "text",
+      "type": "string"
+    }
+  ],
+  "outputs": [],
+  "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
+    "key": {
+      "type": "string",
+      "title": "Ключ табло",
+      "default": "web_display"
+    },
+    "default": {
+      "type": "string",
+      "title": "Значение по умолчанию",
+      "default": "—"
+    }
+  },
+  "widget": "info_value",
+  "binding": {
+    "role": "output",
+    "kind": "source",
+    "valueType": "any",
+    "actions": []
+  },
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "{purpose}"
+    ]
+  },
+  "codegenKey": "web-display",
+  "codegen": {
+    "class": "WebPage",
+    "snippet": "blocks/web_page.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "inputs": {
+      "value": {
+        "type": "real",
+        "method": "setNumber"
+      },
+      "text": {
+        "type": "string",
+        "method": "setText",
+        "defaultParam": "default"
+      }
+    },
+    "libraries": [],
+    "outputs": {},
+    "state": {}
+  },
+  "short": "DISP"
+}

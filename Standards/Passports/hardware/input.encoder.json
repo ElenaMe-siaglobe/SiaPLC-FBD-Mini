@@ -1,0 +1,91 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "input",
+    "scope":  "standard",
+    "id":  "input.encoder",
+    "version":  "1.0.0",
+    "name":  "Энкодер (A/B + кнопка)",
+    "human":  {
+                  "icon":  "🎛",
+                  "problem":  "Нужен ручной ввод без телефона: меню, уставки.",
+                  "how":  "Квадратурный A/B + кнопка; position/delta/button.",
+                  "tip":  "KY-040: A/B подтянуты к 3.3 В; шаг — одна «защёлка»."
+              },
+    "inputs":  [
+
+               ],
+    "outputs":  [
+                    {
+                        "id":  "position",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "delta",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "button",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "pinA":  {
+                                    "type":  "integer",
+                                    "default":  4
+                                },
+                       "pinB":  {
+                                    "type":  "integer",
+                                    "default":  5
+                                },
+                       "buttonPin":  {
+                                         "type":  "integer",
+                                         "default":  6
+                                     },
+                       "invert":  {
+                                      "type":  "boolean",
+                                      "default":  false
+                                  },
+                       "debounceMs":  {
+                                          "type":  "integer",
+                                          "default":  30
+                                      }
+                   },
+    "codegenKey":  "encoder",
+    "codegen":  {
+                    "class":  "EncoderInput",
+                    "snippet":  "blocks/encoder.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@pinA, @pinB, @buttonPin, @invert, @debounceMs)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+
+                               },
+                    "outputs":  {
+                                    "position":  {
+                                                     "type":  "integer",
+                                                     "method":  "position"
+                                                 },
+                                    "delta":  {
+                                                  "type":  "integer",
+                                                  "method":  "delta"
+                                              },
+                                    "button":  {
+                                                   "type":  "bool",
+                                                   "method":  "button"
+                                               }
+                                },
+                    "state":  {
+                                  "position":  "integer",
+                                  "delta":  "integer",
+                                  "button":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

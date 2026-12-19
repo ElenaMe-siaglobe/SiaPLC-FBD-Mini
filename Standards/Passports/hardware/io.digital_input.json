@@ -1,0 +1,60 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "input",
+  "scope": "standard",
+  "id": "io.digital_input",
+  "version": "1.0.0",
+  "name": "Дискретный вход",
+  "human": {
+    "icon": "🔌",
+    "problem": "Нужно прочитать концевик/геркон/поплавок.",
+    "how": "GPIO с подтяжкой и антидребезгом.",
+    "tip": "Не вешайте на strapping-пины."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "value",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "pin": {
+      "type": "integer",
+      "default": 6
+    },
+    "activeLow": {
+      "type": "boolean",
+      "default": true
+    },
+    "pullup": {
+      "type": "boolean",
+      "default": true
+    },
+    "debounceMs": {
+      "type": "integer",
+      "default": 30
+    }
+  },
+  "codegenKey": "io-digital_input",
+  "codegen": {
+    "class": "DigitalInput",
+    "snippet": "blocks/digital_input.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @activeLow, @pullup, @debounceMs)",
+    "libraries": [],
+    "outputs": {
+      "value": {
+        "type": "bool",
+        "method": "value"
+      }
+    },
+    "state": {
+      "value": "bool"
+    }
+  },
+  "short": "DI"
+}

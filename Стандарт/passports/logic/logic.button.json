@@ -1,0 +1,66 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.button",
+  "version": "1.1.0",
+  "name": "Кнопка",
+  "human": {
+    "icon": "🔘",
+    "problem": "Физическая кнопка сама ничего не включает — нужен блок с антидребезгом.",
+    "how": "Читает GPIO, гасит дребезг, отдаёт короткий импульс нажатия.",
+    "tip": "Импульс подавайте на «пуск/стоп», а не на реле напрямую; антидребезг 30–50 мс."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "pressed",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "componentId": {
+      "type": "component"
+    },
+    "debounceMs": {
+      "type": "integer",
+      "default": 30
+    },
+    "holdMs": {
+      "type": "integer",
+      "default": 2000
+    },
+    "pin": {
+      "type": "integer",
+      "title": "GPIO кнопки",
+      "default": 0
+    },
+    "activeLow": {
+      "type": "bool",
+      "title": "Активный низкий",
+      "default": true
+    },
+    "pullup": {
+      "type": "bool",
+      "title": "Внутренняя подтяжка",
+      "default": true
+    }
+  },
+  "codegenKey": "logic-button",
+  "codegen": {
+    "class": "Button",
+    "snippet": "blocks/button.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin,@activeLow,@pullup,@debounceMs,@holdMs)",
+    "outputs": {
+      "pressed": {
+        "type": "bool",
+        "method": "pressed"
+      }
+    },
+    "libraries": []
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.ton",
+  "version": "1.0.0",
+  "name": "Таймер задержки включения TON",
+  "human": {
+    "icon": "⏱",
+    "problem": "Нужно включить выход с задержкой.",
+    "how": "Выход включается после удержания входа дольше PT.",
+    "tip": "Для вентиляторов и насосов."
+  },
+  "inputs": [
+    {
+      "id": "in",
+      "type": "bool"
+    },
+    {
+      "id": "pt",
+      "type": "integer"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    },
+    {
+      "id": "et",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "pt": {
+      "type": "integer",
+      "default": 1000,
+      "min": 0,
+      "max": 3600000
+    },
+    "delayMs": {
+      "type": "integer",
+      "default": 1000,
+      "min": 0,
+      "max": 3600000
+    }
+  },
+  "codegenKey": "logic-ton",
+  "codegen": {
+    "class": "Ton",
+    "snippet": "blocks/ton.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@delayMs)",
+    "inputs": {
+      "in": {
+        "type": "bool",
+        "method": "setIn",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q",
+        "default": "false"
+      },
+      "et": {
+        "type": "integer",
+        "method": "et",
+        "default": "0"
+      }
+    },
+    "state": {
+      "q": "bool",
+      "et": "integer"
+    },
+    "libraries": []
+  }
+}

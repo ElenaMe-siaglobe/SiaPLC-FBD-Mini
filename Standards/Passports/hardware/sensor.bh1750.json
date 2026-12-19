@@ -1,0 +1,49 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "sensor",
+  "scope": "standard",
+  "id": "sensor.bh1750",
+  "version": "1.0.0",
+  "name": "Датчик освещённости BH1750",
+  "human": {
+    "icon": "☀",
+    "problem": "Нужно измерить освещённость.",
+    "how": "BH1750 по I2C.",
+    "tip": "Адрес 0x23."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "lux",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "address": {
+      "type": "string",
+      "default": "0x23"
+    }
+  },
+  "codegenKey": "sensor-bh1750",
+  "codegen": {
+    "class": "Bh1750",
+    "snippet": "blocks/bh1750.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@address)",
+    "libraries": [
+      "claws/BH1750@^1.3.0"
+    ],
+    "outputs": {
+      "lux": {
+        "type": "real",
+        "method": "lux"
+      }
+    },
+    "state": {
+      "lux": "real"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #e8f0ff;
+  overflow: hidden;
+}
+
+.meter-card {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #101a2b;
+  border: 1px solid #1e2f4d;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.meter-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.meter-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8fa3c8;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meter-value {
+  font-family: Consolas, "Courier New", ui-monospace, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: #e8f0ff;
+  white-space: nowrap;
+}
+
+.meter-unit {
+  font-size: 13px;
+  margin-left: 3px;
+  color: #38bdf8;
+}
+
+.meter-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #0b1220;
+  border: 1px solid #243149;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38bdf8, #34d399);
+  transition: width 0.2s ease;
+}
+
+.meter-range {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #6f84a8;
+  font-family: Consolas, "Courier New", ui-monospace, monospace;
+}

@@ -1,0 +1,88 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.ring_buffer",
+    "version":  "1.0.0",
+    "name":  "Кольцевой буфер",
+    "human":  {
+                  "icon":  "⟳",
+                  "problem":  "Нужно передавать значения между частями схемы/через UART без потери.",
+                  "how":  "push кладёт, pop забирает; hasData — есть ли элементы.",
+                  "tip":  "Ёмкость ограничена 32; для потока строк используйте UART-блок."
+              },
+    "inputs":  [
+                   {
+                       "id":  "push",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "value",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "pop",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "hasData",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "capacity":  {
+                                        "type":  "integer",
+                                        "default":  16
+                                    }
+                   },
+    "codegenKey":  "logic-ring-buffer",
+    "codegen":  {
+                    "class":  "RingBufferBlock",
+                    "snippet":  "blocks/ring_buffer.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@capacity)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "push":  {
+                                                "type":  "bool",
+                                                "method":  "setPush",
+                                                "default":  "false"
+                                            },
+                                   "value":  {
+                                                 "type":  "integer",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             },
+                                   "pop":  {
+                                               "type":  "bool",
+                                               "method":  "setPop",
+                                               "default":  "false"
+                                           }
+                               },
+                    "outputs":  {
+                                    "out":  {
+                                                "type":  "integer",
+                                                "method":  "out"
+                                            },
+                                    "hasData":  {
+                                                    "type":  "bool",
+                                                    "method":  "hasData"
+                                                }
+                                },
+                    "state":  {
+                                  "out":  "integer",
+                                  "hasData":  "bool"
+                              }
+                }
+}

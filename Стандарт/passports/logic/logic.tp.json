@@ -1,0 +1,76 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.tp",
+  "version": "1.0.0",
+  "name": "Формирователь импульса TP",
+  "human": {
+    "icon": "▬",
+    "problem": "Нужен импульс заданной длины по фронту.",
+    "how": "По переднему фронту Q включается на PT.",
+    "tip": "Для дозаторов."
+  },
+  "inputs": [
+    {
+      "id": "in",
+      "type": "bool"
+    },
+    {
+      "id": "pt",
+      "type": "integer"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    },
+    {
+      "id": "et",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "delayMs": {
+      "type": "integer",
+      "default": 1000,
+      "min": 0,
+      "max": 3600000
+    }
+  },
+  "codegenKey": "logic-tp",
+  "codegen": {
+    "class": "Tp",
+    "snippet": "blocks/tp.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@delayMs)",
+    "inputs": {
+      "in": {
+        "type": "bool",
+        "method": "setIn",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q",
+        "default": "false"
+      },
+      "et": {
+        "type": "integer",
+        "method": "et",
+        "default": "0"
+      }
+    },
+    "state": {
+      "q": "bool",
+      "et": "integer"
+    },
+    "libraries": []
+  }
+}

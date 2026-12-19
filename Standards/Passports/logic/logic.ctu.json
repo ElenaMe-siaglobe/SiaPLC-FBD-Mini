@@ -1,0 +1,80 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.ctu",
+  "version": "1.0.0",
+  "name": "Счётчик вверх CTU",
+  "human": {
+    "icon": "↑",
+    "problem": "Нужно посчитать импульсы.",
+    "how": "Считает передние фронты, сброс обнуляет.",
+    "tip": "PV задаёт порог готовности."
+  },
+  "inputs": [
+    {
+      "id": "cu",
+      "type": "bool"
+    },
+    {
+      "id": "reset",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "cv",
+      "type": "integer"
+    },
+    {
+      "id": "q",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "pv": {
+      "type": "integer",
+      "default": 10,
+      "min": 0,
+      "max": 1000000
+    }
+  },
+  "codegenKey": "ctu",
+  "codegen": {
+    "class": "Ctu",
+    "snippet": "blocks/ctu.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pv)",
+    "inputs": {
+      "cu": {
+        "type": "bool",
+        "method": "setCu",
+        "default": "false"
+      },
+      "reset": {
+        "type": "bool",
+        "method": "setReset",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "cv": {
+        "type": "integer",
+        "method": "cv"
+      },
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "cv": "integer",
+      "q": "bool"
+    },
+    "libraries": []
+  },
+  "short": "CTU"
+}

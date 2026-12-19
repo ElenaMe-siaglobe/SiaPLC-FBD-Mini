@@ -1,0 +1,92 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "pwm",
+    "scope":  "standard",
+    "id":  "pwm.pca9685",
+    "version":  "1.0.0",
+    "name":  "PCA9685 · 16 ШИМ/серв (I2C)",
+    "human":  {
+                  "icon":  "⚙",
+                  "problem":  "Нужно много ШИМ/серв каналов, а GPIO не хватает.",
+                  "how":  "I2C 16 каналов; здесь 4 входа 0..1 и частота (50 Гц для серв).",
+                  "tip":  "Сервопривод: 20 мс период, скважность 1–2 мс; питание серв отдельное."
+              },
+    "inputs":  [
+                   {
+                       "id":  "ch0",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "ch1",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "ch2",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "ch3",
+                       "type":  "real"
+                   }
+               ],
+    "outputs":  [
+
+                ],
+    "parameters":  {
+                       "address":  {
+                                       "type":  "integer",
+                                       "default":  64
+                                   },
+                       "frequency":  {
+                                         "type":  "integer",
+                                         "default":  50
+                                     }
+                   },
+    "codegenKey":  "pca9685",
+    "codegen":  {
+                    "class":  "Pca9685",
+                    "snippet":  "blocks/pca9685.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@address, @frequency)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "ch0":  {
+                                               "type":  "real",
+                                               "method":  "setCh0",
+                                               "default":  "0"
+                                           },
+                                   "ch1":  {
+                                               "type":  "real",
+                                               "method":  "setCh1",
+                                               "default":  "0"
+                                           },
+                                   "ch2":  {
+                                               "type":  "real",
+                                               "method":  "setCh2",
+                                               "default":  "0"
+                                           },
+                                   "ch3":  {
+                                               "type":  "real",
+                                               "method":  "setCh3",
+                                               "default":  "0"
+                                           }
+                               },
+                    "outputs":  {
+
+                                },
+                    "state":  {
+                                  "ch0":  "real",
+                                  "ch1":  "real",
+                                  "ch2":  "real",
+                                  "ch3":  "real"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

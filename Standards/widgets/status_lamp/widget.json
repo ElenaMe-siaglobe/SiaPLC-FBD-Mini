@@ -1,0 +1,22 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "status_lamp",
+  "name": "Лампа состояния",
+  "category": "Индикаторы",
+  "purpose": "Показывает состояние вкл/выкл с подписью и цветом свечения.",
+  "params": {
+    "title": "Насос",
+    "on": false,
+    "colorOn": "#34d399",
+    "colorOff": "#334155"
+  },
+  "demo": {
+    "type": "status_lamp",
+    "title": "Насос",
+    "on": false,
+    "colorOn": "#34d399",
+    "colorOff": "#334155"
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

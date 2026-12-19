@@ -1,0 +1,185 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Виды кнопок, полей и подсказок для формы «Доп. настройки».
+       Форма живёт в отдельном окне над холстом (WebView2 — родное окно Windows,
+       и перекрыть его можно только своим окном). Стили окна в Avalonia не
+       наследуются, поэтому общий файл подключают оба окна: главное и форма. -->
+
+  <Style Selector="TextBlock.toolbar-label">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- Кнопки: та же геометрия, что у кита, но это обычные контролы -->
+  <Style Selector="Button.tool">
+    <Setter Property="Background" Value="{DynamicResource ThPanelAltBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThLineStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ThButtonRadius}" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.tool /template/ ContentPresenter">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThTextBrush}" />
+  </Style>
+  <Style Selector="Button.tool:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThTextBrush}" />
+  </Style>
+  <Style Selector="Button.tool:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.tool.primary">
+    <Setter Property="Background" Value="{DynamicResource ThPrimaryBgBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThPrimaryBorderBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.tool.primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThPrimaryHoverBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThPrimaryHoverBorderBrush}" />
+    <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.tool.primary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThPrimaryHoverBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThPrimaryHoverBorderBrush}" />
+    <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.tool.danger">
+    <Setter Property="Background" Value="{DynamicResource ThAlarmSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThAlarmBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThAlarmBrush}" />
+  </Style>
+  <Style Selector="Button.tool.danger:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThAlarmSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThAlarmBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThAlarmBrush}" />
+  </Style>
+
+  <Style Selector="ToggleButton.tool">
+    <Setter Property="Background" Value="{DynamicResource ThPanelAltBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThLineStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ThButtonRadius}" />
+    <Setter Property="Padding" Value="9,5" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleButton.tool /template/ ContentPresenter">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThTextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThAccentBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.tool:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThAccentBrush}" />
+  </Style>
+
+  <Style Selector="ComboBox.tool">
+    <Setter Property="Background" Value="{DynamicResource ThInputBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThLineStrongBrush}" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="MinWidth" Value="86" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Padding" Value="8,2" />
+  </Style>
+
+  <!-- Крестик «прибрать»: маленькая кнопка в заголовке формы, только глиф -->
+  <Style Selector="Button.log-mini">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="3,0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Width" Value="22" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.log-mini /template/ ContentPresenter">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThTextBrush}" />
+  </Style>
+  <Style Selector="Button.log-mini:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThTextBrush}" />
+  </Style>
+  <Style Selector="Button.log-mini.active">
+    <Setter Property="Background" Value="{DynamicResource ThPanelAltBrush}" />
+  </Style>
+  <Style Selector="Button.log-mini.active /template/ ContentPresenter">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThWarnBrush}" />
+  </Style>
+
+  <!-- Журнал: заголовок, подсказка, сводка и строки вывода (моно, как вывод
+       компилятора). Виды переехали сюда из главного окна: журнал теперь живёт
+       в своём окне поверх холста, а стили между окнами Avalonia не наследуются. -->
+  <Style Selector="TextBlock.log-title">
+    <Setter Property="FontFamily" Value="Consolas" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource ThGreenBrush}" />
+  </Style>
+  <Style Selector="TextBlock.log-hint">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.log-summary">
+    <Setter Property="FontFamily" Value="Consolas" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.log-line">
+    <Setter Property="FontFamily" Value="Consolas" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.log-ok">
+    <Setter Property="FontFamily" Value="Consolas" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource ThGreenBrush}" />
+  </Style>
+  <Style Selector="TextBlock.log-error">
+    <Setter Property="FontFamily" Value="Consolas" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource ThAlarmBrush}" />
+  </Style>
+
+  <Style Selector="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource ThPanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThLineStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="ToolTip TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ThTextBrush}" />
+  </Style>
+  <!-- Неактивная кнопка остаётся на месте: приглушаем, но не прячем,
+       чтобы «Прошить» была видна и понятно, чего ей не хватает. -->
+  <Style Selector="Button.tool:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+</Styles>

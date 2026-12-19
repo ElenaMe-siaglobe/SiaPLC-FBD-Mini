@@ -1,0 +1,46 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "ui",
+    "category":  "hardware-ui",
+    "scope":  "standard",
+    "version":  "1.0.0",
+    "id":  "ui.optocoupler",
+    "name":  "Опторазвязка DI",
+    "human":  {
+                  "icon":  "💡",
+                  "problem":  "Полевые 24 В не должны попадать на 3.3 В логику.",
+                  "how":  "Светодиод → фототранзистор, RC-фильтр и защита входа; сигнал проходит сквозь блок.",
+                  "tip":  "Визуальный слой: LTV-847 / PC817, 5 кВ, 24 В → 3.3 В."
+              },
+    "inputs":  [
+                   {
+                       "id":  "in",
+                       "type":  "any"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out",
+                        "type":  "any"
+                    }
+                ],
+    "parameters":  {
+                       "label":  {
+                                     "type":  "string",
+                                     "default":  "LTV-847"
+                                 },
+                       "note":  {
+                                    "type":  "string",
+                                    "default":  "Гальваническая развязка 5 кВ · 24В → 3.3В + RC-фильтр"
+                                },
+                       "channels":  {
+                                        "type":  "number",
+                                        "default":  1,
+                                        "min":  1,
+                                        "max":  16,
+                                        "step":  1,
+                                        "title":  "Каналов"
+                                    }
+                   }
+}

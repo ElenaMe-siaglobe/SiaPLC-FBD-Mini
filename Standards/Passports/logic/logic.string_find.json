@@ -1,0 +1,76 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_find",
+    "version":  "1.0.0",
+    "name":  "Поиск подстроки",
+    "human":  {
+                  "icon":  "🔎",
+                  "problem":  "Нужно найти фрагмент в строке (команды UART, настройки).",
+                  "how":  "position — индекс с нуля, -1 если не найдено; found.",
+                  "tip":  "Регистрозависимо; пустой needle считается найденным в 0."
+              },
+    "inputs":  [
+                   {
+                       "id":  "text",
+                       "type":  "string"
+                   },
+                   {
+                       "id":  "needle",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "position",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "found",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-find",
+    "codegen":  {
+                    "class":  "StringFindBlock",
+                    "snippet":  "blocks/string_find.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "text":  {
+                                                "type":  "string",
+                                                "method":  "setText",
+                                                "default":  "\"\""
+                                            },
+                                   "needle":  {
+                                                  "type":  "string",
+                                                  "method":  "setNeedle",
+                                                  "default":  "\"\""
+                                              }
+                               },
+                    "outputs":  {
+                                    "position":  {
+                                                     "type":  "integer",
+                                                     "method":  "position"
+                                                 },
+                                    "found":  {
+                                                  "type":  "bool",
+                                                  "method":  "found"
+                                              }
+                                },
+                    "state":  {
+                                  "position":  "integer",
+                                  "found":  "bool"
+                              }
+                }
+}

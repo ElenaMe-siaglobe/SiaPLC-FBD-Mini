@@ -1,0 +1,106 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.ctud",
+  "version": "1.0.0",
+  "name": "Реверсивный счётчик CTUD",
+  "human": {
+    "icon": "⇅",
+    "problem": "Нужен счёт вверх и вниз.",
+    "how": "CU увеличивает, CD уменьшает; reset/load задают состояние.",
+    "tip": "QU при CV>=PV, QD при CV<=0."
+  },
+  "inputs": [
+    {
+      "id": "cu",
+      "type": "bool"
+    },
+    {
+      "id": "cd",
+      "type": "bool"
+    },
+    {
+      "id": "reset",
+      "type": "bool"
+    },
+    {
+      "id": "load",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "cv",
+      "type": "integer"
+    },
+    {
+      "id": "qu",
+      "type": "bool"
+    },
+    {
+      "id": "qd",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "pv": {
+      "type": "integer",
+      "default": 10,
+      "min": 0,
+      "max": 1000000
+    }
+  },
+  "codegenKey": "ctud",
+  "codegen": {
+    "class": "Ctud",
+    "snippet": "blocks/ctud.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pv)",
+    "inputs": {
+      "cu": {
+        "type": "bool",
+        "method": "setCu",
+        "default": "false"
+      },
+      "cd": {
+        "type": "bool",
+        "method": "setCd",
+        "default": "false"
+      },
+      "reset": {
+        "type": "bool",
+        "method": "setReset",
+        "default": "false"
+      },
+      "load": {
+        "type": "bool",
+        "method": "setLoad",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "cv": {
+        "type": "integer",
+        "method": "cv"
+      },
+      "qu": {
+        "type": "bool",
+        "method": "qu"
+      },
+      "qd": {
+        "type": "bool",
+        "method": "qd"
+      }
+    },
+    "state": {
+      "cv": "integer",
+      "qu": "bool",
+      "qd": "bool"
+    },
+    "libraries": []
+  }
+}

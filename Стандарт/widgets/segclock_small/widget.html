@@ -1,0 +1,29 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="widget.css?v=4">
+<title>7 сег Часы секунды маленькие</title>
+<style>
+  /* Карточка = кадр: часы и секунды в одну строку, секунды справа и меньше.
+     Статичная разметка ниже нужна, чтобы карточка выглядела как часы даже там,
+     где скрипты ещё не выполнились (редактор панели). */
+  html, body { height: 100%; margin: 0; overflow: hidden; background: transparent; }
+  #wb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #wb .seg-wrap { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 14px; margin: 0 auto; }
+  #wb .seg-wrap > .seg-display { flex: 0 0 auto; }
+  #wb .seg-wrap > .seg-display.seg-small { margin-left: 4px; align-self: center; }
+</style>
+</head>
+<body>
+  <div id="wb">
+    <div class="seg-wrap seg-blink" style="display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:14px;margin:0 auto;--seg-color:#ffd166;--seg-w:120px;--seg-h:204px">
+      <div class="seg-display" style="flex:0 0 auto"><div class="seg-digit"><i class="seg-bar seg-a on"></i><i class="seg-bar seg-b on"></i><i class="seg-bar seg-c on"></i><i class="seg-bar seg-d on"></i><i class="seg-bar seg-e on"></i><i class="seg-bar seg-f on"></i><i class="seg-bar seg-g"></i></div><div class="seg-digit"><i class="seg-bar seg-a on"></i><i class="seg-bar seg-b on"></i><i class="seg-bar seg-c on"></i><i class="seg-bar seg-d on"></i><i class="seg-bar seg-e on"></i><i class="seg-bar seg-f on"></i><i class="seg-bar seg-g"></i></div><div class="seg-digit seg-colon"></div><div class="seg-digit"><i class="seg-bar seg-a on"></i><i class="seg-bar seg-b on"></i><i class="seg-bar seg-c on"></i><i class="seg-bar seg-d on"></i><i class="seg-bar seg-e on"></i><i class="seg-bar seg-f on"></i><i class="seg-bar seg-g"></i></div><div class="seg-digit"><i class="seg-bar seg-a on"></i><i class="seg-bar seg-b on"></i><i class="seg-bar seg-c on"></i><i class="seg-bar seg-d on"></i><i class="seg-bar seg-e on"></i><i class="seg-bar seg-f on"></i><i class="seg-bar seg-g"></i></div></div>
+      <div class="seg-display seg-small" style="flex:0 0 auto;align-self:center;zoom:0.55;margin-left:-4px"><div class="seg-digit"><i class="seg-bar seg-a on"></i><i class="seg-bar seg-b on"></i><i class="seg-bar seg-c on"></i><i class="seg-bar seg-d on"></i><i class="seg-bar seg-e on"></i><i class="seg-bar seg-f on"></i><i class="seg-bar seg-g"></i></div><div class="seg-digit"><i class="seg-bar seg-a on"></i><i class="seg-bar seg-b on"></i><i class="seg-bar seg-c on"></i><i class="seg-bar seg-d on"></i><i class="seg-bar seg-e on"></i><i class="seg-bar seg-f on"></i><i class="seg-bar seg-g"></i></div></div>
+    </div>
+  </div>
+<script src="widget.js?v=4"></script>
+</body>
+</html>

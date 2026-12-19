@@ -1,0 +1,58 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.abs",
+    "version":  "1.0.0",
+    "name":  "Модуль ABS",
+    "human":  {
+                  "icon":  "|x|",
+                  "problem":  "Нужно отклонение без знака.",
+                  "how":  "Выход = |вход|.",
+                  "tip":  "Допуск, разница температур."
+              },
+    "inputs":  [
+                   {
+                       "id":  "in",
+                       "type":  "real"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out",
+                        "type":  "real"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-abs",
+    "codegen":  {
+                    "class":  "AbsBlock",
+                    "snippet":  "blocks/abs.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "in":  {
+                                              "type":  "real",
+                                              "method":  "setIn",
+                                              "default":  "0"
+                                          }
+                               },
+                    "outputs":  {
+                                    "out":  {
+                                                "type":  "real",
+                                                "method":  "out"
+                                            }
+                                },
+                    "state":  {
+                                  "out":  "real"
+                              }
+                }
+}

@@ -1,0 +1,1807 @@
+{
+  "format": "siaplc/fbd-mini/widget-gallery/1",
+  "generated": "2026-12-07T15:49:52.508Z",
+  "groups": [
+    {
+      "title": "Входы",
+      "desc": "Кнопки, энкодеры, клавиатуры и дискретные входы — то, чем человек подаёт сигнал в схему.",
+      "slug": "inputs",
+      "items": [
+        {
+          "id": "io.adc",
+          "name": "Аналоговый вход ADC",
+          "group": "Входы",
+          "desc": "Нужно прочитать давление/уровень/свет.",
+          "how": "ADC 12 бит с линейным масштабированием.",
+          "inputs": "",
+          "outputs": "raw, value",
+          "image": "inputs/io.adc.png"
+        },
+        {
+          "id": "logic.bounce",
+          "name": "Антидребезг Bounce",
+          "group": "Входы",
+          "desc": "Концевик дребезжит — счётчик щёлкает лишние импульсы.",
+          "how": "Выход меняется только после стабильного уровня debounceMs.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "inputs/logic.bounce.png"
+        },
+        {
+          "id": "io.digital_input",
+          "name": "Дискретный вход",
+          "group": "Входы",
+          "desc": "Нужно прочитать концевик/геркон/поплавок.",
+          "how": "GPIO с подтяжкой и антидребезгом.",
+          "inputs": "",
+          "outputs": "value",
+          "image": "inputs/io.digital_input.png"
+        },
+        {
+          "id": "input.touch",
+          "name": "Ёмкостная кнопка (ESP32)",
+          "group": "Входы",
+          "desc": "Нужна кнопка без механического износа и без внешних пинов.",
+          "how": "touchRead(pin) < threshold = нажато; опрос раз в pollMs.",
+          "inputs": "",
+          "outputs": "pressed, value",
+          "image": "inputs/input.touch.png"
+        },
+        {
+          "id": "input.button",
+          "name": "Кнопка",
+          "group": "Входы",
+          "desc": "Без кнопки нельзя запустить программу и остановить аварию на месте.",
+          "how": "GPIO с подтяжкой: нажатие замыкает на GND, прошивка ловит фронт и дребезг.",
+          "inputs": "",
+          "outputs": "pressed, shortPress, longPress",
+          "image": "inputs/input.button.png"
+        },
+        {
+          "id": "logic.button",
+          "name": "Кнопка",
+          "group": "Входы",
+          "desc": "Физическая кнопка сама ничего не включает — нужен блок с антидребезгом.",
+          "how": "Читает GPIO, гасит дребезг, отдаёт короткий импульс нажатия.",
+          "inputs": "",
+          "outputs": "pressed",
+          "image": "inputs/logic.button.png"
+        },
+        {
+          "id": "input.keypad",
+          "name": "Матричная клавиатура 4×4",
+          "group": "Входы",
+          "desc": "Нужен ввод с клавиатуры без телефона.",
+          "how": "4 строки × 4 столбца: key 0..15 или -1, pressed.",
+          "inputs": "",
+          "outputs": "key, pressed",
+          "image": "inputs/input.keypad.png"
+        },
+        {
+          "id": "io.expander_mcp23017",
+          "name": "Расширитель MCP23017",
+          "group": "Входы",
+          "desc": "Нужно много входов/выходов по I2C.",
+          "how": "16 линий: directionMask 1=выход; выходы и чтение входов.",
+          "inputs": "outputs",
+          "outputs": "inputs, valid",
+          "image": "inputs/io.expander_mcp23017.png"
+        },
+        {
+          "id": "input.encoder",
+          "name": "Энкодер (A/B + кнопка)",
+          "group": "Входы",
+          "desc": "Нужен ручной ввод без телефона: меню, уставки.",
+          "how": "Квадратурный A/B + кнопка; position/delta/button.",
+          "inputs": "",
+          "outputs": "position, delta, button",
+          "image": "inputs/input.encoder.png"
+        }
+      ]
+    },
+    {
+      "title": "Датчики",
+      "desc": "Температура, влажность, свет и расстояние — измерения, которые схема читает.",
+      "slug": "sensors",
+      "items": [
+        {
+          "id": "sensor.ads1115",
+          "name": "АЦП ADS1115 (I2C)",
+          "group": "Датчики",
+          "desc": "Нужны точные аналоговые входы (pH, давление, 4–20 мА).",
+          "how": "4 канала 16 бит, ±4.096 В; поочерёдное чтение.",
+          "inputs": "",
+          "outputs": "ch0, ch1, ch2, ch3, valid",
+          "image": "sensors/sensor.ads1115.png"
+        },
+        {
+          "id": "sensor.bh1750",
+          "name": "Датчик освещённости BH1750",
+          "group": "Датчики",
+          "desc": "Нужно измерить освещённость.",
+          "how": "BH1750 по I2C.",
+          "inputs": "",
+          "outputs": "lux",
+          "image": "sensors/sensor.bh1750.png"
+        },
+        {
+          "id": "sensor.bme280",
+          "name": "Датчик BME280",
+          "group": "Датчики",
+          "desc": "Нужны температура, влажность и давление.",
+          "how": "BME280 по I2C.",
+          "inputs": "",
+          "outputs": "temperature, humidity, pressure",
+          "image": "sensors/sensor.bme280.png"
+        },
+        {
+          "id": "sensor.dht22",
+          "name": "Датчик DHT22",
+          "group": "Датчики",
+          "desc": "Нужны температура и влажность.",
+          "how": "DHT22 по одному проводу.",
+          "inputs": "",
+          "outputs": "temperature, humidity",
+          "image": "sensors/sensor.dht22.png"
+        },
+        {
+          "id": "sensor.ds18b20",
+          "name": "Термодатчик DS18B20",
+          "group": "Датчики",
+          "desc": "Нужна точная температура по 1-Wire.",
+          "how": "Один или несколько DS18B20 на общей шине.",
+          "inputs": "",
+          "outputs": "temperature",
+          "image": "sensors/sensor.ds18b20.png"
+        },
+        {
+          "id": "sensor.hcsr04",
+          "name": "Ультразвуковой дальномер HC-SR04",
+          "group": "Датчики",
+          "desc": "Нужно измерить уровень в баке.",
+          "how": "HC-SR04: импульс trig, длительность echo.",
+          "inputs": "",
+          "outputs": "distanceCm",
+          "image": "sensors/sensor.hcsr04.png"
+        },
+        {
+          "id": "sensor.rtc_ds3231",
+          "name": "Часы реального времени DS3231",
+          "group": "Датчики",
+          "desc": "Нужно точное время без Wi-Fi: расписание полива, света, часы.",
+          "how": "I2C-часы DS3231 (0x68), опрос раз в pollMs, BCD → поля и epoch.",
+          "inputs": "",
+          "outputs": "year, month, day, hour, minute, second, epoch, valid",
+          "image": "sensors/sensor.rtc_ds3231.png"
+        },
+        {
+          "id": "logic.ntc",
+          "name": "Чтение NTC",
+          "group": "Датчики",
+          "desc": "АЦП даёт «сырые» значения, а не градусы.",
+          "how": "Читает ADC и пересчитывает по R25/B в °C; при обрыве сообщает ошибку датчика.",
+          "inputs": "",
+          "outputs": "celsius, valid",
+          "image": "sensors/logic.ntc.png"
+        },
+        {
+          "id": "sensor.ntc",
+          "name": "NTC-термистор",
+          "group": "Датчики",
+          "desc": "Термистор NTC — самый дешёвый датчик температуры, но его показания «кривые» (нелинейные).",
+          "how": "Сопротивление падает при нагреве; прошивка пересчитывает его в градусы по R25/B.",
+          "inputs": "",
+          "outputs": "celsius, valid",
+          "image": "sensors/sensor.ntc.png"
+        },
+        {
+          "id": "sensor.rfid_rc522",
+          "name": "RFID RC522",
+          "group": "Датчики",
+          "desc": "Нужен доступ по карте и учёт.",
+          "how": "SPI-модуль RC522: UID карты (32 бита), флаг present.",
+          "inputs": "",
+          "outputs": "uid, present",
+          "image": "sensors/sensor.rfid_rc522.png"
+        }
+      ]
+    },
+    {
+      "title": "Дисплеи и индикация",
+      "desc": "Экраны, лампы, семисегментники и звук — как схема показывает состояние.",
+      "slug": "displays",
+      "items": [
+        {
+          "id": "display.seg_gpio",
+          "name": "7-сегмент · прямое GPIO",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужен индикатор без сдвиговых регистров: сегменты и разряды прямо на GPIO.",
+          "how": "4 цифры мультиплексируются напрямую; 7 сегментов + dp + 4 общих.",
+          "inputs": "value, colon",
+          "outputs": "",
+          "image": "displays/display.seg_gpio.png"
+        },
+        {
+          "id": "display.seg_595",
+          "name": "74HC595 · 4 цифры",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужен самый дешёвый 4-разрядный индикатор с двумя сдвиговыми регистрами.",
+          "how": "74HC595: data/clock/latch, сегменты + выбор разряда, мультиплексирование в update.",
+          "inputs": "value, colon",
+          "outputs": "",
+          "image": "displays/display.seg_595.png"
+        },
+        {
+          "id": "output.ws2812b-strip",
+          "name": "Адресная LED-лента WS2812B",
+          "group": "Дисплеи и индикация",
+          "desc": "Обычная лента светит вся одним цветом и не умеет «бегущую волну».",
+          "how": "В каждом диоде стоит микросхема: по одному проводу данных лента получает цвет каждого диода по порядку.",
+          "inputs": "power",
+          "outputs": "",
+          "image": "displays/output.ws2812b-strip.png"
+        },
+        {
+          "id": "status.rgb_led",
+          "name": "Встроенный RGB-светодиод",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужен простой индикатор состояния платы без внешних деталей.",
+          "how": "На ESP32-S3-DevKitC-1 стоит адресный RGB-светодиод WS2812 на GPIO48.",
+          "inputs": "connected, ap",
+          "outputs": "",
+          "image": "displays/status.rgb_led.png"
+        },
+        {
+          "id": "logic.effects",
+          "name": "Движок эффектов гирлянды",
+          "group": "Дисплеи и индикация",
+          "desc": "Восемь эффектов, плавные переходы и память настроек — это десятки условий, которые легко запутать.",
+          "how": "Движок держит номер эффекта, яркость и скорость, считает кадр и передаёт цвета на ленту; настройки сохраняет в NVS.",
+          "inputs": "button, brightness, speed",
+          "outputs": "strip",
+          "image": "displays/logic.effects.png"
+        },
+        {
+          "id": "logic.seven_seg",
+          "name": "Дешифратор 7 сегментов",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужно превратить цифру в сегменты a–g для своей схемы.",
+          "how": "value 0–15 → a..g и dp; младшие 4 бита.",
+          "inputs": "value, dp",
+          "outputs": "a, b, c, d, e, f, g, dp",
+          "image": "displays/logic.seven_seg.png"
+        },
+        {
+          "id": "logic.buzzer",
+          "name": "Звуковая сигнализация",
+          "group": "Дисплеи и индикация",
+          "desc": "Звуком надо управлять по событиям, а не «включить навсегда».",
+          "how": "Блок даёт нужное число писков и длительность: авария, старт, готовность.",
+          "inputs": "trigger",
+          "outputs": "active",
+          "image": "displays/logic.buzzer.png"
+        },
+        {
+          "id": "output.buzzer",
+          "name": "Зуммер",
+          "group": "Дисплеи и индикация",
+          "desc": "Аварию не видно из другой комнаты — звук обязателен.",
+          "how": "Пьезо-зуммер на GPIO; прошивка даёт короткие сигналы на события.",
+          "inputs": "on",
+          "outputs": "on",
+          "image": "displays/output.buzzer.png"
+        },
+        {
+          "id": "load.lamp",
+          "name": "Лампа «Нагрев / Работа»",
+          "group": "Дисплеи и индикация",
+          "desc": "Оператору нужно видеть, что печь работает.",
+          "how": "Релейный выход ПЛК включает лампу 24 В.",
+          "inputs": "on",
+          "outputs": "",
+          "image": "displays/load.lamp.png"
+        },
+        {
+          "id": "load.alarm",
+          "name": "Лампа / сирена «Авария»",
+          "group": "Дисплеи и индикация",
+          "desc": "Аварию нужно видеть и слышать на расстоянии.",
+          "how": "Релейный выход ПЛК включает лампу-сирену 24 В.",
+          "inputs": "on",
+          "outputs": "",
+          "image": "displays/load.alarm.png"
+        },
+        {
+          "id": "output.piezo",
+          "name": "Пьезо-излучатель (тон)",
+          "group": "Дисплеи и индикация",
+          "desc": "Пассивному пьезо нужна частота, а не просто вкл/выкл.",
+          "how": "tone(pin, freq, durationMs); мелодии — через logic.tone.",
+          "inputs": "on, freq, durationMs",
+          "outputs": "on",
+          "image": "displays/output.piezo.png"
+        },
+        {
+          "id": "logic.tone",
+          "name": "Тон / сигнал",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужно управлять тоном по событию (писк, мелодия, тревога).",
+          "how": "enable + frequency → on/freq/duration для output.piezo.",
+          "inputs": "enable, frequency",
+          "outputs": "on, freq, durationMs",
+          "image": "displays/logic.tone.png"
+        },
+        {
+          "id": "logic.clock_display",
+          "name": "Часы для индикатора",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужно из часов/минут/секунд сделать число HHMM и мигающее двоеточие.",
+          "how": "value = час*100+минута, colon мигает по секунде.",
+          "inputs": "hour, minute, second",
+          "outputs": "value, colon",
+          "image": "displays/logic.clock_display.png"
+        },
+        {
+          "id": "logic.lcd",
+          "name": "Экран LCD (формирователь)",
+          "group": "Дисплеи и индикация",
+          "desc": "Данные есть, но человек их не видит.",
+          "how": "Блок собирает две строки 16×2: температура/нагрев и статус/таймер.",
+          "inputs": "temperature, timer, progress, heating, status",
+          "outputs": "line1, line2",
+          "image": "displays/logic.lcd.png"
+        },
+        {
+          "id": "display.lcd1602_i2c",
+          "name": "LCD 16x2 I2C",
+          "group": "Дисплеи и индикация",
+          "desc": "Вручную тянуть 20 проводов — ошибки и куча места; I2C-модуль оставляет 4.",
+          "how": "LCD 16×2 через переходник PCF8574: SDA/SCL, питание 5 В, адрес 0x27.",
+          "inputs": "line1, line2",
+          "outputs": "",
+          "image": "displays/display.lcd1602_i2c.png"
+        },
+        {
+          "id": "display.max7219",
+          "name": "MAX7219 · 4/8 цифр",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужен яркий индикатор на 8 цифр с регулировкой яркости.",
+          "how": "MAX7219 по SPI (bit-bang): din/clk/cs, яркость 0–15.",
+          "inputs": "value, colon",
+          "outputs": "",
+          "image": "displays/display.max7219.png"
+        },
+        {
+          "id": "display.oled_ssd1306",
+          "name": "OLED SSD1306 (I2C)",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужен локальный экран 128×64 без телефона.",
+          "how": "I2C SSD1306: 4 строки текста, обновление по изменению.",
+          "inputs": "line1, line2, line3, line4",
+          "outputs": "",
+          "image": "displays/display.oled_ssd1306.png"
+        },
+        {
+          "id": "output.rgb_led",
+          "name": "RGB-светодиод",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужен цветомузыкальный/индикаторный RGB.",
+          "how": "Три ШИМ-канала; входы r/g/b 0..1, яркость через значения.",
+          "inputs": "r, g, b",
+          "outputs": "",
+          "image": "displays/output.rgb_led.png"
+        },
+        {
+          "id": "display.tm1637",
+          "name": "TM1637 · 4 цифры",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужны простые часы/индикатор на 4 цифры, 2 провода.",
+          "how": "TM1637: clk/dio, яркость 0–7; драйвер выводит число и двоеточие.",
+          "inputs": "value, colon",
+          "outputs": "",
+          "image": "displays/display.tm1637.png"
+        }
+      ]
+    },
+    {
+      "title": "Исполнительные устройства",
+      "desc": "Реле, нагрев, вентиляторы, моторы и сервоприводы — то, чем схема управляет.",
+      "slug": "actuators",
+      "items": [
+        {
+          "id": "load.fan",
+          "name": "Вентилятор охлаждения",
+          "group": "Исполнительные устройства",
+          "desc": "После нагрева нужно принудительно охладить шкаф и зону.",
+          "how": "Релейный выход ПЛК включает вентилятор 230 В.",
+          "inputs": "on",
+          "outputs": "",
+          "image": "actuators/load.fan.png"
+        },
+        {
+          "id": "io.digital_output",
+          "name": "Дискретный выход",
+          "group": "Исполнительные устройства",
+          "desc": "Нужно включить реле/лампу/клапан.",
+          "how": "GPIO-выход с активным уровнем.",
+          "inputs": "value",
+          "outputs": "",
+          "image": "actuators/io.digital_output.png"
+        },
+        {
+          "id": "output.gpio",
+          "name": "Дискретный выход GPIO",
+          "group": "Исполнительные устройства",
+          "desc": "Нужно включить нагрузку через GPIO.",
+          "how": "Тот же DigitalOutput, что и реле.",
+          "inputs": "value",
+          "outputs": "on",
+          "image": "actuators/output.gpio.png"
+        },
+        {
+          "id": "load.heater",
+          "name": "Нагреватель",
+          "group": "Исполнительные устройства",
+          "desc": "ТЭН — это мощность и инерция: слабое реле сварится, мощный без защиты испортит продукт.",
+          "how": "Нагреватель подключается через реле или контактор; мощность (Вт) ограничивает ток.",
+          "inputs": "power",
+          "outputs": "",
+          "image": "actuators/load.heater.png"
+        },
+        {
+          "id": "io.expander_74hc595",
+          "name": "Расширитель 74HC595",
+          "group": "Исполнительные устройства",
+          "desc": "Не хватает выходов GPIO; дешёвый сдвиговый регистр.",
+          "how": "8/16 бит по data/clock/latch; вход value — маска.",
+          "inputs": "value",
+          "outputs": "",
+          "image": "actuators/io.expander_74hc595.png"
+        },
+        {
+          "id": "actuator.relay",
+          "name": "Реле",
+          "group": "Исполнительные устройства",
+          "desc": "Реле не умеет «полуяркость», но без него ТЭН к плате не подключить.",
+          "how": "Слабый сигнал с платы включает катушку — контакты замыкают силовую цепь.",
+          "inputs": "command",
+          "outputs": "on",
+          "image": "actuators/actuator.relay.png"
+        },
+        {
+          "id": "io.servo",
+          "name": "Сервопривод",
+          "group": "Исполнительные устройства",
+          "desc": "Нужно управлять заслонкой/лотком.",
+          "how": "Угол 0–180° через ESP32Servo.",
+          "inputs": "angle",
+          "outputs": "",
+          "image": "actuators/io.servo.png"
+        },
+        {
+          "id": "actuator.ssr",
+          "name": "Твердотельное реле SSR 25 А",
+          "group": "Исполнительные устройства",
+          "desc": "Мощный ТЭН нельзя коммутировать слабым транзистором напрямую.",
+          "how": "ШИМ 0..1 с транзисторного выхода ПЛК управляет SSR; SSR включает ТЭН.",
+          "inputs": "control",
+          "outputs": "load",
+          "image": "actuators/actuator.ssr.png"
+        },
+        {
+          "id": "logic.relay",
+          "name": "Управление реле",
+          "group": "Исполнительные устройства",
+          "desc": "Высокое напряжение нельзя включать напрямую с GPIO.",
+          "how": "Блок управляет реле по логическому входу и учитывает активный уровень.",
+          "inputs": "вкл",
+          "outputs": "state",
+          "image": "actuators/logic.relay.png"
+        },
+        {
+          "id": "dac.mcp4725",
+          "name": "ЦАП MCP4725 (I2C)",
+          "group": "Исполнительные устройства",
+          "desc": "Нужен аналоговый выход 0..Vcc (0–10 В через каскад).",
+          "how": "I2C 12-бит; вход value 0..1.",
+          "inputs": "value",
+          "outputs": "",
+          "image": "actuators/dac.mcp4725.png"
+        },
+        {
+          "id": "load.stepper",
+          "name": "Шаговый мотор (STEP/DIR)",
+          "group": "Исполнительные устройства",
+          "desc": "Нужно точно позиционировать: дозатор, заслонка, шторы.",
+          "how": "STEP/DIR драйвер (A4988/DRV8825): цель в шагах, скорость, позиция.",
+          "inputs": "target, speedHz, enabled",
+          "outputs": "position, moving",
+          "image": "actuators/load.stepper.png"
+        },
+        {
+          "id": "io.pwm",
+          "name": "ШИМ-выход PWM",
+          "group": "Исполнительные устройства",
+          "desc": "Нужно управлять оборотами/яркостью/SSR.",
+          "how": "LEDC ШИМ 0–100%.",
+          "inputs": "duty",
+          "outputs": "",
+          "image": "actuators/io.pwm.png"
+        },
+        {
+          "id": "load.dc_motor",
+          "name": "DC-мотор (ШИМ + направление)",
+          "group": "Исполнительные устройства",
+          "desc": "Нужно управлять коллекторным мотором: скорость и направление.",
+          "how": "ШИМ на драйвер, dir-пин направления; speed -1..1.",
+          "inputs": "speed, enabled",
+          "outputs": "",
+          "image": "actuators/load.dc_motor.png"
+        },
+        {
+          "id": "pwm.pca9685",
+          "name": "PCA9685 · 16 ШИМ/серв (I2C)",
+          "group": "Исполнительные устройства",
+          "desc": "Нужно много ШИМ/серв каналов, а GPIO не хватает.",
+          "how": "I2C 16 каналов; здесь 4 входа 0..1 и частота (50 Гц для серв).",
+          "inputs": "ch0, ch1, ch2, ch3",
+          "outputs": "",
+          "image": "actuators/pwm.pca9685.png"
+        }
+      ]
+    },
+    {
+      "title": "Связь и сеть",
+      "desc": "Wi-Fi, NTP, Modbus, UART и веб-клиент — обмен данными с внешним миром.",
+      "slug": "network",
+      "items": [
+        {
+          "id": "system.ntp_schedule",
+          "name": "Расписание NTP",
+          "group": "Связь и сеть",
+          "desc": "Нужно включать устройство по часам.",
+          "how": "Сравнивает локальное время с окном включения/выключения.",
+          "inputs": "enable",
+          "outputs": "q",
+          "image": "network/system.ntp_schedule.png"
+        },
+        {
+          "id": "net.ntp",
+          "name": "Часы NTP",
+          "group": "Связь и сеть",
+          "desc": "Часы на странице не должны зависеть от времени браузера.",
+          "how": "Плата синхронизирует время через NTP и отдаёт строку ЧЧ:ММ:СС веб-блоку.",
+          "inputs": "",
+          "outputs": "time, synced",
+          "image": "network/net.ntp.png"
+        },
+        {
+          "id": "io.can",
+          "name": "CAN (TWAI ESP32-S3)",
+          "group": "Связь и сеть",
+          "desc": "Нужна промышленная шина без внешнего контроллера.",
+          "how": "Встроенный TWAI: приём/отправка 4 байт, стандартный ID.",
+          "inputs": "send, id, d0, d1, d2, d3",
+          "outputs": "rxId, rx0, rx1, rx2, rx3, received, valid",
+          "image": "network/io.can.png"
+        },
+        {
+          "id": "logic.wifi-fallback",
+          "name": "Fallback STA → AP",
+          "group": "Связь и сеть",
+          "desc": "Роутер пропал — плата должна остаться управляемой.",
+          "how": "Если STA не поднялся за fallbackMs, включается точка доступа.",
+          "inputs": "staConnected",
+          "outputs": "apEnabled",
+          "image": "network/logic.wifi-fallback.png"
+        },
+        {
+          "id": "logic.modbus_master",
+          "name": "Modbus RTU master",
+          "group": "Связь и сеть",
+          "desc": "Нужно опрашивать датчики/ПЛК по RS-485.",
+          "how": "Раз в pollMs читает input registers 0..3 (0x04, /10); по фронту write пишет holding 0 (0x06).",
+          "inputs": "write, writeValue",
+          "outputs": "in0, in1, in2, in3, valid, requests, errors",
+          "image": "network/logic.modbus_master.png"
+        },
+        {
+          "id": "logic.modbus_slave",
+          "name": "Modbus RTU slave",
+          "group": "Связь и сеть",
+          "desc": "Нужно подключиться к существующему ПЛК/SCADA/частотнику по RS-485.",
+          "how": "Слейв: input registers in0..in3 (×10), coils, holding out0..out3; функции 03/04/06/16/01/05.",
+          "inputs": "in0, in1, in2, in3, coil0, coil1",
+          "outputs": "out0, out1, out2, out3, coilOut0, coilOut1, requests, errors",
+          "image": "network/logic.modbus_slave.png"
+        },
+        {
+          "id": "logic.uart",
+          "name": "UART: приём/передача",
+          "group": "Связь и сеть",
+          "desc": "Нужно обменяться данными с внешней платой/устройством по UART.",
+          "how": "По фронту send отправляет число строкой; принимает строку и парсит число.",
+          "inputs": "send, value",
+          "outputs": "received, hasData",
+          "image": "network/logic.uart.png"
+        },
+        {
+          "id": "net.web_client",
+          "name": "WebClient (HTTP GET)",
+          "group": "Связь и сеть",
+          "desc": "Нужно отправить показания на сервер или забрать уставку по HTTP.",
+          "how": "По фронту trigger: GET url; status/ok/body (до 256 символов).",
+          "inputs": "trigger",
+          "outputs": "status, ok, body",
+          "image": "network/net.web_client.png"
+        },
+        {
+          "id": "logic.wifi",
+          "name": "WiFi",
+          "group": "Связь и сеть",
+          "desc": "Без WiFi нет веб-панели и удалённого контроля.",
+          "how": "Подключается к сети, ждёт DHCP, отдаёт IP-адрес.",
+          "inputs": "",
+          "outputs": "staConnected, apActive, ip",
+          "image": "network/logic.wifi.png"
+        },
+        {
+          "id": "net.wifi",
+          "name": "WiFi STA/AP",
+          "group": "Связь и сеть",
+          "desc": "Плате нужно подключиться к домашней сети, а если её нет — поднять свою точку доступа.",
+          "how": "Сначала STA к секретной сети, через 15 секунд — AP SiaPLC-Mini.",
+          "inputs": "",
+          "outputs": "staConnected, apActive, ip",
+          "image": "network/net.wifi.png"
+        }
+      ]
+    },
+    {
+      "title": "Логические операции",
+      "desc": "И, ИЛИ, НЕ, сравнения и выбор — обработка сигналов и принятие решений.",
+      "slug": "logic",
+      "items": [
+        {
+          "id": "hmi.web_control",
+          "name": "Веб-кнопка/переключатель",
+          "group": "Логические операции",
+          "desc": "Нужно управлять схемой из веб-панели.",
+          "how": "Виртуальный переключатель с сохранением в NVS через debounce.",
+          "inputs": "",
+          "outputs": "value, number",
+          "image": "logic/hmi.web_control.png"
+        },
+        {
+          "id": "logic.switch_case",
+          "name": "Выбор SWITCH-CASE",
+          "group": "Логические операции",
+          "desc": "Нужно выбрать один из четырёх входов по номеру (режимы, шаги).",
+          "how": "sel 0..3 выбирает in0..in3; вне диапазона — 0.",
+          "inputs": "sel, in0, in1, in2, in3",
+          "outputs": "out",
+          "image": "logic/logic.switch_case.png"
+        },
+        {
+          "id": "logic.hysteresis",
+          "name": "Гистерезис",
+          "group": "Логические операции",
+          "desc": "При уставке 100 °C датчик прыгает 99.9/100.1 — реле трещит и сгорает.",
+          "how": "Коридор: греет до 101 °C и включается снова только после 99 °C.",
+          "inputs": "temperature, target",
+          "outputs": "heat",
+          "image": "logic/logic.hysteresis.png"
+        },
+        {
+          "id": "logic.demux",
+          "name": "Демультиплексор DMS",
+          "group": "Логические операции",
+          "desc": "Один сигнал нужно разложить по четырём выходам.",
+          "how": "sel выбирает, на какой выход пойдёт in; остальные = 0.",
+          "inputs": "in, sel",
+          "outputs": "out0, out1, out2, out3",
+          "image": "logic/logic.demux.png"
+        },
+        {
+          "id": "logic.and",
+          "name": "И",
+          "group": "Логические операции",
+          "desc": "Сложную логику «И то, и другое» проще собрать блоком, чем плодить условия в коде.",
+          "how": "Выход = 1, только когда оба входа = 1.",
+          "inputs": "in1, in2",
+          "outputs": "q",
+          "image": "logic/logic.and.png"
+        },
+        {
+          "id": "logic.or",
+          "name": "ИЛИ",
+          "group": "Логические операции",
+          "desc": "Запускать и с панели, и с кнопки — нужно «ИЛИ».",
+          "how": "Выход = 1, если хотя бы один вход = 1.",
+          "inputs": "in1, in2",
+          "outputs": "q",
+          "image": "logic/logic.or.png"
+        },
+        {
+          "id": "logic.xor",
+          "name": "Исключающее ИЛИ",
+          "group": "Логические операции",
+          "desc": "Нужно различие сигналов.",
+          "how": "Выход истинен, когда входы различаются.",
+          "inputs": "in1, in2",
+          "outputs": "q",
+          "image": "logic/logic.xor.png"
+        },
+        {
+          "id": "logic.eq",
+          "name": "Компаратор EQ (=)",
+          "group": "Логические операции",
+          "desc": "Нужно проверить a = b.",
+          "how": "Выход истинен при равенстве.",
+          "inputs": "a, b",
+          "outputs": "q",
+          "image": "logic/logic.eq.png"
+        },
+        {
+          "id": "logic.ge",
+          "name": "Компаратор GE (≥)",
+          "group": "Логические операции",
+          "desc": "Нужно проверить a ≥ b.",
+          "how": "Выход истинен при a≥b.",
+          "inputs": "a, b",
+          "outputs": "q",
+          "image": "logic/logic.ge.png"
+        },
+        {
+          "id": "logic.gt",
+          "name": "Компаратор GT (>)",
+          "group": "Логические операции",
+          "desc": "Нужно проверить a > b.",
+          "how": "Выход истинен при a>b.",
+          "inputs": "a, b",
+          "outputs": "q",
+          "image": "logic/logic.gt.png"
+        },
+        {
+          "id": "logic.le",
+          "name": "Компаратор LE (≤)",
+          "group": "Логические операции",
+          "desc": "Нужно проверить a ≤ b.",
+          "how": "Выход истинен при a≤b.",
+          "inputs": "a, b",
+          "outputs": "q",
+          "image": "logic/logic.le.png"
+        },
+        {
+          "id": "logic.lt",
+          "name": "Компаратор LT (<)",
+          "group": "Логические операции",
+          "desc": "Нужно проверить a < b.",
+          "how": "Выход истинен при a<b.",
+          "inputs": "a, b",
+          "outputs": "q",
+          "image": "logic/logic.lt.png"
+        },
+        {
+          "id": "logic.ne",
+          "name": "Компаратор NE (≠)",
+          "group": "Логические операции",
+          "desc": "Нужно проверить a ≠ b.",
+          "how": "Выход истинен при a≠b.",
+          "inputs": "a, b",
+          "outputs": "q",
+          "image": "logic/logic.ne.png"
+        },
+        {
+          "id": "logic.not",
+          "name": "Логическое НЕ",
+          "group": "Логические операции",
+          "desc": "Нужно инвертировать логический сигнал.",
+          "how": "Выход противоположен входу.",
+          "inputs": "in",
+          "outputs": "q",
+          "image": "logic/logic.not.png"
+        },
+        {
+          "id": "logic.mux_bool",
+          "name": "Мультиплексор bool",
+          "group": "Логические операции",
+          "desc": "Нужен выбор bool-канала.",
+          "how": "Sel=false — A, Sel=true — B.",
+          "inputs": "a, b, sel",
+          "outputs": "out",
+          "image": "logic/logic.mux_bool.png"
+        },
+        {
+          "id": "logic.mux_float",
+          "name": "Мультиплексор float",
+          "group": "Логические операции",
+          "desc": "Нужен выбор float-канала.",
+          "how": "Sel=false — A, Sel=true — B.",
+          "inputs": "a, b, sel",
+          "outputs": "out",
+          "image": "logic/logic.mux_float.png"
+        },
+        {
+          "id": "logic.mux",
+          "name": "Мультиплексор MUX",
+          "group": "Логические операции",
+          "desc": "Нужно выбрать один из двух сигналов.",
+          "how": "Sel=false — A, Sel=true — B.",
+          "inputs": "a, b, sel",
+          "outputs": "out",
+          "image": "logic/logic.mux.png"
+        },
+        {
+          "id": "logic.select",
+          "name": "Переключатель SWITCH",
+          "group": "Логические операции",
+          "desc": "Нужно выбрать значение по условию.",
+          "how": "cond=true — берём a, иначе b.",
+          "inputs": "cond, a, b",
+          "outputs": "out",
+          "image": "logic/logic.select.png"
+        },
+        {
+          "id": "logic.program",
+          "name": "Программа-рецепт",
+          "group": "Логические операции",
+          "desc": "Параметры этапов зависят от продукта и режима, а не только от аппарата.",
+          "how": "Программа — набор пресетов (температура, время, продувка). Запуск: продувка → нагрев → выдержка → готово. Авария датчика или супервизора останавливает цикл.",
+          "inputs": "start, reset, temperature, sensorValid, fault",
+          "outputs": "target, heating, remaining, progress, status, done, purgeActive, purgeAtTemp",
+          "image": "logic/logic.program.png"
+        },
+        {
+          "id": "logic.purge",
+          "name": "Продувка",
+          "group": "Логические операции",
+          "desc": "Перед нагревом из камеры надо выгнать воздух, иначе давление и стерилизация идут не так.",
+          "how": "Ждём порог температуры, держим заданное время, отдаём «готово». Есть таймаут.",
+          "inputs": "start, temperature",
+          "outputs": "done, atTemp",
+          "image": "logic/logic.purge.png"
+        },
+        {
+          "id": "logic.safety",
+          "name": "Супервизор безопасности",
+          "group": "Логические операции",
+          "desc": "Одна ошибка в программе — и ТЭН греет бесконечно.",
+          "how": "Супервизор: температура выше максимума — нагрев выключается, поднимается авария.",
+          "inputs": "temperature, sensorValid",
+          "outputs": "heaterEnable, fault",
+          "image": "logic/logic.safety.png"
+        }
+      ]
+    },
+    {
+      "title": "Триггеры и счётчики",
+      "desc": "Память состояния, фронты и счётчики — события и накопление.",
+      "slug": "triggers",
+      "items": [
+        {
+          "id": "logic.f_trig",
+          "name": "Детектор заднего фронта",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужен один импульс на выключение.",
+          "how": "Выход истинен один цикл при переходе 1→0.",
+          "inputs": "CLK",
+          "outputs": "Q",
+          "image": "triggers/logic.f_trig.png"
+        },
+        {
+          "id": "logic.change_bool",
+          "name": "Детектор изменения бита",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужно поймать смену дискретного состояния.",
+          "how": "Импульс на один проход при изменении входа.",
+          "inputs": "in",
+          "outputs": "pulse",
+          "image": "triggers/logic.change_bool.png"
+        },
+        {
+          "id": "logic.change_number",
+          "name": "Детектор изменения числа",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужно знать, что числовое значение изменилось.",
+          "how": "Импульс на один проход при изменении больше epsilon.",
+          "inputs": "in",
+          "outputs": "pulse",
+          "image": "triggers/logic.change_number.png"
+        },
+        {
+          "id": "logic.r_trig",
+          "name": "Детектор переднего фронта",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужен один импульс на включение.",
+          "how": "Выход истинен один цикл при переходе 0→1.",
+          "inputs": "CLK",
+          "outputs": "Q",
+          "image": "triggers/logic.r_trig.png"
+        },
+        {
+          "id": "logic.ctud",
+          "name": "Реверсивный счётчик CTUD",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужен счёт вверх и вниз.",
+          "how": "CU увеличивает, CD уменьшает; reset/load задают состояние.",
+          "inputs": "cu, cd, reset, load",
+          "outputs": "cv, qu, qd",
+          "image": "triggers/logic.ctud.png"
+        },
+        {
+          "id": "logic.speed_counter",
+          "name": "Скоростной счётчик",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужны частота, обороты и период импульсов (тахометр, расходомер).",
+          "how": "Считает фронты за окно windowMs; выдаёт Гц, об/мин и период.",
+          "inputs": "pulse",
+          "outputs": "hz, rpm, periodMs",
+          "image": "triggers/logic.speed_counter.png"
+        },
+        {
+          "id": "logic.ctu",
+          "name": "Счётчик вверх CTU",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужно посчитать импульсы.",
+          "how": "Считает передние фронты, сброс обнуляет.",
+          "inputs": "cu, reset",
+          "outputs": "cv, q",
+          "image": "triggers/logic.ctu.png"
+        },
+        {
+          "id": "logic.ctd",
+          "name": "Счётчик вниз CTD",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужен обратный счёт.",
+          "how": "Load загружает PV, CD уменьшает счётчик.",
+          "inputs": "cd, load",
+          "outputs": "cv, q",
+          "image": "triggers/logic.ctd.png"
+        },
+        {
+          "id": "logic.rs",
+          "name": "RS-триггер (сброс приоритет)",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужна память состояния с безопасным сбросом.",
+          "how": "Reset имеет приоритет над Set.",
+          "inputs": "set, reset",
+          "outputs": "q",
+          "image": "triggers/logic.rs.png"
+        },
+        {
+          "id": "logic.sr",
+          "name": "SR-триггер (установка приоритет)",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужна память состояния с приоритетом включения.",
+          "how": "Set имеет приоритет над Reset.",
+          "inputs": "set, reset",
+          "outputs": "q",
+          "image": "triggers/logic.sr.png"
+        },
+        {
+          "id": "logic.menu",
+          "name": "Меню (шаги)",
+          "group": "Триггеры и счётчики",
+          "desc": "Нужно локальное меню без телефона: пункты и выбор.",
+          "how": "up/down меняют index, enter фиксирует выбор; changed/selected — импульсы.",
+          "inputs": "up, down, enter",
+          "outputs": "index, changed, selected",
+          "image": "triggers/logic.menu.png"
+        }
+      ]
+    },
+    {
+      "title": "Таймеры",
+      "desc": "Задержки, импульсы, мигание и плавный пуск — время в схеме.",
+      "slug": "timers",
+      "items": [
+        {
+          "id": "logic.blink",
+          "name": "Блинк (мигалка)",
+          "group": "Таймеры",
+          "desc": "Нужно мигать светодиодом или лампой без таймеров в основном коде.",
+          "how": "Блок переключает выход каждые periodMs по времени now из update(); скважность 50 %.",
+          "inputs": "",
+          "outputs": "q",
+          "image": "timers/logic.blink.png"
+        },
+        {
+          "id": "logic.delay_bool",
+          "name": "Задержка на такт",
+          "group": "Таймеры",
+          "desc": "Замкнутый контур в FBD — это цикл, а композер циклы не собирает.",
+          "how": "Выход равен входу с предыдущего скана. Композер читает вход задержки в конце скана, поэтому задержка ровно один такт и не зависит от того, где блок стоит в схеме.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "timers/logic.delay_bool.png"
+        },
+        {
+          "id": "logic.delay_float",
+          "name": "Задержка числа",
+          "group": "Таймеры",
+          "desc": "Числовая обратная связь (команда панели → имитатор тепла) тоже замыкает контур: композер циклы не собирает.",
+          "how": "Выход равен входу с предыдущего скана. Композер читает вход задержки в конце скана, поэтому задержка ровно один такт и не зависит от порядка блоков в схеме.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "timers/logic.delay_float.png"
+        },
+        {
+          "id": "logic.pulse",
+          "name": "Импульсный выход",
+          "group": "Таймеры",
+          "desc": "Некоторые клапаны и насосы работают импульсами, а не постоянно.",
+          "how": "Блок даёт заданные onMs / offMs на выход.",
+          "inputs": "enable",
+          "outputs": "output",
+          "image": "timers/logic.pulse.png"
+        },
+        {
+          "id": "logic.soft_start",
+          "name": "Плавный старт (нарастание ШИМ)",
+          "group": "Таймеры",
+          "desc": "Резкий пуск насоса или ТЭНа бьёт по трубам и сети.",
+          "how": "По enable плавно наращивает выход 0..target за rampMs; прогресс и running — для контроля.",
+          "inputs": "enable, target",
+          "outputs": "out, running, progress",
+          "image": "timers/logic.soft_start.png"
+        },
+        {
+          "id": "logic.ton",
+          "name": "Таймер задержки включения TON",
+          "group": "Таймеры",
+          "desc": "Нужно включить выход с задержкой.",
+          "how": "Выход включается после удержания входа дольше PT.",
+          "inputs": "in, pt",
+          "outputs": "q, et",
+          "image": "timers/logic.ton.png"
+        },
+        {
+          "id": "logic.tof",
+          "name": "Таймер задержки выключения TOF",
+          "group": "Таймеры",
+          "desc": "Нужно выключить выход с задержкой.",
+          "how": "Выход остаётся включённым ещё PT после снятия входа.",
+          "inputs": "in, pt",
+          "outputs": "q, et",
+          "image": "timers/logic.tof.png"
+        },
+        {
+          "id": "logic.tp",
+          "name": "Формирователь импульса TP",
+          "group": "Таймеры",
+          "desc": "Нужен импульс заданной длины по фронту.",
+          "how": "По переднему фронту Q включается на PT.",
+          "inputs": "in, pt",
+          "outputs": "q, et",
+          "image": "timers/logic.tp.png"
+        }
+      ]
+    },
+    {
+      "title": "Математика",
+      "desc": "Сложение, масштабирование, ограничение, фильтрация и ПИД — расчёты.",
+      "slug": "math",
+      "items": [
+        {
+          "id": "logic.sub",
+          "name": "Вычитание SUB",
+          "group": "Математика",
+          "desc": "Вычесть два значения.",
+          "how": "Арифметическая операция.",
+          "inputs": "a, b",
+          "outputs": "out",
+          "image": "math/logic.sub.png"
+        },
+        {
+          "id": "logic.div",
+          "name": "Деление DIV",
+          "group": "Математика",
+          "desc": "Разделить два значения.",
+          "how": "Арифметическая операция.",
+          "inputs": "a, b",
+          "outputs": "out",
+          "image": "math/logic.div.png"
+        },
+        {
+          "id": "logic.sim_thermal",
+          "name": "Имитатор теплового контура",
+          "group": "Математика",
+          "desc": "Проверять цикл автоклава на кипятере долго и опасно: вода, пар, 40 минут.",
+          "how": "Модель теплового объекта: нагрев от мощности (°C/с) и остывание к комнате по Ньютону. Замыкает контур без железа.",
+          "inputs": "power, temp, fault",
+          "outputs": "temperature, valid",
+          "image": "math/logic.sim_thermal.png"
+        },
+        {
+          "id": "logic.calibration",
+          "name": "Калибровка",
+          "group": "Математика",
+          "desc": "У датчика всегда есть смещение — без него программа врёт на градус-другой.",
+          "how": "Простое смещение: показание = измеренное + offset.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "math/logic.calibration.png"
+        },
+        {
+          "id": "logic.cos",
+          "name": "Косинус COS",
+          "group": "Математика",
+          "desc": "Нужен косинус для плавных эффектов и периодических процессов.",
+          "how": "out = cos(angle); по умолчанию радианы.",
+          "inputs": "angle",
+          "outputs": "out",
+          "image": "math/logic.cos.png"
+        },
+        {
+          "id": "logic.max",
+          "name": "Максимум MAX",
+          "group": "Математика",
+          "desc": "Нужно большее из двух значений.",
+          "how": "Выход = max(a, b).",
+          "inputs": "a, b",
+          "outputs": "out",
+          "image": "math/logic.max.png"
+        },
+        {
+          "id": "logic.scale",
+          "name": "Масштабирование SCALE",
+          "group": "Математика",
+          "desc": "Нужно перевести АЦП в проценты/бары.",
+          "how": "Линейная карта inMin..inMax → outMin..outMax.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "math/logic.scale.png"
+        },
+        {
+          "id": "logic.min",
+          "name": "Минимум MIN",
+          "group": "Математика",
+          "desc": "Нужно меньшее из двух значений.",
+          "how": "Выход = min(a, b).",
+          "inputs": "a, b",
+          "outputs": "out",
+          "image": "math/logic.min.png"
+        },
+        {
+          "id": "logic.abs",
+          "name": "Модуль ABS",
+          "group": "Математика",
+          "desc": "Нужно отклонение без знака.",
+          "how": "Выход = |вход|.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "math/logic.abs.png"
+        },
+        {
+          "id": "logic.limit",
+          "name": "Ограничение LIMIT",
+          "group": "Математика",
+          "desc": "Нужно ограничить значение.",
+          "how": "Выход зажат в min..max.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "math/logic.limit.png"
+        },
+        {
+          "id": "logic.mod",
+          "name": "Остаток от деления modulo",
+          "group": "Математика",
+          "desc": "Нужен остаток от деления.",
+          "how": "out = a mod b; при b=0 выход 0.",
+          "inputs": "a, b",
+          "outputs": "out",
+          "image": "math/logic.mod.png"
+        },
+        {
+          "id": "logic.in_range",
+          "name": "Проверка диапазона IN_RANGE",
+          "group": "Математика",
+          "desc": "Нужно проверить попадание в диапазон.",
+          "how": "Выход истинен при min<=x<=max.",
+          "inputs": "x, min, max",
+          "outputs": "q",
+          "image": "math/logic.in_range.png"
+        },
+        {
+          "id": "logic.sin",
+          "name": "Синус SIN",
+          "group": "Математика",
+          "desc": "Нужен синус для плавных эффектов и периодических процессов.",
+          "how": "out = sin(angle); по умолчанию радианы.",
+          "inputs": "angle",
+          "outputs": "out",
+          "image": "math/logic.sin.png"
+        },
+        {
+          "id": "logic.add",
+          "name": "Сложение ADD",
+          "group": "Математика",
+          "desc": "Сложить два значения.",
+          "how": "Арифметическая операция.",
+          "inputs": "I1, I2",
+          "outputs": "Q",
+          "image": "math/logic.add.png"
+        },
+        {
+          "id": "logic.random",
+          "name": "Случайное число RANDOM",
+          "group": "Математика",
+          "desc": "Нужны случайные значения.",
+          "how": "По фронту next выдаёт целое от min до max включительно.",
+          "inputs": "next",
+          "outputs": "value",
+          "image": "math/logic.random.png"
+        },
+        {
+          "id": "logic.mul",
+          "name": "Умножение MUL",
+          "group": "Математика",
+          "desc": "Умножить два значения.",
+          "how": "Арифметическая операция.",
+          "inputs": "a, b",
+          "outputs": "out",
+          "image": "math/logic.mul.png"
+        },
+        {
+          "id": "logic.filter",
+          "name": "Цифровой фильтр",
+          "group": "Математика",
+          "desc": "Сырые показания датчика дрожат — реле щёлкает без нужды.",
+          "how": "Экспоненциальный фильтр: новое = α·сырое + (1−α)·старое.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "math/logic.filter.png"
+        },
+        {
+          "id": "logic.pid",
+          "name": "PID-регулятор",
+          "group": "Математика",
+          "desc": "Нужно автоматическое регулирование.",
+          "how": "Позиционный PID с ограничением выхода.",
+          "inputs": "pv, sp, enable",
+          "outputs": "out",
+          "image": "math/logic.pid.png"
+        }
+      ]
+    },
+    {
+      "title": "Строки и данные",
+      "desc": "Строки, массивы, записи и NVS — хранение и преобразование данных.",
+      "slug": "data",
+      "items": [
+        {
+          "id": "logic.string_length",
+          "name": "Длина строки",
+          "group": "Строки и данные",
+          "desc": "Нужно знать длину строки (обрезка, проверка).",
+          "how": "out = число символов.",
+          "inputs": "in",
+          "outputs": "length",
+          "image": "data/logic.string_length.png"
+        },
+        {
+          "id": "logic.ring_buffer",
+          "name": "Кольцевой буфер",
+          "group": "Строки и данные",
+          "desc": "Нужно передавать значения между частями схемы/через UART без потери.",
+          "how": "push кладёт, pop забирает; hasData — есть ли элементы.",
+          "inputs": "push, value, pop",
+          "outputs": "out, hasData",
+          "image": "data/logic.ring_buffer.png"
+        },
+        {
+          "id": "logic.array_values",
+          "name": "Массив значений",
+          "group": "Строки и данные",
+          "desc": "Нужен исходный список чисел (меню, шаги, таблица).",
+          "how": "Параметры v0..v7 → массив из count значений.",
+          "inputs": "",
+          "outputs": "items, count",
+          "image": "data/logic.array_values.png"
+        },
+        {
+          "id": "logic.array_push",
+          "name": "Массив: добавить",
+          "group": "Строки и данные",
+          "desc": "Нужно накапливать значения (лог, очередь, история).",
+          "how": "По фронту push добавляет value в конец (до 16).",
+          "inputs": "items, push, value",
+          "outputs": "items, count",
+          "image": "data/logic.array_push.png"
+        },
+        {
+          "id": "logic.array_find",
+          "name": "Массив: поиск значения",
+          "group": "Строки и данные",
+          "desc": "Нужно найти уставку/ID/аварию в массиве чисел.",
+          "how": "index первого совпадения или -1; found.",
+          "inputs": "items, value",
+          "outputs": "index, found",
+          "image": "data/logic.array_find.png"
+        },
+        {
+          "id": "logic.array_sum",
+          "name": "Массив: сумма",
+          "group": "Строки и данные",
+          "desc": "Нужна сумма/итог по списку значений.",
+          "how": "Сумма всех элементов и количество.",
+          "inputs": "items",
+          "outputs": "sum, count",
+          "image": "data/logic.array_sum.png"
+        },
+        {
+          "id": "logic.array_get",
+          "name": "Массив: элемент",
+          "group": "Строки и данные",
+          "desc": "Нужно выбрать значение по индексу (меню, шаг).",
+          "how": "index → value; valid — индекс в пределах.",
+          "inputs": "items, index",
+          "outputs": "value, valid",
+          "image": "data/logic.array_get.png"
+        },
+        {
+          "id": "logic.string_trim",
+          "name": "Обрезать пробелы",
+          "group": "Строки и данные",
+          "desc": "Строка из UART/человека приходит с пробелами/CR.",
+          "how": "Убирает пробелы и переводы строк по краям.",
+          "inputs": "text",
+          "outputs": "result",
+          "image": "data/logic.string_trim.png"
+        },
+        {
+          "id": "logic.string_substring",
+          "name": "Подстрока",
+          "group": "Строки и данные",
+          "desc": "Нужно вырезать часть строки (код, номер).",
+          "how": "start с нуля, length символов; выход part.",
+          "inputs": "text, start, length",
+          "outputs": "part",
+          "image": "data/logic.string_substring.png"
+        },
+        {
+          "id": "logic.string_find",
+          "name": "Поиск подстроки",
+          "group": "Строки и данные",
+          "desc": "Нужно найти фрагмент в строке (команды UART, настройки).",
+          "how": "position — индекс с нуля, -1 если не найдено; found.",
+          "inputs": "text, needle",
+          "outputs": "position, found",
+          "image": "data/logic.string_find.png"
+        },
+        {
+          "id": "logic.record_split",
+          "name": "Разобрать запись",
+          "group": "Строки и данные",
+          "desc": "Нужно достать поля из структуры для отдельных блоков/HMI.",
+          "how": "record → valueA/valueB/count/flag/label.",
+          "inputs": "record",
+          "outputs": "valueA, valueB, count, flag, label",
+          "image": "data/logic.record_split.png"
+        },
+        {
+          "id": "logic.string_case",
+          "name": "Регистр строки",
+          "group": "Строки и данные",
+          "desc": "Нужно привести команду к верхнему/нижнему регистру.",
+          "how": "upper=true — верхний, иначе нижний; выход result.",
+          "inputs": "text",
+          "outputs": "result",
+          "image": "data/logic.string_case.png"
+        },
+        {
+          "id": "logic.string_char_at",
+          "name": "Символ строки",
+          "group": "Строки и данные",
+          "desc": "Нужен один символ (парсинг протокола, меню).",
+          "how": "index → ch (строка из 1 символа), valid.",
+          "inputs": "text, index",
+          "outputs": "ch, valid",
+          "image": "data/logic.string_char_at.png"
+        },
+        {
+          "id": "logic.string_concat",
+          "name": "Склейка строк",
+          "group": "Строки и данные",
+          "desc": "Нужно собрать строку для LCD/OLED/лога.",
+          "how": "out = a + b.",
+          "inputs": "a, b",
+          "outputs": "out",
+          "image": "data/logic.string_concat.png"
+        },
+        {
+          "id": "logic.record_make",
+          "name": "Собрать запись",
+          "group": "Строки и данные",
+          "desc": "Нужно передать разнотипный набор (уставка+номер+флаг+текст) одной связью.",
+          "how": "Поля valueA/valueB/count/flag/label → структура record.",
+          "inputs": "valueA, valueB, count, flag, label",
+          "outputs": "record",
+          "image": "data/logic.record_make.png"
+        },
+        {
+          "id": "logic.nvs",
+          "name": "Сохранение настроек",
+          "group": "Строки и данные",
+          "desc": "Настройки живут только до выключения.",
+          "how": "Сохраняет и читает параметры из NVS: программы, пресеты, WiFi.",
+          "inputs": "save",
+          "outputs": "loaded",
+          "image": "data/logic.nvs.png"
+        },
+        {
+          "id": "logic.string_list",
+          "name": "Список строк",
+          "group": "Строки и данные",
+          "desc": "Нужны текстовые пункты меню на LCD/OLED.",
+          "how": "Параметры item0..item3 → массив строк count.",
+          "inputs": "",
+          "outputs": "items, count",
+          "image": "data/logic.string_list.png"
+        },
+        {
+          "id": "logic.string_array_find",
+          "name": "Список строк: поиск",
+          "group": "Строки и данные",
+          "desc": "Нужно найти пункт меню/рецепт по тексту.",
+          "how": "index первого совпадения или -1; found.",
+          "inputs": "items, text",
+          "outputs": "index, found",
+          "image": "data/logic.string_array_find.png"
+        },
+        {
+          "id": "logic.string_compare",
+          "name": "Сравнение строк",
+          "group": "Строки и данные",
+          "desc": "Нужно проверить строку на равенство (команды, меню).",
+          "how": "eq = (a == b).",
+          "inputs": "a, b",
+          "outputs": "eq",
+          "image": "data/logic.string_compare.png"
+        },
+        {
+          "id": "logic.string_to_number",
+          "name": "Строка → число",
+          "group": "Строки и данные",
+          "desc": "Нужно разобрать число из UART/строки настроек.",
+          "how": "value = atoi(input); valid — если было хоть одно число.",
+          "inputs": "in",
+          "outputs": "value, valid",
+          "image": "data/logic.string_to_number.png"
+        },
+        {
+          "id": "logic.string_at",
+          "name": "Строка по индексу",
+          "group": "Строки и данные",
+          "desc": "Нужен текст пункта меню/строки по номеру.",
+          "how": "index → text (строка); valid — индекс в пределах.",
+          "inputs": "items, index",
+          "outputs": "text, valid",
+          "image": "data/logic.string_at.png"
+        },
+        {
+          "id": "logic.number_to_string",
+          "name": "Число → строка",
+          "group": "Строки и данные",
+          "desc": "Нужно вывести число в LCD/OLED/UART без готового форматтера.",
+          "how": "String(value, decimals); вход number.",
+          "inputs": "number",
+          "outputs": "text",
+          "image": "data/logic.number_to_string.png"
+        },
+        {
+          "id": "storage.eeprom",
+          "name": "EEPROM (эмуляция flash)",
+          "group": "Строки и данные",
+          "desc": "Нужно сохранить уставку/счётчик без NVS-схемы.",
+          "how": "EEPROM.begin + get/put/commit; вход write сохраняет value.",
+          "inputs": "write, value",
+          "outputs": "stored, valid",
+          "image": "data/storage.eeprom.png"
+        },
+        {
+          "id": "storage.nvs",
+          "name": "NVS",
+          "group": "Строки и данные",
+          "desc": "После отключения света все настройки иначе потеряются.",
+          "how": "Флеш-память платы хранит программы, пресеты и пароли WiFi.",
+          "inputs": "",
+          "outputs": "",
+          "image": "data/storage.nvs.png"
+        },
+        {
+          "id": "system.nvs_value",
+          "name": "NVS-уставка",
+          "group": "Строки и данные",
+          "desc": "Уставка должна переживать перезагрузку.",
+          "how": "Запись в Preferences с debounce 1.5с.",
+          "inputs": "value",
+          "outputs": "value",
+          "image": "data/system.nvs_value.png"
+        },
+        {
+          "id": "storage.sd",
+          "name": "SD-карта (логирование)",
+          "group": "Строки и данные",
+          "desc": "Нужно сохранять историю показаний на карту.",
+          "how": "По фронту log пишет строку \"ms;value\" в файл (append).",
+          "inputs": "log, value",
+          "outputs": "count, valid",
+          "image": "data/storage.sd.png"
+        }
+      ]
+    },
+    {
+      "title": "Веб-кубики",
+      "desc": "Веб-сервер и однозадачные кубики — страница, кнопки и уставки с экрана.",
+      "slug": "web",
+      "items": [
+        {
+          "id": "hmi.web_number",
+          "name": "Веб-ввод числа",
+          "group": "Веб-кубики",
+          "desc": "Уставку нужно ввести числом с клавиатуры экрана, а не подобрать ползунком.",
+          "how": "Одно числовое поле на странице: оператор вводит точное значение, блок отдаёт его на выход.",
+          "inputs": "",
+          "outputs": "value",
+          "image": "web/hmi.web_number.png"
+        },
+        {
+          "id": "hmi.web_indicator",
+          "name": "Веб-индикатор",
+          "group": "Веб-кубики",
+          "desc": "На экране нужна лампочка или статус-бейдж: работает, авария, готово.",
+          "how": "Горит, когда на входе active. Больше ничего не делает и на схему не влияет.",
+          "inputs": "active",
+          "outputs": "",
+          "image": "web/hmi.web_indicator.png"
+        },
+        {
+          "id": "hmi.web_button",
+          "name": "Веб-кнопка",
+          "group": "Веб-кубики",
+          "desc": "Нужна кнопка из веб-панели.",
+          "how": "Импульс/переключатель через WebControl: нажатие на экране меняет состояние выхода.",
+          "inputs": "",
+          "outputs": "value",
+          "image": "web/hmi.web_button.png"
+        },
+        {
+          "id": "hmi.web_power",
+          "name": "Веб-мощность",
+          "group": "Веб-кубики",
+          "desc": "Оператору нужна полоска мощности: сколько сейчас отдаёт нагрев.",
+          "how": "Нагрев включён — публикует 100 %, выключен — 0 %. Одно действие, один вход.",
+          "inputs": "active",
+          "outputs": "",
+          "image": "web/hmi.web_power.png"
+        },
+        {
+          "id": "hmi.web_switch",
+          "name": "Веб-переключатель",
+          "group": "Веб-кубики",
+          "desc": "Нужен переключатель из веб-панели.",
+          "how": "Состояние WebControl с сохранением: на экране тумблер, в схеме — выход bool.",
+          "inputs": "",
+          "outputs": "value",
+          "image": "web/hmi.web_switch.png"
+        },
+        {
+          "id": "web.server",
+          "name": "Веб-сервер",
+          "group": "Веб-кубики",
+          "desc": "Странице нужен один системный блок: порт, имя хоста и как часто обновляться.",
+          "how": "Поднимает страницу по адресу платы и отдаёт её браузеру. Датчиков и кнопок внутри нет: значениями занимаются отдельные кубики.",
+          "inputs": "",
+          "outputs": "",
+          "image": "web/web.server.png"
+        },
+        {
+          "id": "hmi.web_slider",
+          "name": "Веб-слайдер",
+          "group": "Веб-кубики",
+          "desc": "Нужно числовое значение из веб-панели.",
+          "how": "Number WebControl с NVS.",
+          "inputs": "",
+          "outputs": "number",
+          "image": "web/hmi.web_slider.png"
+        },
+        {
+          "id": "hmi.web_display",
+          "name": "Веб-табло",
+          "group": "Веб-кубики",
+          "desc": "Оператору нужно видеть на экране число или текст с платы.",
+          "how": "Берёт значение по проводу и показывает его на странице. Само ничего не решает.",
+          "inputs": "value, text",
+          "outputs": "",
+          "image": "web/hmi.web_display.png"
+        },
+        {
+          "id": "hmi.web_gauge",
+          "name": "Веб-шкала",
+          "group": "Веб-кубики",
+          "desc": "Оператору нужен уровень: манометр, прогресс-бар, шкала заполнения.",
+          "how": "Принимает число по проводу и рисует из него уровень на странице.",
+          "inputs": "value",
+          "outputs": "",
+          "image": "web/hmi.web_gauge.png"
+        }
+      ]
+    },
+    {
+      "title": "ПЛК (визуал)",
+      "desc": "Платы, клеммы, реле и датчики визуального слоя — схема как чертёж железа.",
+      "slug": "plc",
+      "items": [
+        {
+          "id": "power.5v",
+          "name": "Блок питания 5 В",
+          "group": "ПЛК (визуал)",
+          "desc": "Логике ESP32 нужно 3.3 В, а модули (LCD, реле) — 5 В.",
+          "how": "Понижающий DC-DC или стабилизатор даёт 5 В из 12–24 В.",
+          "inputs": "",
+          "outputs": "",
+          "image": "plc/power.5v.png"
+        },
+        {
+          "id": "ui.mcu_esp32s3",
+          "name": "Вычислительное ядро ESP32-S3",
+          "group": "ПЛК (визуал)",
+          "desc": "Нужно показать, что управляет всей логикой и периферией ПЛК.",
+          "how": "Dual-Core 240 МГц, Wi-Fi/BLE, NVS, АЦП 12-бит, ШИМ, UART; визуальный слой, код не генерирует.",
+          "inputs": "di, ai, power",
+          "outputs": "pwm, relay, ao, bus, hmi",
+          "image": "plc/ui.mcu_esp32s3.png"
+        },
+        {
+          "id": "ui.rs485",
+          "name": "Интерфейс RS-485 (Modbus RTU)",
+          "group": "ПЛК (визуал)",
+          "desc": "Промышленный ПЛК без RS-485 — не промышленный ПЛК.",
+          "how": "Дифференциальные линии A/B, гальваническая изоляция и терминатор 120 Ом; сигнал проходит сквозь блок.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "plc/ui.rs485.png"
+        },
+        {
+          "id": "ui.terminal",
+          "name": "Клеммная колодка",
+          "group": "ПЛК (визуал)",
+          "desc": "Схема без клемм выглядит как «ноги процессора в воздухе».",
+          "how": "Показывает маркировку полевых клемм, сечение и защиту TVS/варистором; сигнал проходит сквозь блок.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "plc/ui.terminal.png"
+        },
+        {
+          "id": "ui.hmi_panel",
+          "name": "Лицевая панель HMI",
+          "group": "ПЛК (визуал)",
+          "desc": "Оператору нужны экран и кнопки прямо на корпусе ПЛК.",
+          "how": "Экран 128×64 и кнопки Up / Down / Ok / Back; визуальный слой, код не генерирует.",
+          "inputs": "display",
+          "outputs": "buttons",
+          "image": "plc/ui.hmi_panel.png"
+        },
+        {
+          "id": "ui.analog_front",
+          "name": "Нормирующий каскад AI",
+          "group": "ПЛК (визуал)",
+          "desc": "NTC, 0–10 В и 4–20 мА нельзя подать на АЦП напрямую.",
+          "how": "Делитель, фильтр и буфер приводят сигнал к 0–3.3 В для 12-бит АЦП; сигнал проходит сквозь блок.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "plc/ui.analog_front.png"
+        },
+        {
+          "id": "ui.optocoupler",
+          "name": "Опторазвязка DI",
+          "group": "ПЛК (визуал)",
+          "desc": "Полевые 24 В не должны попадать на 3.3 В логику.",
+          "how": "Светодиод → фототранзистор, RC-фильтр и защита входа; сигнал проходит сквозь блок.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "plc/ui.optocoupler.png"
+        },
+        {
+          "id": "ui.power_rtc",
+          "name": "Питание и RTC (CR1220)",
+          "group": "ПЛК (визуал)",
+          "desc": "ПЛК должен работать от промышленных 24 В и помнить время без сети.",
+          "how": "DC-DC 24В → 3.3В с гальванической развязкой и RTC на батарейке CR1220; визуальный слой.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "plc/ui.power_rtc.png"
+        },
+        {
+          "id": "safety.pressure-relief",
+          "name": "Предохранительный клапан",
+          "group": "ПЛК (визуал)",
+          "desc": "Клапан не даёт автоклаву разорваться, если защита не успела.",
+          "how": "Механический предохранительный клапан открывается при превышении давления; статус контролируется.",
+          "inputs": "",
+          "outputs": "",
+          "image": "plc/safety.pressure-relief.png"
+        },
+        {
+          "id": "ui.relay_out",
+          "name": "Релейный выход (сухой контакт)",
+          "group": "ПЛК (визуал)",
+          "desc": "Релейный выход должен быть развязан и защищён.",
+          "how": "Катушка, контакт и снаббер; гальваническая развязка 5 А / 250 В AC; сигнал проходит сквозь блок.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "plc/ui.relay_out.png"
+        },
+        {
+          "id": "power.mains",
+          "name": "Сеть 230 В",
+          "group": "ПЛК (визуал)",
+          "desc": "230 В на столе — не игрушки; плата напрямую с ними не работает.",
+          "how": "Питание идёт через блок питания, силовая часть — через автомат и предохранитель.",
+          "inputs": "",
+          "outputs": "",
+          "image": "plc/power.mains.png"
+        },
+        {
+          "id": "safety.thermal-cutoff",
+          "name": "Термопредохранитель",
+          "group": "ПЛК (визуал)",
+          "desc": "Один залипший контакт реле — и камера плавится.",
+          "how": "Термопредохранитель 145 °C навсегда разрывает цепь при перегреве.",
+          "inputs": "",
+          "outputs": "",
+          "image": "plc/safety.thermal-cutoff.png"
+        },
+        {
+          "id": "ui.transistor_out",
+          "name": "Транзисторный выход (ШИМ)",
+          "group": "ПЛК (визуал)",
+          "desc": "SSR нужен быстрый ШИМ, а реле для этого слишком медленное.",
+          "how": "Оптопара PC817 и MOSFET-ключ 24 В DC; сигнал проходит сквозь блок.",
+          "inputs": "in",
+          "outputs": "out",
+          "image": "plc/ui.transistor_out.png"
+        },
+        {
+          "id": "level.3v3-5v",
+          "name": "Level shifter 3.3–5 В",
+          "group": "ПЛК (визуал)",
+          "desc": "Плата на 3.3 В, а экран и часть датчиков на 5 В — уровни «не сойдутся», порт сгорит.",
+          "how": "Двунаправленный level shifter согласует линии I2C и цифровые выводы.",
+          "inputs": "",
+          "outputs": "",
+          "image": "plc/level.3v3-5v.png"
+        },
+        {
+          "id": "plc.siaplc_16mr_hmi",
+          "name": "SiaPLC-16MR-HMI · STM32F407",
+          "group": "ПЛК (визуал)",
+          "desc": "Нужно показать производителям, что среда работает не только с ESP32, но и с классическим промышленным ПЛК со встроенным экраном.",
+          "how": "Готовый узел: полевые входы AD0–AD3, X0–X7, кнопка «Стенд»; выходы Y0–Y7, AO0–AO1; экран 128×64, RTC и два RS-485. Алгоритм нагрева/защиты уже внутри.",
+          "inputs": "ad0, ad1, ad2, ad3, x0, x1, x2, x3, x4, x5, x6, x7, benchMode, line1, line2, line3, line4",
+          "outputs": "y0, y1, y2, y3, y4, y5, y6, y7, ao0, ao1, btnUp, btnDown, btnOk, btnBack, rtcTime",
+          "image": "plc/plc.siaplc_16mr_hmi.png"
+        }
+      ]
+    },
+    {
+      "title": "Комментарии",
+      "desc": "Заметки на холсте — пояснения для человека, в прошивку не идут.",
+      "slug": "notes",
+      "items": [
+        {
+          "id": "ui.note",
+          "name": "Заметка",
+          "group": "Комментарии",
+          "desc": "",
+          "how": "",
+          "inputs": "",
+          "outputs": "",
+          "image": "notes/ui.note.png"
+        }
+      ]
+    }
+  ]
+}

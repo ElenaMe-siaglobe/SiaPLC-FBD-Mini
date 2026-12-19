@@ -1,0 +1,38 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; overflow: hidden; }
+#wb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+:root{--mono:'Consolas','Courier New',monospace}
+.ledw{box-sizing:border-box;width:100%;height:100%;max-width:340px;max-height:220px;margin:0 auto;padding:10px;border-radius:16px;position:relative;overflow:hidden;
+  background:#0b0f16;border:1px solid #1e293b}
+.ledw::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+.led-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);margin-bottom:6px;gap:8px}
+.led-title{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#8ea3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.led-st{font-size:10px;font-weight:900;letter-spacing:.5px;padding:2px 8px;border-radius:6px;flex:0 0 auto}
+.led-st.ok{color:#86efac;background:#0f2e1a;border:1px solid #14532d}
+.led-st.wrn{color:#fde047;background:#33240a;border:1px solid #713f12}
+.led-st.alm{color:#fca5a5;background:#3a1414;border:1px solid #7f1d1d}
+.led-disp{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;background:#05070c;border:1px solid #243048;border-radius:10px}
+.pseg{display:inline-flex;gap:6px}
+.pseg-digit{position:relative;width:28px;height:46px}
+.pseg-bar{position:absolute;background:#2a1114;opacity:.55;transition:background 80ms linear,opacity 80ms linear}
+.pseg-bar.on{background:#ff453a;opacity:1;box-shadow:0 0 8px rgba(255,69,58,.7)}
+.pseg-a,.pseg-g,.pseg-d{left:14%;width:72%;height:8.9%;clip-path:polygon(0 50%,11.1% 0,77.8% 0,100% 50%,77.8% 100%,11.1% 100%)}
+.pseg-a{top:1.1%}.pseg-g{top:45.6%}.pseg-d{top:90%}
+.pseg-f,.pseg-b,.pseg-e,.pseg-c{width:16%;height:40%;clip-path:polygon(50% 0,100% 11.1%,100% 77.8%,50% 100%,0 77.8%,0 11.1%)}
+.pseg-f{top:7.8%;left:2%}.pseg-b{top:7.8%;left:82%}.pseg-e{top:52.2%;left:2%}.pseg-c{top:52.2%;left:82%}
+.pseg-dotcell{width:8px}
+.pseg-dotcell::after{content:"";position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:26%;height:9%;border-radius:2px;background:#2a1114}
+.pseg-dotcell.lit::after{background:#ff453a;box-shadow:0 0 6px rgba(255,69,58,.7)}
+.led-unit{font-family:var(--mono);font-size:12px;font-weight:800;color:#f87171;letter-spacing:1px;align-self:flex-end;padding-bottom:4px}
+.led-barg{display:flex;gap:2px;height:12px;margin:8px 2px 6px;padding:2px;background:#05070c;border:1px solid #243048;border-radius:6px}
+.led-barg i{flex:1;border-radius:2px;background:#1b2534}
+.led-barg i.on.g{background:#22c55e;box-shadow:0 0 4px rgba(34,197,94,.5)}
+.led-barg i.on.y{background:#eab308;box-shadow:0 0 4px rgba(234,179,8,.5)}
+.led-barg i.on.r{background:#ef4444;box-shadow:0 0 4px rgba(239,68,68,.55)}
+.led-foot{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;color:#64748b;font-weight:700;gap:6px}
+.led-foot .lf-lo{color:#7dd3fc;white-space:nowrap}
+.led-foot .lf-hi{color:#fbbf24;white-space:nowrap}
+.led-foot .lf-mm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ledw.alarm .led-disp{animation:ledblink .5s steps(1,end) infinite}
+@keyframes ledblink{0%,50%{opacity:1}50.01%,100%{opacity:.55}}

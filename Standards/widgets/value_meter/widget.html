@@ -1,0 +1,22 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шкала значения</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="meter-card">
+    <div class="meter-top">
+      <span class="meter-title" id="title">Уровень</span>
+      <span class="meter-value"><span id="value">42</span><span class="meter-unit" id="unit">%</span></span>
+    </div>
+    <div class="meter-track" aria-hidden="true"><div class="meter-fill" id="fill"></div></div>
+    <div class="meter-range"><span id="min">0</span><span id="max">100</span></div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

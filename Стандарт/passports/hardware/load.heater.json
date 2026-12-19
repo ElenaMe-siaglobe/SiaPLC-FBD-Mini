@@ -1,0 +1,56 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "load",
+  "scope": "standard",
+  "id": "load.heater",
+  "version": "1.0.0",
+  "name": "Нагреватель",
+  "human": {
+    "icon": "🔥",
+    "problem": "ТЭН — это мощность и инерция: слабое реле сварится, мощный без защиты испортит продукт.",
+    "how": "Нагреватель подключается через реле или контактор; мощность (Вт) ограничивает ток.",
+    "tip": "Считайте ток I = P / 230; предохранитель на 1.5×; для 2 кВт — автомат 16 А."
+  },
+  "terminals": [
+    {
+      "id": "l",
+      "kind": "mains"
+    },
+    {
+      "id": "n",
+      "kind": "mains"
+    },
+    {
+      "id": "pe",
+      "kind": "earth"
+    }
+  ],
+  "parameters": {
+    "voltage": {
+      "type": "number",
+      "default": 230
+    },
+    "powerW": {
+      "type": "number",
+      "default": null
+    }
+  },
+  "inputs": [
+    { "id": "power", "type": "real" }
+  ],
+  "outputs": [],
+  "codegenKey": "heater",
+  "codegen": {
+    "class": "Heater",
+    "snippet": "blocks/heater.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": [],
+    "inputs": {
+      "power": { "type": "real", "method": "setPower", "default": "0" }
+    }
+  }
+}

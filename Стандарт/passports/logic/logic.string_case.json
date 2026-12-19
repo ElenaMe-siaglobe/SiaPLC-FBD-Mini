@@ -1,0 +1,61 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_case",
+    "version":  "1.0.0",
+    "name":  "Регистр строки",
+    "human":  {
+                  "icon":  "Aa",
+                  "problem":  "Нужно привести команду к верхнему/нижнему регистру.",
+                  "how":  "upper=true — верхний, иначе нижний; выход result.",
+                  "tip":  "Полезно перед сравнением команд UART."
+              },
+    "inputs":  [
+                   {
+                       "id":  "text",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "result",
+                        "type":  "string"
+                    }
+                ],
+    "parameters":  {
+                       "upper":  {
+                                     "type":  "boolean",
+                                     "default":  true
+                                 }
+                   },
+    "codegenKey":  "logic-string-case",
+    "codegen":  {
+                    "class":  "StringCaseBlock",
+                    "snippet":  "blocks/string_case.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@upper)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "text":  {
+                                                "type":  "string",
+                                                "method":  "setText",
+                                                "default":  "\"\""
+                                            }
+                               },
+                    "outputs":  {
+                                    "result":  {
+                                                   "type":  "string",
+                                                   "method":  "result"
+                                               }
+                                },
+                    "state":  {
+                                  "result":  "string"
+                              }
+                }
+}

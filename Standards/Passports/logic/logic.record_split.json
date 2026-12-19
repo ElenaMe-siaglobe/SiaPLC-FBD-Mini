@@ -1,0 +1,94 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.record_split",
+    "version":  "1.0.0",
+    "name":  "Разобрать запись",
+    "human":  {
+                  "icon":  "🗂",
+                  "problem":  "Нужно достать поля из структуры для отдельных блоков/HMI.",
+                  "how":  "record → valueA/valueB/count/flag/label.",
+                  "tip":  "Обратная операция к «Собрать запись»."
+              },
+    "inputs":  [
+                   {
+                       "id":  "record",
+                       "type":  "record"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "valueA",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "valueB",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "count",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "flag",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "label",
+                        "type":  "string"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-record-split",
+    "codegen":  {
+                    "class":  "RecordSplitBlock",
+                    "snippet":  "blocks/record_split.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "record":  {
+                                                  "type":  "record",
+                                                  "method":  "setRecord",
+                                                  "default":  "SiaRecord()"
+                                              }
+                               },
+                    "outputs":  {
+                                    "valueA":  {
+                                                   "type":  "real",
+                                                   "method":  "valueA"
+                                               },
+                                    "valueB":  {
+                                                   "type":  "real",
+                                                   "method":  "valueB"
+                                               },
+                                    "count":  {
+                                                  "type":  "integer",
+                                                  "method":  "count"
+                                              },
+                                    "flag":  {
+                                                 "type":  "bool",
+                                                 "method":  "flag"
+                                             },
+                                    "label":  {
+                                                  "type":  "string",
+                                                  "method":  "label"
+                                              }
+                                },
+                    "state":  {
+                                  "valueA":  "real",
+                                  "valueB":  "real",
+                                  "count":  "integer",
+                                  "flag":  "bool",
+                                  "label":  "string"
+                              }
+                }
+}

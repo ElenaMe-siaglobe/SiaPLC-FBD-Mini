@@ -1,0 +1,94 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.array_values",
+    "version":  "1.0.0",
+    "name":  "Массив значений",
+    "human":  {
+                  "icon":  "[ ]",
+                  "problem":  "Нужен исходный список чисел (меню, шаги, таблица).",
+                  "how":  "Параметры v0..v7 → массив из count значений.",
+                  "tip":  "Пока не HMI-список: исходник массива — параметры блока."
+              },
+    "inputs":  [
+
+               ],
+    "outputs":  [
+                    {
+                        "id":  "items",
+                        "type":  "array_integer"
+                    },
+                    {
+                        "id":  "count",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+                       "count":  {
+                                     "type":  "integer",
+                                     "default":  4
+                                 },
+                       "v0":  {
+                                  "type":  "integer",
+                                  "default":  10
+                              },
+                       "v1":  {
+                                  "type":  "integer",
+                                  "default":  20
+                              },
+                       "v2":  {
+                                  "type":  "integer",
+                                  "default":  30
+                              },
+                       "v3":  {
+                                  "type":  "integer",
+                                  "default":  40
+                              },
+                       "v4":  {
+                                  "type":  "integer",
+                                  "default":  50
+                              },
+                       "v5":  {
+                                  "type":  "integer",
+                                  "default":  60
+                              },
+                       "v6":  {
+                                  "type":  "integer",
+                                  "default":  70
+                              },
+                       "v7":  {
+                                  "type":  "integer",
+                                  "default":  80
+                              }
+                   },
+    "codegenKey":  "logic-array-values",
+    "codegen":  {
+                    "class":  "ArrayValuesBlock",
+                    "snippet":  "blocks/array_values.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@count, @v0, @v1, @v2, @v3, @v4, @v5, @v6, @v7)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+
+                               },
+                    "outputs":  {
+                                    "items":  {
+                                                  "type":  "array_integer",
+                                                  "method":  "items"
+                                              },
+                                    "count":  {
+                                                  "type":  "integer",
+                                                  "method":  "count"
+                                              }
+                                },
+                    "state":  {
+                                  "count":  "integer"
+                              }
+                }
+}

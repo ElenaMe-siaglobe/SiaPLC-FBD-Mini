@@ -1,0 +1,68 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "sensor",
+  "scope": "standard",
+  "id": "sensor.bme280",
+  "version": "1.0.0",
+  "name": "Датчик BME280",
+  "human": {
+    "icon": "🌤",
+    "problem": "Нужны температура, влажность и давление.",
+    "how": "BME280 по I2C.",
+    "tip": "Адрес 0x76/0x77."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "humidity",
+      "type": "real"
+    },
+    {
+      "id": "pressure",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "address": {
+      "type": "string",
+      "default": "0x76"
+    }
+  },
+  "codegenKey": "sensor-bme280",
+  "codegen": {
+    "class": "Bme280",
+    "snippet": "blocks/bme280.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@address)",
+    "libraries": [
+      "adafruit/Adafruit BME280 Library@^2.2.4",
+      "adafruit/Adafruit Unified Sensor@^1.1.14"
+    ],
+    "outputs": {
+      "temperature": {
+        "type": "real",
+        "method": "temperature"
+      },
+      "humidity": {
+        "type": "real",
+        "method": "humidity"
+      },
+      "pressure": {
+        "type": "real",
+        "method": "pressure"
+      }
+    },
+    "state": {
+      "temperature": "real",
+      "humidity": "real",
+      "pressure": "real"
+    }
+  }
+}

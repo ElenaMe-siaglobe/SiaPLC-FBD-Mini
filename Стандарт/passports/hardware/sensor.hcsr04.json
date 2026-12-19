@@ -1,0 +1,51 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "sensor",
+  "scope": "standard",
+  "id": "sensor.hcsr04",
+  "version": "1.0.0",
+  "name": "Ультразвуковой дальномер HC-SR04",
+  "human": {
+    "icon": "📡",
+    "problem": "Нужно измерить уровень в баке.",
+    "how": "HC-SR04: импульс trig, длительность echo.",
+    "tip": "Учитывайте скорость звука и температуру."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "distanceCm",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "trigPin": {
+      "type": "integer",
+      "default": 14
+    },
+    "echoPin": {
+      "type": "integer",
+      "default": 15
+    }
+  },
+  "codegenKey": "sensor-hcsr04",
+  "codegen": {
+    "class": "Hcsr04",
+    "snippet": "blocks/hcsr04.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@trigPin, @echoPin)",
+    "libraries": [],
+    "outputs": {
+      "distanceCm": {
+        "type": "real",
+        "method": "distanceCm"
+      }
+    },
+    "state": {
+      "distanceCm": "real"
+    }
+  }
+}

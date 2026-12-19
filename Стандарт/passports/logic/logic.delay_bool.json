@@ -1,0 +1,38 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.delay_bool",
+  "version": "1.1.0",
+  "name": "Задержка на такт",
+  "human": {
+    "icon": "↺",
+    "problem": "Замкнутый контур в FBD — это цикл, а композер циклы не собирает.",
+    "how": "Выход равен входу с предыдущего скана. Композер читает вход задержки в конце скана, поэтому задержка ровно один такт и не зависит от того, где блок стоит в схеме.",
+    "tip": "Ставьте на провод, который возвращается назад (обратная связь). Разрыв цикла объявлен в паспорте: codegen.breaksCycle."
+  },
+  "inputs": [
+    { "id": "in", "type": "bool" }
+  ],
+  "outputs": [
+    { "id": "out", "type": "bool" }
+  ],
+  "parameters": {},
+  "codegenKey": "logic-delay_bool",
+  "codegen": {
+    "class": "BoolDelay",
+    "snippet": "blocks/delay_bool.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "breaksCycle": true,
+    "inputs": {
+      "in": { "type": "bool", "method": "setIn", "default": "false" }
+    },
+    "outputs": {
+      "out": { "type": "bool", "method": "out" }
+    },
+    "libraries": []
+  }
+}

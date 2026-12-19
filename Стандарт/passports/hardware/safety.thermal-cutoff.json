@@ -1,0 +1,33 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "safety",
+  "scope": "standard",
+  "id": "safety.thermal-cutoff",
+  "version": "1.0.0",
+  "name": "Термопредохранитель",
+  "human": {
+    "icon": "🌡",
+    "problem": "Один залипший контакт реле — и камера плавится.",
+    "how": "Термопредохранитель 145 °C навсегда разрывает цепь при перегреве.",
+    "tip": "Ставьте последовательно с ТЭНом на корпус; он одноразовый — держите запасной."
+  },
+  "terminals": [
+    {
+      "id": "in",
+      "kind": "mains"
+    },
+    {
+      "id": "out",
+      "kind": "mains"
+    }
+  ],
+  "parameters": {
+    "tripC": {
+      "type": "number",
+      "default": 145
+    }
+  },
+  "codegenKey": "thermal-cutoff"
+}

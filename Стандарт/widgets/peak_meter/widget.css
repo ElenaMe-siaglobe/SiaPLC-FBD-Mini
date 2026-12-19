@@ -1,0 +1,50 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+:root {
+  --card1: #101b2e;
+  --card2: #0b1524;
+  --line: #22314d;
+  --text: #e8eefb;
+  --muted: #8fa6c6;
+  --green: #34d399;
+  --yellow: #fbbf24;
+  --red: #f87171;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif; }
+.peak-card {
+  height: 100%;
+  background: linear-gradient(180deg, var(--card1), var(--card2));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.peak-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.peak-title { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peak-value { font-variant-numeric: tabular-nums; font-weight: 900; font-size: 26px; line-height: 1; color: #fff; }
+.peak-unit { margin-left: 3px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.peak-meter { position: relative; flex: 1 1 auto; min-height: 54px; }
+.peak-scale { position: absolute; inset: 18px 0 0 0; display: flex; gap: 3px; align-items: stretch; }
+.peak-seg { flex: 1 1 auto; min-width: 2px; border-radius: 3px;
+  background: #1b2c44; border: 1px solid rgba(255, 255, 255, .05); }
+.peak-seg.z1:not(.on) { background: #37311e; }
+.peak-seg.z2:not(.on) { background: #3a2024; }
+.peak-seg.on.z0 { background: var(--green); border-color: transparent; }
+.peak-seg.on.z1 { background: var(--yellow); border-color: transparent; }
+.peak-seg.on.z2 { background: var(--red); border-color: transparent; }
+.peak-seg.peak { outline: 2px solid var(--red); outline-offset: 1px; }
+.peak-marker { position: absolute; top: 0; bottom: 0; width: 0; display: none; pointer-events: none; }
+.peak-marker i { position: absolute; top: 0; left: -6px; width: 0; height: 0;
+  border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid var(--red); }
+.peak-marker::after { content: ""; position: absolute; top: 8px; bottom: 0; left: -1px; width: 2px;
+  background: var(--red); opacity: .85; }
+.peak-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 12px;
+  font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+#peakLabel { color: var(--red); }
+#peakLabel.quiet { color: var(--muted); }

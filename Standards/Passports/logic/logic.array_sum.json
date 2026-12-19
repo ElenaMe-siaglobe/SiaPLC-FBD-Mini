@@ -1,0 +1,67 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.array_sum",
+    "version":  "1.0.0",
+    "name":  "Массив: сумма",
+    "human":  {
+                  "icon":  "Σ",
+                  "problem":  "Нужна сумма/итог по списку значений.",
+                  "how":  "Сумма всех элементов и количество.",
+                  "tip":  "Для среднего делите сумму на count (блок DIV)."
+              },
+    "inputs":  [
+                   {
+                       "id":  "items",
+                       "type":  "array_integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "sum",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "count",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-array-sum",
+    "codegen":  {
+                    "class":  "ArraySumBlock",
+                    "snippet":  "blocks/array_sum.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "items":  {
+                                                 "type":  "array_integer",
+                                                 "method":  "setItems",
+                                                 "default":  "IntArray()"
+                                             }
+                               },
+                    "outputs":  {
+                                    "sum":  {
+                                                "type":  "integer",
+                                                "method":  "sum"
+                                            },
+                                    "count":  {
+                                                  "type":  "integer",
+                                                  "method":  "count"
+                                              }
+                                },
+                    "state":  {
+                                  "sum":  "integer",
+                                  "count":  "integer"
+                              }
+                }
+}

@@ -1,0 +1,61 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.calibration",
+  "version": "1.0.0",
+  "name": "Калибровка",
+  "human": {
+    "icon": "🎚",
+    "problem": "У датчика всегда есть смещение — без него программа врёт на градус-другой.",
+    "how": "Простое смещение: показание = измеренное + offset.",
+    "tip": "Калибруйте в двух точках (лёд/кипяток) и записывайте значение в паспорт проекта."
+  },
+  "inputs": [
+    {
+      "id": "in",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "offsetC": {
+      "type": "number",
+      "min": -10,
+      "max": 10,
+      "default": 0
+    }
+  },
+  "codegenKey": "logic-calibration",
+  "codegen": {
+    "class": "Calibration",
+    "snippet": "blocks/calibration.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@offsetC)",
+    "libraries": [],
+    "inputs": {
+      "in": {
+        "type": "real",
+        "method": "setIn",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "out": {
+        "type": "real",
+        "method": "out"
+      }
+    },
+    "state": {
+      "out": "real"
+    }
+  }
+}

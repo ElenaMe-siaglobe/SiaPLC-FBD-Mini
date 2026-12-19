@@ -1,0 +1,73 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.select",
+  "version": "1.0.0",
+  "name": "Переключатель SWITCH",
+  "short": "SEL",
+  "human": {
+    "icon": "⇆",
+    "problem": "Нужно выбрать значение по условию.",
+    "how": "cond=true — берём a, иначе b.",
+    "tip": "День/ночь, зима/лето, ручной/авто."
+  },
+  "inputs": [
+    {
+      "id": "cond",
+      "type": "bool"
+    },
+    {
+      "id": "a",
+      "type": "real"
+    },
+    {
+      "id": "b",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out",
+      "type": "real"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "logic-select",
+  "codegen": {
+    "class": "SelectBlock",
+    "snippet": "blocks/select.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": [],
+    "inputs": {
+      "cond": {
+        "type": "bool",
+        "method": "setCond",
+        "default": "false"
+      },
+      "a": {
+        "type": "real",
+        "method": "setA",
+        "default": "0"
+      },
+      "b": {
+        "type": "real",
+        "method": "setB",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "out": {
+        "type": "real",
+        "method": "out"
+      }
+    },
+    "state": {
+      "out": "real"
+    }
+  }
+}

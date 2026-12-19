@@ -1,0 +1,64 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.xor",
+  "version": "1.0.0",
+  "name": "Исключающее ИЛИ",
+  "symbol": "=1",
+  "human": {
+    "icon": "⊕",
+    "problem": "Нужно различие сигналов.",
+    "how": "Выход истинен, когда входы различаются.",
+    "tip": "XOR удобен для переключателей."
+  },
+  "inputs": [
+    {
+      "id": "in1",
+      "type": "bool"
+    },
+    {
+      "id": "in2",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "xorgate",
+  "codegen": {
+    "class": "XorGate",
+    "snippet": "blocks/xor.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "inputs": {
+      "in1": {
+        "type": "bool",
+        "method": "setIn1",
+        "default": "false"
+      },
+      "in2": {
+        "type": "bool",
+        "method": "setIn2",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "q": "bool"
+    },
+    "libraries": []
+  }
+}

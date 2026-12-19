@@ -1,0 +1,94 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.switch_case",
+    "version":  "1.0.0",
+    "name":  "Выбор SWITCH-CASE",
+    "human":  {
+                  "icon":  "⇶",
+                  "problem":  "Нужно выбрать один из четырёх входов по номеру (режимы, шаги).",
+                  "how":  "sel 0..3 выбирает in0..in3; вне диапазона — 0.",
+                  "tip":  "Замена лестницы из SWITCH; для режимов A/B/C/D."
+              },
+    "inputs":  [
+                   {
+                       "id":  "sel",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "in0",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "in1",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "in2",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "in3",
+                       "type":  "real"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out",
+                        "type":  "real"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-switch-case",
+    "codegen":  {
+                    "class":  "SwitchCaseBlock",
+                    "snippet":  "blocks/switch_case.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "sel":  {
+                                               "type":  "integer",
+                                               "method":  "setSel",
+                                               "default":  "0"
+                                           },
+                                   "in0":  {
+                                               "type":  "real",
+                                               "method":  "setIn0",
+                                               "default":  "0"
+                                           },
+                                   "in1":  {
+                                               "type":  "real",
+                                               "method":  "setIn1",
+                                               "default":  "0"
+                                           },
+                                   "in2":  {
+                                               "type":  "real",
+                                               "method":  "setIn2",
+                                               "default":  "0"
+                                           },
+                                   "in3":  {
+                                               "type":  "real",
+                                               "method":  "setIn3",
+                                               "default":  "0"
+                                           }
+                               },
+                    "outputs":  {
+                                    "out":  {
+                                                "type":  "real",
+                                                "method":  "out"
+                                            }
+                                },
+                    "state":  {
+                                  "out":  "real"
+                              }
+                }
+}

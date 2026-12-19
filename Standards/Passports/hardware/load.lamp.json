@@ -1,0 +1,29 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "load",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "load.lamp",
+  "name": "Лампа «Нагрев / Работа»",
+  "human": {
+    "icon": "💡",
+    "problem": "Оператору нужно видеть, что печь работает.",
+    "how": "Релейный выход ПЛК включает лампу 24 В.",
+    "tip": "Для светодиодной лампы 24 В хватает 3 Вт."
+  },
+  "inputs": [ { "id": "on", "type": "bool" } ],
+  "outputs": [],
+  "parameters": {},
+  "codegenKey": "load-lamp",
+  "codegen": {
+    "class": "LoadDevice",
+    "snippet": "blocks/load_device.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(\"Лампа нагрева\")",
+    "libraries": [],
+    "inputs": { "on": { "type": "bool", "method": "setOn", "default": "false" } }
+  }
+}

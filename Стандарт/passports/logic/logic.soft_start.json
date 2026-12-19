@@ -1,0 +1,54 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "logic.soft_start",
+  "name": "Плавный старт (нарастание ШИМ)",
+  "human": {
+    "icon": "📈",
+    "problem": "Резкий пуск насоса или ТЭНа бьёт по трубам и сети.",
+    "how": "По enable плавно наращивает выход 0..target за rampMs; прогресс и running — для контроля.",
+    "tip": "Для насоса 2–5 с, для ТЭНа 5–10 с; target — 0..1 (ШИМ)."
+  },
+  "inputs": [
+    { "id": "enable", "type": "bool" },
+    { "id": "target", "type": "real" }
+  ],
+  "outputs": [
+    { "id": "out", "type": "real" },
+    { "id": "running", "type": "bool" },
+    { "id": "progress", "type": "real" }
+  ],
+  "parameters": {
+    "rampMs": {
+      "type": "integer",
+      "default": 3000,
+      "min": 0,
+      "max": 60000,
+      "step": 100,
+      "title": "Время нарастания, мс"
+    }
+  },
+  "codegenKey": "logic-soft_start",
+  "codegen": {
+    "class": "SoftStart",
+    "snippet": "blocks/soft_start.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@rampMs)",
+    "libraries": [],
+    "inputs": {
+      "enable": { "type": "bool", "method": "setEnable", "default": "false" },
+      "target": { "type": "real", "method": "setTarget", "default": "1" }
+    },
+    "outputs": {
+      "out": { "type": "real", "method": "out" },
+      "running": { "type": "bool", "method": "running" },
+      "progress": { "type": "real", "method": "progress" }
+    },
+    "state": { "out": "real", "running": "bool", "progress": "real" }
+  }
+}

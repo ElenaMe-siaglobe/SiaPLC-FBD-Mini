@@ -1,0 +1,47 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Автоклав: настройки</title>
+  <link rel="stylesheet" href="widget.css?v=1">
+</head>
+<body>
+  <div class="ac-settings" id="root">
+    <div class="as-head">
+      <div class="as-title" id="title">Настройки автоклава</div>
+      <div class="as-badge" id="benchBadge">СТЕНД</div>
+    </div>
+    <div class="as-grid">
+      <section class="as-group">
+        <h3>Процесс</h3>
+        <div class="as-row"><span>Целевая температура</span><b id="targetTemp">121 °C</b></div>
+        <div class="as-row"><span>Выдержка</span><b id="holdMinutes">20 мин</b></div>
+      </section>
+      <section class="as-group">
+        <h3>PID регулятор</h3>
+        <div class="as-row"><span>Kp</span><b id="kp">2.0</b></div>
+        <div class="as-row"><span>Ki</span><b id="ki">0.1</b></div>
+        <div class="as-row"><span>Kd</span><b id="kd">0.5</b></div>
+      </section>
+      <section class="as-group">
+        <h3>Калибровка</h3>
+        <div class="as-row"><span>Смещение датчика</span><b id="tempOffset">0.0 °C</b></div>
+      </section>
+      <section class="as-group">
+        <h3>WiFi</h3>
+        <div class="as-row"><span>Режим</span><b id="wifiMode">STA</b></div>
+        <div class="as-row"><span>SSID</span><b id="wifiSsid">—</b></div>
+      </section>
+      <section class="as-group as-wide">
+        <h3>Режим работы</h3>
+        <div class="as-row"><span>Стендовый режим</span><b id="benchMode">Выкл</b></div>
+        <div class="as-note">Эмуляция датчиков без сохранения в NVS. Защиты остаются активны.</div>
+      </section>
+    </div>
+  </div>
+  <script src="widget.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+ "format": "siaplc/i18n-index/1",
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "version": "1.0.0",
+ "updated": "2026-12-14",
+ "note": "Языки стандарта: один файл на язык, структура одинаковая. Русский — сами паспорта (файла нет). Новый язык = новый passports.<код>.json + строка здесь; код ничего не знает про конкретные языки.",
+ "default": "ru",
+ "languages": [
+  {"code": "ru", "title": "Русский", "source": "passports"},
+  {"code": "en", "title": "English", "file": "passports.en.json"},
+  {"code": "zh", "title": "中文", "file": "passports.zh.json"}
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "pressure_dial",
+  "name": "Манометр (циферблат 270°)",
+  "category": "Индикаторы / Приборы",
+  "purpose": "Круглый промышленный манометр: циферблат 270°, цветные зоны, стрелка.",
+  "params": {
+    "title": "Давление",
+    "value": 3.5,
+    "unit": "бар",
+    "min": 0,
+    "max": 10,
+    "warn": 6,
+    "alarm": 8,
+    "decimals": 1
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

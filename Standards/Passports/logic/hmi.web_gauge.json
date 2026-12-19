@@ -1,0 +1,73 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_gauge",
+  "version": "1.2.0",
+  "status": "visual",
+  "name": "Веб-шкала",
+  "human": {
+    "icon": "📊",
+    "problem": "Оператору нужен уровень: манометр, прогресс-бар, шкала заполнения.",
+    "how": "Принимает число по проводу и рисует из него уровень на странице.",
+    "tip": "Манометр или прогресс-бар выбирается виджетом; блок один и тот же."
+  },
+  "purpose": "рисует на панели шкалу или уровень",
+  "inputs": [
+    {
+      "id": "value",
+      "type": "real"
+    }
+  ],
+  "outputs": [],
+  "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
+    "key": {
+      "type": "string",
+      "title": "Ключ шкалы",
+      "default": "web_gauge"
+    },
+    "unit": {
+      "type": "string",
+      "title": "Единица",
+      "default": ""
+    }
+  },
+  "widget": "gauge_bar",
+  "binding": {
+    "role": "output",
+    "kind": "source",
+    "valueType": "real",
+    "actions": []
+  },
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "{purpose}"
+    ]
+  },
+  "codegenKey": "web-gauge",
+  "codegen": {
+    "class": "WebPage",
+    "snippet": "blocks/web_page.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "inputs": {
+      "value": {
+        "type": "real",
+        "method": "setNumber"
+      }
+    },
+    "libraries": [],
+    "outputs": {},
+    "state": {}
+  },
+  "short": "GAUGE"
+}

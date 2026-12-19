@@ -1,0 +1,42 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Стенд</title>
+  <link rel="stylesheet" href="widget.css?v=1">
+</head>
+<body>
+  <div class="bp">
+    <div class="bp-head">
+      <div>
+        <div class="bp-title">Стенд</div>
+        <div class="bp-hint">В режиме стенда вместо датчика температуры работает имитатор датчика тепла. Он добавляется в схему, чтобы прогнать логику в боевых условиях. Проверяйте на голой плате без силовой части.</div>
+      </div>
+      <button class="bp-toggle" id="bp-toggle" type="button">СТЕНД ВКЛ</button>
+    </div>
+
+    <div class="bp-warn" id="bp-warn" hidden>
+      ⚠ В режиме стенда вместо датчика температуры работает имитатор датчика тепла. Проверяйте на голой плате без силовой части.
+    </div>
+
+    <div class="bp-card">
+      <div class="bp-card-title">Виртуальные датчики</div>
+      <div class="bp-sensors" id="bp-sensors"></div>
+    </div>
+
+    <div class="bp-card" id="bp-guard">
+      <div class="bp-card-title">Защиты и сброс</div>
+      <div class="bp-actions">
+        <button class="bp-btn" id="bp-reset" type="button">Сброс аварии</button>
+        <span class="bp-state" id="bp-state">—</span>
+      </div>
+    </div>
+
+    <div class="bp-status" id="bp-status"></div>
+  </div>
+  <script src="widget.js?v=1"></script>
+</body>
+</html>

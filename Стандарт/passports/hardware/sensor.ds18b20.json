@@ -1,0 +1,55 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "sensor",
+  "scope": "standard",
+  "id": "sensor.ds18b20",
+  "version": "1.0.0",
+  "name": "Термодатчик DS18B20",
+  "human": {
+    "icon": "🌡",
+    "problem": "Нужна точная температура по 1-Wire.",
+    "how": "Один или несколько DS18B20 на общей шине.",
+    "tip": "Нужен резистор 4.7 кОм к 3.3 В."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "temperature",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "pin": {
+      "type": "integer",
+      "default": 12
+    },
+    "index": {
+      "type": "integer",
+      "default": 0
+    }
+  },
+  "codegenKey": "sensor-ds18b20",
+  "codegen": {
+    "class": "Ds18b20",
+    "snippet": "blocks/ds18b20.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @index)",
+    "libraries": [
+      "paulstoffregen/OneWire@^2.3.8",
+      "milesburton/DallasTemperature@^3.11.0"
+    ],
+    "outputs": {
+      "temperature": {
+        "type": "real",
+        "method": "temperature"
+      }
+    },
+    "state": {
+      "temperature": "real"
+    }
+  },
+  "short": "DS18"
+}

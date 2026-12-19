@@ -1,0 +1,101 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.menu",
+    "version":  "1.0.0",
+    "name":  "Меню (шаги)",
+    "human":  {
+                  "icon":  "☰",
+                  "problem":  "Нужно локальное меню без телефона: пункты и выбор.",
+                  "how":  "up/down меняют index, enter фиксирует выбор; changed/selected — импульсы.",
+                  "tip":  "Подключается к энкодеру/кнопкам; тексты пунктов — в HMI/паспорте позже."
+              },
+    "inputs":  [
+                   {
+                       "id":  "up",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "down",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "enter",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "index",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "changed",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "selected",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "count":  {
+                                     "type":  "integer",
+                                     "default":  4
+                                 },
+                       "wrap":  {
+                                    "type":  "boolean",
+                                    "default":  true
+                                }
+                   },
+    "codegenKey":  "logic-menu",
+    "codegen":  {
+                    "class":  "MenuBlock",
+                    "snippet":  "blocks/menu.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@count, @wrap)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "up":  {
+                                              "type":  "bool",
+                                              "method":  "setUp",
+                                              "default":  "false"
+                                          },
+                                   "down":  {
+                                                "type":  "bool",
+                                                "method":  "setDown",
+                                                "default":  "false"
+                                            },
+                                   "enter":  {
+                                                 "type":  "bool",
+                                                 "method":  "setEnter",
+                                                 "default":  "false"
+                                             }
+                               },
+                    "outputs":  {
+                                    "index":  {
+                                                  "type":  "integer",
+                                                  "method":  "index"
+                                              },
+                                    "changed":  {
+                                                    "type":  "bool",
+                                                    "method":  "changed"
+                                                },
+                                    "selected":  {
+                                                     "type":  "bool",
+                                                     "method":  "selected"
+                                                 }
+                                },
+                    "state":  {
+                                  "index":  "integer",
+                                  "changed":  "bool",
+                                  "selected":  "bool"
+                              }
+                }
+}

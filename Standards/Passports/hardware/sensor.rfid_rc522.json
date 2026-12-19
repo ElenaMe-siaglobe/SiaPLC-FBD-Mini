@@ -1,0 +1,72 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "sensor",
+    "scope":  "standard",
+    "id":  "sensor.rfid_rc522",
+    "version":  "1.0.0",
+    "name":  "RFID RC522",
+    "human":  {
+                  "icon":  "🏷",
+                  "problem":  "Нужен доступ по карте и учёт.",
+                  "how":  "SPI-модуль RC522: UID карты (32 бита), флаг present.",
+                  "tip":  "Питание 3.3 В; SPI общий, CS/RST отдельные."
+              },
+    "inputs":  [
+
+               ],
+    "outputs":  [
+                    {
+                        "id":  "uid",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "present",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "csPin":  {
+                                     "type":  "integer",
+                                     "default":  9
+                                 },
+                       "rstPin":  {
+                                      "type":  "integer",
+                                      "default":  14
+                                  },
+                       "pollMs":  {
+                                      "type":  "integer",
+                                      "default":  100
+                                  }
+                   },
+    "codegenKey":  "rfid-rc522",
+    "codegen":  {
+                    "class":  "RfidRc522",
+                    "snippet":  "blocks/rfid_rc522.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@csPin, @rstPin, @pollMs)",
+                    "libraries":  ["miguelbalboa/MFRC522@^1.4.11"],
+                    "inputs":  {
+
+                               },
+                    "outputs":  {
+                                    "uid":  {
+                                                "type":  "integer",
+                                                "method":  "uid"
+                                            },
+                                    "present":  {
+                                                    "type":  "bool",
+                                                    "method":  "present"
+                                                }
+                                },
+                    "state":  {
+                                  "uid":  "integer",
+                                  "present":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

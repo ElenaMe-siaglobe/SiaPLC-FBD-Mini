@@ -1,0 +1,41 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "load",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "load.alarm",
+  "name": "Лампа / сирена «Авария»",
+  "human": {
+    "icon": "🚨",
+    "problem": "Аварию нужно видеть и слышать на расстоянии.",
+    "how": "Релейный выход ПЛК включает лампу-сирену 24 В.",
+    "tip": "Сирену ставьте с кнопкой квитирования; не глушите аварию автоматически."
+  },
+  "inputs": [
+    {
+      "id": "on",
+      "type": "bool"
+    }
+  ],
+  "outputs": [],
+  "parameters": {},
+  "codegenKey": "load-alarm",
+  "codegen": {
+    "class": "LoadDevice",
+    "snippet": "blocks/load_device.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(\"Авария\")",
+    "libraries": [],
+    "inputs": {
+      "on": {
+        "type": "bool",
+        "method": "setOn",
+        "default": "false"
+      }
+    }
+  },
+  "short": "ALARM"
+}

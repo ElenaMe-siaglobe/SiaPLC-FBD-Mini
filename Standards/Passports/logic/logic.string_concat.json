@@ -1,0 +1,67 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_concat",
+    "version":  "1.0.0",
+    "name":  "Склейка строк",
+    "human":  {
+                  "icon":  "🔤",
+                  "problem":  "Нужно собрать строку для LCD/OLED/лога.",
+                  "how":  "out = a + b.",
+                  "tip":  "Строки короткие (до 64 символов); не для больших файлов."
+              },
+    "inputs":  [
+                   {
+                       "id":  "a",
+                       "type":  "string"
+                   },
+                   {
+                       "id":  "b",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out",
+                        "type":  "string"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-concat",
+    "codegen":  {
+                    "class":  "StringConcatBlock",
+                    "snippet":  "blocks/string_concat.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "a":  {
+                                             "type":  "string",
+                                             "method":  "setA",
+                                             "default":  "\"\""
+                                         },
+                                   "b":  {
+                                             "type":  "string",
+                                             "method":  "setB",
+                                             "default":  "\"\""
+                                         }
+                               },
+                    "outputs":  {
+                                    "out":  {
+                                                "type":  "string",
+                                                "method":  "out"
+                                            }
+                                },
+                    "state":  {
+                                  "out":  "string"
+                              }
+                }
+}

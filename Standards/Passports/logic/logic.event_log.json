@@ -1,0 +1,151 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.event_log",
+  "version": "1.4.0",
+  "name": "Журнал событий",
+  "human": {
+    "icon": "🧾",
+    "problem": "Нужно помнить, кто и когда открывал, кому отказали, что добавляли в базу.",
+    "how": "Каждое новое число на входе «событие» становится записью журнала вместе с кодом ключа. Событие держится один скан, между событиями идёт ноль — поэтому два одинаковых события подряд не склеиваются. «Событие 2» — кнопка у двери, «событие 3» — вызов квартиры, «событие 4» — состояние линии (трубка, кнопка, обрыв); у третьего и четвёртого свои ключи.",
+    "tip": "Коды событий: 1 открыто картой, 2 открыто кнопкой, 3 отказ, 4 ключ добавлен, 5 ключ удалён."
+  },
+  "inputs": [
+    {
+      "id": "event",
+      "type": "integer"
+    },
+    {
+      "id": "event2",
+      "type": "integer"
+    },
+    {
+      "id": "key",
+      "type": "integer"
+    },
+    {
+      "id": "clock",
+      "type": "integer"
+    },
+    {
+      "id": "event3",
+      "type": "integer"
+    },
+    {
+      "id": "key3",
+      "type": "integer"
+    },
+    {
+      "id": "event4",
+      "type": "integer"
+    },
+    {
+      "id": "key4",
+      "type": "integer"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "count",
+      "type": "integer"
+    },
+    {
+      "id": "lastEvent",
+      "type": "integer"
+    },
+    {
+      "id": "lastKey",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "capacity": {
+      "type": "integer",
+      "min": 8,
+      "max": 200,
+      "default": 50
+    }
+  },
+  "codegenKey": "logic-event-log",
+  "codegen": {
+    "class": "EventLog",
+    "snippet": "blocks/event_log.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@capacity)",
+    "libraries": [],
+    "inputs": {
+      "event": {
+        "type": "integer",
+        "method": "setEvent",
+        "default": "0"
+      },
+      "event2": {
+        "type": "integer",
+        "method": "setEvent2",
+        "default": "0"
+      },
+      "key": {
+        "type": "integer",
+        "method": "setKey",
+        "default": "0"
+      },
+      "clock": {
+        "type": "integer",
+        "method": "setClock",
+        "default": "0"
+      },
+      "event3": {
+        "type": "integer",
+        "method": "setEvent3",
+        "default": "0"
+      },
+      "key3": {
+        "type": "integer",
+        "method": "setKey3",
+        "default": "0"
+      },
+      "event4": {
+        "type": "integer",
+        "method": "setEvent4",
+        "default": "0"
+      },
+      "key4": {
+        "type": "integer",
+        "method": "setKey4",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "count": {
+        "type": "integer",
+        "method": "count"
+      },
+      "lastEvent": {
+        "type": "integer",
+        "method": "lastEvent"
+      },
+      "lastKey": {
+        "type": "integer",
+        "method": "lastKey"
+      }
+    },
+    "state": {
+      "count": "int",
+      "lastEvent": "int",
+      "lastKey": "int"
+    },
+    "provider": {
+      "log": {
+        "count": "count",
+        "timeAt": "timeAt",
+        "eventAt": "eventAt",
+        "keyAt": "keyAt",
+        "whenAt": "whenAt"
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "sensor",
+    "scope":  "standard",
+    "id":  "sensor.rtc_ds3231",
+    "version":  "1.0.0",
+    "name":  "Часы реального времени DS3231",
+    "human":  {
+                  "icon":  "⏰",
+                  "problem":  "Нужно точное время без Wi-Fi: расписание полива, света, часы.",
+                  "how":  "I2C-часы DS3231 (0x68), опрос раз в pollMs, BCD → поля и epoch.",
+                  "tip":  "Батарейка CR2032 держит время при отключении питания."
+              },
+    "inputs":  [
+
+               ],
+    "outputs":  [
+                    {
+                        "id":  "year",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "month",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "day",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "hour",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "minute",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "second",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "epoch",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "address":  {
+                                       "type":  "integer",
+                                       "default":  104
+                                   },
+                       "pollMs":  {
+                                      "type":  "integer",
+                                      "default":  1000
+                                  }
+                   },
+    "codegenKey":  "rtc-ds3231",
+    "codegen":  {
+                    "class":  "RtcDs3231",
+                    "snippet":  "blocks/rtc_ds3231.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@address, @pollMs)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+
+                               },
+                    "outputs":  {
+                                    "year":  {
+                                                 "type":  "integer",
+                                                 "method":  "year"
+                                             },
+                                    "month":  {
+                                                  "type":  "integer",
+                                                  "method":  "month"
+                                              },
+                                    "day":  {
+                                                "type":  "integer",
+                                                "method":  "day"
+                                            },
+                                    "hour":  {
+                                                 "type":  "integer",
+                                                 "method":  "hour"
+                                             },
+                                    "minute":  {
+                                                   "type":  "integer",
+                                                   "method":  "minute"
+                                               },
+                                    "second":  {
+                                                   "type":  "integer",
+                                                   "method":  "second"
+                                               },
+                                    "epoch":  {
+                                                  "type":  "integer",
+                                                  "method":  "epoch"
+                                              },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "year":  "integer",
+                                  "month":  "integer",
+                                  "day":  "integer",
+                                  "hour":  "integer",
+                                  "minute":  "integer",
+                                  "second":  "integer",
+                                  "epoch":  "integer",
+                                  "valid":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

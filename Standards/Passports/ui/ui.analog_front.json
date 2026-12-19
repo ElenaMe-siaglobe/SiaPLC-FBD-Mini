@@ -1,0 +1,22 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "ui",
+  "category": "hardware-ui",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "ui.analog_front",
+  "name": "Нормирующий каскад AI",
+  "human": {
+    "icon": "🌊",
+    "problem": "NTC, 0–10 В и 4–20 мА нельзя подать на АЦП напрямую.",
+    "how": "Делитель, фильтр и буфер приводят сигнал к 0–3.3 В для 12-бит АЦП; сигнал проходит сквозь блок.",
+    "tip": "Визуальный слой: NTC / 0–10В / 4–20мА → 12-бит АЦП STM32."
+  },
+  "inputs": [ { "id": "in", "type": "any" } ],
+  "outputs": [ { "id": "out", "type": "any" } ],
+  "parameters": {
+    "label": { "type": "string", "default": "AD0 / GND" },
+    "note": { "type": "string", "default": "NTC / 0–10В / 4–20мА → 12-бит АЦП STM32" }
+  }
+}

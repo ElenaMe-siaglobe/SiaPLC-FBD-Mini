@@ -1,0 +1,67 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_power",
+  "version": "1.1.0",
+  "name": "Веб-мощность",
+  "human": {
+    "icon": "📶",
+    "problem": "Оператору нужна полоска мощности: сколько сейчас отдаёт нагрев.",
+    "how": "Нагрев включён — публикует 100 %, выключен — 0 %. Одно действие, один вход.",
+    "tip": "Полоску на панели привяжите к тому же ключу (например progress)."
+  },
+  "purpose": "показывает мощность в процентах",
+  "inputs": [
+    {
+      "id": "active",
+      "type": "bool"
+    }
+  ],
+  "outputs": [],
+  "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
+    "key": {
+      "type": "string",
+      "title": "Ключ мощности",
+      "default": "progress"
+    }
+  },
+  "widget": "progress_bar",
+  "binding": {
+    "role": "output",
+    "kind": "source",
+    "valueType": "real",
+    "actions": []
+  },
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "{purpose}"
+    ]
+  },
+  "codegenKey": "web-power",
+  "codegen": {
+    "class": "WebPage",
+    "snippet": "blocks/web_page.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "inputs": {
+      "active": {
+        "type": "bool",
+        "method": "setPercent"
+      }
+    },
+    "libraries": [],
+    "outputs": {},
+    "state": {}
+  },
+  "short": "PWR"
+}

@@ -1,0 +1,82 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.safety",
+  "version": "1.0.0",
+  "name": "Супервизор безопасности",
+  "human": {
+    "icon": "🛡",
+    "problem": "Одна ошибка в программе — и ТЭН греет бесконечно.",
+    "how": "Супервизор: температура выше максимума — нагрев выключается, поднимается авария.",
+    "tip": "Уставку держите ниже предохранителя на 5–10 °C; сброс аварии только человеком."
+  },
+  "inputs": [
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "sensorValid",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "heaterEnable",
+      "type": "bool"
+    },
+    {
+      "id": "fault",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "maxTemperatureC": {
+      "type": "number",
+      "default": 140
+    },
+    "maxMilliamps": {
+      "type": "integer",
+      "default": 9000
+    }
+  },
+  "codegenKey": "logic-safety",
+  "codegen": {
+    "class": "Safety",
+    "snippet": "blocks/safety.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@maxTemperatureC)",
+    "libraries": [],
+    "inputs": {
+      "temperature": {
+        "type": "real",
+        "method": "setTemperature",
+        "default": "0"
+      },
+      "sensorValid": {
+        "type": "bool",
+        "method": "setSensorValid",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "heaterEnable": {
+        "type": "bool",
+        "method": "heaterEnable"
+      },
+      "fault": {
+        "type": "bool",
+        "method": "fault"
+      }
+    },
+    "state": {
+      "heaterEnable": "bool",
+      "fault": "bool"
+    }
+  },
+  "short": "SAFE"
+}

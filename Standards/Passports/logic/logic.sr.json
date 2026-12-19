@@ -1,0 +1,63 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.sr",
+  "version": "1.0.0",
+  "name": "SR-триггер (установка приоритет)",
+  "human": {
+    "icon": "▤",
+    "problem": "Нужна память состояния с приоритетом включения.",
+    "how": "Set имеет приоритет над Reset.",
+    "tip": "Для пусковых кнопок."
+  },
+  "inputs": [
+    {
+      "id": "set",
+      "type": "bool"
+    },
+    {
+      "id": "reset",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "srlatch",
+  "codegen": {
+    "class": "SrLatch",
+    "snippet": "blocks/sr.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "inputs": {
+      "set": {
+        "type": "bool",
+        "method": "setSet",
+        "default": "false"
+      },
+      "reset": {
+        "type": "bool",
+        "method": "setReset",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "q": "bool"
+    },
+    "libraries": []
+  }
+}

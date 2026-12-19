@@ -1,0 +1,50 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "power",
+  "scope": "standard",
+  "id": "power.5v",
+  "version": "1.0.0",
+  "name": "Блок питания 5 В",
+  "human": {
+    "icon": "🔌",
+    "problem": "Логике ESP32 нужно 3.3 В, а модули (LCD, реле) — 5 В.",
+    "how": "Понижающий DC-DC или стабилизатор даёт 5 В из 12–24 В.",
+    "tip": "Конденсатор 470 мкФ на вход и 100 нФ на выход; проверяйте нагрев стабилизатора."
+  },
+  "terminals": [
+    {
+      "id": "acL",
+      "kind": "mains"
+    },
+    {
+      "id": "acN",
+      "kind": "mains"
+    },
+    {
+      "id": "pe",
+      "kind": "earth"
+    },
+    {
+      "id": "dc5",
+      "kind": "power",
+      "voltage": 5
+    },
+    {
+      "id": "gnd",
+      "kind": "ground"
+    }
+  ],
+  "parameters": {
+    "voltage": {
+      "type": "number",
+      "default": 5
+    },
+    "currentA": {
+      "type": "number",
+      "default": 2
+    }
+  },
+  "codegenKey": "power-5v"
+}

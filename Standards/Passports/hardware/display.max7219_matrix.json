@@ -1,0 +1,111 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "display",
+  "scope": "standard",
+  "id": "display.max7219_matrix",
+  "version": "1.1.0",
+  "name": "MAX7219 · Матрица 64×8",
+  "human": {
+    "icon": "▪",
+    "problem": "Нужно показать время или короткий текст на длинной точечной матрице.",
+    "how": "Восемь модулей 8×8 объединяются в экран 64×8; вход text рисует круглые светодиоды, фрагмент [45] — мелким шрифтом.",
+    "tip": "Для часов подключите «Цифры часов»: яркость и формат секунд приходят по проводу и с веб-панели."
+  },
+  "inputs": [
+    { "id": "text", "type": "string" },
+    { "id": "brightnessIn", "type": "integer" }
+  ],
+  "outputs": [],
+  "parameters": {
+    "din": {
+      "type": "integer",
+      "title": "DIN (GPIO)",
+      "default": 11,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    "clk": {
+      "type": "integer",
+      "title": "CLK (GPIO)",
+      "default": 12,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    "cs": {
+      "type": "integer",
+      "title": "CS (GPIO)",
+      "default": 13,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    "brightness": {
+      "type": "integer",
+      "title": "Яркость 0–15",
+      "default": 8,
+      "min": 0,
+      "max": 15,
+      "step": 1
+    },
+    "reverseModules": {
+      "type": "boolean",
+      "title": "Обратный порядок модулей",
+      "default": false
+    },
+    "reverseColumns": {
+      "type": "boolean",
+      "title": "Зеркальные столбцы модуля",
+      "default": false
+    },
+    "reverseRows": {
+      "type": "boolean",
+      "title": "Зеркальные строки",
+      "default": false
+    },
+    "moduleType": {
+      "type": "select",
+      "title": "Тип модуля",
+      "default": "generic",
+      "options": [
+        { "value": "generic", "label": "Стандартный 8-in-1 (Generic)" },
+        { "value": "fc16", "label": "FC-16 (4-in-1)" }
+      ]
+    }
+  },
+  "card": {
+    "lines": [
+      "яркость {brightness} · 64×8",
+      "модуль: {moduleType} · мелкий [45]"
+    ]
+  },
+  "codegenKey": "display-max7219-matrix-64x8",
+  "codegen": {
+    "class": "Max7219Matrix64x8",
+    "snippet": "blocks/max7219_matrix.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@din, @clk, @cs, @brightness, @reverseModules, @reverseColumns, @reverseRows, @moduleType)",
+    "inputs": {
+      "text": {
+        "type": "string",
+        "method": "setText",
+        "default": "\"--:--:--\""
+      },
+      "brightnessIn": {
+        "type": "integer",
+        "method": "setBrightness",
+        "defaultParam": "brightness"
+      }
+    },
+    "outputs": {},
+    "libraries": [],
+    "state": {
+      "text": "string"
+    }
+  },
+  "short": "M64"
+}

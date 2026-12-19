@@ -1,0 +1,50 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Программы и очередь</title>
+  <link rel="stylesheet" href="widget.css?v=1">
+</head>
+<body>
+  <div class="pb">
+    <div class="pb-head">
+      <div class="pb-title" id="pb-title">Программы</div>
+      <button class="pb-btn primary" id="pb-new" type="button">+ Новая программа</button>
+    </div>
+
+    <div class="pb-groups" id="pb-groups"></div>
+    <div class="pb-grid" id="pb-grid"></div>
+
+    <div class="pb-queue">
+      <div class="pb-queue-head">
+        <span>Очередь запуска</span>
+        <span class="pb-spacer"></span>
+        <button class="pb-btn" id="pb-group-add" type="button">+ Группу</button>
+        <button class="pb-btn danger" id="pb-clear" type="button">Очистить</button>
+      </div>
+      <ol class="pb-queue-list" id="pb-queue"></ol>
+      <div class="pb-status" id="pb-status"></div>
+    </div>
+
+    <div class="pb-modal" id="pb-modal" hidden>
+      <div class="pb-modal-card">
+        <div class="pb-modal-head">
+          <strong id="pb-modal-title">Программа</strong>
+          <button class="pb-close" id="pb-cancel2" type="button">×</button>
+        </div>
+        <div id="pb-fields"></div>
+        <div class="pb-modal-actions">
+          <button class="pb-btn primary" id="pb-save" type="button">Сохранить</button>
+          <button class="pb-btn danger ghost" id="pb-delete" type="button">Удалить</button>
+          <button class="pb-btn" id="pb-cancel" type="button">Отмена</button>
+        </div>
+        <div class="pb-status" id="pb-modal-status"></div>
+      </div>
+    </div>
+  </div>
+  <script src="widget.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "number_field",
+  "name": "Поле числа",
+  "category": "Управление",
+  "purpose": "Точное число с клавиатуры и шагами − / +: код карты, уставка, номер квартиры.",
+  "how": "Читает значение по bind, отправляет setNumber с ключом из targetKey. Шаг, границы и подпись — параметры виджета.",
+  "hint": "Для семизначных кодов карт, номеров и точных уставок, где ползунок неудобен.",
+  "version": "1.0",
+  "display": [
+    "field"
+  ],
+  "params": {
+    "title": "КОД КАРТЫ",
+    "value": 0,
+    "min": 0,
+    "max": 99999999,
+    "step": 1,
+    "unit": "",
+    "bind": "sim_uid",
+    "targetKey": "sim_uid",
+    "action": "setNumber"
+  },
+  "bindings": [
+    {
+      "tag": "value",
+      "direction": "read",
+      "type": "number"
+    }
+  ],
+  "events": [
+    {
+      "type": "setNumber"
+    }
+  ],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "title": "КОД КАРТЫ",
+    "value": 1111111,
+    "min": 0,
+    "max": 99999999,
+    "step": 1,
+    "unit": ""
+  },
+  "sizes": {
+    "tablet": {
+      "w": 6,
+      "h": 3
+    },
+    "phone": {
+      "w": 6,
+      "h": 3
+    }
+  },
+  "minSize": {
+    "w": 2,
+    "h": 2
+  },
+  "sizesVersion": 2,
+  "phoneRows": 3,
+  "status": "ready",
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

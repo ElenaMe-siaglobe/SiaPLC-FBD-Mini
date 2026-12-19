@@ -1,0 +1,86 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-XML-PROJECT -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>SiaPLC.FbdMini</RootNamespace>
+    <AssemblyName>SiaPLC-FBD-Mini</AssemblyName>
+    <Product>SiaPLC-FBD-Mini</Product>
+    <Authors>Elena Me (https://vk.ru/siaplc)</Authors>
+    <Company>SiaGlobe (https://siaplc.ru)</Company>
+    <Copyright>SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT</Copyright>
+    <PackageProjectUrl>https://siaplc.ru</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Description>SiaPLC-FBD-Mini — мини-редактор FBD-схем на scheme.json</Description>
+    <FileDescription>SiaPLC-FBD-Mini — мини-редактор FBD-схем</FileDescription>
+    <Version>0.5.344</Version>
+    <FileVersion>0.5.344</FileVersion>
+    <AssemblyVersion>0.5.344</AssemblyVersion>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\SiaPLC-FBD-Mini.ico</ApplicationIcon>
+    <AvaloniaNameGeneratorIsEnabled>true</AvaloniaNameGeneratorIsEnabled>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>false</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Значок лежит внутри сборки: кадры 16 и 24 px нарисованы по пикселям,
+         и трей берёт их, а не уменьшенную картинку 64×64 (иначе кружки сливаются). -->
+    <AvaloniaResource Include="Assets\SiaPLC-FBD-Mini.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.4" />
+    <!-- Выбор цвета фона холста (ColorPicker) — своя прямая зависимость, не из китов. -->
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Всё, что программа читает с диска рядом с exe. -->
+    <None Include="web\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="Standards\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="Codegen\Templates\blocks\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="libs\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Проекты пользователей едут рядом с exe. Папки «Скриншоты» не копируем:
+         это личные снимки, они бывают с длинными именами и упираются в предел пути
+         Windows — сборка падала. Программа читает снимки прямо из папки проекта. -->
+    <None Include="Projects\**\*" Exclude="Projects\**\Скриншоты\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Справка — данные, а не код: текст и картинки можно править без пересборки. -->
+    <None Include="Справка\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="_private\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="av_libglesv2.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="libHarfBuzzSharp.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="libSkiaSharp.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Закреплённые размеры и SHA-256 частей tools-v4: первый источник GitHub, запасной — склад. -->
+    <None Include="pio-tools.lock.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+
+  <!-- Удаляем PDB после публикации: в release нужен только exe и внешние dll. -->
+  <Target Name="SiaRemovePdbAfterPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <SiaPdbFiles Include="$(PublishDir)**\*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(SiaPdbFiles)" />
+  </Target>
+
+</Project>

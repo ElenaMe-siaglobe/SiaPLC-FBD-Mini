@@ -1,0 +1,100 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.hysteresis",
+  "version": "1.0.0",
+  "name": "Гистерезис",
+  "short": "HYST",
+  "human": {
+    "icon": "🌡",
+    "problem": "При уставке 100 °C датчик прыгает 99.9/100.1 — реле трещит и сгорает.",
+    "how": "Коридор: греет до 101 °C и включается снова только после 99 °C.",
+    "tip": "Для воды 1–2 °C, для воздуха в инкубаторе 0.2–0.5 °C."
+  },
+  "inputs": [
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "target",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "heat",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "lowerOffsetC": {
+      "type": "number",
+      "default": -1
+    },
+    "upperOffsetC": {
+      "type": "number",
+      "default": 1
+    },
+    "targetC": {
+      "type": "number",
+      "default": 10
+    },
+    "minTemperatureC": {
+      "type": "number",
+      "default": -5
+    },
+    "maxTemperatureC": {
+      "type": "number",
+      "default": 150
+    }
+  },
+  "card": {
+    "lines": [
+      "коридор {signed:lowerOffsetC}…{signed:upperOffsetC} °C",
+      "защита {minTemperatureC}…{maxTemperatureC} °C",
+      {
+        "if": "wired:target",
+        "text": "уставка ← {source:target}"
+      },
+      {
+        "if": "nowired:target",
+        "text": "уставка {targetC} °C (параметр)"
+      }
+    ]
+  },
+  "codegenKey": "logic-hysteresis",
+  "codegen": {
+    "class": "Hysteresis",
+    "snippet": "blocks/hysteresis.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "inputs": {
+      "temperature": {
+        "type": "real",
+        "method": "setTemperature",
+        "default": "0"
+      },
+      "target": {
+        "type": "real",
+        "method": "setTarget",
+        "defaultParam": "targetC",
+        "default": "10"
+      }
+    },
+    "outputs": {
+      "heat": {
+        "type": "bool",
+        "method": "heat"
+      }
+    },
+    "state": {
+      "heat": "bool"
+    },
+    "constructor": "(@targetC, @lowerOffsetC, @upperOffsetC, @minTemperatureC, @maxTemperatureC)",
+    "libraries": []
+  }
+}

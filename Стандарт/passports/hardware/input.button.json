@@ -1,0 +1,77 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "input",
+  "scope": "standard",
+  "id": "input.button",
+  "version": "1.0.0",
+  "name": "Кнопка",
+  "human": {
+    "icon": "🔘",
+    "problem": "Без кнопки нельзя запустить программу и остановить аварию на месте.",
+    "how": "GPIO с подтяжкой: нажатие замыкает на GND, прошивка ловит фронт и дребезг.",
+    "tip": "Поставьте RC 100 нФ/10 кОм и антидребезг 30–50 мс; не вешайте кнопку на strapping-пин."
+  },
+  "terminals": [
+    {
+      "id": "a",
+      "kind": "gpio-input"
+    },
+    {
+      "id": "b",
+      "kind": "ground"
+    }
+  ],
+  "parameters": {
+    "activeLow": {
+      "type": "boolean",
+      "default": true
+    },
+    "pullup": {
+      "type": "boolean",
+      "default": true
+    },
+    "debounceMs": {
+      "type": "integer",
+      "default": 30
+    },
+    "longMs": {
+      "type": "integer",
+      "default": 1000
+    },
+    "pin": {
+      "type": "integer",
+      "default": 7
+    }
+  },
+  "codegenKey": "button",
+  "codegen": {
+    "class": "Button",
+    "snippet": "blocks/button.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @activeLow, @pullup, @debounceMs, @longMs)",
+    "libraries": [],
+    "outputs": {
+      "pressed": {
+        "type": "bool",
+        "method": "pressed"
+      },
+      "shortPress": {
+        "type": "bool",
+        "method": "shortPress"
+      },
+      "longPress": {
+        "type": "bool",
+        "method": "longPress"
+      }
+    },
+    "state": {
+      "pressed": "bool",
+      "shortPress": "bool",
+      "longPress": "bool"
+    }
+  },
+  "short": "BTN"
+}

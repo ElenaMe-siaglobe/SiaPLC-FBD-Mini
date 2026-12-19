@@ -1,0 +1,76 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.array_get",
+    "version":  "1.0.0",
+    "name":  "Массив: элемент",
+    "human":  {
+                  "icon":  "[i]",
+                  "problem":  "Нужно выбрать значение по индексу (меню, шаг).",
+                  "how":  "index → value; valid — индекс в пределах.",
+                  "tip":  "Индекс с нуля; неверный индекс — valid=false."
+              },
+    "inputs":  [
+                   {
+                       "id":  "items",
+                       "type":  "array_integer"
+                   },
+                   {
+                       "id":  "index",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "value",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-array-get",
+    "codegen":  {
+                    "class":  "ArrayGetBlock",
+                    "snippet":  "blocks/array_get.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "items":  {
+                                                 "type":  "array_integer",
+                                                 "method":  "setItems",
+                                                 "default":  "IntArray()"
+                                             },
+                                   "index":  {
+                                                 "type":  "integer",
+                                                 "method":  "setIndex",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+                                    "value":  {
+                                                  "type":  "integer",
+                                                  "method":  "value"
+                                              },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "value":  "integer",
+                                  "valid":  "bool"
+                              }
+                }
+}

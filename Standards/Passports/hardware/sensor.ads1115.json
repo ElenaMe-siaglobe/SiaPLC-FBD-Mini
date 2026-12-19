@@ -1,0 +1,97 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "sensor",
+    "scope":  "standard",
+    "id":  "sensor.ads1115",
+    "version":  "1.0.0",
+    "name":  "АЦП ADS1115 (I2C)",
+    "human":  {
+                  "icon":  "📈",
+                  "problem":  "Нужны точные аналоговые входы (pH, давление, 4–20 мА).",
+                  "how":  "4 канала 16 бит, ±4.096 В; поочерёдное чтение.",
+                  "tip":  "Для 4–20 мА — резистор 250 Ом и пересчёт в логике."
+              },
+    "inputs":  [
+
+               ],
+    "outputs":  [
+                    {
+                        "id":  "ch0",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "ch1",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "ch2",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "ch3",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "address":  {
+                                       "type":  "integer",
+                                       "default":  72
+                                   },
+                       "pollMs":  {
+                                      "type":  "integer",
+                                      "default":  100
+                                  }
+                   },
+    "codegenKey":  "ads1115",
+    "codegen":  {
+                    "class":  "Ads1115",
+                    "snippet":  "blocks/ads1115.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@address, @pollMs)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+
+                               },
+                    "outputs":  {
+                                    "ch0":  {
+                                                "type":  "real",
+                                                "method":  "ch0"
+                                            },
+                                    "ch1":  {
+                                                "type":  "real",
+                                                "method":  "ch1"
+                                            },
+                                    "ch2":  {
+                                                "type":  "real",
+                                                "method":  "ch2"
+                                            },
+                                    "ch3":  {
+                                                "type":  "real",
+                                                "method":  "ch3"
+                                            },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "ch0":  "real",
+                                  "ch1":  "real",
+                                  "ch2":  "real",
+                                  "ch3":  "real",
+                                  "valid":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

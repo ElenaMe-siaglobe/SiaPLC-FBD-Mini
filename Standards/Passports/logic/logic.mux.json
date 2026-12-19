@@ -1,0 +1,72 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.mux",
+  "version": "1.0.0",
+  "name": "Мультиплексор MUX",
+  "human": {
+    "icon": "⇄",
+    "problem": "Нужно выбрать один из двух сигналов.",
+    "how": "Sel=false — A, Sel=true — B.",
+    "tip": "Для режимов."
+  },
+  "inputs": [
+    {
+      "id": "a",
+      "type": "real"
+    },
+    {
+      "id": "b",
+      "type": "real"
+    },
+    {
+      "id": "sel",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out",
+      "type": "real"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "logic-mux",
+  "codegen": {
+    "class": "Mux",
+    "snippet": "blocks/mux.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "inputs": {
+      "a": {
+        "type": "real",
+        "method": "setA",
+        "default": "0"
+      },
+      "b": {
+        "type": "real",
+        "method": "setB",
+        "default": "0"
+      },
+      "sel": {
+        "type": "bool",
+        "method": "setSel",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "out": {
+        "type": "real",
+        "method": "out"
+      }
+    },
+    "state": {
+      "out": "real"
+    },
+    "libraries": []
+  }
+}

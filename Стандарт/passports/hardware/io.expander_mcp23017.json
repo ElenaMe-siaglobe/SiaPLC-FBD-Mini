@@ -1,0 +1,85 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "io",
+    "scope":  "standard",
+    "id":  "io.expander_mcp23017",
+    "version":  "1.0.0",
+    "name":  "Расширитель MCP23017",
+    "human":  {
+                  "icon":  "⇥",
+                  "problem":  "Нужно много входов/выходов по I2C.",
+                  "how":  "16 линий: directionMask 1=выход; выходы и чтение входов.",
+                  "tip":  "Адрес 0x20–0x27 перемычками A0–A2."
+              },
+    "inputs":  [
+                   {
+                       "id":  "outputs",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "inputs",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "address":  {
+                                       "type":  "integer",
+                                       "default":  32
+                                   },
+                       "directionMask":  {
+                                             "type":  "integer",
+                                             "default":  65535
+                                         },
+                       "invertMask":  {
+                                          "type":  "integer",
+                                          "default":  0
+                                      },
+                       "pollMs":  {
+                                      "type":  "integer",
+                                      "default":  50
+                                  }
+                   },
+    "codegenKey":  "io-mcp23017",
+    "codegen":  {
+                    "class":  "Mcp23017Expander",
+                    "snippet":  "blocks/mcp23017.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@address, @directionMask, @invertMask, @pollMs)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "outputs":  {
+                                                   "type":  "integer",
+                                                   "method":  "setOutputs",
+                                                   "default":  "0"
+                                               }
+                               },
+                    "outputs":  {
+                                    "inputs":  {
+                                                   "type":  "integer",
+                                                   "method":  "inputs"
+                                               },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "inputs":  "integer",
+                                  "valid":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

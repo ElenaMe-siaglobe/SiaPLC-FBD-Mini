@@ -1,0 +1,56 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.not",
+  "version": "1.0.0",
+  "name": "Логическое НЕ",
+  "symbol": "¬",
+  "human": {
+    "icon": "↩️",
+    "problem": "Нужно инвертировать логический сигнал.",
+    "how": "Выход противоположен входу.",
+    "tip": "Используйте для защит и блокировок."
+  },
+  "inputs": [
+    {
+      "id": "in",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "logic-not",
+  "codegen": {
+    "class": "NotGate",
+    "snippet": "blocks/not.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "inputs": {
+      "in": {
+        "type": "bool",
+        "method": "setIn",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "q": "bool"
+    },
+    "constructor": "()",
+    "libraries": []
+  },
+  "short": "NOT"
+}

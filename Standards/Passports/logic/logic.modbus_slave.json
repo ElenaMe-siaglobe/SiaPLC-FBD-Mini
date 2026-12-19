@@ -1,0 +1,184 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.modbus_slave",
+  "version": "1.0.0",
+  "name": "Modbus RTU slave",
+  "human": {
+    "icon": "🔌",
+    "problem": "Нужно подключиться к существующему ПЛК/SCADA/частотнику по RS-485.",
+    "how": "Слейв: input registers in0..in3 (×10), coils, holding out0..out3; функции 03/04/06/16/01/05.",
+    "tip": "RS-485: DE/RE управление внешним трансивером; slaveId 1–247."
+  },
+  "inputs": [
+    {
+      "id": "in0",
+      "type": "real"
+    },
+    {
+      "id": "in1",
+      "type": "real"
+    },
+    {
+      "id": "in2",
+      "type": "real"
+    },
+    {
+      "id": "in3",
+      "type": "real"
+    },
+    {
+      "id": "coil0",
+      "type": "bool"
+    },
+    {
+      "id": "coil1",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out0",
+      "type": "integer"
+    },
+    {
+      "id": "out1",
+      "type": "integer"
+    },
+    {
+      "id": "out2",
+      "type": "integer"
+    },
+    {
+      "id": "out3",
+      "type": "integer"
+    },
+    {
+      "id": "coilOut0",
+      "type": "bool"
+    },
+    {
+      "id": "coilOut1",
+      "type": "bool"
+    },
+    {
+      "id": "requests",
+      "type": "integer"
+    },
+    {
+      "id": "errors",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "port": {
+      "type": "integer",
+      "default": 1
+    },
+    "baud": {
+      "type": "integer",
+      "default": 9600
+    },
+    "rxPin": {
+      "type": "integer",
+      "default": 16
+    },
+    "txPin": {
+      "type": "integer",
+      "default": 17
+    },
+    "slaveId": {
+      "type": "integer",
+      "default": 1
+    }
+  },
+  "codegenKey": "logic-modbus-slave",
+  "codegen": {
+    "class": "ModbusSlaveBlock",
+    "snippet": "blocks/modbus_slave.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@port, @baud, @rxPin, @txPin, @slaveId)",
+    "libraries": [],
+    "inputs": {
+      "in0": {
+        "type": "real",
+        "method": "setIn0",
+        "default": "0"
+      },
+      "in1": {
+        "type": "real",
+        "method": "setIn1",
+        "default": "0"
+      },
+      "in2": {
+        "type": "real",
+        "method": "setIn2",
+        "default": "0"
+      },
+      "in3": {
+        "type": "real",
+        "method": "setIn3",
+        "default": "0"
+      },
+      "coil0": {
+        "type": "bool",
+        "method": "setCoil0",
+        "default": "false"
+      },
+      "coil1": {
+        "type": "bool",
+        "method": "setCoil1",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "out0": {
+        "type": "integer",
+        "method": "out0"
+      },
+      "out1": {
+        "type": "integer",
+        "method": "out1"
+      },
+      "out2": {
+        "type": "integer",
+        "method": "out2"
+      },
+      "out3": {
+        "type": "integer",
+        "method": "out3"
+      },
+      "coilOut0": {
+        "type": "bool",
+        "method": "coilOut0"
+      },
+      "coilOut1": {
+        "type": "bool",
+        "method": "coilOut1"
+      },
+      "requests": {
+        "type": "integer",
+        "method": "requests"
+      },
+      "errors": {
+        "type": "integer",
+        "method": "errors"
+      }
+    },
+    "state": {
+      "out0": "integer",
+      "out1": "integer",
+      "out2": "integer",
+      "out3": "integer",
+      "coilOut0": "bool",
+      "coilOut1": "bool",
+      "requests": "integer",
+      "errors": "integer"
+    }
+  },
+  "short": "MODBUS"
+}

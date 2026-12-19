@@ -1,0 +1,65 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.and",
+  "version": "1.0.0",
+  "name": "И",
+  "symbol": "&",
+  "human": {
+    "icon": "🔗",
+    "problem": "Сложную логику «И то, и другое» проще собрать блоком, чем плодить условия в коде.",
+    "how": "Выход = 1, только когда оба входа = 1.",
+    "tip": "Используйте для «кнопка И разрешение»: пуск только при двух условиях сразу."
+  },
+  "inputs": [
+    {
+      "id": "in1",
+      "type": "bool"
+    },
+    {
+      "id": "in2",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "logic-and",
+  "codegen": {
+    "class": "AndGate",
+    "snippet": "blocks/and.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "inputs": {
+      "in1": {
+        "type": "bool",
+        "method": "setIn1",
+        "default": "false"
+      },
+      "in2": {
+        "type": "bool",
+        "method": "setIn2",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "q": "bool"
+    },
+    "constructor": "()",
+    "libraries": []
+  },
+  "short": "AND"
+}

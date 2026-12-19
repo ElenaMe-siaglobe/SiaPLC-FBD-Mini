@@ -1,0 +1,218 @@
+{
+  "format": "sia-panel/2",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "note": "Базовый шаблон настенной панели: экран платы 480×480 без прокрутки и без Веб-шапки. Часы, тепло, влажность и две кнопки занимают всю площадь — всё крупно и без наложений. Этот файл копируется в panel.json нового проекта, у которого плата — настенная панель (screenPreset в Standards\\Boards).",
+  "name": "Настенная панель",
+  "mode": "square",
+  "settings": {
+    "grid": true,
+    "snap": true,
+    "gridSize": 8,
+    "editMode": true,
+    "autoSave": false
+  },
+  "activePageId": "main",
+  "pageOrder": [
+    "main"
+  ],
+  "pages": {
+    "main": {
+      "id": "main",
+      "name": "Пульт",
+      "widgets": [
+        {
+          "id": "clock",
+          "type": "segclock_small",
+          "props": {
+            "type": "segclock",
+            "format": "HH:MM",
+            "seconds_small": false,
+            "blink": true,
+            "size": 104,
+            "color": "#ffd166",
+            "bind": "time"
+          },
+          "layout": {
+            "square": { "x": 8, "y": 8, "w": 280, "h": 168 }
+          }
+        },
+        {
+          "id": "warm",
+          "type": "temperature_big",
+          "props": {
+            "title": "ТЕПЛО",
+            "value": 24.5,
+            "unit": "°C",
+            "decimals": 1,
+            "warnHigh": 27,
+            "alarmHigh": 31,
+            "card": true,
+            "min": 0,
+            "max": 40,
+            "surface": "card",
+            "accent": "auto",
+            "bind": "temperature"
+          },
+          "layout": {
+            "square": { "x": 296, "y": 8, "w": 176, "h": 168 }
+          }
+        },
+        {
+          "id": "wet",
+          "type": "info_value",
+          "props": {
+            "label": "ВЛАЖНОСТЬ",
+            "value": "46",
+            "unit": "%",
+            "hint": "DHT22 · демо на ПК",
+            "tone": "normal",
+            "padding": 8,
+            "paddingLeft": 8,
+            "sensitive": false,
+            "bind": "humidity",
+            "size": "xl"
+          },
+          "layout": {
+            "square": { "x": 8, "y": 184, "w": 464, "h": 112 }
+          }
+        },
+        {
+          "id": "lightBtn",
+          "type": "action_button",
+          "props": {
+            "label": "СВЕТ",
+            "kind": "primary",
+            "disabled": false,
+            "action": "toggle",
+            "targetKey": "light",
+            "can": "",
+            "toggleLabels": [
+              "СВЕТ ПОГАШЕН",
+              "СВЕТ ГОРИТ"
+            ]
+          },
+          "layout": {
+            "square": { "x": 8, "y": 304, "w": 224, "h": 168 }
+          }
+        },
+        {
+          "id": "heatBtn",
+          "type": "action_button",
+          "props": {
+            "label": "ОБОГРЕВ",
+            "kind": "primary",
+            "disabled": false,
+            "action": "toggle",
+            "targetKey": "heat",
+            "can": "",
+            "toggleLabels": [
+              "ОБОГРЕВ ВЫКЛ",
+              "ОБОГРЕВ ВКЛ"
+            ]
+          },
+          "layout": {
+            "square": { "x": 248, "y": 304, "w": 224, "h": 168 }
+          }
+        }
+      ]
+    }
+  },
+  "sharedWidgets": [],
+  "selectedId": null,
+  "widgets": [
+    {
+      "id": "clock",
+      "type": "segclock_small",
+      "props": {
+        "type": "segclock",
+        "format": "HH:MM",
+        "seconds_small": false,
+        "blink": true,
+        "size": 104,
+        "color": "#ffd166",
+        "bind": "time"
+      },
+      "layout": {
+        "square": { "x": 8, "y": 8, "w": 280, "h": 168 }
+      }
+    },
+    {
+      "id": "warm",
+      "type": "temperature_big",
+      "props": {
+        "title": "ТЕПЛО",
+        "value": 24.5,
+        "unit": "°C",
+        "decimals": 1,
+        "warnHigh": 27,
+        "alarmHigh": 31,
+        "card": true,
+        "min": 0,
+        "max": 40,
+        "surface": "card",
+        "accent": "auto",
+        "bind": "temperature"
+      },
+      "layout": {
+        "square": { "x": 296, "y": 8, "w": 176, "h": 168 }
+      }
+    },
+    {
+      "id": "wet",
+      "type": "info_value",
+      "props": {
+        "label": "ВЛАЖНОСТЬ",
+        "value": "46",
+        "unit": "%",
+        "hint": "DHT22 · демо на ПК",
+        "tone": "normal",
+        "padding": 8,
+        "paddingLeft": 8,
+        "sensitive": false,
+        "bind": "humidity",
+        "size": "xl"
+      },
+      "layout": {
+        "square": { "x": 8, "y": 184, "w": 464, "h": 112 }
+      }
+    },
+    {
+      "id": "lightBtn",
+      "type": "action_button",
+      "props": {
+        "label": "СВЕТ",
+        "kind": "primary",
+        "disabled": false,
+        "action": "toggle",
+        "targetKey": "light",
+        "can": "",
+        "toggleLabels": [
+          "СВЕТ ПОГАШЕН",
+          "СВЕТ ГОРИТ"
+        ]
+      },
+      "layout": {
+        "square": { "x": 8, "y": 304, "w": 224, "h": 168 }
+      }
+    },
+    {
+      "id": "heatBtn",
+      "type": "action_button",
+      "props": {
+        "label": "ОБОГРЕВ",
+        "kind": "primary",
+        "disabled": false,
+        "action": "toggle",
+        "targetKey": "heat",
+        "can": "",
+        "toggleLabels": [
+          "ОБОГРЕВ ВЫКЛ",
+          "ОБОГРЕВ ВКЛ"
+        ]
+      },
+      "layout": {
+        "square": { "x": 248, "y": 304, "w": 224, "h": 168 }
+      }
+    }
+  ]
+}

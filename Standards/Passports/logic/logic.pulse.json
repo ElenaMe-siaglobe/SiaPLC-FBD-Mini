@@ -1,0 +1,67 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.pulse",
+  "version": "1.0.0",
+  "name": "Импульсный выход",
+  "human": {
+    "icon": "⏱",
+    "problem": "Некоторые клапаны и насосы работают импульсами, а не постоянно.",
+    "how": "Блок даёт заданные onMs / offMs на выход.",
+    "tip": "Пауза должна быть больше запуска; следите за нагревом катушки."
+  },
+  "inputs": [
+    {
+      "id": "enable",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "output",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "onMs": {
+      "type": "integer",
+      "min": 100,
+      "max": 10000,
+      "default": 2000
+    },
+    "offMs": {
+      "type": "integer",
+      "min": 100,
+      "max": 10000,
+      "default": 5000
+    }
+  },
+  "codegenKey": "logic-pulse",
+  "codegen": {
+    "class": "PulseGen",
+    "snippet": "blocks/pulse.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "inputs": {
+      "enable": {
+        "type": "bool",
+        "method": "setEnable",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "q": "bool"
+    },
+    "constructor": "(@onMs, @offMs)",
+    "libraries": []
+  }
+}

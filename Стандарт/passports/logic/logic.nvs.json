@@ -1,0 +1,34 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.nvs",
+  "version": "1.0.0",
+  "name": "Сохранение настроек",
+  "human": {
+    "icon": "💾",
+    "problem": "Настройки живут только до выключения.",
+    "how": "Сохраняет и читает параметры из NVS: программы, пресеты, WiFi.",
+    "tip": "Пишите при сохранении, а не в цикле; после записи сверяйте чтением."
+  },
+  "inputs": [
+    {
+      "id": "save",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "loaded",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "componentId": {
+      "type": "component"
+    }
+  },
+  "codegenKey": "logic-nvs"
+}

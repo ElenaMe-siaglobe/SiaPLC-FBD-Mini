@@ -1,0 +1,77 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "display",
+  "scope": "standard",
+  "id": "display.lcd1602_i2c",
+  "version": "1.0.0",
+  "name": "LCD 16x2 I2C",
+  "human": {
+    "icon": "🖥",
+    "problem": "Вручную тянуть 20 проводов — ошибки и куча места; I2C-модуль оставляет 4.",
+    "how": "LCD 16×2 через переходник PCF8574: SDA/SCL, питание 5 В, адрес 0x27.",
+    "tip": "Если экран светится пусто — подкрутите контраст; к 5 В нужен level shifter от 3.3 В."
+  },
+  "terminals": [
+    {
+      "id": "vcc",
+      "kind": "power",
+      "voltage": 5
+    },
+    {
+      "id": "gnd",
+      "kind": "ground"
+    },
+    {
+      "id": "sda",
+      "kind": "i2c-sda"
+    },
+    {
+      "id": "scl",
+      "kind": "i2c-scl"
+    }
+  ],
+  "parameters": {
+    "address": {
+      "type": "string",
+      "default": "0x27"
+    },
+    "columns": {
+      "type": "integer",
+      "default": 16
+    },
+    "rows": {
+      "type": "integer",
+      "default": 2
+    }
+  },
+  "codegenKey": "lcd1602-i2c",
+  "codegen": {
+    "class": "Lcd1602",
+    "snippet": "blocks/lcd1602.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@address, @columns, @rows)",
+    "libraries": [
+      "marcoschwartz/LiquidCrystal_I2C@^1.1.4"
+    ],
+    "inputs": {
+      "line1": {
+        "type": "string",
+        "method": "setLine1",
+        "default": "\"\""
+      },
+      "line2": {
+        "type": "string",
+        "method": "setLine2",
+        "default": "\"\""
+      }
+    },
+    "outputs": {},
+    "state": {
+      "line1": "string",
+      "line2": "string"
+    }
+  }
+}

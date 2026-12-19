@@ -1,0 +1,28 @@
+{
+  "id": "web_header",
+  "name": "Веб-шапка",
+  "version": "1.0.0",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "params": {
+    "title": "Пульт",
+    "status": "",
+    "alarm": false,
+    "showClock": true,
+    "showModes": true,
+    "showSim": true,
+    "bind": "",
+    "targetKey": ""
+  },
+  "demo": {
+    "title": "Пульт",
+    "status": "",
+    "alarm": false,
+    "connected": false,
+    "sim": false,
+    "showClock": true,
+    "showModes": true,
+    "showSim": true
+  }
+}

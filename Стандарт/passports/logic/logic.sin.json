@@ -1,0 +1,61 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.sin",
+    "version":  "1.0.0",
+    "name":  "Синус SIN",
+    "human":  {
+                  "icon":  "∿",
+                  "problem":  "Нужен синус для плавных эффектов и периодических процессов.",
+                  "how":  "out = sin(angle); по умолчанию радианы.",
+                  "tip":  "Эффекты, дозаторы, периодика."
+              },
+    "inputs":  [
+                   {
+                       "id":  "angle",
+                       "type":  "real"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out",
+                        "type":  "real"
+                    }
+                ],
+    "parameters":  {
+                       "degrees":  {
+                                       "type":  "boolean",
+                                       "default":  false
+                                   }
+                   },
+    "codegenKey":  "logic-sin",
+    "codegen":  {
+                    "class":  "SinBlock",
+                    "snippet":  "blocks/sin.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@degrees)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "angle":  {
+                                                 "type":  "real",
+                                                 "method":  "setAngle",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+                                    "out":  {
+                                                "type":  "real",
+                                                "method":  "out"
+                                            }
+                                },
+                    "state":  {
+                                  "out":  "real"
+                              }
+                }
+}

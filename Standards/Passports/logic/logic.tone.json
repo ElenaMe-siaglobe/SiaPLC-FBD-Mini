@@ -1,0 +1,88 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.tone",
+    "version":  "1.0.0",
+    "name":  "Тон / сигнал",
+    "human":  {
+                  "icon":  "🎵",
+                  "problem":  "Нужно управлять тоном по событию (писк, мелодия, тревога).",
+                  "how":  "enable + frequency → on/freq/duration для output.piezo.",
+                  "tip":  "Частоты: 440 Ля, 880 октава выше; durationMs=0 — непрерывно."
+              },
+    "inputs":  [
+                   {
+                       "id":  "enable",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "frequency",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "on",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "freq",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "durationMs",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+                       "durationMs":  {
+                                          "type":  "integer",
+                                          "default":  200
+                                      }
+                   },
+    "codegenKey":  "logic-tone",
+    "codegen":  {
+                    "class":  "ToneBlock",
+                    "snippet":  "blocks/tone.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@durationMs)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "enable":  {
+                                                  "type":  "bool",
+                                                  "method":  "setEnable",
+                                                  "default":  "false"
+                                              },
+                                   "frequency":  {
+                                                     "type":  "integer",
+                                                     "method":  "setFrequency",
+                                                     "default":  "0"
+                                                 }
+                               },
+                    "outputs":  {
+                                    "on":  {
+                                               "type":  "bool",
+                                               "method":  "on"
+                                           },
+                                    "freq":  {
+                                                 "type":  "integer",
+                                                 "method":  "freq"
+                                             },
+                                    "durationMs":  {
+                                                       "type":  "integer",
+                                                       "method":  "durationMs"
+                                                   }
+                                },
+                    "state":  {
+                                  "on":  "bool",
+                                  "freq":  "integer",
+                                  "durationMs":  "integer"
+                              }
+                }
+}

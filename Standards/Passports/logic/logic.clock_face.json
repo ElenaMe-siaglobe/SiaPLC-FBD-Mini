@@ -1,0 +1,86 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "time",
+  "scope": "standard",
+  "id": "logic.clock_face",
+  "version": "1.0.0",
+  "name": "Цифры часов",
+  "human": {
+    "icon": "🕰",
+    "problem": "Нужно показать на матрице время, дату или день недели по настройкам с веб-панели.",
+    "how": "Берёт поля времени из «Часов NTP» и собирает строку для MAX7219: секунды можно сделать мелкими, а время и дату — чередовать.",
+    "tip": "Настройки часов хранятся в settings.json → clock; на плате их можно менять на вкладке «Настройки часов»."
+  },
+  "purpose": "собирает строку времени и даты для табло",
+  "inputs": [
+    { "id": "hour", "type": "integer" },
+    { "id": "minute", "type": "integer" },
+    { "id": "second", "type": "integer" },
+    { "id": "day", "type": "integer" },
+    { "id": "month", "type": "integer" },
+    { "id": "year", "type": "integer" },
+    { "id": "weekday", "type": "integer" },
+    { "id": "synced", "type": "bool" }
+  ],
+  "outputs": [
+    { "id": "text", "type": "string" },
+    { "id": "brightness", "type": "integer" }
+  ],
+  "parameters": {
+    "key": {
+      "type": "string",
+      "title": "Ключ настроек",
+      "default": "clock"
+    },
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    }
+  },
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "время и дата · настройки с панели",
+      "настройки: settings.json → clock"
+    ]
+  },
+  "codegenKey": "clock-face",
+  "codegen": {
+    "class": "ClockFace",
+    "snippet": "blocks/clock_face.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "libraries": [],
+    "inputs": {
+      "hour": { "type": "integer", "method": "setHour", "default": "0" },
+      "minute": { "type": "integer", "method": "setMinute", "default": "0" },
+      "second": { "type": "integer", "method": "setSecond", "default": "0" },
+      "day": { "type": "integer", "method": "setDay", "default": "0" },
+      "month": { "type": "integer", "method": "setMonth", "default": "0" },
+      "year": { "type": "integer", "method": "setYear", "default": "0" },
+      "weekday": { "type": "integer", "method": "setWeekday", "default": "1" },
+      "synced": { "type": "bool", "method": "setSynced", "default": "false" }
+    },
+    "outputs": {
+      "text": { "type": "string", "method": "text" },
+      "brightness": { "type": "integer", "method": "brightness" }
+    },
+    "registry": {
+      "settings": {
+        "keyParam": "key",
+        "toggle": "setSetting",
+        "value": "settingsJson",
+        "pulse": "resetSettings"
+      }
+    },
+    "state": {
+      "text": "string",
+      "brightness": "integer"
+    }
+  },
+  "short": "CLK"
+}

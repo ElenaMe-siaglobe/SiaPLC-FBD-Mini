@@ -1,0 +1,57 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "ui",
+  "category": "hardware-ui",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "ui.screen_panel",
+  "name": "Экран платы",
+  "human": {
+    "icon": "📱",
+    "problem": "У платы есть свой экран, и оператор должен видеть панель прямо на корпусе, без телефона и Wi-Fi.",
+    "how": "Объявляет встроенный экран устройства: какой он по справочнику экранов, как повёрнут и насколько ярко горит. Сами виджеты на нём — та же панель из редактора интерфейса, только собрана под этот экран.",
+    "tip": "Пресет «Квадрат 480×480» — экран платы (ST7701, тач GT911). Прокрутки на нём нет: на экран кладут только то, что нужно видеть сразу."
+  },
+  "purpose": "объявляет встроенный экран платы",
+  "inputs": [],
+  "outputs": [],
+  "parameters": {
+    "preset": {
+      "type": "select",
+      "title": "Экран",
+      "default": "square",
+      "source": "screen-presets",
+      "order": 0
+    },
+    "orientation": {
+      "type": "select",
+      "title": "Ориентация",
+      "default": "0",
+      "order": 1,
+      "options": [
+        { "value": "0", "label": "0° — как на столе" },
+        { "value": "90", "label": "90° — повернуть вправо" },
+        { "value": "180", "label": "180° — вверх ногами" },
+        { "value": "270", "label": "270° — повернуть влево" }
+      ]
+    },
+    "brightness": {
+      "type": "integer",
+      "title": "Яркость, %",
+      "default": 80,
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "order": 2
+    }
+  },
+  "note": "Раскладка виджетов по этому экрану живёт в panel.json под ключом пресета (layout[square]); список экранов — Standards\\screen_presets.json.",
+  "card": {
+    "lines": [
+      "{preset} · яркость {brightness} %",
+      "{purpose}"
+    ]
+  },
+  "short": "SCR"
+}

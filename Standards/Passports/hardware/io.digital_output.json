@@ -1,0 +1,56 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "output",
+  "scope": "standard",
+  "id": "io.digital_output",
+  "version": "1.0.0",
+  "name": "Дискретный выход",
+  "human": {
+    "icon": "🔆",
+    "problem": "Нужно включить реле/лампу/клапан.",
+    "how": "GPIO-выход с активным уровнем.",
+    "tip": "Для индуктивной нагрузки ставьте диод."
+  },
+  "inputs": [
+    {
+      "id": "value",
+      "type": "bool"
+    }
+  ],
+  "outputs": [],
+  "parameters": {
+    "pin": {
+      "type": "integer",
+      "default": 8
+    },
+    "activeLow": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "codegenKey": "io-digital_output",
+  "codegen": {
+    "class": "DigitalOutput",
+    "snippet": "blocks/digital_output.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @activeLow)",
+    "libraries": [],
+    "inputs": {
+      "value": {
+        "type": "bool",
+        "method": "set",
+        "default": "false"
+      }
+    },
+    "state": {
+      "on": "bool"
+    },
+    "commands": {
+      "set": "bool",
+      "toggle": "action"
+    }
+  }
+}

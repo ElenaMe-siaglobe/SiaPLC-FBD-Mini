@@ -1,0 +1,99 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.lcd",
+  "version": "1.0.0",
+  "name": "Экран LCD (формирователь)",
+  "human": {
+    "icon": "🖥",
+    "problem": "Данные есть, но человек их не видит.",
+    "how": "Блок собирает две строки 16×2: температура/нагрев и статус/таймер.",
+    "tip": "Кириллица на LCD 16×2 не выводится — русские статусы заменяются на «?»."
+  },
+  "inputs": [
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "timer",
+      "type": "real"
+    },
+    {
+      "id": "progress",
+      "type": "real"
+    },
+    {
+      "id": "heating",
+      "type": "bool"
+    },
+    {
+      "id": "status",
+      "type": "string"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "line1",
+      "type": "string"
+    },
+    {
+      "id": "line2",
+      "type": "string"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "logic-lcd",
+  "codegen": {
+    "class": "LcdFormat",
+    "snippet": "blocks/lcd_format.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": [],
+    "inputs": {
+      "temperature": {
+        "type": "real",
+        "method": "setTemperature",
+        "default": "0"
+      },
+      "timer": {
+        "type": "real",
+        "method": "setTimer",
+        "default": "0"
+      },
+      "progress": {
+        "type": "real",
+        "method": "setProgress",
+        "default": "0"
+      },
+      "heating": {
+        "type": "bool",
+        "method": "setHeating",
+        "default": "false"
+      },
+      "status": {
+        "type": "string",
+        "method": "setStatus",
+        "default": "\"\""
+      }
+    },
+    "outputs": {
+      "line1": {
+        "type": "string",
+        "method": "line1"
+      },
+      "line2": {
+        "type": "string",
+        "method": "line2"
+      }
+    },
+    "state": {
+      "line1": "string",
+      "line2": "string"
+    }
+  }
+}

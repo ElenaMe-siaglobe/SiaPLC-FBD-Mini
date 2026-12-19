@@ -1,0 +1,63 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.gt",
+  "version": "1.0.0",
+  "name": "Компаратор GT (>)",
+  "human": {
+    "icon": "＞",
+    "problem": "Нужно проверить a > b.",
+    "how": "Выход истинен при a>b.",
+    "tip": "Для порогов."
+  },
+  "inputs": [
+    {
+      "id": "a",
+      "type": "real"
+    },
+    {
+      "id": "b",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "logic-gt",
+  "codegen": {
+    "class": "GtBlock",
+    "snippet": "blocks/gt.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": [],
+    "inputs": {
+      "a": {
+        "type": "real",
+        "method": "setA",
+        "default": "0"
+      },
+      "b": {
+        "type": "real",
+        "method": "setB",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "q": "bool"
+    }
+  }
+}

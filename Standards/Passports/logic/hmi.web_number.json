@@ -1,0 +1,79 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_number",
+  "version": "1.1.0",
+  "name": "Веб-ввод числа",
+  "human": {
+    "icon": "⌨",
+    "problem": "Уставку нужно ввести числом с клавиатуры экрана, а не подобрать ползунком.",
+    "how": "Одно числовое поле на странице: оператор вводит точное значение, блок отдаёт его на выход.",
+    "tip": "Для грубой подстройки удобнее Веб-слайдер; для точной — этот кубик."
+  },
+  "purpose": "вводит точное число с клавиатуры",
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "value",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
+    "key": {
+      "type": "string",
+      "title": "Ключ поля",
+      "default": "web_number"
+    }
+  },
+  "widget": "number_field",
+  "binding": {
+    "role": "both",
+    "kind": "control",
+    "valueType": "real",
+    "actions": ["setNumber"],
+    "defaultAction": "setNumber"
+  },
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "{purpose}"
+    ]
+  },
+  "codegenKey": "hmi-web_number",
+  "codegen": {
+    "class": "WebControl",
+    "snippet": "blocks/web_control.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "registry": {
+      "numbers": {
+        "toggle": "setNumber",
+        "value": "number",
+        "keyParam": "key"
+      }
+    },
+    "libraries": [],
+    "outputs": {
+      "value": {
+        "type": "real",
+        "method": "number"
+      }
+    },
+    "state": {
+      "number": "real"
+    },
+    "commands": {
+      "setNumber": "real"
+    }
+  },
+  "short": "NUM"
+}

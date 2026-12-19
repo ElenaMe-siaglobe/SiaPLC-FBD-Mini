@@ -1,0 +1,79 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.ctd",
+  "version": "1.0.0",
+  "name": "Счётчик вниз CTD",
+  "human": {
+    "icon": "↓",
+    "problem": "Нужен обратный счёт.",
+    "how": "Load загружает PV, CD уменьшает счётчик.",
+    "tip": "Q истинен при CV=0."
+  },
+  "inputs": [
+    {
+      "id": "cd",
+      "type": "bool"
+    },
+    {
+      "id": "load",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "cv",
+      "type": "integer"
+    },
+    {
+      "id": "q",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "pv": {
+      "type": "integer",
+      "default": 10,
+      "min": 0,
+      "max": 1000000
+    }
+  },
+  "codegenKey": "ctd",
+  "codegen": {
+    "class": "Ctd",
+    "snippet": "blocks/ctd.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pv)",
+    "inputs": {
+      "cd": {
+        "type": "bool",
+        "method": "setCd",
+        "default": "false"
+      },
+      "load": {
+        "type": "bool",
+        "method": "setLoad",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "cv": {
+        "type": "integer",
+        "method": "cv"
+      },
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "cv": "integer",
+      "q": "bool"
+    },
+    "libraries": []
+  }
+}

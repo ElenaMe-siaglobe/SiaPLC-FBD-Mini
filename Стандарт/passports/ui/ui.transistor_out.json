@@ -1,0 +1,46 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "ui",
+    "category":  "hardware-ui",
+    "scope":  "standard",
+    "version":  "1.0.0",
+    "id":  "ui.transistor_out",
+    "name":  "Транзисторный выход (ШИМ)",
+    "human":  {
+                  "icon":  "🔲",
+                  "problem":  "SSR нужен быстрый ШИМ, а реле для этого слишком медленное.",
+                  "how":  "Оптопара PC817 и MOSFET-ключ 24 В DC; сигнал проходит сквозь блок.",
+                  "tip":  "Визуальный слой: PC817 + MOSFET · быстрый ШИМ-выход для SSR."
+              },
+    "inputs":  [
+                   {
+                       "id":  "in",
+                       "type":  "any"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out",
+                        "type":  "any"
+                    }
+                ],
+    "parameters":  {
+                       "label":  {
+                                     "type":  "string",
+                                     "default":  "Y6 / COM · 24V"
+                                 },
+                       "note":  {
+                                    "type":  "string",
+                                    "default":  "PC817 + MOSFET · быстрый ШИМ-выход для SSR"
+                                },
+                       "channels":  {
+                                        "type":  "number",
+                                        "default":  1,
+                                        "min":  1,
+                                        "max":  16,
+                                        "step":  1,
+                                        "title":  "Каналов"
+                                    }
+                   }
+}

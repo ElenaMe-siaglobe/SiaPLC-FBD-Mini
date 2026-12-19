@@ -1,0 +1,106 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.sim_line",
+  "version": "1.0.0",
+  "name": "Стендовая линия",
+  "human": {
+    "icon": "🧪",
+    "problem": "На столе нет настоящей трубки и делителя, а проверять поведение панели надо.",
+    "how": "Выдаёт те же милливольты, что дала бы линия: трубка лежит, трубка снята, нажата кнопка, обрыв. Переключается кнопками стенда на панели.",
+    "tip": "На объекте этот блок заменяется на АЦП с делителем: дальше «Линия квартиры» работает так же."
+  },
+  "inputs": [
+    {
+      "id": "handset",
+      "type": "bool"
+    },
+    {
+      "id": "button",
+      "type": "bool"
+    },
+    {
+      "id": "broken",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "mv",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "onHookMv": {
+      "type": "integer",
+      "title": "Трубка лежит, мВ",
+      "default": 800,
+      "min": 0,
+      "max": 5000,
+      "step": 10
+    },
+    "offHookMv": {
+      "type": "integer",
+      "title": "Трубка снята, мВ",
+      "default": 300,
+      "min": 0,
+      "max": 5000,
+      "step": 10
+    },
+    "buttonMv": {
+      "type": "integer",
+      "title": "Кнопка нажата, мВ",
+      "default": 80,
+      "min": 0,
+      "max": 5000,
+      "step": 10
+    },
+    "openMv": {
+      "type": "integer",
+      "title": "Обрыв линии, мВ",
+      "default": 1010,
+      "min": 0,
+      "max": 5000,
+      "step": 10
+    }
+  },
+  "codegenKey": "logic-sim-line",
+  "codegen": {
+    "class": "LineSim",
+    "snippet": "blocks/line_sim.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@onHookMv, @offHookMv, @buttonMv, @openMv)",
+    "libraries": [],
+    "inputs": {
+      "handset": {
+        "type": "bool",
+        "method": "setHandset",
+        "default": "false"
+      },
+      "button": {
+        "type": "bool",
+        "method": "setButton",
+        "default": "false"
+      },
+      "broken": {
+        "type": "bool",
+        "method": "setBroken",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "mv": {
+        "type": "integer",
+        "method": "mv"
+      }
+    },
+    "state": {
+      "mv": "int"
+    }
+  },
+  "short": "SIM"
+}

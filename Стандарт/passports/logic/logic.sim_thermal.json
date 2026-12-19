@@ -1,0 +1,126 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "logic.sim_thermal",
+  "name": "Имитатор теплового контура",
+  "human": {
+    "icon": "♨",
+    "problem": "Проверять цикл автоклава на кипятере долго и опасно: вода, пар, 40 минут.",
+    "how": "Модель теплового объекта: нагрев от мощности (°C/с) и остывание к комнате по Ньютону. Замыкает контур без железа.",
+    "tip": "timeScale 60 — минута реального времени равна часу модели. Выход через mux переключает с живым NTC; питание ТЭНа гейтите тем же sel — на столе розетка обесточена."
+  },
+  "inputs": [
+    {
+      "id": "power",
+      "type": "real"
+    },
+    {
+      "id": "temp",
+      "type": "real"
+    },
+    {
+      "id": "fault",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "valid",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "roomC": {
+      "type": "number",
+      "default": 25,
+      "unit": "°C"
+    },
+    "heatRateCPerSec": {
+      "type": "number",
+      "default": 3,
+      "unit": "°C/с"
+    },
+    "coolTauSec": {
+      "type": "number",
+      "default": 600,
+      "unit": "с"
+    },
+    "minC": {
+      "type": "number",
+      "default": -40,
+      "unit": "°C"
+    },
+    "maxC": {
+      "type": "number",
+      "default": 200,
+      "unit": "°C"
+    },
+    "timeScale": {
+      "type": "number",
+      "default": 60,
+      "min": 1,
+      "max": 600,
+      "step": 1,
+      "unit": "×"
+    }
+  },
+  "card": {
+    "lines": [
+      "комната {roomC} °C · {heatRateCPerSec} °C/с",
+      "диапазон {minC}…{maxC} °C · ×{timeScale}"
+    ]
+  },
+  "codegenKey": "logic-sim_thermal",
+  "codegen": {
+    "class": "ThermalSim",
+    "snippet": "blocks/thermal.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@roomC, @heatRateCPerSec, @coolTauSec, @minC, @maxC, @timeScale)",
+    "libraries": [],
+    "inputs": {
+      "power": {
+        "type": "real",
+        "method": "setPower",
+        "default": "1"
+      },
+      "temp": {
+        "type": "real",
+        "method": "setTemp",
+        "default": "NAN"
+      },
+      "fault": {
+        "type": "bool",
+        "method": "setFault",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "temperature": {
+        "type": "real",
+        "method": "temperature"
+      },
+      "valid": {
+        "type": "bool",
+        "method": "valid"
+      }
+    },
+    "state": {
+      "temperature": "real",
+      "valid": "bool"
+    },
+    "commands": {
+      "setTemp": "real",
+      "setFault": "bool",
+      "resetToRoom": "action"
+    }
+  }
+}

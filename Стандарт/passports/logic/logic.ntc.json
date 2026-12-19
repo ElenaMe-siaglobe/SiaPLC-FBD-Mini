@@ -1,0 +1,33 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.ntc",
+  "version": "1.0.0",
+  "name": "Чтение NTC",
+  "human": {
+    "icon": "🌡",
+    "problem": "АЦП даёт «сырые» значения, а не градусы.",
+    "how": "Читает ADC и пересчитывает по R25/B в °C; при обрыве сообщает ошибку датчика.",
+    "tip": "Среднее из 8–16 замеров; при обрыве отдавайте ошибку, а не 0 °C."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "celsius",
+      "type": "real"
+    },
+    {
+      "id": "valid",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "componentId": {
+      "type": "component"
+    }
+  },
+  "codegenKey": "logic-ntc"
+}

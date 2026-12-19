@@ -1,0 +1,22 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "ui",
+  "category": "hardware-ui",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "ui.power_rtc",
+  "name": "Питание и RTC (CR1220)",
+  "human": {
+    "icon": "🔋",
+    "problem": "ПЛК должен работать от промышленных 24 В и помнить время без сети.",
+    "how": "DC-DC 24В → 3.3В с гальванической развязкой и RTC на батарейке CR1220; визуальный слой.",
+    "tip": "Вход 24 В DC · выход 3.3 В · резервное время CR1220."
+  },
+  "inputs": [ { "id": "in", "type": "any" } ],
+  "outputs": [ { "id": "out", "type": "any" } ],
+  "parameters": {
+    "label": { "type": "string", "default": "24V DC → 3.3V · RTC CR1220" },
+    "note": { "type": "string", "default": "Гальванически развязанный DC-DC · резервное время CR1220" }
+  }
+}

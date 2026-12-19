@@ -1,0 +1,144 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.modbus_master",
+    "version":  "1.0.0",
+    "name":  "Modbus RTU master",
+    "human":  {
+                  "icon":  "🔌",
+                  "problem":  "Нужно опрашивать датчики/ПЛК по RS-485.",
+                  "how":  "Раз в pollMs читает input registers 0..3 (0x04, /10); по фронту write пишет holding 0 (0x06).",
+                  "tip":  "Один master на шину; slaveId должен совпадать."
+              },
+    "inputs":  [
+                   {
+                       "id":  "write",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "writeValue",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "in0",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "in1",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "in2",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "in3",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "requests",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "errors",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+                       "port":  {
+                                    "type":  "integer",
+                                    "default":  1
+                                },
+                       "baud":  {
+                                    "type":  "integer",
+                                    "default":  9600
+                                },
+                       "rxPin":  {
+                                     "type":  "integer",
+                                     "default":  16
+                                 },
+                       "txPin":  {
+                                     "type":  "integer",
+                                     "default":  17
+                                 },
+                       "slaveId":  {
+                                       "type":  "integer",
+                                       "default":  1
+                                   },
+                       "pollMs":  {
+                                      "type":  "integer",
+                                      "default":  1000
+                                  }
+                   },
+    "codegenKey":  "logic-modbus-master",
+    "codegen":  {
+                    "class":  "ModbusMasterBlock",
+                    "snippet":  "blocks/modbus_master.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@port, @baud, @rxPin, @txPin, @slaveId, @pollMs)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "write":  {
+                                                 "type":  "bool",
+                                                 "method":  "setWrite",
+                                                 "default":  "false"
+                                             },
+                                   "writeValue":  {
+                                                      "type":  "integer",
+                                                      "method":  "setWriteValue",
+                                                      "default":  "0"
+                                                  }
+                               },
+                    "outputs":  {
+                                    "in0":  {
+                                                "type":  "real",
+                                                "method":  "in0"
+                                            },
+                                    "in1":  {
+                                                "type":  "real",
+                                                "method":  "in1"
+                                            },
+                                    "in2":  {
+                                                "type":  "real",
+                                                "method":  "in2"
+                                            },
+                                    "in3":  {
+                                                "type":  "real",
+                                                "method":  "in3"
+                                            },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              },
+                                    "requests":  {
+                                                     "type":  "integer",
+                                                     "method":  "requests"
+                                                 },
+                                    "errors":  {
+                                                   "type":  "integer",
+                                                   "method":  "errors"
+                                               }
+                                },
+                    "state":  {
+                                  "in0":  "real",
+                                  "in1":  "real",
+                                  "in2":  "real",
+                                  "in3":  "real",
+                                  "valid":  "bool",
+                                  "requests":  "integer",
+                                  "errors":  "integer"
+                              }
+                }
+}

@@ -1,0 +1,106 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "output",
+    "scope":  "standard",
+    "id":  "output.rgb_led",
+    "version":  "1.0.0",
+    "name":  "RGB-светодиод",
+    "human":  {
+                  "icon":  "🌈",
+                  "problem":  "Нужен цветомузыкальный/индикаторный RGB.",
+                  "how":  "Три ШИМ-канала; входы r/g/b 0..1, яркость через значения.",
+                  "tip":  "Можно поставить три отдельных io.pwm, но RGB-блок держит каналы вместе."
+              },
+    "inputs":  [
+                   {
+                       "id":  "r",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "g",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "b",
+                       "type":  "real"
+                   }
+               ],
+    "outputs":  [
+
+                ],
+    "parameters":  {
+                       "rPin":  {
+                                    "type":  "integer",
+                                    "default":  4
+                                },
+                       "gPin":  {
+                                    "type":  "integer",
+                                    "default":  5
+                                },
+                       "bPin":  {
+                                    "type":  "integer",
+                                    "default":  6
+                                },
+                       "rChannel":  {
+                                        "type":  "integer",
+                                        "default":  0
+                                    },
+                       "gChannel":  {
+                                        "type":  "integer",
+                                        "default":  1
+                                    },
+                       "bChannel":  {
+                                        "type":  "integer",
+                                        "default":  2
+                                    },
+                       "frequency":  {
+                                         "type":  "integer",
+                                         "default":  5000
+                                     },
+                       "resolution":  {
+                                          "type":  "integer",
+                                          "default":  8
+                                      }
+                   },
+    "codegenKey":  "rgb-led",
+    "codegen":  {
+                    "class":  "RgbLed",
+                    "snippet":  "blocks/rgb_led.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@rPin, @gPin, @bPin, @rChannel, @gChannel, @bChannel, @frequency, @resolution)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "r":  {
+                                             "type":  "real",
+                                             "method":  "setR",
+                                             "default":  "0"
+                                         },
+                                   "g":  {
+                                             "type":  "real",
+                                             "method":  "setG",
+                                             "default":  "0"
+                                         },
+                                   "b":  {
+                                             "type":  "real",
+                                             "method":  "setB",
+                                             "default":  "0"
+                                         }
+                               },
+                    "outputs":  {
+
+                                },
+                    "state":  {
+                                  "r":  "real",
+                                  "g":  "real",
+                                  "b":  "real"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

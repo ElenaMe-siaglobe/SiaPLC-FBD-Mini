@@ -1,0 +1,91 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.uart",
+    "version":  "1.0.0",
+    "name":  "UART: приём/передача",
+    "human":  {
+                  "icon":  "⇄",
+                  "problem":  "Нужно обменяться данными с внешней платой/устройством по UART.",
+                  "how":  "По фронту send отправляет число строкой; принимает строку и парсит число.",
+                  "tip":  "Порт 1/2 — аппаратные UART ESP32; не занимайте порт 0 (USB-лог)."
+              },
+    "inputs":  [
+                   {
+                       "id":  "send",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "value",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "received",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "hasData",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "port":  {
+                                    "type":  "integer",
+                                    "default":  1
+                                },
+                       "baud":  {
+                                    "type":  "integer",
+                                    "default":  9600
+                                },
+                       "rxPin":  {
+                                     "type":  "integer",
+                                     "default":  16
+                                 },
+                       "txPin":  {
+                                     "type":  "integer",
+                                     "default":  17
+                                 }
+                   },
+    "codegenKey":  "logic-uart",
+    "codegen":  {
+                    "class":  "UartBlock",
+                    "snippet":  "blocks/uart.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@port, @baud, @rxPin, @txPin)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "send":  {
+                                                "type":  "bool",
+                                                "method":  "setSend",
+                                                "default":  "false"
+                                            },
+                                   "value":  {
+                                                 "type":  "integer",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+                                    "received":  {
+                                                     "type":  "integer",
+                                                     "method":  "received"
+                                                 },
+                                    "hasData":  {
+                                                    "type":  "bool",
+                                                    "method":  "hasData"
+                                                }
+                                },
+                    "state":  {
+                                  "received":  "integer",
+                                  "hasData":  "bool"
+                              }
+                }
+}

@@ -1,0 +1,17 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "thermometer",
+  "name": "Термометр (столбик)",
+  "category": "Индикаторы / Приборы",
+  "purpose": "Вертикальный термометр с заполнением и числовым значением.",
+  "params": {
+    "title": "Температура",
+    "value": 22,
+    "unit": "°C",
+    "min": 0,
+    "max": 140,
+    "decimals": 1
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

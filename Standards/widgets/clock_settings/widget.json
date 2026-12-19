@@ -1,0 +1,40 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "clock_settings",
+  "name": "Настройки часов",
+  "category": "Настройки",
+  "group": "Часы",
+  "purpose": "Настройки часов на матрице MAX7219: яркость, секунды, точки, чередование времени и даты.",
+  "how": "Читает блок настроек из /api/state под ключом bind, отправляет settings.set и settings.reset.",
+  "hint": "Меняйте переключатели — часы на плате и предпросмотр обновляются сразу; настройки хранятся в памяти платы.",
+  "version": "1.0",
+  "display": ["form"],
+  "params": {
+    "title": "НАСТРОЙКИ ЧАСОВ",
+    "hint": "Переключатели сохраняются на плате сразу.",
+    "bind": "clock"
+  },
+  "bindings": [
+    { "tag": "bind", "direction": "read", "type": "json" }
+  ],
+  "events": [
+    { "type": "settings.set" },
+    { "type": "settings.reset" }
+  ],
+  "files": ["widget.html", "widget.js", "widget.css"],
+  "demo": {
+    "title": "НАСТРОЙКИ ЧАСОВ",
+    "hint": "Переключатели сохраняются на плате сразу.",
+    "bind": "clock"
+  },
+  "sizes": {
+    "tablet": { "w": 8, "h": 6 },
+    "phone": { "w": 6, "h": 7 }
+  },
+  "minSize": { "w": 3, "h": 3 },
+  "sizesVersion": 2,
+  "phoneRows": 7,
+  "status": "ready",
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

@@ -1,0 +1,32 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "ui",
+  "category": "hardware-ui",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "ui.mcu_esp32s3",
+  "name": "Вычислительное ядро ESP32-S3",
+  "human": {
+    "icon": "🧠",
+    "problem": "Нужно показать, что управляет всей логикой и периферией ПЛК.",
+    "how": "Dual-Core 240 МГц, Wi-Fi/BLE, NVS, АЦП 12-бит, ШИМ, UART; визуальный слой, код не генерирует.",
+    "tip": "Сюда сходятся полевые входы, отсюда выходят ШИМ, реле, AO, RS-485 и HMI."
+  },
+  "inputs": [
+    { "id": "di", "type": "any" },
+    { "id": "ai", "type": "any" },
+    { "id": "power", "type": "any" }
+  ],
+  "outputs": [
+    { "id": "pwm", "type": "any" },
+    { "id": "relay", "type": "any" },
+    { "id": "ao", "type": "any" },
+    { "id": "bus", "type": "any" },
+    { "id": "hmi", "type": "any" }
+  ],
+  "parameters": {
+    "label": { "type": "string", "default": "ESP32-S3 · Dual-Core 240 МГц" },
+    "note": { "type": "string", "default": "Wi-Fi / BLE · NVS · АЦП 12-бит · ШИМ · UART" }
+  }
+}

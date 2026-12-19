@@ -1,0 +1,57 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "output",
+  "scope": "standard",
+  "id": "status.rgb_led",
+  "version": "1.0.0",
+  "name": "Встроенный RGB-светодиод",
+  "human": {
+    "icon": "🌈",
+    "problem": "Нужен простой индикатор состояния платы без внешних деталей.",
+    "how": "На ESP32-S3-DevKitC-1 стоит адресный RGB-светодиод WS2812 на GPIO48.",
+    "tip": "Не занимайте GPIO48 другим выходом: встроенный светодиод подключён именно к нему."
+  },
+  "inputs": [
+    {
+      "id": "connected",
+      "type": "bool"
+    },
+    {
+      "id": "ap",
+      "type": "bool"
+    }
+  ],
+  "outputs": [],
+  "parameters": {
+    "pin": {
+      "type": "integer",
+      "default": 48,
+      "title": "GPIO встроенного RGB"
+    }
+  },
+  "codegenKey": "status-rgb",
+  "codegen": {
+    "class": "StatusRgb",
+    "snippet": "blocks/status_rgb.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin)",
+    "inputs": {
+      "connected": {
+        "type": "bool",
+        "method": "setConnected"
+      },
+      "ap": {
+        "type": "bool",
+        "method": "setAp"
+      }
+    },
+    "outputs": {},
+    "libraries": [
+      "adafruit/Adafruit NeoPixel@^1.12.3"
+    ]
+  },
+  "short": "RGB"
+}

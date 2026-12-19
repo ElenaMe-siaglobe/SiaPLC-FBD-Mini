@@ -1,0 +1,87 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "web.server",
+  "version": "1.2.0",
+  "status": "visual",
+  "name": "Веб-сервер",
+  "human": {
+    "icon": "🖥",
+    "problem": "Странице нужен один системный блок: порт, имя хоста и как часто обновляться.",
+    "how": "Поднимает страницу по адресу платы и отдаёт её браузеру. Датчиков и кнопок внутри нет: значениями занимаются отдельные кубики. Если в схеме есть журнал событий, сервер отдаёт его записи странице под ключом log.",
+    "tip": "Один сервер на проект. Порт 80 — страница открывается по адресу платы без двоеточия."
+  },
+  "inputs": [],
+  "outputs": [],
+  "parameters": {
+    "port": {
+      "type": "integer",
+      "title": "Порт страницы",
+      "default": 80,
+      "min": 1,
+      "max": 65535,
+      "step": 1
+    },
+    "host": {
+      "type": "string",
+      "title": "Имя хоста",
+      "default": "example.local"
+    },
+    "refreshMs": {
+      "type": "integer",
+      "title": "Период обновления, мс",
+      "default": 2000,
+      "min": 200,
+      "max": 60000,
+      "step": 100
+    },
+    "simPin": {
+      "type": "string",
+      "title": "ПИН-код запуска симуляции",
+      "default": ""
+    }
+  },
+  "card": {
+    "lines": [
+      "порт {port} · обновление {refreshMs} мс",
+      "адрес {host}"
+    ]
+  },
+  "codegenKey": "web-server",
+  "codegen": {
+    "class": "WebPage",
+    "snippet": "blocks/web_page.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@port, @simPin)",
+    "services": {
+      "switches": {
+        "attach": "attachSwitch",
+        "capacity": 8
+      },
+      "numbers": {
+        "attach": "attachNumber",
+        "capacity": 8
+      },
+      "signals": {
+        "attach": "attachSignals",
+        "capacity": 1
+      },
+      "log": {
+        "attach": "attachLog",
+        "capacity": 1
+      },
+      "wifi": {
+        "attach": "attachWifi",
+        "capacity": 4
+      }
+    },
+    "libraries": [],
+    "outputs": {},
+    "state": {}
+  },
+  "short": "WEB"
+}

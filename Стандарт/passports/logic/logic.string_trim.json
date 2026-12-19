@@ -1,0 +1,58 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_trim",
+    "version":  "1.0.0",
+    "name":  "Обрезать пробелы",
+    "human":  {
+                  "icon":  "✂",
+                  "problem":  "Строка из UART/человека приходит с пробелами/CR.",
+                  "how":  "Убирает пробелы и переводы строк по краям.",
+                  "tip":  "Ставьте перед поиском/сравнением."
+              },
+    "inputs":  [
+                   {
+                       "id":  "text",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "result",
+                        "type":  "string"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-trim",
+    "codegen":  {
+                    "class":  "StringTrimBlock",
+                    "snippet":  "blocks/string_trim.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "text":  {
+                                                "type":  "string",
+                                                "method":  "setText",
+                                                "default":  "\"\""
+                                            }
+                               },
+                    "outputs":  {
+                                    "result":  {
+                                                   "type":  "string",
+                                                   "method":  "result"
+                                               }
+                                },
+                    "state":  {
+                                  "result":  "string"
+                              }
+                }
+}

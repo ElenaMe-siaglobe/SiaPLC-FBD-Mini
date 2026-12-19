@@ -1,0 +1,63 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "level",
+  "scope": "standard",
+  "id": "level.3v3-5v",
+  "version": "1.0.0",
+  "name": "Level shifter 3.3–5 В",
+  "human": {
+    "icon": "🔀",
+    "problem": "Плата на 3.3 В, а экран и часть датчиков на 5 В — уровни «не сойдутся», порт сгорит.",
+    "how": "Двунаправленный level shifter согласует линии I2C и цифровые выводы.",
+    "tip": "Не тяните I2C длиннее 30 см без подтяжек; проверьте, не подаёт ли модуль 5 В на GPIO."
+  },
+  "terminals": [
+    {
+      "id": "vcca",
+      "kind": "power",
+      "voltage": 3.3
+    },
+    {
+      "id": "vccb",
+      "kind": "power",
+      "voltage": 5
+    },
+    {
+      "id": "gnd",
+      "kind": "ground"
+    },
+    {
+      "id": "a1",
+      "kind": "gpio-input"
+    },
+    {
+      "id": "a2",
+      "kind": "gpio-input"
+    },
+    {
+      "id": "a3",
+      "kind": "gpio-input"
+    },
+    {
+      "id": "b1",
+      "kind": "gpio-output"
+    },
+    {
+      "id": "b2",
+      "kind": "gpio-output"
+    },
+    {
+      "id": "b3",
+      "kind": "gpio-output"
+    }
+  ],
+  "parameters": {
+    "channels": {
+      "type": "integer",
+      "default": 3
+    }
+  },
+  "codegenKey": "level-shifter"
+}

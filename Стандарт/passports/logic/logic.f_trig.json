@@ -1,0 +1,56 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.f_trig",
+  "version": "1.0.0",
+  "name": "Детектор заднего фронта",
+  "human": {
+    "icon": "↘",
+    "problem": "Нужен один импульс на выключение.",
+    "how": "Выход истинен один цикл при переходе 1→0.",
+    "tip": "Для счётчиков и триггеров."
+  },
+  "inputs": [
+    {
+      "id": "in",
+      "type": "bool",
+      "label": "CLK"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool",
+      "label": "Q"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "ftrig",
+  "codegen": {
+    "class": "FTrig",
+    "snippet": "blocks/f_trig.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "inputs": {
+      "in": {
+        "type": "bool",
+        "method": "setIn",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "q": "bool"
+    },
+    "libraries": []
+  }
+}

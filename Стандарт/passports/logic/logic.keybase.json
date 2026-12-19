@@ -1,0 +1,115 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.keybase",
+  "version": "1.1.0",
+  "name": "Сравнение с базой ключей",
+  "human": {
+    "icon": "🔑",
+    "problem": "Нужно пускать своих по карте и не пускать чужих — без компьютера.",
+    "how": "Код карты сверяется с базой в памяти платы. Мастер-карта включает обучение: следующая карта добавляется, знакомая — убирается. На каждое действие блок выставляет код события: 1 открыто картой, 2 кнопкой, 3 отказ, 4 ключ добавлен, 5 ключ удалён.",
+    "tip": "База живёт в памяти платы и переживает перепрошивку. Мастер-карту удалить нельзя. Выход «событие» держится один скан — его читает журнал событий."
+  },
+  "inputs": [
+    {
+      "id": "uid",
+      "type": "integer"
+    },
+    {
+      "id": "present",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "allowed",
+      "type": "bool"
+    },
+    {
+      "id": "learn",
+      "type": "bool"
+    },
+    {
+      "id": "count",
+      "type": "integer"
+    },
+    {
+      "id": "event",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "capacity": {
+      "type": "integer",
+      "min": 1,
+      "max": 256,
+      "default": 64
+    },
+    "openMs": {
+      "type": "integer",
+      "min": 500,
+      "max": 30000,
+      "default": 3000
+    },
+    "masterUid": {
+      "type": "integer",
+      "min": 0,
+      "max": 2147483647,
+      "default": 1000000001
+    },
+    "seedUid": {
+      "type": "integer",
+      "min": 0,
+      "max": 2147483647,
+      "default": 1000000002
+    }
+  },
+  "codegenKey": "logic-keybase",
+  "codegen": {
+    "class": "KeyBase",
+    "snippet": "blocks/keybase.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@capacity, @openMs, @masterUid, @seedUid)",
+    "libraries": [],
+    "inputs": {
+      "uid": {
+        "type": "integer",
+        "method": "setUid",
+        "default": "0"
+      },
+      "present": {
+        "type": "bool",
+        "method": "setPresent",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "allowed": {
+        "type": "bool",
+        "method": "allowed"
+      },
+      "learn": {
+        "type": "bool",
+        "method": "learnMode"
+      },
+      "count": {
+        "type": "integer",
+        "method": "count"
+      },
+      "event": {
+        "type": "integer",
+        "method": "event"
+      }
+    },
+    "state": {
+      "allowed": "bool",
+      "learn": "bool",
+      "count": "int",
+      "event": "int"
+    }
+  }
+}

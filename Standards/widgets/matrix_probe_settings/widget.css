@@ -1,0 +1,79 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; }
+
+.mp {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #101a2b;
+  border: 1px solid #2c4268;
+  border-radius: 12px;
+}
+
+.mp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mp-head-text { min-width: 0; display: grid; gap: 3px; }
+.mp-title { font-size: 18px; font-weight: 800; letter-spacing: .05em; color: #f8fafc; }
+.mp-hint { font-size: 15px; line-height: 1.3; color: #c7d6ef; }
+.mp-badge {
+  flex: 0 0 auto; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, .55); background: rgba(16, 185, 129, .15);
+  color: #a7f3d0; font-size: 14px; font-weight: 800; white-space: nowrap;
+}
+
+.mp-now {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
+  padding: 5px 10px; border-radius: 9px; border: 1px solid #36527e; background: #0a1424;
+  min-height: 32px;
+}
+.mp-now-label { font-size: 15px; font-weight: 800; color: #a9bde0; }
+.mp-now-value { font-size: 18px; color: #7dd3fc; }
+.mp-now-sep { color: #8fa3c8; font-size: 18px; }
+.mp-now-pattern { font-size: 18px; color: #f8fafc; }
+
+.mp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px; }
+.mp-card {
+  display: grid; gap: 6px; align-content: start;
+  padding: 8px 10px; border-radius: 10px; border: 1px solid #2c4268; background: #0d1626;
+}
+.mp-card h2 { margin: 0 0 1px; font-size: 16px; font-weight: 800; color: #f8fafc; }
+
+.mp-field { display: grid; gap: 4px; min-width: 0; }
+.mp-field > span { font-size: 16px; font-weight: 600; color: #e8f0ff; }
+.mp-field b { color: #38bdf8; font-size: 18px; }
+.mp-field select {
+  width: 100%; box-sizing: border-box; background: #172640; color: #f8fafc;
+  border: 1px solid #466290; border-radius: 7px; padding: 6px 8px; font: inherit; font-size: 16px;
+}
+.mp-field select:focus { outline: none; border-color: #38bdf8; }
+.mp-range input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+
+.mp-check {
+  display: flex; align-items: center; gap: 8px; min-height: 24px;
+  font-size: 16px; font-weight: 600; color: #e8f0ff; cursor: pointer;
+}
+.mp-check input { width: 19px; height: 19px; accent-color: #38bdf8; flex: 0 0 auto; }
+.mp-check-auto { color: #93c5fd; }
+
+.mp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.mp-btn {
+  appearance: none; border: 1px solid #466290; border-radius: 8px; background: #172640;
+  color: #f8fafc; padding: 6px 10px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.mp-btn:hover { border-color: #38bdf8; }
+.mp-btn.primary { background: #0b4f7a; border-color: #38bdf8; }
+.mp-btn.ghost { color: #cfe0fb; }
+
+.mp-message { font-size: 15px; color: #6ee7a8; min-height: 18px; }
+.mp-message.error { color: #fb7185; }
+
+@media (max-height: 300px) {
+  .mp-hint, .mp-now { display: none; }
+  .mp { gap: 7px; padding: 9px 12px; }
+}

@@ -1,0 +1,64 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.rs",
+  "version": "1.0.0",
+  "name": "RS-триггер (сброс приоритет)",
+  "human": {
+    "icon": "▣",
+    "problem": "Нужна память состояния с безопасным сбросом.",
+    "how": "Reset имеет приоритет над Set.",
+    "tip": "Для аварийных блокировок."
+  },
+  "inputs": [
+    {
+      "id": "set",
+      "type": "bool"
+    },
+    {
+      "id": "reset",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "rslatch",
+  "codegen": {
+    "class": "RsLatch",
+    "snippet": "blocks/rs.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "inputs": {
+      "set": {
+        "type": "bool",
+        "method": "setSet",
+        "default": "false"
+      },
+      "reset": {
+        "type": "bool",
+        "method": "setReset",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q"
+      }
+    },
+    "state": {
+      "q": "bool"
+    },
+    "libraries": []
+  },
+  "short": "RS"
+}

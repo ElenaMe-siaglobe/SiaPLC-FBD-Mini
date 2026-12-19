@@ -1,0 +1,45 @@
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Bench (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>И (AND)</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="and" id="card" data-variant="text">
+    <div class="and-top">
+      <button class="and-swap" id="swapBtn" type="button" title="Компактный / с текстом">◱</button>
+      <button class="and-info" id="infoBtn" type="button" title="Что это за блок">i</button>
+    </div>
+
+    <div class="and-row">
+      <button class="and-in" id="in1" type="button">
+        <span class="and-pin">in1</span>
+        <span class="and-cap">Условие 1</span>
+        <span class="and-val">ВЫКЛ</span>
+      </button>
+      <button class="and-in" id="in2" type="button">
+        <span class="and-pin">in2</span>
+        <span class="and-cap">Условие 2</span>
+        <span class="and-val">ВЫКЛ</span>
+      </button>
+    </div>
+
+    <div class="and-out" id="out">
+      <span class="and-lamp" id="lamp" aria-hidden="true"></span>
+      <span class="and-cap and-cap-out">Результат</span>
+      <span class="and-val and-val-out">ВЫКЛ</span>
+    </div>
+
+    <div class="and-tip" id="tip" hidden>
+      <p id="tipProblem"></p>
+      <p id="tipHow"></p>
+      <p class="and-muted" id="tipTip"></p>
+    </div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

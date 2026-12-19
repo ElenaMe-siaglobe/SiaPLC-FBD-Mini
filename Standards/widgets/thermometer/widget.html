@@ -1,0 +1,29 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Термометр</title>
+  <link rel="stylesheet" href="widget.css?v=1">
+</head>
+<body>
+  <div class="thermo-card" id="root">
+    <div class="thermo-title" id="title">Температура</div>
+    <div class="thermo-body">
+      <div class="thermo-gauge">
+        <div class="thermo-tube">
+          <div class="thermo-merc" id="merc"></div>
+        </div>
+        <div class="thermo-bulb"></div>
+      </div>
+      <div class="thermo-readout">
+        <div class="thermo-value"><span id="value">22,0</span><span class="thermo-unit" id="unit">°C</span></div>
+        <div class="thermo-scale"><span id="maxLabel">140</span><span id="minLabel">0</span></div>
+      </div>
+    </div>
+  </div>
+  <script src="widget.js?v=1"></script>
+</body>
+</html>

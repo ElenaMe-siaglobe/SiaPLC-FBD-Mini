@@ -1,0 +1,94 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.demux",
+    "version":  "1.0.0",
+    "name":  "Демультиплексор DMS",
+    "human":  {
+                  "icon":  "⇉",
+                  "problem":  "Один сигнал нужно разложить по четырём выходам.",
+                  "how":  "sel выбирает, на какой выход пойдёт in; остальные = 0.",
+                  "tip":  "Зоны полива, каналы, шаговые процессы."
+              },
+    "inputs":  [
+                   {
+                       "id":  "in",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "sel",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "out0",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "out1",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "out2",
+                        "type":  "real"
+                    },
+                    {
+                        "id":  "out3",
+                        "type":  "real"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-demux",
+    "codegen":  {
+                    "class":  "DemuxBlock",
+                    "snippet":  "blocks/demux.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "in":  {
+                                              "type":  "real",
+                                              "method":  "setIn",
+                                              "default":  "0"
+                                          },
+                                   "sel":  {
+                                               "type":  "integer",
+                                               "method":  "setSel",
+                                               "default":  "0"
+                                           }
+                               },
+                    "outputs":  {
+                                    "out0":  {
+                                                 "type":  "real",
+                                                 "method":  "out0"
+                                             },
+                                    "out1":  {
+                                                 "type":  "real",
+                                                 "method":  "out1"
+                                             },
+                                    "out2":  {
+                                                 "type":  "real",
+                                                 "method":  "out2"
+                                             },
+                                    "out3":  {
+                                                 "type":  "real",
+                                                 "method":  "out3"
+                                             }
+                                },
+                    "state":  {
+                                  "out0":  "real",
+                                  "out1":  "real",
+                                  "out2":  "real",
+                                  "out3":  "real"
+                              }
+                }
+}

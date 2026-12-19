@@ -1,0 +1,165 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.call",
+  "version": "1.3.0",
+  "name": "Вызов квартиры",
+  "human": {
+    "icon": "📞",
+    "problem": "Нужно позвонить в квартиру так же, как это делает панель Метакома: адрес из «десятков» и «единиц» и несколько импульсов звонка.",
+    "how": "Берёт номер квартиры и раскладывает его по координатной матрице: «десятки» 0–5, «единицы» 1–6 (36 квартир). По фронту входа «вызов» сначала замыкает ключи этой линии и ждёт «успокоение линии» — только потом смотрит, что на ней: снятая трубка значит «линия занята», обрыв значит «вызов не пошёл», иначе идут звонки: импульс, пауза, снова импульс. Сняли во время звонков — звонки прекращаются и начинается разговор. Разговор идёт не дольше «Время разговора», затем линия освобождается (как в паспорте Метакома); положили трубку раньше — линия свободна сразу.",
+    "tip": "Линии квартир подключаются на финальном этапе. Выход «звонок» — это сигнал на коммутатор, «десятки» и «единицы» — адрес. Мерять линию до замыкания ключей бессмысленно: шина коммутатора висит в воздухе."
+  },
+  "inputs": [
+    {
+      "id": "start",
+      "type": "bool"
+    },
+    {
+      "id": "apartment",
+      "type": "integer"
+    },
+    {
+      "id": "line",
+      "type": "integer"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "tens",
+      "type": "integer"
+    },
+    {
+      "id": "units",
+      "type": "integer"
+    },
+    {
+      "id": "apartment",
+      "type": "integer"
+    },
+    {
+      "id": "bell",
+      "type": "bool"
+    },
+    {
+      "id": "active",
+      "type": "bool"
+    },
+    {
+      "id": "event",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "pulses": {
+      "type": "integer",
+      "title": "Сколько звонков",
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    "onMs": {
+      "type": "integer",
+      "title": "Длина звонка, мс",
+      "default": 1000,
+      "min": 100,
+      "max": 5000,
+      "step": 100
+    },
+    "offMs": {
+      "type": "integer",
+      "title": "Пауза между звонками, мс",
+      "default": 4000,
+      "min": 1000,
+      "max": 30000,
+      "step": 100
+    },
+    "perTen": {
+      "type": "integer",
+      "title": "Квартир на десяток",
+      "default": 6,
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    "talkMs": {
+      "type": "integer",
+      "title": "Время разговора, мс",
+      "default": 60000,
+      "min": 10000,
+      "max": 300000,
+      "step": 5000
+    },
+    "settleMs": {
+      "type": "integer",
+      "title": "Успокоение линии, мс",
+      "default": 250,
+      "min": 0,
+      "max": 2000,
+      "step": 50
+    }
+  },
+  "codegenKey": "logic-call",
+  "codegen": {
+    "class": "CallMatrix",
+    "snippet": "blocks/call_matrix.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pulses, @onMs, @offMs, @perTen, @talkMs, @settleMs)",
+    "libraries": [],
+    "inputs": {
+      "start": {
+        "type": "bool",
+        "method": "setStart",
+        "default": "false"
+      },
+      "apartment": {
+        "type": "integer",
+        "method": "setApartment",
+        "default": "0"
+      },
+      "line": {
+        "type": "integer",
+        "method": "setLine",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "tens": {
+        "type": "integer",
+        "method": "tens"
+      },
+      "units": {
+        "type": "integer",
+        "method": "units"
+      },
+      "apartment": {
+        "type": "integer",
+        "method": "apartment"
+      },
+      "bell": {
+        "type": "bool",
+        "method": "bell"
+      },
+      "active": {
+        "type": "bool",
+        "method": "active"
+      },
+      "event": {
+        "type": "integer",
+        "method": "event"
+      }
+    },
+    "state": {
+      "tens": "int",
+      "units": "int",
+      "active": "bool",
+      "bell": "bool",
+      "event": "int"
+    }
+  }
+}

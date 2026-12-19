@@ -1,0 +1,64 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "input",
+  "scope": "standard",
+  "id": "io.adc",
+  "version": "1.0.0",
+  "name": "Аналоговый вход ADC",
+  "human": {
+    "icon": "📈",
+    "problem": "Нужно прочитать давление/уровень/свет.",
+    "how": "ADC 12 бит с линейным масштабированием.",
+    "tip": "Проверьте диапазон АЦП платы."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "raw",
+      "type": "integer"
+    },
+    {
+      "id": "value",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "pin": {
+      "type": "integer",
+      "default": 10
+    },
+    "outMin": {
+      "type": "number",
+      "default": 0
+    },
+    "outMax": {
+      "type": "number",
+      "default": 100
+    }
+  },
+  "codegenKey": "io-adc",
+  "codegen": {
+    "class": "Adc",
+    "snippet": "blocks/adc.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @outMin, @outMax)",
+    "libraries": [],
+    "outputs": {
+      "raw": {
+        "type": "integer",
+        "method": "raw"
+      },
+      "value": {
+        "type": "real",
+        "method": "value"
+      }
+    },
+    "state": {
+      "raw": "integer",
+      "value": "real"
+    }
+  }
+}

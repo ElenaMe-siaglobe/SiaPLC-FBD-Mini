@@ -1,0 +1,61 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "time",
+  "scope": "standard",
+  "id": "net.ntp",
+  "version": "2.0.0",
+  "name": "Часы NTP",
+  "purpose": "получает точное время с NTP-сервера и отдаёт UTC epoch",
+  "human": {
+    "icon": "🕒",
+    "problem": "Панели и журналу нужно точное время, не зависящее от часов браузера и часового пояса.",
+    "how": "Плата синхронизирует время по NTP-серверу и отдаёт UTC epoch, флаг синхронизации и фактически активный адрес сервера. Календарь и часовой пояс считает отдельный блок «Разбор времени».",
+    "tip": "Часовой пояс сюда не входит: подключите epoch к «Разбору времени» (time.split). Пустой или неподключённый вход server оставляет адрес из параметра."
+  },
+  "inputs": [
+    { "id": "server", "type": "string" }
+  ],
+  "outputs": [
+    { "id": "synced", "type": "bool" },
+    { "id": "epoch", "type": "integer" },
+    { "id": "server", "type": "string" }
+  ],
+  "parameters": {
+    "server": {
+      "type": "string",
+      "title": "NTP-сервер",
+      "default": "pool.ntp.org"
+    }
+  },
+  "card": {
+    "lines": [
+      "{title} · UTC epoch",
+      "сервер {server}"
+    ]
+  },
+  "codegenKey": "ntp-clock",
+  "codegen": {
+    "class": "NtpClock",
+    "snippet": "blocks/ntp_clock.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@server)",
+    "inputs": {
+      "server": {
+        "type": "string",
+        "method": "setServer",
+        "defaultParam": "server",
+        "default": "pool.ntp.org"
+      }
+    },
+    "outputs": {
+      "synced": { "type": "bool", "method": "synced" },
+      "epoch": { "type": "integer", "method": "epoch" },
+      "server": { "type": "string", "method": "server" }
+    },
+    "libraries": []
+  },
+  "short": "NTP"
+}

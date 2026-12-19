@@ -1,0 +1,138 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+:root {
+  color-scheme: normal;
+  --bg: #070b14;
+  --panel: #0a1322;
+  --line: #16233a;
+  --text: #e8eefb;
+  --muted: #8fa1c2;
+  --accent: #2f6bff;
+  --ok: #22d3a6;
+  --err: #ff8fa3;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body { min-height: 100vh; display: flex; flex-direction: column; }
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.dot.on { background: var(--ok); }
+.dot.off { background: var(--err); }
+.name { font-size: 15px; font-weight: 600; }
+
+.modes { display: flex; gap: 4px; margin-left: 14px; }
+.mode-btn {
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+  background: #0f1a2c;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.mode-btn:hover { color: var(--text); background: #16253d; }
+.mode-btn.on { color: #22d3a6; border-color: #1f6f5c; background: #123a34; }
+
+.mode { margin-left: auto; font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+
+/* Системная кнопка симуляции: видна всегда, состояние — цветом и подписью. */
+.sim-btn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: #cfe0ff;
+  background: #10203a;
+  border: 1px solid #2b4a7a;
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.sim-btn:hover { border-color: #5fa8ff; color: #fff; }
+.sim-btn.on { color: #04121f; background: #f59e0b; border-color: #f59e0b; }
+
+/* В симуляции у каждого виджета виден его технический ключ. */
+.hmi-key {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  z-index: 4;
+  display: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.94);
+  color: #1b1200;
+  font: 800 10px/1.2 "Consolas", monospace;
+  pointer-events: none;
+}
+body.sim .hmi-key { display: block; }
+
+/* Сама схема в режиме симуляции получает тонкую рамку-напоминание. */
+body.sim .stage { box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.35); }
+
+/* Ширину сцены задаёт пресет экрана из Standards\screen_presets.json:
+   hmi.js пишет её в --stage-w. Числа здесь — только резерв до загрузки. */
+.stage { position: relative; flex: 1; margin: 0 auto; width: 100%; max-width: var(--stage-w, 1024px); }
+
+/* Экран без прокрутки (встроенный дисплей платы): ровно по ширине пресета. */
+body.square { min-height: 0; height: 100vh; overflow: hidden; }
+body.square .stage { max-width: var(--stage-w, 480px); flex: 0 0 auto; }
+
+.box { position: absolute; overflow: hidden; background: transparent; }
+.widget {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: transparent;
+  color-scheme: normal;
+}
+
+/* Сетевые и личные значения закрыты по умолчанию: размытие, «глаз» или клик
+   по виджету показывают значение на несколько секунд. */
+.box.sensitive .widget { filter: blur(7px); transition: filter .15s ease; }
+.box.sensitive.revealed .widget { filter: none; }
+body.show-sensitive .box.sensitive .widget { filter: none; }
+
+#eye {
+  position: fixed;
+  right: 10px;
+  top: 10px;
+  z-index: 30;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #2b3e5f;
+  background: rgba(13, 22, 38, 0.88);
+  color: #8fa3c8;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+#eye:hover { color: #38bdf8; border-color: #38bdf8; }
+
+@media (max-width: 700px) {
+  /* Телефонный пресет объявляет свою ширину сам; здесь только подписи. */
+  .name { font-size: 14px; }
+}
+

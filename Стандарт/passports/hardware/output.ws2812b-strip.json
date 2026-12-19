@@ -1,0 +1,82 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "output",
+  "scope": "standard",
+  "id": "output.ws2812b-strip",
+  "version": "1.0.0",
+  "name": "Адресная LED-лента WS2812B",
+  "human": {
+    "icon": "✨",
+    "problem": "Обычная лента светит вся одним цветом и не умеет «бегущую волну».",
+    "how": "В каждом диоде стоит микросхема: по одному проводу данных лента получает цвет каждого диода по порядку.",
+    "tip": "Питание 5 В подводите с двух концов ленты и ставьте конденсатор 1000 мкФ; данные 3.3 В подтяните через согласователь уровней."
+  },
+  "terminals": [
+    {
+      "id": "din",
+      "kind": "digital-input"
+    },
+    {
+      "id": "vcc",
+      "kind": "power",
+      "voltage": 5
+    },
+    {
+      "id": "gnd",
+      "kind": "ground"
+    }
+  ],
+  "parameters": {
+    "count": {
+      "type": "integer",
+      "default": 150
+    },
+    "colorOrder": {
+      "type": "enum",
+      "options": [
+        "GRB",
+        "RGB"
+      ],
+      "default": "GRB"
+    },
+    "maxMilliamps": {
+      "type": "integer",
+      "default": 9000
+    },
+    "pin": {
+      "type": "integer",
+      "default": 0
+    }
+  },
+  "codegenKey": "ws2812b-strip",
+  "codegen": {
+    "class": "Ws2812bStrip",
+    "snippet": "blocks/ws2812b_strip.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "inputs": {
+      "power": {
+        "type": "bool",
+        "method": "setPower",
+        "default": "true"
+      }
+    },
+    "state": {
+      "on": "bool",
+      "brightness": "int",
+      "color": "string"
+    },
+    "commands": {
+      "power": "bool",
+      "toggle": "action",
+      "brightness": "int",
+      "color": "string"
+    },
+    "constructor": "(@pin, @count)",
+    "libraries": [
+      "adafruit/Adafruit NeoPixel@^1.12.3"
+    ]
+  }
+}

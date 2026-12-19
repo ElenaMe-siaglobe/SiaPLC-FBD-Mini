@@ -1,0 +1,65 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_header",
+  "version": "1.1.0",
+  "name": "Веб-шапка",
+  "human": {
+    "icon": "🧢",
+    "problem": "Нужна системная шапка страницы: заголовок, связь, часы, вид и симуляция.",
+    "how": "Публикует под своим ключом заголовок, статус и флаг тревоги; штатный виджет шапки показывает их в браузере.",
+    "tip": "Без этой связки проект с Веб-сервером не собирается: шапка должна быть на панели."
+  },
+  "purpose": "показывает заголовок и состояние панели",
+  "inputs": [
+    { "id": "title", "type": "string" },
+    { "id": "status", "type": "string" },
+    { "id": "alarm", "type": "bool" }
+  ],
+  "outputs": [],
+  "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
+    "key": {
+      "type": "string",
+      "title": "Ключ шапки",
+      "default": "header"
+    }
+  },
+  "widget": "web_header",
+  "binding": {
+    "role": "output",
+    "kind": "source",
+    "valueType": "any",
+    "actions": []
+  },
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "{purpose}"
+    ]
+  },
+  "codegenKey": "web-header",
+  "codegen": {
+    "class": "WebHeader",
+    "snippet": "blocks/web_header.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "inputs": {
+      "title": { "type": "string", "method": "setTitle", "default": "" },
+      "status": { "type": "string", "method": "setStatus", "default": "" },
+      "alarm": { "type": "bool", "method": "setAlarm", "default": "false" }
+    },
+    "libraries": [],
+    "outputs": {},
+    "state": {}
+  },
+  "short": "HDR"
+}

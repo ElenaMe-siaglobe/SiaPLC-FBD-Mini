@@ -1,0 +1,94 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "display",
+    "scope":  "standard",
+    "id":  "display.oled_ssd1306",
+    "version":  "1.0.0",
+    "name":  "OLED SSD1306 (I2C)",
+    "human":  {
+                  "icon":  "🖥",
+                  "problem":  "Нужен локальный экран 128×64 без телефона.",
+                  "how":  "I2C SSD1306: 4 строки текста, обновление по изменению.",
+                  "tip":  "Адрес 0x3C; питание 3.3 В; SPI-версия — другая."
+              },
+    "inputs":  [
+                   {
+                       "id":  "line1",
+                       "type":  "string"
+                   },
+                   {
+                       "id":  "line2",
+                       "type":  "string"
+                   },
+                   {
+                       "id":  "line3",
+                       "type":  "string"
+                   },
+                   {
+                       "id":  "line4",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+
+                ],
+    "parameters":  {
+                       "address":  {
+                                       "type":  "integer",
+                                       "default":  60
+                                   },
+                       "width":  {
+                                     "type":  "integer",
+                                     "default":  128
+                                 },
+                       "height":  {
+                                      "type":  "integer",
+                                      "default":  64
+                                  }
+                   },
+    "codegenKey":  "oled-ssd1306",
+    "codegen":  {
+                    "class":  "OledSsd1306",
+                    "snippet":  "blocks/oled_ssd1306.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@address, @width, @height)",
+                    "libraries":  [
+                                      "adafruit/Adafruit SSD1306@^2.5.13",
+                                      "adafruit/Adafruit GFX Library@^1.11.11"
+                                  ],
+                    "inputs":  {
+                                   "line1":  {
+                                                 "type":  "string",
+                                                 "method":  "setLine1",
+                                                 "default":  "\"\""
+                                             },
+                                   "line2":  {
+                                                 "type":  "string",
+                                                 "method":  "setLine2",
+                                                 "default":  "\"\""
+                                             },
+                                   "line3":  {
+                                                 "type":  "string",
+                                                 "method":  "setLine3",
+                                                 "default":  "\"\""
+                                             },
+                                   "line4":  {
+                                                 "type":  "string",
+                                                 "method":  "setLine4",
+                                                 "default":  "\"\""
+                                             }
+                               },
+                    "outputs":  {
+
+                                },
+                    "state":  {
+
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

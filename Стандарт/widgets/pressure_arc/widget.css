@@ -1,0 +1,23 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; overflow: hidden; }
+#wb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+:root{--mono:'Consolas','Courier New',monospace}
+.arcc{box-sizing:border-box;width:100%;height:100%;max-width:320px;max-height:280px;margin:0 auto;padding:10px 10px 8px;border-radius:18px;position:relative;overflow:hidden;text-align:center;
+  background:radial-gradient(circle at 50% 0%,#141d31,#0a0f1c 75%);border:1px solid #1e2a44}
+.ahead{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:1.5px;color:#93a3c0;margin-bottom:4px}
+.ahead .amod{color:#5b6b8c;font-weight:700;letter-spacing:1px}
+.aimg{position:relative}
+.adial{width:100%;height:auto;max-height:calc(100% - 50px);display:block;margin:0 auto}
+.atrack{fill:none;stroke:#1c2942;stroke-width:11;stroke-linecap:round}
+.az{fill:none;stroke-width:11;stroke-linecap:butt;opacity:.16}
+.az-g{stroke:#22c55e}.az-y{stroke:#eab308}.az-r{stroke:#ef4444}
+.atick{stroke:#3f5578;stroke-width:1}
+.atickM{stroke:#94a3b8;stroke-width:2.4;stroke-linecap:round}
+.anum{fill:#94a3b8;font-family:var(--mono);font-size:11px;font-weight:700}
+.aval-arc{fill:none;stroke-width:11;stroke-linecap:round;filter:drop-shadow(0 0 6px currentColor); transition: stroke-dashoffset .25s ease, stroke .25s ease}
+.acap{fill:#0b1220;stroke:#334155;stroke-width:2}
+.aval{position:absolute;left:0;right:0;top:58%;transform:translateY(-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.aval .dv{font-family:var(--mono);font-size:28px;font-weight:900;color:#e2e8f0;line-height:1}
+.aval .u{font-family:var(--mono);font-size:10px;color:#64748b;letter-spacing:2px;margin-top:2px;font-weight:700}
+.dlab{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:#64748b;margin-top:2px}

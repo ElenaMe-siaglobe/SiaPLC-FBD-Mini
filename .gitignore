@@ -1,0 +1,58 @@
+# SiaPLC-FBD-Mini — .NET 10 / C# / Avalonia
+bin/
+obj/
+publish/
+publish-debug/
+publish-test/
+.publish/
+*.WebView2/
+runtimes/
+TestResults/
+*.pdb
+*.user
+*.suo
+*.cache
+.vs/
+.idea/
+.vscode/
+
+# Built binaries and bundled kit copies (produced by SiaPublish)
+*.exe
+*.dll
+*.nupkg
+libs/
+firmware/
+tools/platformio/
+
+# Local program data, user projects and logs
+*.log
+build.json
+config.json
+pio.json
+board-ip.txt
+last-project.txt
+ui.json
+ui.json.bak
+_private/
+Projects/
+USER-STANDART/
+idea-outbox.jsonl
+*.bak
+*.tmp
+*.partial/
+*.new
+
+# Debug scratch files from experiments
+/_bench-check.*
+/_compose-*.cpp
+/_dump-palette.js
+/_gen-palette.py
+/_ntc1-state.txt
+/_cdp.mjs
+files.zip
+pio-outbox.jsonl
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,70 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "io",
+    "scope":  "standard",
+    "id":  "io.expander_74hc595",
+    "version":  "1.0.0",
+    "name":  "Расширитель 74HC595",
+    "human":  {
+                  "icon":  "⇥",
+                  "problem":  "Не хватает выходов GPIO; дешёвый сдвиговый регистр.",
+                  "how":  "8/16 бит по data/clock/latch; вход value — маска.",
+                  "tip":  "Можно каскадировать; выходы активны по уровню маски."
+              },
+    "inputs":  [
+                   {
+                       "id":  "value",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+
+                ],
+    "parameters":  {
+                       "data":  {
+                                    "type":  "integer",
+                                    "default":  6
+                                },
+                       "clock":  {
+                                     "type":  "integer",
+                                     "default":  7
+                                 },
+                       "latch":  {
+                                     "type":  "integer",
+                                     "default":  15
+                                 },
+                       "bits":  {
+                                    "type":  "integer",
+                                    "default":  8
+                                }
+                   },
+    "codegenKey":  "io-74hc595",
+    "codegen":  {
+                    "class":  "Hc595Expander",
+                    "snippet":  "blocks/hc595.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@data, @clock, @latch, @bits)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "value":  {
+                                                 "type":  "integer",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+
+                                },
+                    "state":  {
+                                  "value":  "integer"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

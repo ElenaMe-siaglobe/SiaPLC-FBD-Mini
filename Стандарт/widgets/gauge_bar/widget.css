@@ -1,0 +1,34 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; overflow: hidden; }
+.gbar-card {
+  box-sizing: border-box; width: 100%; height: 100%;
+  padding: 10px 14px; border-radius: 14px;
+  background: #101a2b; border: 1px solid #1e2f4d;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+}
+.gbar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gbar-title { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #8fa3c8; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gbar-value { font-family: Consolas, "Courier New", ui-monospace, monospace; font-size: 22px; font-weight: 700; color: #e8f0ff; white-space: nowrap; }
+.gbar-unit { font-size: 13px; margin-left: 3px; color: #38bdf8; font-weight: 600; }
+.gbar-track {
+  position: relative; height: 14px; border-radius: 999px; overflow: hidden;
+  background: #0b1220; border: 1px solid #243149;
+}
+.gbar-zones {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, #22c55e 0%, #22c55e 60%, #eab308 60%, #eab308 80%, #ef4444 80%, #ef4444 100%);
+  opacity: 0.55;
+}
+.gbar-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+  background: rgba(232, 240, 255, 0.18);
+  border-right: 2px solid rgba(232,240,255,0.5);
+  transition: width .25s ease;
+}
+.gbar-marker {
+  position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1.5px;
+  background: #e8f0ff; border-radius: 2px; box-shadow: 0 0 6px rgba(232,240,255,.7);
+  left: 0%; transition: left .25s ease;
+}
+.gbar-scale { display: flex; justify-content: space-between; font-family: Consolas, "Courier New", monospace; font-size: 10px; color: #6f84a8; }

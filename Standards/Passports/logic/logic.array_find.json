@@ -1,0 +1,76 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.array_find",
+    "version":  "1.0.0",
+    "name":  "Массив: поиск значения",
+    "human":  {
+                  "icon":  "🔎",
+                  "problem":  "Нужно найти уставку/ID/аварию в массиве чисел.",
+                  "how":  "index первого совпадения или -1; found.",
+                  "tip":  "Быстрее цепочки сравнений; для строк — отдельный блок."
+              },
+    "inputs":  [
+                   {
+                       "id":  "items",
+                       "type":  "array_integer"
+                   },
+                   {
+                       "id":  "value",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "index",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "found",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-array-find",
+    "codegen":  {
+                    "class":  "ArrayFindBlock",
+                    "snippet":  "blocks/array_find.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "items":  {
+                                                 "type":  "array_integer",
+                                                 "method":  "setItems",
+                                                 "default":  "IntArray()"
+                                             },
+                                   "value":  {
+                                                 "type":  "integer",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+                                    "index":  {
+                                                  "type":  "integer",
+                                                  "method":  "index"
+                                              },
+                                    "found":  {
+                                                  "type":  "bool",
+                                                  "method":  "found"
+                                              }
+                                },
+                    "state":  {
+                                  "index":  "integer",
+                                  "found":  "bool"
+                              }
+                }
+}

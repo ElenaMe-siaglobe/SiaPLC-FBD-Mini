@@ -1,0 +1,42 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.buzzer",
+  "version": "1.0.0",
+  "name": "Звуковая сигнализация",
+  "human": {
+    "icon": "🔔",
+    "problem": "Звуком надо управлять по событиям, а не «включить навсегда».",
+    "how": "Блок даёт нужное число писков и длительность: авария, старт, готовность.",
+    "tip": "Один короткий — нажатие, три — авария; звук на аварии не глушите."
+  },
+  "inputs": [
+    {
+      "id": "trigger",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "active",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "componentId": {
+      "type": "component"
+    },
+    "durationMs": {
+      "type": "integer",
+      "default": 300
+    },
+    "beeps": {
+      "type": "integer",
+      "default": 3
+    }
+  },
+  "codegenKey": "logic-buzzer"
+}

@@ -1,0 +1,111 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "load",
+    "scope":  "standard",
+    "id":  "load.stepper",
+    "version":  "1.0.0",
+    "name":  "Шаговый мотор (STEP/DIR)",
+    "human":  {
+                  "icon":  "⚙",
+                  "problem":  "Нужно точно позиционировать: дозатор, заслонка, шторы.",
+                  "how":  "STEP/DIR драйвер (A4988/DRV8825): цель в шагах, скорость, позиция.",
+                  "tip":  "Питание мотора отдельное; шагов на оборот зависит от драйвера и микрошага."
+              },
+    "inputs":  [
+                   {
+                       "id":  "target",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "speedHz",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "enabled",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "position",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "moving",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "stepPin":  {
+                                       "type":  "integer",
+                                       "default":  4
+                                   },
+                       "dirPin":  {
+                                      "type":  "integer",
+                                      "default":  5
+                                  },
+                       "enablePin":  {
+                                         "type":  "integer",
+                                         "default":  -1
+                                     },
+                       "invertDir":  {
+                                         "type":  "boolean",
+                                         "default":  false
+                                     },
+                       "enableActiveLow":  {
+                                               "type":  "boolean",
+                                               "default":  true
+                                           },
+                       "stepsPerRev":  {
+                                           "type":  "integer",
+                                           "default":  200
+                                       }
+                   },
+    "codegenKey":  "stepper-motor",
+    "codegen":  {
+                    "class":  "StepperMotor",
+                    "snippet":  "blocks/stepper.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@stepPin, @dirPin, @enablePin, @invertDir, @enableActiveLow, @stepsPerRev)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "target":  {
+                                                  "type":  "integer",
+                                                  "method":  "setTarget",
+                                                  "default":  "0"
+                                              },
+                                   "speedHz":  {
+                                                   "type":  "integer",
+                                                   "method":  "setSpeedHz",
+                                                   "default":  "400"
+                                               },
+                                   "enabled":  {
+                                                   "type":  "bool",
+                                                   "method":  "setEnabled",
+                                                   "default":  "false"
+                                               }
+                               },
+                    "outputs":  {
+                                    "position":  {
+                                                     "type":  "integer",
+                                                     "method":  "position"
+                                                 },
+                                    "moving":  {
+                                                   "type":  "bool",
+                                                   "method":  "moving"
+                                               }
+                                },
+                    "state":  {
+                                  "position":  "integer",
+                                  "moving":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

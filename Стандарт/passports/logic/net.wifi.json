@@ -1,0 +1,114 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "net.wifi",
+  "version": "1.1.0",
+  "name": "WiFi STA/AP",
+  "human": {
+    "icon": "📶",
+    "problem": "Плате нужно подключиться к домашней сети, а если её нет — поднять свою точку доступа.",
+    "how": "Сначала STA к секретной сети, через 15 секунд — AP SiaPLC-Mini.",
+    "tip": "SSID и пароль берутся из секретов программы, а не из схемы."
+  },
+  "purpose": "настраивает Wi-Fi с панели",
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "staConnected",
+      "type": "bool"
+    },
+    {
+      "id": "apActive",
+      "type": "bool"
+    },
+    {
+      "id": "ip",
+      "type": "string"
+    },
+    {
+      "id": "apSsid",
+      "type": "string"
+    }
+  ],
+  "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
+    "apSsid": {
+      "type": "string",
+      "title": "Имя резервной точки доступа",
+      "default": "SiaPLC-Mini",
+      "order": 10
+    },
+    "apPass": {
+      "type": "string",
+      "title": "Пароль резервной точки доступа",
+      "default": "mini12345",
+      "order": 20
+    },
+    "hostname": {
+      "type": "string",
+      "default": "siaplc-mini",
+      "order": 30
+    },
+    "key": {
+      "type": "string",
+      "title": "Ключ Wi-Fi",
+      "default": "wifi",
+      "order": 40
+    }
+  },
+  "widget": "wifi_setup",
+  "binding": {
+    "role": "input",
+    "kind": "control",
+    "valueType": "any",
+    "actions": ["wifi.save", "wifi.forget"]
+  },
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "{purpose}"
+    ]
+  },
+  "codegenKey": "wifi-link",
+  "codegen": {
+    "class": "WifiLink",
+    "snippet": "blocks/wifi_link.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "registry": {
+      "wifi": {
+        "keyParam": "key",
+        "state": "statusJson"
+      }
+    },
+    "inputs": {},
+    "outputs": {
+      "staConnected": {
+        "type": "bool",
+        "method": "staConnected"
+      },
+      "apActive": {
+        "type": "bool",
+        "method": "apActive"
+      },
+      "ip": {
+        "type": "string",
+        "method": "ip"
+      },
+      "apSsid": {
+        "type": "string",
+        "method": "apSsid"
+      }
+    },
+    "libraries": []
+  },
+  "short": "WIFI"
+}

@@ -1,0 +1,58 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "dac",
+    "scope":  "standard",
+    "id":  "dac.mcp4725",
+    "version":  "1.0.0",
+    "name":  "ЦАП MCP4725 (I2C)",
+    "human":  {
+                  "icon":  "📉",
+                  "problem":  "Нужен аналоговый выход 0..Vcc (0–10 В через каскад).",
+                  "how":  "I2C 12-бит; вход value 0..1.",
+                  "tip":  "Для 0–10 В — операционный усилитель с усилением ×3."
+              },
+    "inputs":  [
+                   {
+                       "id":  "value",
+                       "type":  "real"
+                   }
+               ],
+    "outputs":  [
+
+                ],
+    "parameters":  {
+                       "address":  {
+                                       "type":  "integer",
+                                       "default":  96
+                                   }
+                   },
+    "codegenKey":  "dac-mcp4725",
+    "codegen":  {
+                    "class":  "Mcp4725",
+                    "snippet":  "blocks/mcp4725.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@address)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "value":  {
+                                                 "type":  "real",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+
+                                },
+                    "state":  {
+                                  "value":  "real"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

@@ -1,0 +1,63 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "time",
+  "scope": "standard",
+  "id": "net.ntp",
+  "version": "1.1.0",
+  "name": "Часы NTP",
+  "human": {
+    "icon": "🕒",
+    "problem": "Часы на странице не должны зависеть от времени браузера.",
+    "how": "Плата синхронизирует время через NTP и отдаёт строку ЧЧ:ММ:СС веб-блоку.",
+    "tip": "Смещение задаётся в секундах: Владивосток +10 = 36000."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "time",
+      "type": "string"
+    },
+    {
+      "id": "synced",
+      "type": "bool"
+    },
+    {
+      "id": "epoch",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "gmtOffset": {
+      "type": "integer",
+      "default": 36000,
+      "unit": "с"
+    }
+  },
+  "codegenKey": "ntp-clock",
+  "codegen": {
+    "class": "NtpClock",
+    "snippet": "blocks/ntp_clock.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@gmtOffset)",
+    "inputs": {},
+    "outputs": {
+      "time": {
+        "type": "string",
+        "method": "time"
+      },
+      "synced": {
+        "type": "bool",
+        "method": "synced"
+      },
+      "epoch": {
+        "type": "integer",
+        "method": "epoch"
+      }
+    },
+    "libraries": []
+  },
+  "short": "NTP"
+}

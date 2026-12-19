@@ -1,0 +1,86 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "sensor",
+  "scope": "standard",
+  "id": "sensor.ntc",
+  "version": "1.0.0",
+  "name": "NTC-термистор",
+  "human": {
+    "icon": "🌡",
+    "problem": "Термистор NTC — самый дешёвый датчик температуры, но его показания «кривые» (нелинейные).",
+    "how": "Сопротивление падает при нагреве; прошивка пересчитывает его в градусы по R25/B.",
+    "tip": "Не ставьте датчик далеко от нагревателя — инерция; конденсатор 100 нФ у вывода убирает наводки."
+  },
+  "terminals": [
+    {
+      "id": "vcc",
+      "kind": "power",
+      "voltage": 3.3
+    },
+    {
+      "id": "gnd",
+      "kind": "ground"
+    },
+    {
+      "id": "adc",
+      "kind": "analog-output"
+    }
+  ],
+  "parameters": {
+    "r25": {
+      "type": "integer",
+      "default": 10000,
+      "unit": "Ом"
+    },
+    "beta": {
+      "type": "integer",
+      "default": 3950
+    },
+    "dividerOhms": {
+      "type": "integer",
+      "default": 10000,
+      "unit": "Ом"
+    },
+    "pin": {
+      "type": "integer",
+      "default": 0
+    }
+  },
+  "card": {
+    "lines": [
+      "NTC {r25} Ом · β {beta}",
+      "делитель {dividerOhms} Ом · GPIO{pin}"
+    ]
+  },
+  "codegenKey": "ntc",
+  "codegen": {
+    "class": "NtcSensor",
+    "snippet": "blocks/ntc.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "outputs": {
+      "celsius": {
+        "type": "real",
+        "method": "temperature"
+      },
+      "valid": {
+        "type": "bool",
+        "method": "valid"
+      }
+    },
+    "state": {
+      "temperature": "float",
+      "valid": "bool"
+    },
+    "constructor": "(@pin, @r25, @beta, @dividerOhms)",
+    "libraries": [],
+    "bench": {
+      "temperature": "benchSetTemperature",
+      "fault": "benchSetFault",
+      "clear": "benchClear"
+    }
+  },
+  "short": "NTC"
+}

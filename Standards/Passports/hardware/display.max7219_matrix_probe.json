@@ -1,0 +1,141 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "display",
+  "scope": "standard",
+  "id": "display.max7219_matrix_probe",
+  "version": "1.0.0",
+  "name": "MAX7219 · Диагностика матрицы 64×8",
+  "status": "experimental",
+  "human": {
+    "icon": "🧪",
+    "problem": "Нужно подобрать правильную раскладку восьми модулей MAX7219 без пересборки прошивки.",
+    "how": "Выводит строку или тестовый узор на матрицу 64×8. Раскладка (строки или столбцы в регистрах), зеркала, порядок модулей, узор и яркость переключаются с веб-панели.",
+    "tip": "Начните с узора «Точка», затем «Модули». Если картинка неверна — переберите вариант на вкладке «Тест матрицы»."
+  },
+  "inputs": [
+    { "id": "text", "type": "string" },
+    { "id": "brightnessIn", "type": "integer" }
+  ],
+  "outputs": [],
+  "parameters": {
+    "din": {
+      "type": "integer",
+      "title": "DIN (GPIO)",
+      "default": 11,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    "clk": {
+      "type": "integer",
+      "title": "CLK (GPIO)",
+      "default": 12,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    "cs": {
+      "type": "integer",
+      "title": "CS (GPIO)",
+      "default": 13,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    "brightness": {
+      "type": "integer",
+      "title": "Яркость 0–15",
+      "default": 3,
+      "min": 0,
+      "max": 15,
+      "step": 1
+    },
+    "map": {
+      "type": "select",
+      "title": "Раскладка регистров",
+      "default": "row",
+      "options": [
+        { "value": "row", "label": "Строки в регистрах (Gyver)" },
+        { "value": "column", "label": "Столбцы в регистрах (Generic 8×8)" }
+      ]
+    },
+    "pattern": {
+      "type": "select",
+      "title": "Тестовый узор",
+      "default": "text",
+      "options": [
+        { "value": "text", "label": "Строка времени и даты" },
+        { "value": "dot", "label": "Точка" },
+        { "value": "outline", "label": "Рамка" },
+        { "value": "rows", "label": "Строки" },
+        { "value": "columns", "label": "Столбцы" },
+        { "value": "diagonal", "label": "Диагональ" },
+        { "value": "modules", "label": "Кресты модулей" },
+        { "value": "checker", "label": "Шахматка" },
+        { "value": "walk", "label": "Бегущая точка" }
+      ]
+    },
+    "reverseModules": {
+      "type": "boolean",
+      "title": "Обратный порядок модулей",
+      "default": false
+    },
+    "reverseColumns": {
+      "type": "boolean",
+      "title": "Зеркало столбцов модуля",
+      "default": false
+    },
+    "reverseRows": {
+      "type": "boolean",
+      "title": "Зеркало строк",
+      "default": false
+    },
+    "probeKey": {
+      "type": "string",
+      "title": "Ключ настроек теста",
+      "default": "matrix_probe"
+    }
+  },
+  "card": {
+    "lines": [
+      "раскладка {map} · узор {pattern} · 64×8",
+      "яркость {brightness} · настройки с панели"
+    ]
+  },
+  "codegenKey": "display-max7219-matrix-64x8-probe",
+  "codegen": {
+    "class": "Max7219Matrix64x8Probe",
+    "snippet": "blocks/max7219_matrix_probe.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@din, @clk, @cs, @brightness, @reverseModules, @reverseColumns, @reverseRows, @map, @pattern, @probeKey)",
+    "inputs": {
+      "text": {
+        "type": "string",
+        "method": "setText",
+        "default": "\"--:--:--\""
+      },
+      "brightnessIn": {
+        "type": "integer",
+        "method": "setBrightness",
+        "defaultParam": "brightness"
+      }
+    },
+    "outputs": {},
+    "registry": {
+      "settings": {
+        "keyParam": "probeKey",
+        "toggle": "setSetting",
+        "value": "settingsJson",
+        "pulse": "resetSettings"
+      }
+    },
+    "libraries": [],
+    "state": {
+      "text": "string"
+    }
+  },
+  "short": "M64T"
+}

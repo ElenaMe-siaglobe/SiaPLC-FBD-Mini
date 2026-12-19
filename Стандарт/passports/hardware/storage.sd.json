@@ -1,0 +1,86 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "storage",
+    "scope":  "standard",
+    "id":  "storage.sd",
+    "version":  "1.0.0",
+    "name":  "SD-карта (логирование)",
+    "human":  {
+                  "icon":  "💾",
+                  "problem":  "Нужно сохранять историю показаний на карту.",
+                  "how":  "По фронту log пишет строку \"ms;value\" в файл (append).",
+                  "tip":  "CS-пин карты — отдельный; SPI общий с RFID/дисплеями."
+              },
+    "inputs":  [
+                   {
+                       "id":  "log",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "value",
+                       "type":  "real"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "count",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "csPin":  {
+                                     "type":  "integer",
+                                     "default":  10
+                                 },
+                       "filename":  {
+                                        "type":  "string",
+                                        "default":  "log.csv"
+                                    }
+                   },
+    "codegenKey":  "storage-sd",
+    "codegen":  {
+                    "class":  "SdLogger",
+                    "snippet":  "blocks/sd_logger.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@csPin, @filename)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "log":  {
+                                               "type":  "bool",
+                                               "method":  "setLog",
+                                               "default":  "false"
+                                           },
+                                   "value":  {
+                                                 "type":  "real",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+                                    "count":  {
+                                                  "type":  "integer",
+                                                  "method":  "count"
+                                              },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "count":  "integer",
+                                  "valid":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

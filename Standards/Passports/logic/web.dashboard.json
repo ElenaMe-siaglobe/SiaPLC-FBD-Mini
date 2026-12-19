@@ -1,0 +1,83 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "network",
+  "scope": "standard",
+  "id": "web.dashboard",
+  "version": "1.3.0",
+  "deprecated": true,
+  "replacedBy": [
+    "web.server",
+    "hmi.web_switch",
+    "hmi.web_button",
+    "hmi.web_slider",
+    "hmi.web_number",
+    "hmi.web_display",
+    "hmi.web_indicator",
+    "hmi.web_gauge"
+  ],
+  "name": "Веб-интерфейс",
+  "human": {
+    "icon": "🌐",
+    "problem": "Нужна страница с часами, температурой и настройками прямо с платы.",
+    "how": "Блок принимает значения по проводам и отдаёт страницу на порту 80.",
+    "tip": "Старый комбайн: свалено всё сразу — датчики, кнопки, стенд. Запрещён. Веб-часть делится на Веб-сервер и однозадачные Веб-кубики; эталон — проект «Web-Blocks-Standard»."
+  },
+  "inputs": [
+    { "id": "temperature", "type": "real" },
+    { "id": "time", "type": "string" },
+    { "id": "connected", "type": "bool" },
+    { "id": "ip", "type": "string" },
+    { "id": "heater", "type": "bool" }
+  ],
+  "outputs": [
+    { "id": "benchEnabled", "type": "bool" },
+    { "id": "alarmActive", "type": "bool" },
+    { "id": "setpoint", "type": "real" },
+    { "id": "benchTemperature", "type": "real" },
+    { "id": "benchFault", "type": "bool" }
+  ],
+  "parameters": {
+    "port": { "type": "integer", "default": 80 },
+    "setpoint": {
+      "type": "number",
+      "unit": "°C",
+      "title": "Уставка по умолчанию",
+      "default": 60
+    }
+  },
+  "card": {
+    "lines": [
+      "порт {port} · панель panel.json",
+      "Уставка по умолчанию: {setpoint} °C"
+    ]
+  },
+  "codegenKey": "mini-web",
+  "codegen": {
+    "class": "MiniWeb",
+    "snippet": "blocks/mini_web.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@port,@setpoint)",
+    "inputs": {
+      "temperature": { "type": "real", "method": "setTemperature" },
+      "time": { "type": "string", "method": "setTime" },
+      "connected": { "type": "bool", "method": "setConnected" },
+      "ip": { "type": "string", "method": "setIp" },
+      "heater": { "type": "bool", "method": "setHeater", "default": "false" }
+    },
+    "outputs": {
+      "benchEnabled": { "type": "bool", "method": "benchEnabled" },
+      "alarmActive": { "type": "bool", "method": "alarmActive" },
+      "setpoint": { "type": "real", "method": "setpoint" },
+      "benchTemperature": { "type": "real", "method": "benchTemperature" },
+      "benchFault": { "type": "bool", "method": "benchFault" }
+    },
+    "services": {
+      "switches": { "attach": "attachSwitch", "capacity": 8 },
+      "signals": { "attach": "attachSignals" }
+    },
+    "libraries": []
+  }
+}

@@ -1,0 +1,60 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Живой монитор схемы: значения с платы на проводах и плашки значений.
+   Статус связи показывает панель команд программы, а не холст: плашка
+   перекрывала провода. */
+
+/* Слой монитора выше карточек: плашки значений видны всегда,
+   но мышь он не перехватывает — схема остаётся редактируемой. */
+.monitor-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.monitor-layer .mb-box {
+  fill: rgba(9, 16, 28, .94);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.monitor-layer .mb-text {
+  fill: var(--text);
+  font: 700 11px var(--mono);
+  dominant-baseline: middle;
+  text-anchor: middle;
+}
+
+/* Провода в мониторе: true — ярко и толсто, false — тихо и серо,
+   число — как обычно, но с плашкой значения. */
+.wires path.mon-on {
+  stroke: var(--green);
+  stroke-width: 3.4;
+  opacity: 1;
+  filter: drop-shadow(0 0 5px rgba(55, 214, 127, .8));
+}
+
+.wires path.mon-off {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  opacity: .6;
+}
+
+.wires path.mon-num {
+  stroke-width: 2.8;
+  opacity: 1;
+  filter: drop-shadow(0 0 4px rgba(143, 183, 255, .35));
+}
+
+/* Карточка-переключатель под монитором: видно, что клик отправляет команду. */
+.fbd-block.mon-switch { cursor: pointer; }
+
+.fbd-block.mon-switch .fbd-head .nm::after {
+  content: ' ⏻';
+  color: var(--green);
+  font-size: 11px;
+}

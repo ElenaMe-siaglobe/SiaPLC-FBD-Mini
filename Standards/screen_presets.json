@@ -1,0 +1,65 @@
+{
+  "format": "siaplc/screen-presets/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "version": "1.1.0",
+  "note": "Единый справочник экранов: редактор, пульт HMI и Веб-шапка берут размеры отсюда, а не из чисел в коде. Панель хранит только id экрана в panel.mode и раскладку виджетов по этому id. Поле header: показывает ли экран Веб-шапку — на встроенном дисплее 480×480 её нет, и сборка не требует связку «Веб-шапка ↔ виджет».",
+  "default": "tablet",
+  "presets": [
+    {
+      "id": "tablet",
+      "label": "Планшет",
+      "width": 1024,
+      "height": 700,
+      "grid": 10,
+      "fit": true,
+      "noScroll": false,
+      "header": true,
+      "note": "Рабочий экран на большом мониторе и планшете: виджеты расставляются по всему полю."
+    },
+    {
+      "id": "phone",
+      "label": "Смартфон",
+      "width": 390,
+      "height": 844,
+      "grid": 10,
+      "fit": false,
+      "noScroll": false,
+      "header": true,
+      "note": "Узкий экран телефона: раскладка в одну колонку, поле прокручивается вниз."
+    },
+    {
+      "id": "square",
+      "label": "Квадрат 480×480",
+      "width": 480,
+      "height": 480,
+      "grid": 8,
+      "fit": true,
+      "noScroll": true,
+      "header": false,
+      "board": "waveshare-esp32-s3-touch-lcd-4",
+      "note": "Встроенный экран настенной панели: ST7701 480×480, тач GT911. Прокрутки нет — всё видно сразу, Веб-шапки нет: её место занимают кубики самой панели."
+    },
+    {
+      "id": "wide",
+      "label": "Широкий 1000×400",
+      "width": 1000,
+      "height": 400,
+      "grid": 10,
+      "fit": true,
+      "noScroll": false,
+      "header": true,
+      "note": "Нестандартный низкий экран под полку или щит: строка показателей в две-три полосы."
+    },
+    {
+      "id": "banner",
+      "label": "Баннер 800×200",
+      "width": 800,
+      "height": 200,
+      "grid": 10,
+      "fit": true,
+      "noScroll": false,
+      "header": true,
+      "note": "Одна строка на узком выносном табло: имя, главное число и лампа состояния."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_at",
+    "version":  "1.0.0",
+    "name":  "Строка по индексу",
+    "human":  {
+                  "icon":  "[i]",
+                  "problem":  "Нужен текст пункта меню/строки по номеру.",
+                  "how":  "index → text (строка); valid — индекс в пределах.",
+                  "tip":  "Подключайте text к LCD/OLED; пустой при неверном индексе."
+              },
+    "inputs":  [
+                   {
+                       "id":  "items",
+                       "type":  "array_string"
+                   },
+                   {
+                       "id":  "index",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "text",
+                        "type":  "string"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-at",
+    "codegen":  {
+                    "class":  "StringAtIndexBlock",
+                    "snippet":  "blocks/string_at.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "items":  {
+                                                 "type":  "array_string",
+                                                 "method":  "setItems",
+                                                 "default":  "StringArray()"
+                                             },
+                                   "index":  {
+                                                 "type":  "integer",
+                                                 "method":  "setIndex",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+                                    "text":  {
+                                                 "type":  "string",
+                                                 "method":  "text"
+                                             },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "text":  "string",
+                                  "valid":  "bool"
+                              }
+                }
+}

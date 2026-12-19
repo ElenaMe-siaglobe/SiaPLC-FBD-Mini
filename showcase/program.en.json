@@ -1,0 +1,71 @@
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaPLC-FBD-Mini",
+  "lang": "en",
+  "title": "SiaPLC-FBD-Mini — a compact FBD scheme editor",
+  "summary": "A desktop editor for SiaPLC function block diagrams: a palette built from passports, wiring on a canvas, linkage of web cubes to the operator panel, and deterministic ESP32 firmware builds through PlatformIO.",
+  "description": [
+    {
+      "title": "What it is",
+      "text": "SiaPLC-FBD-Mini is a desktop program for building and checking FBD schemes. Blocks come from passports, are wired on the canvas and saved to an open scheme.json; the same scheme is used to generate firmware for ESP32-S3."
+    },
+    {
+      "title": "A scheme built from cubes",
+      "text": "Every block has typed inputs and outputs. A wire is allowed only between compatible ports, and an input accepts a single source, so the editor flags conflicts. Block positions, groups and titles live beside the scheme in scheme.json."
+    },
+    {
+      "title": "Firmware from templates",
+      "text": "Board code is generated deterministically from reviewed templates using the scheme and its passports. The program supports PlatformIO, flashes the board and shows a Serial monitor; the project stays an open set of data."
+    },
+    {
+      "title": "Links to the operator panel",
+      "text": "Web cubes are linked to panel widgets by key. A block card shows how many widgets reference it, and its tooltip lists their names. The Links overview shows scheme block ↔ panel widget pairs and broken links. The panel itself is edited in the separate SiaPLC-HMI-Mini program."
+    },
+    {
+      "title": "Live verification",
+      "text": "Simulation shows pin values and block telemetry, and displays binding keys on panel widgets. This lets you check a scenario before running it on the board."
+    }
+  ],
+  "features": [
+    {
+      "title": "FBD block library",
+      "text": "The palette is built from block passports: logic, timers, counters, sensors, networking and web cubes."
+    },
+    {
+      "title": "Canvas and wiring",
+      "text": "Drag blocks, pull wires from an output to an input, marquee-select, zoom and undo actions."
+    },
+    {
+      "title": "Open scheme.json",
+      "text": "The scheme is stored as readable JSON and stays available for reading, comparison and backup."
+    },
+    {
+      "title": "Firmware build",
+      "text": "Deterministic C++ code from templates, built with PlatformIO and flashed to an ESP32-S3 board from the program window."
+    },
+    {
+      "title": "Serial monitor",
+      "text": "A live board log and build diagnostics directly in the editor window."
+    },
+    {
+      "title": "Panel-to-scheme links",
+      "text": "A Panel: N counter on the web cube card, linked widget names in the tooltip and an overview of broken links."
+    },
+    {
+      "title": "Simulation",
+      "text": "Pin values, block telemetry and binding keys on panel widgets without a connected board."
+    },
+    {
+      "title": "Built-in help",
+      "text": "A clear guide to the canvas, blocks, building and the operator panel."
+    }
+  ],
+  "themes": [
+    {
+      "id": "canvas",
+      "title": "FBD scheme editor",
+      "preview": "preview-canvas.webp",
+      "screen": "screen-canvas.png"
+    }
+  ]
+}

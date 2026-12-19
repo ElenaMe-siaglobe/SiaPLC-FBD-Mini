@@ -1,0 +1,60 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "output",
+  "scope": "standard",
+  "id": "io.pwm",
+  "version": "1.0.0",
+  "name": "ШИМ-выход PWM",
+  "human": {
+    "icon": "◐",
+    "problem": "Нужно управлять оборотами/яркостью/SSR.",
+    "how": "LEDC ШИМ 0–100%.",
+    "tip": "Для SSR используйте период 10–20 мс."
+  },
+  "inputs": [
+    {
+      "id": "duty",
+      "type": "real"
+    }
+  ],
+  "outputs": [],
+  "parameters": {
+    "pin": {
+      "type": "integer",
+      "default": 9
+    },
+    "channel": {
+      "type": "integer",
+      "default": 0
+    },
+    "frequency": {
+      "type": "integer",
+      "default": 1000
+    },
+    "resolution": {
+      "type": "integer",
+      "default": 10
+    }
+  },
+  "codegenKey": "io-pwm",
+  "codegen": {
+    "class": "PwmOut",
+    "snippet": "blocks/pwm.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @channel, @frequency, @resolution)",
+    "libraries": [],
+    "inputs": {
+      "duty": {
+        "type": "real",
+        "method": "setDuty",
+        "default": "0"
+      }
+    },
+    "state": {
+      "duty": "real"
+    }
+  }
+}

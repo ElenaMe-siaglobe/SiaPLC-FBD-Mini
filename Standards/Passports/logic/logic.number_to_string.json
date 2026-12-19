@@ -1,0 +1,61 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.number_to_string",
+    "version":  "1.0.0",
+    "name":  "Число → строка",
+    "human":  {
+                  "icon":  "🔢",
+                  "problem":  "Нужно вывести число в LCD/OLED/UART без готового форматтера.",
+                  "how":  "String(value, decimals); вход number.",
+                  "tip":  "decimals=0 — целое; для уставок 1–2 знака."
+              },
+    "inputs":  [
+                   {
+                       "id":  "number",
+                       "type":  "real"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "text",
+                        "type":  "string"
+                    }
+                ],
+    "parameters":  {
+                       "decimals":  {
+                                        "type":  "integer",
+                                        "default":  1
+                                    }
+                   },
+    "codegenKey":  "logic-number-to-string",
+    "codegen":  {
+                    "class":  "NumberToStringBlock",
+                    "snippet":  "blocks/number_to_string.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@decimals)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "number":  {
+                                                  "type":  "real",
+                                                  "method":  "setNumber",
+                                                  "default":  "0"
+                                              }
+                               },
+                    "outputs":  {
+                                    "text":  {
+                                                 "type":  "string",
+                                                 "method":  "text"
+                                             }
+                                },
+                    "state":  {
+                                  "text":  "string"
+                              }
+                }
+}

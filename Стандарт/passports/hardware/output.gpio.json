@@ -1,0 +1,61 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "output",
+  "scope": "standard",
+  "id": "output.gpio",
+  "version": "1.0.0",
+  "name": "Дискретный выход GPIO",
+  "human": {
+    "icon": "💡",
+    "problem": "Нужно включить нагрузку через GPIO.",
+    "how": "Тот же DigitalOutput, что и реле.",
+    "tip": "Для индуктивной нагрузки — диод."
+  },
+  "terminals": [
+    {
+      "id": "sig",
+      "kind": "gpio-output"
+    }
+  ],
+  "parameters": {
+    "pin": {
+      "type": "integer",
+      "default": 18
+    },
+    "activeLow": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "codegenKey": "gpio-output",
+  "codegen": {
+    "class": "DigitalOutput",
+    "snippet": "blocks/digital_output.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @activeLow)",
+    "libraries": [],
+    "inputs": {
+      "value": {
+        "type": "bool",
+        "method": "set",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "on": {
+        "type": "bool",
+        "method": "isOn"
+      }
+    },
+    "state": {
+      "on": "bool"
+    },
+    "commands": {
+      "toggle": "action",
+      "set": "bool"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+ "format": "siaplc/passport-i18n/1",
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "language": "zh",
+ "title": "中文",
+ "version": "1.0.0",
+ "updated": "2026-12-14",
+ "note": "中文护照文本。键为护照 id 及其字段（name、purpose、human.problem、human.how、human.tip）；params 为参数标题的映射。",
+ "params": {
+  "Название в схеме": "电路图中的名称",
+  "Ключ поля": "字段 key",
+  "Ключ табло": "显示 key",
+  "Ключ индикатора": "指示灯 key",
+  "Ключ шкалы": "仪表 key",
+  "Ключ мощности": "功率 key",
+  "Значение по умолчанию": "默认值",
+  "Единица": "单位",
+  "Порт страницы": "页面端口",
+  "Имя хоста": "主机名",
+  "Период обновления, мс": "刷新周期（毫秒）",
+  "ПИН-код запуска симуляции": "仿真启动 PIN",
+  "Смещение часового пояса": "时区偏移",
+  "NTP-сервер": "NTP 服务器"
+ },
+ "passports": {
+  "hmi.web_button": {
+   "name": "网页按钮",
+   "purpose": "在屏幕上给出一次按下",
+   "human.problem": "需要在网页面板上放一个按钮。",
+   "human.how": "通过 WebControl 产生短脉冲：屏幕上按下时输出 true 持续 250 毫秒，然后变为 false。输出「事件」写入代码 2——「由按钮打开」——用于事件日志。",
+   "human.tip": "需要保持状态请使用网页开关。脉冲由 R_TRIG 上升沿检测器捕捉。"
+  },
+  "hmi.web_switch": {
+   "name": "网页开关",
+   "purpose": "在屏幕上开和关",
+   "human.problem": "需要在网页面板上放一个开关。",
+   "human.how": "带保存的 WebControl 状态：屏幕上是开关，电路图中是 bool 输出。",
+   "human.tip": "面板上它是开关或模式切换；模块的 key 把它与屏幕关联。"
+  },
+  "hmi.web_slider": {
+   "name": "网页滑块",
+   "purpose": "用屏幕上的滑块设置数值",
+   "human.problem": "需要从网页面板取得数值。",
+   "human.how": "带 NVS 的数值 WebControl。",
+   "human.tip": "动作 webslider_setNumber。"
+  },
+  "hmi.web_number": {
+   "name": "网页数字输入",
+   "purpose": "用键盘输入精确数值",
+   "human.problem": "设定值需要用屏幕键盘输入，而不是用滑块挑选。",
+   "human.how": "页面上有一个数字字段：操作员输入精确值，模块把它送到输出。",
+   "human.tip": "粗略调节用网页滑块更方便；精确值用这个模块。"
+  },
+  "hmi.web_display": {
+   "name": "网页显示屏",
+   "purpose": "在面板上显示来自开发板的数字或文本",
+   "human.problem": "操作员需要在屏幕上看到来自开发板的数字或文本。",
+   "human.how": "从导线取值并显示在页面上，自身不做任何判断。",
+   "human.tip": "数字和文本是不同的引脚：请连接组件显示的那个。"
+  },
+  "hmi.web_indicator": {
+   "name": "网页指示灯",
+   "purpose": "在面板上点亮状态指示灯",
+   "human.problem": "屏幕上需要指示灯或状态标签：运行、报警、就绪。",
+   "human.how": "当输入 active 为真时点亮。不做其他事情，也不影响电路图。",
+   "human.tip": "色调和文字由面板上的组件决定，而不是模块。"
+  },
+  "hmi.web_gauge": {
+   "name": "网页仪表",
+   "purpose": "在面板上绘制仪表或液位",
+   "human.problem": "操作员需要液位：压力表、进度条、填充刻度。",
+   "human.how": "从导线取数值并在页面上绘制液位。",
+   "human.tip": "压力表还是进度条由组件选择；模块相同。"
+  },
+  "hmi.web_power": {
+   "name": "网页功率",
+   "purpose": "以百分比显示功率",
+   "human.problem": "操作员需要功率条：加热器当前输出多少。",
+   "human.how": "加热开启——发布 100%，关闭——0%。一个动作，一个输入。",
+   "human.tip": "把面板上的进度条绑定到同一个 key（例如 progress）。"
+  },
+  "web.server": {
+   "name": "网页服务器",
+   "purpose": "页面本身：端口、主机名和刷新周期",
+   "human.problem": "页面需要一个系统模块：端口、主机名和刷新频率。",
+   "human.how": "在开发板地址上启动页面并提供给浏览器。内部没有传感器和按钮：数值由单独的模块处理。如果电路图中有事件日志，服务器会在 key log 下把记录提供给页面。",
+   "human.tip": "每个项目一个服务器。端口 80——页面通过开发板地址打开，无需冒号。"
+  },
+  "net.ntp": {
+   "name": "NTP 时钟",
+   "purpose": "从 NTP 服务器获取准确时间并输出 UTC epoch",
+   "human.problem": "面板和日志需要准确时间，不依赖浏览器时钟或时区。",
+   "human.how": "开发板通过 NTP 服务器同步时间，输出 UTC epoch、同步标志和实际生效的服务器地址。日历和时区由单独的「时间解析」模块计算。",
+   "human.tip": "这里不包含时区：请把 epoch 接到「时间解析」（time.split）。server 输入为空或未连接时使用参数中的地址。"
+  },
+  "time.split": {
+   "name": "时间解析",
+   "purpose": "把 UTC epoch 转换为本地日期、时间和星期",
+   "human.problem": "需要所选时区的日期、时间和星期，而不只是 UTC epoch。",
+   "human.how": "将 gmtOffset 偏移量加到 epoch，然后用 gmtime_r 拆分为时、分、秒、日期和星期。不使用网络。",
+   "human.tip": "偏移量单位为秒：符拉迪沃斯托克 +10 = 36000。请连接 NTP 时钟的 epoch；gmtOffset 也可从面板修改。epoch <= 0 时输出零值和 00:00:00。"
+  }
+ }
+}

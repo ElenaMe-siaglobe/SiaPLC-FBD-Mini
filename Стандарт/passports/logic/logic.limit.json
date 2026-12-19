@@ -1,0 +1,63 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.limit",
+  "version": "1.0.0",
+  "name": "Ограничение LIMIT",
+  "human": {
+    "icon": "⊟",
+    "problem": "Нужно ограничить значение.",
+    "how": "Выход зажат в min..max.",
+    "tip": "Для безопасности."
+  },
+  "inputs": [
+    {
+      "id": "in",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "min": {
+      "type": "number",
+      "default": 0
+    },
+    "max": {
+      "type": "number",
+      "default": 100
+    }
+  },
+  "codegenKey": "logic-limit",
+  "codegen": {
+    "class": "Limit",
+    "snippet": "blocks/limit.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@min, @max)",
+    "inputs": {
+      "in": {
+        "type": "real",
+        "method": "setIn",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "out": {
+        "type": "real",
+        "method": "out"
+      }
+    },
+    "state": {
+      "out": "real"
+    },
+    "libraries": []
+  }
+}

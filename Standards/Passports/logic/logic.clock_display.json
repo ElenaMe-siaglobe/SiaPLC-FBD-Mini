@@ -1,0 +1,85 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.clock_display",
+    "version":  "1.0.0",
+    "name":  "Часы для индикатора",
+    "human":  {
+                  "icon":  "🕒",
+                  "problem":  "Нужно из часов/минут/секунд сделать число HHMM и мигающее двоеточие.",
+                  "how":  "value = час*100+минута, colon мигает по секунде.",
+                  "tip":  "Подключается к дисплеям TM1637/MAX7219/595/GPIO."
+              },
+    "inputs":  [
+                   {
+                       "id":  "hour",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "minute",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "second",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "value",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "colon",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-clock-display",
+    "codegen":  {
+                    "class":  "ClockDisplay",
+                    "snippet":  "blocks/clock_display.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "hour":  {
+                                                "type":  "integer",
+                                                "method":  "setHour",
+                                                "default":  "0"
+                                            },
+                                   "minute":  {
+                                                  "type":  "integer",
+                                                  "method":  "setMinute",
+                                                  "default":  "0"
+                                              },
+                                   "second":  {
+                                                  "type":  "integer",
+                                                  "method":  "setSecond",
+                                                  "default":  "0"
+                                              }
+                               },
+                    "outputs":  {
+                                    "value":  {
+                                                  "type":  "integer",
+                                                  "method":  "value"
+                                              },
+                                    "colon":  {
+                                                  "type":  "bool",
+                                                  "method":  "colon"
+                                              }
+                                },
+                    "state":  {
+                                  "value":  "integer",
+                                  "colon":  "bool"
+                              }
+                }
+}

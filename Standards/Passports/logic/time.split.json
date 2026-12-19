@@ -1,0 +1,77 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "time",
+  "scope": "standard",
+  "id": "time.split",
+  "version": "1.0.0",
+  "name": "Разбор времени",
+  "purpose": "превращает UTC epoch в локальные дату, время и день недели",
+  "human": {
+    "icon": "🕒",
+    "problem": "Нужны дата, время и день недели для выбранного часового пояса, а не только UTC epoch.",
+    "how": "Прибавляет к epoch смещение gmtOffset, затем через gmtime_r раскладывает значение на часы, минуты, секунды, дату и день недели. Сеть не используется.",
+    "tip": "Смещение в секундах: Владивосток +10 = 36000. Подключите epoch от блока «Часы NTP»; вход gmtOffset можно менять с панели. При epoch ≤ 0 выходы — нули и 00:00:00."
+  },
+  "inputs": [
+    { "id": "epoch", "type": "integer" },
+    { "id": "gmtOffset", "type": "integer" }
+  ],
+  "outputs": [
+    { "id": "hour", "type": "integer" },
+    { "id": "minute", "type": "integer" },
+    { "id": "second", "type": "integer" },
+    { "id": "day", "type": "integer" },
+    { "id": "month", "type": "integer" },
+    { "id": "year", "type": "integer" },
+    { "id": "weekday", "type": "integer" },
+    { "id": "time", "type": "string" }
+  ],
+  "parameters": {
+    "gmtOffset": {
+      "type": "integer",
+      "title": "Смещение часового пояса",
+      "default": 36000,
+      "unit": "с"
+    }
+  },
+  "card": {
+    "lines": [
+      "{title} · смещение {signed:gmtOffset} с",
+      "epoch → локальные дата и время"
+    ]
+  },
+  "codegenKey": "time-split",
+  "codegen": {
+    "class": "TimeSplit",
+    "snippet": "blocks/time_split.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@gmtOffset)",
+    "inputs": {
+      "epoch": {
+        "type": "integer",
+        "method": "setEpoch"
+      },
+      "gmtOffset": {
+        "type": "integer",
+        "method": "setGmtOffset",
+        "defaultParam": "gmtOffset",
+        "default": 36000
+      }
+    },
+    "outputs": {
+      "hour": { "type": "integer", "method": "hour" },
+      "minute": { "type": "integer", "method": "minute" },
+      "second": { "type": "integer", "method": "second" },
+      "day": { "type": "integer", "method": "day" },
+      "month": { "type": "integer", "method": "month" },
+      "year": { "type": "integer", "method": "year" },
+      "weekday": { "type": "integer", "method": "weekday" },
+      "time": { "type": "string", "method": "time" }
+    },
+    "libraries": []
+  },
+  "short": "TIME"
+}

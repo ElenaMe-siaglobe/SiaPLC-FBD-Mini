@@ -1,0 +1,171 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "io",
+    "scope":  "standard",
+    "id":  "io.can",
+    "version":  "1.0.0",
+    "name":  "CAN (TWAI ESP32-S3)",
+    "human":  {
+                  "icon":  "🚌",
+                  "problem":  "Нужна промышленная шина без внешнего контроллера.",
+                  "how":  "Встроенный TWAI: приём/отправка 4 байт, стандартный ID.",
+                  "tip":  "Нужен CAN-трансивер (SN65HVD230); терминаторы 120 Ом на концах шины."
+              },
+    "inputs":  [
+                   {
+                       "id":  "send",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "id",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "d0",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "d1",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "d2",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "d3",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "rxId",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "rx0",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "rx1",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "rx2",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "rx3",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "received",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "txPin":  {
+                                     "type":  "integer",
+                                     "default":  4
+                                 },
+                       "rxPin":  {
+                                     "type":  "integer",
+                                     "default":  5
+                                 },
+                       "baudKbps":  {
+                                        "type":  "integer",
+                                        "default":  500
+                                    }
+                   },
+    "codegenKey":  "io-can",
+    "codegen":  {
+                    "class":  "CanTwai",
+                    "snippet":  "blocks/can_twai.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@txPin, @rxPin, @baudKbps)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "send":  {
+                                                "type":  "bool",
+                                                "method":  "setSend",
+                                                "default":  "false"
+                                            },
+                                   "id":  {
+                                              "type":  "integer",
+                                              "method":  "setId",
+                                              "default":  "0"
+                                          },
+                                   "d0":  {
+                                              "type":  "integer",
+                                              "method":  "setD0",
+                                              "default":  "0"
+                                          },
+                                   "d1":  {
+                                              "type":  "integer",
+                                              "method":  "setD1",
+                                              "default":  "0"
+                                          },
+                                   "d2":  {
+                                              "type":  "integer",
+                                              "method":  "setD2",
+                                              "default":  "0"
+                                          },
+                                   "d3":  {
+                                              "type":  "integer",
+                                              "method":  "setD3",
+                                              "default":  "0"
+                                          }
+                               },
+                    "outputs":  {
+                                    "rxId":  {
+                                                 "type":  "integer",
+                                                 "method":  "rxId"
+                                             },
+                                    "rx0":  {
+                                                "type":  "integer",
+                                                "method":  "rx0"
+                                            },
+                                    "rx1":  {
+                                                "type":  "integer",
+                                                "method":  "rx1"
+                                            },
+                                    "rx2":  {
+                                                "type":  "integer",
+                                                "method":  "rx2"
+                                            },
+                                    "rx3":  {
+                                                "type":  "integer",
+                                                "method":  "rx3"
+                                            },
+                                    "received":  {
+                                                     "type":  "bool",
+                                                     "method":  "received"
+                                                 },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "rxId":  "integer",
+                                  "rx0":  "integer",
+                                  "rx1":  "integer",
+                                  "rx2":  "integer",
+                                  "rx3":  "integer",
+                                  "received":  "bool",
+                                  "valid":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

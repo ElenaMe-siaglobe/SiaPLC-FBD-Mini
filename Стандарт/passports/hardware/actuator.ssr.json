@@ -1,0 +1,52 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "actuator",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "actuator.ssr",
+  "name": "Твердотельное реле SSR 25 А",
+  "human": {
+    "icon": "🔲",
+    "problem": "Мощный ТЭН нельзя коммутировать слабым транзистором напрямую.",
+    "how": "ШИМ 0..1 с транзисторного выхода ПЛК управляет SSR; SSR включает ТЭН.",
+    "tip": "SSR 25 А ставится на радиатор; для 2 кВт при 230 В ток около 9 А."
+  },
+  "inputs": [
+    {
+      "id": "control",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "load",
+      "type": "real"
+    }
+  ],
+  "parameters": {},
+  "codegenKey": "ssr",
+  "codegen": {
+    "class": "Ssr",
+    "snippet": "blocks/ssr.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": [],
+    "inputs": {
+      "control": {
+        "type": "real",
+        "method": "setControl",
+        "default": "0"
+      }
+    },
+    "outputs": {
+      "load": {
+        "type": "real",
+        "method": "load"
+      }
+    }
+  },
+  "short": "SSR"
+}

@@ -1,0 +1,84 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.array_push",
+    "version":  "1.0.0",
+    "name":  "Массив: добавить",
+    "human":  {
+                  "icon":  "[+]",
+                  "problem":  "Нужно накапливать значения (лог, очередь, история).",
+                  "how":  "По фронту push добавляет value в конец (до 16).",
+                  "tip":  "Полный массив — новые значения игнорируются, пока не очистите."
+              },
+    "inputs":  [
+                   {
+                       "id":  "items",
+                       "type":  "array_integer"
+                   },
+                   {
+                       "id":  "push",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "value",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "items",
+                        "type":  "array_integer"
+                    },
+                    {
+                        "id":  "count",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-array-push",
+    "codegen":  {
+                    "class":  "ArrayPushBlock",
+                    "snippet":  "blocks/array_push.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "items":  {
+                                                 "type":  "array_integer",
+                                                 "method":  "setItems",
+                                                 "default":  "IntArray()"
+                                             },
+                                   "push":  {
+                                                "type":  "bool",
+                                                "method":  "setPush",
+                                                "default":  "false"
+                                            },
+                                   "value":  {
+                                                 "type":  "integer",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+                                    "items":  {
+                                                  "type":  "array_integer",
+                                                  "method":  "items"
+                                              },
+                                    "count":  {
+                                                  "type":  "integer",
+                                                  "method":  "count"
+                                              }
+                                },
+                    "state":  {
+                                  "count":  "integer"
+                              }
+                }
+}

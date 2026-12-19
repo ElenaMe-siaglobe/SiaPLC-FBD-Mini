@@ -1,0 +1,120 @@
+{
+  "format": "siaplc/pio-tools-release/2",
+  "tag": "tools-v4",
+  "page": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/tag/tools-v4",
+  "note": "Первый источник — GitHub Release tools-v4 (github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini); если GitHub не отдал часть — запасной склад siaplc.ru/kits. Части нарезаны по 48 МиБ, склеиваются по порядку в один zip; размеры и SHA-256 закреплены здесь, а не на сайте.",
+  "expected": [
+    "tools/platformio",
+    "drivers"
+  ],
+  "kit_version": "6.2.0",
+  "size": 725069486,
+  "parts": [
+    {
+      "name": "platformio-6.2.0-win64.zip.001",
+      "size": 50331648,
+      "sha256": "6f2f3e95d88d1f153b44d6b9a54bd391eed7a4fe0c50469ec17a76bf61d736f1",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.001",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.001"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.002",
+      "size": 50331648,
+      "sha256": "1e421b96a3b21c73bc0239ddf2d9d372559e0222c75c75d15b173b343db7b139",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.002",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.002"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.003",
+      "size": 50331648,
+      "sha256": "70465f0a90a2489843ba9ae01643bba227a315c1dfb4b8b8ef51a3296f573802",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.003",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.003"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.004",
+      "size": 50331648,
+      "sha256": "6327e3aef48497ae7869c28a6ba3923c0384d7f36eb07c28c4870e34cda28c5a",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.004",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.004"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.005",
+      "size": 50331648,
+      "sha256": "fcba1e42c6738190b04e3d519ae7d01b79f5f31c9c066230c941e8925c728fae",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.005",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.005"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.006",
+      "size": 50331648,
+      "sha256": "ee97876289990e5da42acc0f2af4b0b34c9c2c83a3690aa168c79b275f4ad47d",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.006",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.006"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.007",
+      "size": 50331648,
+      "sha256": "54e43e96100e74bdda7e880287bdea022dcd20816539f6cca2a2eef9178dfe47",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.007",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.007"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.008",
+      "size": 50331648,
+      "sha256": "f828e4e499fc5e3ff7e3eb71c57084fac125a4360287a9b2207091e4d87ce89c",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.008",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.008"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.009",
+      "size": 50331648,
+      "sha256": "12958d9ac6489a02a96a0c4e4cf3490447ce172604319d2f11b6c61cc0e47a63",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.009",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.009"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.010",
+      "size": 50331648,
+      "sha256": "2534a7d676b730896a86d394e3e432c5542d080d9944a7003e13d939595e22b4",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.010",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.010"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.011",
+      "size": 50331648,
+      "sha256": "1659dccc2bd08de6df0a5192314e37bd08ea937bb5bc2a6c78ee2744aa6982fb",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.011",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.011"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.012",
+      "size": 50331648,
+      "sha256": "1bb5fdb373a1ce07a79ec343d16b9720b95c94ad7874d4afeed10375386b6710",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.012",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.012"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.013",
+      "size": 50331648,
+      "sha256": "e8fc1ffcd06e941a1a8deda9301973266a66b55696b2aae79258d083200723af",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.013",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.013"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.014",
+      "size": 50331648,
+      "sha256": "e313fd6de4e2c86a099277fe849d0edaf06e1f9629afa8a1d0c2bef739281428",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.014",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.014"
+    },
+    {
+      "name": "platformio-6.2.0-win64.zip.015",
+      "size": 20426414,
+      "sha256": "5526ae010371b62dd03a17c5a1a557eae9e2a6847ddab17124c501a1c7e1f97d",
+      "url": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/download/tools-v4/platformio-6.2.0-win64.zip.015",
+      "fallback_url": "https://siaplc.ru/kits/platformio/6.2.0/platformio-6.2.0-win64.zip.015"
+    }
+  ],
+  "fallback_page": "https://siaplc.ru/siaplc"
+}

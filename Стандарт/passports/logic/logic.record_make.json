@@ -1,0 +1,94 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.record_make",
+    "version":  "1.0.0",
+    "name":  "Собрать запись",
+    "human":  {
+                  "icon":  "🗂",
+                  "problem":  "Нужно передать разнотипный набор (уставка+номер+флаг+текст) одной связью.",
+                  "how":  "Поля valueA/valueB/count/flag/label → структура record.",
+                  "tip":  "База для именованных структур: пока общий набор полей."
+              },
+    "inputs":  [
+                   {
+                       "id":  "valueA",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "valueB",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "count",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "flag",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "label",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "record",
+                        "type":  "record"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-record-make",
+    "codegen":  {
+                    "class":  "RecordMakeBlock",
+                    "snippet":  "blocks/record_make.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "valueA":  {
+                                                  "type":  "real",
+                                                  "method":  "setValueA",
+                                                  "default":  "0"
+                                              },
+                                   "valueB":  {
+                                                  "type":  "real",
+                                                  "method":  "setValueB",
+                                                  "default":  "0"
+                                              },
+                                   "count":  {
+                                                 "type":  "integer",
+                                                 "method":  "setCount",
+                                                 "default":  "0"
+                                             },
+                                   "flag":  {
+                                                "type":  "bool",
+                                                "method":  "setFlag",
+                                                "default":  "false"
+                                            },
+                                   "label":  {
+                                                 "type":  "string",
+                                                 "method":  "setLabel",
+                                                 "default":  "\"\""
+                                             }
+                               },
+                    "outputs":  {
+                                    "record":  {
+                                                   "type":  "record",
+                                                   "method":  "record"
+                                               }
+                                },
+                    "state":  {
+
+                              }
+                }
+}

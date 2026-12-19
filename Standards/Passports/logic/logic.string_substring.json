@@ -1,0 +1,76 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_substring",
+    "version":  "1.0.0",
+    "name":  "Подстрока",
+    "human":  {
+                  "icon":  "✂",
+                  "problem":  "Нужно вырезать часть строки (код, номер).",
+                  "how":  "start с нуля, length символов; выход part.",
+                  "tip":  "Выход за границы обрезается."
+              },
+    "inputs":  [
+                   {
+                       "id":  "text",
+                       "type":  "string"
+                   },
+                   {
+                       "id":  "start",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "length",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "part",
+                        "type":  "string"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-substring",
+    "codegen":  {
+                    "class":  "StringSubstringBlock",
+                    "snippet":  "blocks/string_substring.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "text":  {
+                                                "type":  "string",
+                                                "method":  "setText",
+                                                "default":  "\"\""
+                                            },
+                                   "start":  {
+                                                 "type":  "integer",
+                                                 "method":  "setStart",
+                                                 "default":  "0"
+                                             },
+                                   "length":  {
+                                                  "type":  "integer",
+                                                  "method":  "setLength",
+                                                  "default":  "0"
+                                              }
+                               },
+                    "outputs":  {
+                                    "part":  {
+                                                 "type":  "string",
+                                                 "method":  "part"
+                                             }
+                                },
+                    "state":  {
+                                  "part":  "string"
+                              }
+                }
+}

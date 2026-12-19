@@ -1,0 +1,114 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.decode",
+  "version": "1.0.0",
+  "name": "Коммутация линий",
+  "human": {
+    "icon": "🔀",
+    "problem": "Нужно выбрать одну линию квартиры из матрицы «десятки/единицы» своими ключами, а не коммутатором Метакома.",
+    "how": "Берёт адрес «десятки/единицы» и выдаёт 16 бит для сдвиговых регистров (74HC595): младший байт — десятки, старший — единицы. Один ключ открыт в каждой группе.",
+    "tip": "Пины данных, такта и защёлки — параметры: на стенде можно повесить на свободные ноги и смотреть набор в мониторе."
+  },
+  "inputs": [
+    {
+      "id": "tens",
+      "type": "integer"
+    },
+    {
+      "id": "units",
+      "type": "integer"
+    },
+    {
+      "id": "enable",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "mask",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "dataPin": {
+      "type": "integer",
+      "title": "Пин данных (DS)",
+      "default": 10,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    "clockPin": {
+      "type": "integer",
+      "title": "Пин такта (SHCP)",
+      "default": 11,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    "latchPin": {
+      "type": "integer",
+      "title": "Пин защёлки (STCP)",
+      "default": 12,
+      "min": 0,
+      "max": 48,
+      "step": 1
+    },
+    "tensBits": {
+      "type": "integer",
+      "title": "Ключей десятков",
+      "default": 4,
+      "min": 1,
+      "max": 8,
+      "step": 1
+    },
+    "unitsBits": {
+      "type": "integer",
+      "title": "Ключей единиц",
+      "default": 6,
+      "min": 1,
+      "max": 8,
+      "step": 1
+    }
+  },
+  "codegenKey": "logic-decode",
+  "codegen": {
+    "class": "LineSwitch",
+    "snippet": "blocks/line_switch.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@dataPin, @clockPin, @latchPin, @tensBits, @unitsBits)",
+    "libraries": [],
+    "inputs": {
+      "tens": {
+        "type": "integer",
+        "method": "setTens",
+        "default": "0"
+      },
+      "units": {
+        "type": "integer",
+        "method": "setUnits",
+        "default": "0"
+      },
+      "enable": {
+        "type": "bool",
+        "method": "setEnable",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "mask": {
+        "type": "integer",
+        "method": "mask"
+      }
+    },
+    "state": {
+      "mask": "int"
+    }
+  },
+  "short": "MUX"
+}

@@ -1,0 +1,84 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "output",
+    "scope":  "standard",
+    "id":  "output.piezo",
+    "version":  "1.0.0",
+    "name":  "Пьезо-излучатель (тон)",
+    "human":  {
+                  "icon":  "🎵",
+                  "problem":  "Пассивному пьезо нужна частота, а не просто вкл/выкл.",
+                  "how":  "tone(pin, freq, durationMs); мелодии — через logic.tone.",
+                  "tip":  "Пьезо без встроенного генератора; для активного зуммера — output.buzzer."
+              },
+    "inputs":  [
+                   {
+                       "id":  "on",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "freq",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "durationMs",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "on",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "pin":  {
+                                   "type":  "integer",
+                                   "default":  17
+                               }
+                   },
+    "codegenKey":  "piezo",
+    "codegen":  {
+                    "class":  "PiezoBuzzer",
+                    "snippet":  "blocks/piezo.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@pin)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "on":  {
+                                              "type":  "bool",
+                                              "method":  "setOn",
+                                              "default":  "false"
+                                          },
+                                   "freq":  {
+                                                "type":  "integer",
+                                                "method":  "setFreq",
+                                                "default":  "0"
+                                            },
+                                   "durationMs":  {
+                                                      "type":  "integer",
+                                                      "method":  "setDuration",
+                                                      "default":  "0"
+                                                  }
+                               },
+                    "outputs":  {
+                                    "on":  {
+                                               "type":  "bool",
+                                               "method":  "on"
+                                           }
+                                },
+                    "state":  {
+                                  "on":  "bool",
+                                  "freq":  "integer",
+                                  "durationMs":  "integer"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

@@ -1,0 +1,130 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.seven_seg",
+    "version":  "1.0.0",
+    "name":  "Дешифратор 7 сегментов",
+    "human":  {
+                  "icon":  "7",
+                  "problem":  "Нужно превратить цифру в сегменты a–g для своей схемы.",
+                  "how":  "value 0–15 → a..g и dp; младшие 4 бита.",
+                  "tip":  "Для 74HC595/GPIO и нестандартных индикаторов."
+              },
+    "inputs":  [
+                   {
+                       "id":  "value",
+                       "type":  "integer"
+                   },
+                   {
+                       "id":  "dp",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "a",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "b",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "c",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "d",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "e",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "f",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "g",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "dp",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-seven-seg",
+    "codegen":  {
+                    "class":  "SevenSegDecoder",
+                    "snippet":  "blocks/seven_seg.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "value":  {
+                                                 "type":  "integer",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             },
+                                   "dp":  {
+                                              "type":  "bool",
+                                              "method":  "setDp",
+                                              "default":  "false"
+                                          }
+                               },
+                    "outputs":  {
+                                    "a":  {
+                                              "type":  "bool",
+                                              "method":  "a"
+                                          },
+                                    "b":  {
+                                              "type":  "bool",
+                                              "method":  "b"
+                                          },
+                                    "c":  {
+                                              "type":  "bool",
+                                              "method":  "c"
+                                          },
+                                    "d":  {
+                                              "type":  "bool",
+                                              "method":  "d"
+                                          },
+                                    "e":  {
+                                              "type":  "bool",
+                                              "method":  "e"
+                                          },
+                                    "f":  {
+                                              "type":  "bool",
+                                              "method":  "f"
+                                          },
+                                    "g":  {
+                                              "type":  "bool",
+                                              "method":  "g"
+                                          },
+                                    "dp":  {
+                                               "type":  "bool",
+                                               "method":  "dp"
+                                           }
+                                },
+                    "state":  {
+                                  "a":  "bool",
+                                  "b":  "bool",
+                                  "c":  "bool",
+                                  "d":  "bool",
+                                  "e":  "bool",
+                                  "f":  "bool",
+                                  "g":  "bool",
+                                  "dp":  "bool"
+                              }
+                }
+}

@@ -1,0 +1,36 @@
+<!-- SiaPLC-FBD-Mini · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фотостудия блоков — SiaPLC-FBD-Mini</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">SiaPLC-FBD-Mini · фотостудия</p>
+      <h1>Блоки на чистом фоне</h1>
+      <p class="studio-lead">Выберите паспорт — откроется один блок крупно, без панелей, сетки и проводов. Удобно для документации, сайта и карточек.</p>
+    </div>
+    <div class="studio-tools">
+      <a class="studio-back" href="index.html">← В редактор</a>
+      <input id="studioSearch" type="search" placeholder="Поиск: NTC, таймер, И, GPIO…" autocomplete="off" aria-label="Поиск блока">
+    </div>
+  </header>
+
+  <main id="studioList" class="studio-list" aria-live="polite"></main>
+  <p id="studioEmpty" class="studio-empty" hidden>Ничего не найдено — измените запрос.</p>
+
+  <footer class="studio-foot">
+    <span>SiaPLC-FBD-Mini · © 2026 Elena Me · MIT</span>
+    <a href="https://siaplc.ru" target="_blank" rel="noopener">siaplc.ru</a>
+  </footer>
+
+  <script src="lang/current.js"></script>
+  <script src="i18n.js"></script>
+  <script src="palette.js"></script>
+  <script src="studio.js"></script>
+</body>
+</html>

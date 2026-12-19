@@ -1,0 +1,88 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "display",
+    "scope":  "standard",
+    "id":  "display.seg_595",
+    "version":  "1.0.0",
+    "name":  "74HC595 · 4 цифры",
+    "human":  {
+                  "icon":  "7",
+                  "problem":  "Нужен самый дешёвый 4-разрядный индикатор с двумя сдвиговыми регистрами.",
+                  "how":  "74HC595: data/clock/latch, сегменты + выбор разряда, мультиплексирование в update.",
+                  "tip":  "Проверьте общий анод/катод и порядок байтов модуля."
+              },
+    "inputs":  [
+                   {
+                       "id":  "value",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "colon",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+
+                ],
+    "parameters":  {
+                       "data":  {
+                                    "type":  "integer",
+                                    "default":  15
+                                },
+                       "clock":  {
+                                     "type":  "integer",
+                                     "default":  16
+                                 },
+                       "latch":  {
+                                     "type":  "integer",
+                                     "default":  17
+                                 },
+                       "digits":  {
+                                      "type":  "integer",
+                                      "default":  4
+                                  },
+                       "commonAnode":  {
+                                           "type":  "boolean",
+                                           "default":  false
+                                       },
+                       "leadingZeros":  {
+                                            "type":  "boolean",
+                                            "default":  true
+                                        }
+                   },
+    "codegenKey":  "display-seg-595",
+    "codegen":  {
+                    "class":  "Seg595Display",
+                    "snippet":  "blocks/seg_595.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@data, @clock, @latch, @digits, @commonAnode, @leadingZeros)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "value":  {
+                                                 "type":  "real",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             },
+                                   "colon":  {
+                                                 "type":  "bool",
+                                                 "method":  "setColon",
+                                                 "default":  "false"
+                                             }
+                               },
+                    "outputs":  {
+
+                                },
+                    "state":  {
+                                  "value":  "real",
+                                  "colon":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

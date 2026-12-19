@@ -1,0 +1,86 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "storage",
+    "scope":  "standard",
+    "id":  "storage.eeprom",
+    "version":  "1.0.0",
+    "name":  "EEPROM (эмуляция flash)",
+    "human":  {
+                  "icon":  "💾",
+                  "problem":  "Нужно сохранить уставку/счётчик без NVS-схемы.",
+                  "how":  "EEPROM.begin + get/put/commit; вход write сохраняет value.",
+                  "tip":  "ESP32 эмулирует EEPROM в flash-секторе; не пишите каждый цикл — только по событию."
+              },
+    "inputs":  [
+                   {
+                       "id":  "write",
+                       "type":  "bool"
+                   },
+                   {
+                       "id":  "value",
+                       "type":  "integer"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "stored",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+                       "address":  {
+                                       "type":  "integer",
+                                       "default":  0
+                                   },
+                       "size":  {
+                                    "type":  "integer",
+                                    "default":  512
+                                }
+                   },
+    "codegenKey":  "storage-eeprom",
+    "codegen":  {
+                    "class":  "EepromStorage",
+                    "snippet":  "blocks/eeprom.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@address, @size)",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "write":  {
+                                                 "type":  "bool",
+                                                 "method":  "setWrite",
+                                                 "default":  "false"
+                                             },
+                                   "value":  {
+                                                 "type":  "integer",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             }
+                               },
+                    "outputs":  {
+                                    "stored":  {
+                                                   "type":  "integer",
+                                                   "method":  "stored"
+                                               },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "stored":  "integer",
+                                  "valid":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

@@ -1,0 +1,83 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.tof",
+  "version": "1.0.0",
+  "name": "Таймер задержки выключения TOF",
+  "human": {
+    "icon": "⏳",
+    "problem": "Нужно выключить выход с задержкой.",
+    "how": "Выход остаётся включённым ещё PT после снятия входа.",
+    "tip": "Для вытяжки."
+  },
+  "inputs": [
+    {
+      "id": "in",
+      "type": "bool"
+    },
+    {
+      "id": "pt",
+      "type": "integer"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "q",
+      "type": "bool"
+    },
+    {
+      "id": "et",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "pt": {
+      "type": "integer",
+      "default": 1000,
+      "min": 0,
+      "max": 3600000
+    },
+    "delayMs": {
+      "type": "integer",
+      "default": 1000,
+      "min": 0,
+      "max": 3600000
+    }
+  },
+  "codegenKey": "logic-tof",
+  "codegen": {
+    "class": "Tof",
+    "snippet": "blocks/tof.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@delayMs)",
+    "inputs": {
+      "in": {
+        "type": "bool",
+        "method": "setIn",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "q": {
+        "type": "bool",
+        "method": "q",
+        "default": "false"
+      },
+      "et": {
+        "type": "integer",
+        "method": "et",
+        "default": "0"
+      }
+    },
+    "state": {
+      "q": "bool",
+      "et": "integer"
+    },
+    "libraries": []
+  },
+  "short": "TOF"
+}

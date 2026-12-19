@@ -1,0 +1,24 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "storage",
+  "scope": "standard",
+  "id": "storage.nvs",
+  "version": "1.0.0",
+  "name": "NVS",
+  "human": {
+    "icon": "💾",
+    "problem": "После отключения света все настройки иначе потеряются.",
+    "how": "Флеш-память платы хранит программы, пресеты и пароли WiFi.",
+    "tip": "Пишите в NVS только при сохранении; при сбросе настроек предупреждайте человека."
+  },
+  "terminals": [],
+  "parameters": {
+    "namespace": {
+      "type": "string",
+      "default": "autoclave"
+    }
+  },
+  "codegenKey": "nvs"
+}

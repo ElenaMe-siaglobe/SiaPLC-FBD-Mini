@@ -1,0 +1,80 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "display",
+    "scope":  "standard",
+    "id":  "display.tm1637",
+    "version":  "1.0.0",
+    "name":  "TM1637 · 4 цифры",
+    "human":  {
+                  "icon":  "7",
+                  "problem":  "Нужны простые часы/индикатор на 4 цифры, 2 провода.",
+                  "how":  "TM1637: clk/dio, яркость 0–7; драйвер выводит число и двоеточие.",
+                  "tip":  "Питание 3.3–5 В; дешёвый вариант для часов и таймеров."
+              },
+    "inputs":  [
+                   {
+                       "id":  "value",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "colon",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+
+                ],
+    "parameters":  {
+                       "clk":  {
+                                   "type":  "integer",
+                                   "default":  4
+                               },
+                       "dio":  {
+                                   "type":  "integer",
+                                   "default":  5
+                               },
+                       "brightness":  {
+                                          "type":  "integer",
+                                          "default":  3
+                                      },
+                       "leadingZeros":  {
+                                            "type":  "boolean",
+                                            "default":  true
+                                        }
+                   },
+    "codegenKey":  "display-tm1637",
+    "codegen":  {
+                    "class":  "Tm1637Display",
+                    "snippet":  "blocks/tm1637.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@clk, @dio, @brightness, @leadingZeros)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "value":  {
+                                                 "type":  "real",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             },
+                                   "colon":  {
+                                                 "type":  "bool",
+                                                 "method":  "setColon",
+                                                 "default":  "false"
+                                             }
+                               },
+                    "outputs":  {
+
+                                },
+                    "state":  {
+                                  "value":  "real",
+                                  "colon":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

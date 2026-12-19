@@ -1,0 +1,68 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_indicator",
+  "version": "1.2.0",
+  "status": "visual",
+  "name": "Веб-индикатор",
+  "human": {
+    "icon": "💡",
+    "problem": "На экране нужна лампочка или статус-бейдж: работает, авария, готово.",
+    "how": "Горит, когда на входе active. Больше ничего не делает и на схему не влияет.",
+    "tip": "Тон и подпись задаются виджетом на панели, а не в блоке."
+  },
+  "purpose": "зажигает на панели лампу состояния",
+  "inputs": [
+    {
+      "id": "active",
+      "type": "bool"
+    }
+  ],
+  "outputs": [],
+  "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
+    "key": {
+      "type": "string",
+      "title": "Ключ индикатора",
+      "default": "web_indicator"
+    }
+  },
+  "widget": "status_lamp",
+  "binding": {
+    "role": "output",
+    "kind": "source",
+    "valueType": "bool",
+    "actions": []
+  },
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "{purpose}"
+    ]
+  },
+  "codegenKey": "web-indicator",
+  "codegen": {
+    "class": "WebPage",
+    "snippet": "blocks/web_page.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "inputs": {
+      "active": {
+        "type": "bool",
+        "method": "setBool"
+      }
+    },
+    "libraries": [],
+    "outputs": {},
+    "state": {}
+  },
+  "short": "LAMP"
+}

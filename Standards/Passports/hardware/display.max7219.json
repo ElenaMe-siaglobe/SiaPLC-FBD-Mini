@@ -1,0 +1,88 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "display",
+    "scope":  "standard",
+    "id":  "display.max7219",
+    "version":  "1.0.0",
+    "name":  "MAX7219 · 4/8 цифр",
+    "human":  {
+                  "icon":  "7",
+                  "problem":  "Нужен яркий индикатор на 8 цифр с регулировкой яркости.",
+                  "how":  "MAX7219 по SPI (bit-bang): din/clk/cs, яркость 0–15.",
+                  "tip":  "Можно ставить несколько модулей цепочкой; для часов хватает 4–8 цифр."
+              },
+    "inputs":  [
+                   {
+                       "id":  "value",
+                       "type":  "real"
+                   },
+                   {
+                       "id":  "colon",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+
+                ],
+    "parameters":  {
+                       "din":  {
+                                   "type":  "integer",
+                                   "default":  11
+                               },
+                       "clk":  {
+                                   "type":  "integer",
+                                   "default":  12
+                               },
+                       "cs":  {
+                                  "type":  "integer",
+                                  "default":  13
+                              },
+                       "brightness":  {
+                                          "type":  "integer",
+                                          "default":  8
+                                      },
+                       "digits":  {
+                                      "type":  "integer",
+                                      "default":  4
+                                  },
+                       "leadingZeros":  {
+                                            "type":  "boolean",
+                                            "default":  true
+                                        }
+                   },
+    "codegenKey":  "display-max7219",
+    "codegen":  {
+                    "class":  "Max7219Display",
+                    "snippet":  "blocks/max7219.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@din, @clk, @cs, @brightness, @digits, @leadingZeros)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "value":  {
+                                                 "type":  "real",
+                                                 "method":  "setValue",
+                                                 "default":  "0"
+                                             },
+                                   "colon":  {
+                                                 "type":  "bool",
+                                                 "method":  "setColon",
+                                                 "default":  "false"
+                                             }
+                               },
+                    "outputs":  {
+
+                                },
+                    "state":  {
+                                  "value":  "real",
+                                  "colon":  "bool"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

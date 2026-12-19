@@ -1,0 +1,79 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_switch",
+  "version": "1.1.0",
+  "name": "Веб-переключатель",
+  "human": {
+    "icon": "🎚",
+    "problem": "Нужен переключатель из веб-панели.",
+    "how": "Состояние WebControl с сохранением: на экране тумблер, в схеме — выход bool.",
+    "tip": "На панели это тумблер/переключатель режима; ключ блока связывает его с экраном."
+  },
+  "purpose": "включает и выключает с экрана",
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "value",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
+    "key": {
+      "type": "string",
+      "default": "web_switch"
+    }
+  },
+  "widget": "mode_selector",
+  "binding": {
+    "role": "both",
+    "kind": "control",
+    "valueType": "bool",
+    "actions": ["toggle"],
+    "defaultAction": "toggle"
+  },
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "{purpose}"
+    ]
+  },
+  "codegenKey": "hmi-web_switch",
+  "codegen": {
+    "class": "WebControl",
+    "snippet": "blocks/web_control.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "registry": {
+      "switches": {
+        "toggle": "toggle",
+        "value": "value",
+        "keyParam": "key"
+      }
+    },
+    "libraries": [],
+    "outputs": {
+      "value": {
+        "type": "bool",
+        "method": "value"
+      }
+    },
+    "state": {
+      "value": "bool"
+    },
+    "commands": {
+      "toggle": "action",
+      "set": "bool"
+    }
+  },
+  "short": "SW"
+}

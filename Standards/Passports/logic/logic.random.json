@@ -1,0 +1,69 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.random",
+    "version":  "1.0.0",
+    "name":  "Случайное число RANDOM",
+    "human":  {
+                  "icon":  "🎲",
+                  "problem":  "Нужны случайные значения.",
+                  "how":  "По фронту next выдаёт целое от min до max включительно.",
+                  "tip":  "Гирлянды, игры, демо-имитация; seed=0 — от micros()."
+              },
+    "inputs":  [
+                   {
+                       "id":  "next",
+                       "type":  "bool"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "value",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+                       "min":  {
+                                   "type":  "integer",
+                                   "default":  0
+                               },
+                       "max":  {
+                                   "type":  "integer",
+                                   "default":  100
+                               },
+                       "seed":  {
+                                    "type":  "integer",
+                                    "default":  0
+                                }
+                   },
+    "codegenKey":  "logic-random",
+    "codegen":  {
+                    "class":  "RandomBlock",
+                    "snippet":  "blocks/random.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@min, @max, @seed)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+                                   "next":  {
+                                                "type":  "bool",
+                                                "method":  "setNext",
+                                                "default":  "false"
+                                            }
+                               },
+                    "outputs":  {
+                                    "value":  {
+                                                  "type":  "integer",
+                                                  "method":  "value"
+                                              }
+                                },
+                    "state":  {
+                                  "value":  "integer"
+                              }
+                }
+}

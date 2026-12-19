@@ -1,0 +1,74 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "hardware",
+    "category":  "input",
+    "scope":  "standard",
+    "id":  "input.touch",
+    "version":  "1.0.0",
+    "name":  "Ёмкостная кнопка (ESP32)",
+    "human":  {
+                  "icon":  "👆",
+                  "problem":  "Нужна кнопка без механического износа и без внешних пинов.",
+                  "how":  "touchRead(pin) \u003c threshold = нажато; опрос раз в pollMs.",
+                  "tip":  "Для ESP32-S3 touch-пины GPIO1–14; порог подбирается на месте."
+              },
+    "inputs":  [
+
+               ],
+    "outputs":  [
+                    {
+                        "id":  "pressed",
+                        "type":  "bool"
+                    },
+                    {
+                        "id":  "value",
+                        "type":  "integer"
+                    }
+                ],
+    "parameters":  {
+                       "pin":  {
+                                   "type":  "integer",
+                                   "default":  4
+                               },
+                       "threshold":  {
+                                         "type":  "integer",
+                                         "default":  40
+                                     },
+                       "pollMs":  {
+                                      "type":  "integer",
+                                      "default":  30
+                                  }
+                   },
+    "codegenKey":  "touch-input",
+    "codegen":  {
+                    "class":  "TouchInput",
+                    "snippet":  "blocks/touch_input.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "(@pin, @threshold, @pollMs)",
+                    "libraries":  [
+
+                                  ],
+                    "inputs":  {
+
+                               },
+                    "outputs":  {
+                                    "pressed":  {
+                                                    "type":  "bool",
+                                                    "method":  "pressed"
+                                                },
+                                    "value":  {
+                                                  "type":  "integer",
+                                                  "method":  "value"
+                                              }
+                                },
+                    "state":  {
+                                  "pressed":  "bool",
+                                  "value":  "integer"
+                              }
+                },
+    "terminals":  [
+
+                  ]
+}

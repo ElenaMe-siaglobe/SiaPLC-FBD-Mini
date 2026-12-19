@@ -1,0 +1,35 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "id": "logic.wifi-fallback",
+  "version": "1.0.0",
+  "name": "Fallback STA → AP",
+  "human": {
+    "icon": "🛰",
+    "problem": "Роутер пропал — плата должна остаться управляемой.",
+    "how": "Если STA не поднялся за fallbackMs, включается точка доступа.",
+    "tip": "AP включайте с паролем; имя сети делайте понятным (Autoclave-XXXX)."
+  },
+  "inputs": [
+    {
+      "id": "staConnected",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "apEnabled",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "timeoutMs": {
+      "type": "integer",
+      "default": 120000
+    }
+  },
+  "codegenKey": "logic-wifi-fallback"
+}

@@ -1,0 +1,37 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "power",
+  "scope": "standard",
+  "id": "power.mains",
+  "version": "1.0.0",
+  "name": "Сеть 230 В",
+  "human": {
+    "icon": "⚡",
+    "problem": "230 В на столе — не игрушки; плата напрямую с ними не работает.",
+    "how": "Питание идёт через блок питания, силовая часть — через автомат и предохранитель.",
+    "tip": "Монтаж — квалифицированный электрик; земля и УЗО обязательны, силовой отсек отдельно."
+  },
+  "terminals": [
+    {
+      "id": "l",
+      "kind": "mains"
+    },
+    {
+      "id": "n",
+      "kind": "mains"
+    },
+    {
+      "id": "pe",
+      "kind": "earth"
+    }
+  ],
+  "parameters": {
+    "voltage": {
+      "type": "number",
+      "default": 230
+    }
+  },
+  "codegenKey": "mains"
+}

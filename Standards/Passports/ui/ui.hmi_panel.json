@@ -1,0 +1,22 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "ui",
+  "category": "hardware-ui",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "ui.hmi_panel",
+  "name": "Лицевая панель HMI",
+  "human": {
+    "icon": "🖥",
+    "problem": "Оператору нужны экран и кнопки прямо на корпусе ПЛК.",
+    "how": "Экран 128×64 и кнопки Up / Down / Ok / Back; визуальный слой, код не генерирует.",
+    "tip": "Показывает статусы, температуру и режим без телефона и Wi-Fi."
+  },
+  "inputs": [ { "id": "display", "type": "any" } ],
+  "outputs": [ { "id": "buttons", "type": "any" } ],
+  "parameters": {
+    "label": { "type": "string", "default": "LCD 128×64 · Up / Down / Ok / Back" },
+    "note": { "type": "string", "default": "Встроенное табло и 4 кнопки навигации" }
+  }
+}

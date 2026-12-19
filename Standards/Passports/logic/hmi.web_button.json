@@ -1,0 +1,89 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_button",
+  "version": "1.2.0",
+  "name": "Веб-кнопка",
+  "human": {
+    "icon": "🖱",
+    "problem": "Нужна кнопка из веб-панели.",
+    "how": "Короткий импульс через WebControl: нажатие на экране даёт true на 250 мс, затем false. Выход «событие» выставляет код 2 — «открыто кнопкой» — для журнала событий.",
+    "tip": "Для постоянного состояния используйте Веб-переключатель. Импульс ловится детектором переднего фронта R_TRIG."
+  },
+  "purpose": "даёт одно нажатие с экрана",
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "value",
+      "type": "bool"
+    },
+    {
+      "id": "event",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
+    "key": {
+      "type": "string",
+      "default": "web_button"
+    }
+  },
+  "widget": "action_button",
+  "binding": {
+    "role": "input",
+    "kind": "control",
+    "valueType": "bool",
+    "actions": ["pulse"],
+    "defaultAction": "pulse"
+  },
+  "codegenKey": "hmi-web_button",
+  "card": {
+    "lines": [
+      "{title} · ключ {key}",
+      "{purpose}"
+    ]
+  },
+  "codegen": {
+    "class": "WebControl",
+    "snippet": "blocks/web_control.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "registry": {
+      "switches": {
+        "toggle": "toggle",
+        "value": "value",
+        "pulse": "pulse",
+        "keyParam": "key"
+      }
+    },
+    "libraries": [],
+    "outputs": {
+      "value": {
+        "type": "bool",
+        "method": "value"
+      },
+      "event": {
+        "type": "integer",
+        "method": "event"
+      }
+    },
+    "state": {
+      "value": "bool",
+      "event": "int"
+    },
+    "commands": {
+      "toggle": "action",
+      "set": "bool",
+      "pulse": "action"
+    }
+  }
+}

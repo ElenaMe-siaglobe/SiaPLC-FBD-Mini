@@ -1,0 +1,67 @@
+{
+    "format":  "siaplc/passport/1",
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "kind":  "logic",
+    "category":  "logic",
+    "scope":  "standard",
+    "id":  "logic.string_to_number",
+    "version":  "1.0.0",
+    "name":  "Строка → число",
+    "human":  {
+                  "icon":  "🔢",
+                  "problem":  "Нужно разобрать число из UART/строки настроек.",
+                  "how":  "value = atoi(input); valid — если было хоть одно число.",
+                  "tip":  "Для дробных — отдельный блок в будущем."
+              },
+    "inputs":  [
+                   {
+                       "id":  "in",
+                       "type":  "string"
+                   }
+               ],
+    "outputs":  [
+                    {
+                        "id":  "value",
+                        "type":  "integer"
+                    },
+                    {
+                        "id":  "valid",
+                        "type":  "bool"
+                    }
+                ],
+    "parameters":  {
+
+                   },
+    "codegenKey":  "logic-string-to-number",
+    "codegen":  {
+                    "class":  "StringToNumberBlock",
+                    "snippet":  "blocks/string_to_number.cpp.tpl",
+                    "init":  "begin",
+                    "update":  "update",
+                    "constructor":  "()",
+                    "libraries":  {
+
+                                  },
+                    "inputs":  {
+                                   "in":  {
+                                              "type":  "string",
+                                              "method":  "setIn",
+                                              "default":  "\"\""
+                                          }
+                               },
+                    "outputs":  {
+                                    "value":  {
+                                                  "type":  "integer",
+                                                  "method":  "value"
+                                              },
+                                    "valid":  {
+                                                  "type":  "bool",
+                                                  "method":  "valid"
+                                              }
+                                },
+                    "state":  {
+                                  "value":  "integer",
+                                  "valid":  "bool"
+                              }
+                }
+}

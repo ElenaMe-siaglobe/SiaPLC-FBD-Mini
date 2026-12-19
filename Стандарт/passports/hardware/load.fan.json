@@ -1,0 +1,41 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "load",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "load.fan",
+  "name": "Вентилятор охлаждения",
+  "human": {
+    "icon": "🌀",
+    "problem": "После нагрева нужно принудительно охладить шкаф и зону.",
+    "how": "Релейный выход ПЛК включает вентилятор 230 В.",
+    "tip": "Для двигателя ставьте защиту и отдельный автомат."
+  },
+  "inputs": [
+    {
+      "id": "on",
+      "type": "bool"
+    }
+  ],
+  "outputs": [],
+  "parameters": {},
+  "codegenKey": "load-fan",
+  "codegen": {
+    "class": "LoadDevice",
+    "snippet": "blocks/load_device.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(\"Вентилятор\")",
+    "libraries": [],
+    "inputs": {
+      "on": {
+        "type": "bool",
+        "method": "setOn",
+        "default": "false"
+      }
+    }
+  },
+  "short": "FAN"
+}

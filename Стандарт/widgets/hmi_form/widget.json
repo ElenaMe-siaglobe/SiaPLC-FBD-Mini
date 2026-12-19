@@ -1,0 +1,62 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "hmi_form",
+  "name": "Форма HMI",
+  "category": "Проект",
+  "group": "Автоклав",
+  "purpose": "Настройки проекта (ПИД, продувка, безопасность), WiFi и стендовый режим.",
+  "how": "Строит форму по operator.json, значения берёт из state.settings/bench, сохраняет командами settings.save и wifi.save.",
+  "hint": "Открой настройки автоклава или WiFi и сохрани изменения.",
+  "version": "1.0",
+  "display": [
+    "form"
+  ],
+  "params": {
+    "section": "settings"
+  },
+  "bindings": [
+    {
+      "tag": "settings",
+      "direction": "readwrite",
+      "type": "json"
+    }
+  ],
+  "events": [
+    {
+      "type": "settings.save"
+    },
+    {
+      "type": "wifi.save"
+    },
+    {
+      "type": "bench.set"
+    }
+  ],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "section": "settings"
+  },
+  "sizes": {
+    "tablet": {
+      "w": 8,
+      "h": 6
+    },
+    "phone": {
+      "w": 6,
+      "h": 6
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 3
+  },
+  "sizesVersion": 2,
+  "phoneRows": 6,
+  "status": "draft",
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

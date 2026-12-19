@@ -1,0 +1,44 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Настройка Wi-Fi</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <div class="wifi" id="root">
+    <div class="head">
+      <span class="title" id="title">ДОМАШНЯЯ СЕТЬ</span>
+      <span class="head-right">
+        <span class="state" id="state">не настроена</span>
+        <button id="reveal" class="reveal" type="button" aria-pressed="false">Показать</button>
+      </span>
+    </div>
+    <div class="secret-area blurred" id="secretArea">
+      <div class="fields" id="secretFields">
+        <label class="field">
+          <span>Имя сети (SSID)</span>
+          <input id="ssid" type="text" autocomplete="off" spellcheck="false" placeholder="например MyHomeWiFi">
+        </label>
+        <label class="field">
+          <span>Пароль сети</span>
+          <input id="pass" type="password" autocomplete="new-password" placeholder="пароль Wi-Fi">
+        </label>
+      </div>
+      <div class="secret-cover" id="secretCover" role="button" tabindex="0" aria-label="Показать имя сети и пароль">
+        <span class="secret-cover-label">Показать</span>
+      </div>
+    </div>
+    <div class="row">
+      <button id="save" type="button">Сохранить</button>
+      <button id="forget" type="button" class="ghost">Забыть сеть</button>
+    </div>
+    <div class="hint" id="hint">Подключитесь к точке доступа устройства и сохраните домашнюю сеть — пароль уйдёт в NVS, в прошивке его нет.</div>
+    <div class="message" id="message"></div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>

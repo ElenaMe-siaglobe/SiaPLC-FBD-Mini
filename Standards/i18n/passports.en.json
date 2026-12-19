@@ -1,0 +1,104 @@
+{
+ "format": "siaplc/passport-i18n/1",
+ "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+ "language": "en",
+ "title": "English",
+ "version": "1.0.0",
+ "updated": "2026-12-14",
+ "note": "English texts of block passports. Keys are passport ids and their fields (name, purpose, human.problem, human.how, human.tip); params maps Russian parameter titles.",
+ "params": {
+  "Название в схеме": "Name in scheme",
+  "Ключ поля": "Field key",
+  "Ключ табло": "Display key",
+  "Ключ индикатора": "Indicator key",
+  "Ключ шкалы": "Gauge key",
+  "Ключ мощности": "Power key",
+  "Значение по умолчанию": "Default value",
+  "Единица": "Unit",
+  "Порт страницы": "Page port",
+  "Имя хоста": "Host name",
+  "Период обновления, мс": "Refresh period, ms",
+  "ПИН-код запуска симуляции": "Simulation start PIN",
+  "Смещение часового пояса": "Time zone offset",
+  "NTP-сервер": "NTP server"
+ },
+ "passports": {
+  "hmi.web_button": {
+   "name": "Web button",
+   "purpose": "gives one press from the screen",
+   "human.problem": "You need a button on the web panel.",
+   "human.how": "A short pulse through WebControl: a press on screen gives true for 250 ms, then false. The \"event\" output sets code 2 — \"opened by button\" — for the event log.",
+   "human.tip": "For a steady state use the Web switch. The pulse is caught by the R_TRIG rising-edge detector."
+  },
+  "hmi.web_switch": {
+   "name": "Web switch",
+   "purpose": "switches on and off from the screen",
+   "human.problem": "You need a switch on the web panel.",
+   "human.how": "WebControl state with persistence: a toggle on screen, a bool output in the scheme.",
+   "human.tip": "On the panel it is a toggle or mode switch; the block key links it to the screen."
+  },
+  "hmi.web_slider": {
+   "name": "Web slider",
+   "purpose": "sets a number with a slider from the screen",
+   "human.problem": "You need a numeric value from the web panel.",
+   "human.how": "Number WebControl with NVS.",
+   "human.tip": "Action webslider_setNumber."
+  },
+  "hmi.web_number": {
+   "name": "Web number input",
+   "purpose": "enters an exact number from the keyboard",
+   "human.problem": "The setpoint must be typed on the screen keyboard, not picked with a slider.",
+   "human.how": "One numeric field on the page: the operator types the exact value, the block sends it to the output.",
+   "human.tip": "For coarse tuning the Web slider is handier; for exact values use this block."
+  },
+  "hmi.web_display": {
+   "name": "Web display",
+   "purpose": "shows a number or text from the board on the panel",
+   "human.problem": "The operator must see a number or text from the board on screen.",
+   "human.how": "Takes a value from the wire and shows it on the page. Decides nothing by itself.",
+   "human.tip": "Number and text are different pins: connect the one the widget shows."
+  },
+  "hmi.web_indicator": {
+   "name": "Web indicator",
+   "purpose": "lights a status lamp on the panel",
+   "human.problem": "The screen needs a lamp or status badge: running, alarm, ready.",
+   "human.how": "It lights when the active input is on. Does nothing else and does not affect the scheme.",
+   "human.tip": "Tone and caption are set by the widget on the panel, not in the block."
+  },
+  "hmi.web_gauge": {
+   "name": "Web gauge",
+   "purpose": "draws a gauge or level on the panel",
+   "human.problem": "The operator needs a level: pressure gauge, progress bar, fill gauge.",
+   "human.how": "Takes a number from the wire and draws a level from it on the page.",
+   "human.tip": "Pressure gauge or progress bar is chosen by the widget; the block is the same."
+  },
+  "hmi.web_power": {
+   "name": "Web power",
+   "purpose": "shows power in percent",
+   "human.problem": "The operator needs a power bar: how much the heater gives now.",
+   "human.how": "Heater on — publishes 100 %, off — 0 %. One action, one input.",
+   "human.tip": "Bind the bar on the panel to the same key (for example progress)."
+  },
+  "web.server": {
+   "name": "Web server",
+   "purpose": "the page itself: port, host name and refresh period",
+   "human.problem": "The page needs one system block: port, host name and how often to refresh.",
+   "human.how": "Raises the page at the board address and serves it to the browser. There are no sensors or buttons inside: separate blocks handle values. If the scheme has an event log, the server gives its records to the page under the key log.",
+   "human.tip": "One server per project. Port 80 — the page opens at the board address without a colon."
+  },
+  "net.ntp": {
+   "name": "NTP clock",
+   "purpose": "gets exact time from an NTP server and outputs UTC epoch",
+   "human.problem": "The panel and the log need exact time that does not depend on the browser clock or the time zone.",
+   "human.how": "The board syncs time with an NTP server and gives UTC epoch, a sync flag and the actually active server address. The calendar and time zone are calculated by the separate Time split block.",
+   "human.tip": "The time zone is not part of this block: connect epoch to Time split (time.split). An empty or unconnected server input keeps the address from the parameter."
+  },
+  "time.split": {
+   "name": "Time split",
+   "purpose": "turns UTC epoch into local date, time and weekday",
+   "human.problem": "You need the date, time and weekday for a chosen time zone, not just UTC epoch.",
+   "human.how": "Adds the gmtOffset shift to epoch, then splits the value into hours, minutes, seconds, date and weekday with gmtime_r. No network is used.",
+   "human.tip": "Offset is in seconds: Vladivostok +10 = 36000. Connect epoch from the NTP clock; gmtOffset can also be changed from the panel. For epoch <= 0 the outputs are zeros and 00:00:00."
+  }
+ }
+}
