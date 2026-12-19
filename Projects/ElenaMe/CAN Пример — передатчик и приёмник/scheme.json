@@ -1,0 +1,131 @@
+{
+  "format": "siaplc/fbd-mini/1",
+  "board": "esp32-s3-devkitc-1",
+  "blocks": [
+    {
+      "id": "noteIntro",
+      "passport": "ui.note",
+      "x": -30,
+      "y": -360,
+      "view": "text",
+      "params": {
+        "title": "CAN на ESP32-S3 — как выглядит обмен",
+        "text": "Слева передатчик, справа приёмник. В настоящей работе это две разные платы ESP32-S3 на одной CAN-шине; здесь обе стороны показаны рядом, чтобы было видно, из каких блоков собирается обмен. Нужны CAN-трансиверы, общий провод и резисторы 120 Ом по концам шины.",
+        "width": 1240,
+        "height": 130,
+        "fontSize": 16,
+        "textHidden": false,
+        "collapsed": false
+      }
+    },
+    {
+      "id": "noteTx",
+      "passport": "ui.note",
+      "x": -30,
+      "y": -200,
+      "view": "text",
+      "params": {
+        "title": "1 · Передатчик — отправляет ID 256",
+        "text": "Мигалка раз в секунду запускает отправку. Уставка 24.0 — это float32, а состояние мигалки — bool. Блок CAN сам упакует их в 5 байт и отправит стандартный кадр с ID 256 (0x100). Скорость 500 кбит/с, TX GPIO 4, RX GPIO 5.",
+        "width": 540,
+        "height": 200,
+        "fontSize": 13,
+        "textHidden": false,
+        "collapsed": false
+      }
+    },
+    {
+      "id": "noteRx",
+      "passport": "ui.note",
+      "x": 730,
+      "y": -200,
+      "view": "text",
+      "params": {
+        "title": "2 · Приёмник — принимает ID 256",
+        "text": "Второй контроллер слушает ту же шину. Блок CAN отбирает только кадры с ID 256 и распаковывает float32 обратно в число, а bool — в состояние. Число → строка показывает, как превратить его в подпись, например для экрана.",
+        "width": 500,
+        "height": 200,
+        "fontSize": 13,
+        "textHidden": false,
+        "collapsed": false
+      }
+    },
+    {
+      "id": "blink",
+      "passport": "logic.blink",
+      "x": -30,
+      "y": 120,
+      "view": "text",
+      "params": {
+        "periodMs": 1000
+      }
+    },
+    {
+      "id": "setId",
+      "passport": "logic.constant",
+      "x": -30,
+      "y": 270,
+      "view": "text",
+      "params": {
+        "value": 256
+      }
+    },
+    {
+      "id": "setTemp",
+      "passport": "logic.constant",
+      "x": -30,
+      "y": 410,
+      "view": "text",
+      "params": {
+        "value": 24
+      }
+    },
+    {
+      "id": "canTx",
+      "passport": "io.can_tx_data",
+      "x": 300,
+      "y": 150,
+      "view": "text",
+      "params": {
+        "txPin": 4,
+        "rxPin": 5,
+        "baudKbps": 500,
+        "intervalMs": 0,
+        "payload": "value"
+      }
+    },
+    {
+      "id": "canRx",
+      "passport": "io.can_rx_data",
+      "x": 740,
+      "y": 150,
+      "view": "text",
+      "params": {
+        "txPin": 4,
+        "rxPin": 5,
+        "baudKbps": 500,
+        "filterId": 256,
+        "filterExtended": false,
+        "payload": "value"
+      }
+    },
+    {
+      "id": "toText",
+      "passport": "logic.number_to_string",
+      "x": 1050,
+      "y": 150,
+      "view": "text",
+      "params": {
+        "decimals": 1
+      }
+    }
+  ],
+  "wires": [
+    { "from": "blink.q", "to": "canTx.send" },
+    { "from": "blink.q", "to": "canTx.flag" },
+    { "from": "setId.value", "to": "canTx.id" },
+    { "from": "setTemp.value", "to": "canTx.floatValue" },
+    { "from": "canRx.floatValue", "to": "toText.number" }
+  ],
+  "groups": []
+}
