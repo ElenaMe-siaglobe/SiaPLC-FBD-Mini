@@ -1,0 +1,39 @@
+{
+  "_contract": "Питание панели и замка и проверка просадки по стояку. Панель 12 В, замок 12 В от своего блока. Кабель стояка 0.75 мм²: на 9-м этаже просадка 6.8% — есть запас до предела 10%.",
+  "format": "siaplc/domofon/power/1",
+  "panel": {
+    "voltageNominal": 12.0,
+    "voltageMin": 11.0,
+    "standbyMa": 160,
+    "maxMa": 400
+  },
+  "lock": {
+    "voltageNominal": 12.0,
+    "currentA": 0.35,
+    "peakA": 0.55,
+    "separatePsu": true
+  },
+  "line": {
+    "cableMm2": 0.75,
+    "rPerMeterOhm": 0.023,
+    "maxLengthM": 50,
+    "maxResistanceOhm": 30,
+    "note": "0.75 мм² вместо 0.5: на 32 м и 0.55 А просадка 6.8%, а не 10.0% на пределе."
+  },
+  "limits": {
+    "dropMaxPct": 10.0,
+    "dropWarnPct": 8.0
+  },
+  "floors": [
+    {"floor": 1, "cableMeters": 8.0, "loadA": 0.35, "dropV": 0.13, "dropPct": 1.1},
+    {"floor": 2, "cableMeters": 11.0, "loadA": 0.35, "dropV": 0.18, "dropPct": 1.5},
+    {"floor": 3, "cableMeters": 14.0, "loadA": 0.35, "dropV": 0.22, "dropPct": 1.9},
+    {"floor": 4, "cableMeters": 17.0, "loadA": 0.35, "dropV": 0.27, "dropPct": 2.3},
+    {"floor": 5, "cableMeters": 20.0, "loadA": 0.35, "dropV": 0.32, "dropPct": 2.7},
+    {"floor": 6, "cableMeters": 23.0, "loadA": 0.35, "dropV": 0.37, "dropPct": 3.1},
+    {"floor": 7, "cableMeters": 26.0, "loadA": 0.35, "dropV": 0.42, "dropPct": 3.5},
+    {"floor": 8, "cableMeters": 29.0, "loadA": 0.35, "dropV": 0.47, "dropPct": 3.9},
+    {"floor": 9, "cableMeters": 32.0, "loadA": 0.55, "dropV": 0.81, "dropPct": 6.8}
+  ],
+  "verdict": "ok"
+}

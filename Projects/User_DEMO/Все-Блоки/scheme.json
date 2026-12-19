@@ -1,0 +1,47 @@
+{
+  "format": "siaplc/fbd-mini/1",
+  "board": "esp32-s3-devkitc-1",
+  "blocks": [
+    {
+      "id": "note1",
+      "passport": "ui.note",
+      "x": 80,
+      "y": 60,
+      "params": {
+        "title": "Компактный формат «чип»",
+        "text": "Заголовок — ТИП[номер], входы слева, выходы справа. Один и тот же блок переключается в свойствах справа: Вид блока — Текст или Чип. Здесь логика, триггеры, фильтр, таймеры, счётчики и математика — у всех чип строится по одним правилам. В первом ряду слева текстовый «И», рядом он же в чипе.",
+        "width": 1100,
+        "height": 160,
+        "textHidden": false,
+        "collapsed": false
+      }
+    },
+    { "id": "and1", "passport": "logic.and", "x": 80, "y": 280, "view": "text", "params": {} },
+    { "id": "and2", "passport": "logic.and", "x": 380, "y": 280, "view": "compact", "params": {} },
+    { "id": "or1", "passport": "logic.or", "x": 660, "y": 280, "view": "compact", "params": {} },
+    { "id": "xor1", "passport": "logic.xor", "x": 940, "y": 280, "view": "compact", "params": {} },
+    { "id": "not1", "passport": "logic.not", "x": 80, "y": 440, "view": "compact", "params": {} },
+    { "id": "sr1", "passport": "logic.sr", "x": 380, "y": 440, "view": "compact", "params": {} },
+    { "id": "rs1", "passport": "logic.rs", "x": 660, "y": 440, "view": "compact", "params": {} },
+    { "id": "ftrig1", "passport": "logic.f_trig", "x": 940, "y": 440, "view": "compact", "params": {} },
+    { "id": "rtrig1", "passport": "logic.r_trig", "x": 80, "y": 600, "view": "compact", "params": {} },
+    { "id": "filter1", "passport": "logic.filter", "x": 380, "y": 600, "view": "text", "params": {} },
+    { "id": "filter2", "passport": "logic.filter", "x": 660, "y": 600, "view": "compact", "params": {} },
+    { "id": "ton1", "passport": "logic.ton", "x": 940, "y": 600, "view": "compact", "params": {} },
+    { "id": "ctu1", "passport": "logic.ctu", "x": 80, "y": 760, "view": "compact", "params": {} },
+    { "id": "ctud1", "passport": "logic.ctud", "x": 380, "y": 760, "view": "compact", "params": {} },
+    { "id": "add1", "passport": "logic.add", "x": 660, "y": 760, "view": "compact", "params": {} },
+    { "id": "scale1", "passport": "logic.scale", "x": 940, "y": 760, "view": "compact", "params": {} },
+    { "id": "abs1", "passport": "logic.abs", "x": 80, "y": 920, "view": "compact", "params": {} },
+    { "id": "hyst1", "passport": "logic.hysteresis", "x": 380, "y": 920, "view": "compact", "params": {} },
+    { "id": "mux1", "passport": "logic.mux", "x": 660, "y": 920, "view": "compact", "params": {} },
+    { "id": "sel1", "passport": "logic.select", "x": 940, "y": 920, "view": "compact", "params": {} }
+  ],
+  "wires": [
+    { "from": "sr1.q", "to": "rtrig1.in" },
+    { "from": "add1.out", "to": "scale1.in" },
+    { "from": "scale1.out", "to": "filter1.in" },
+    { "from": "filter1.out", "to": "abs1.in" },
+    { "from": "ftrig1.q", "to": "ctu1.cu" }
+  ]
+}

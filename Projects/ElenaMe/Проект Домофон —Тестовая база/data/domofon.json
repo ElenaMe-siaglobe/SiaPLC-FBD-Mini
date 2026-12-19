@@ -1,0 +1,76 @@
+{
+  "_contract": "Настройки вызывной панели и замка. Числа взяты из паспорта Метаком MK2003.2-TM4EV (аналог MK2003) и приведены к нашему железу: ESP32-S3 + RC522 + реле. Правится ИИ по словам человека, а не руками в коде.",
+  "format": "siaplc/domofon/1",
+  "project": "Проект Домофон",
+  "referenceModel": {
+    "vendor": "Метаком",
+    "model": "MK2003.2-TM4EV",
+    "note": "Логика и заводские пределы — из паспорта. Видео и дуплекс не реализуем: у нас панель и замок."
+  },
+  "device": {
+    "name": "Домофон · подъезд 1",
+    "board": "esp32-s3-devkitc-1",
+    "reader": "rc522",
+    "entrances": 1,
+    "apartmentsTotal": 36,
+    "floors": 9,
+    "apartmentsPerFloor": 4
+  },
+  "call": {
+    "pulses": 3,
+    "pulseOnSec": 1,
+    "pulsePauseSec": 4,
+    "attempts": 2,
+    "attemptPauseSec": 30,
+    "answerTimeoutSec": 60,
+    "note": "В паспорте сигнал вызова — 5 с: 1 с звук и 4 с пауза. У нас столько же 'звонков' в квартиру подряд."
+  },
+  "lock": {
+    "type": "electromagnetic",
+    "model": "типовой электромагнитный 12 В, 0.35 А",
+    "openMs": 3000,
+    "minMs": 2000,
+    "maxMs": 102000,
+    "holdWhileCardPresent": false,
+    "failSafe": true,
+    "failSafeMeaning": "электромагнитный замок держит при токе и открывается без питания; если нужен закрытый без питания — это электромеханический fail-secure, другое реле/контакты",
+    "note": "Модель уточняется при заказе; 12 В / 0.35 А, пик 0.55 А. Fail-safe = при потере питания дверь открывается (норма для подъезда). 2…102 с — заводской диапазон панели. 3 с — обычная дверь подъезда."
+  },
+  "door": {
+    "hasSensor": true,
+    "sensor": "геркон",
+    "closedDebounceMs": 400,
+    "autoCloseAfterSec": 120,
+    "note": "Геркон на двери: замок отпускает по факту закрытия. autoCloseAfterSec=120 — страховка, если дверь держат или геркон отказал."
+  },
+  "exitButton": {
+    "present": true,
+    "holdMs": 300
+  },
+  "keys": {
+    "capacity": 64,
+    "masterCards": 1,
+    "startCards": 2,
+    "learnTimeoutSec": 30,
+    "note": "Мастер-карта входит в обучение; выход — повторное прикладывание или 30 с тишины."
+  },
+  "eventLog": {
+    "keep": 200,
+    "showOnPanel": 30,
+    "events": [
+      "call",
+      "open_by_card",
+      "open_by_exit",
+      "denied",
+      "learn_add",
+      "learn_remove"
+    ]
+  },
+  "ui": {
+    "language": "ru",
+    "showClock": true,
+    "nightModeFrom": "22:00",
+    "nightModeTo": "07:00",
+    "nightVolumePct": 40
+  }
+}

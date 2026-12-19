@@ -1,0 +1,1 @@
+{"format":"siaplc/fbd-mini/programs/1","programs":[],"fields":[{"id":"name","type":"string","label":"Название"},{"id":"time","type":"time","label":"Время"},{"id":"durationMin","type":"number","label":"Длительность, мин","min":1,"max":1440,"step":1}]}

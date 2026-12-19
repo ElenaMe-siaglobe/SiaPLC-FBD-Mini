@@ -1,0 +1,32 @@
+{
+  "format": "siaplc/project-meta/1",
+  "category": "building",
+  "purpose": "Подъездный домофон на 36 квартир: вызов, карты RC522, электромагнитный замок, матрица линий 6 × 6, журнал и панель оператора. Своё ПЛК на ESP32-S3; Метаком — только референс.",
+  "tags": [
+    "ESP32-S3",
+    "RC522",
+    "реле замка",
+    "74HC595",
+    "ULN2803",
+    "36 квартир",
+    "матрица 6x6",
+    "журнал NTP"
+  ],
+  "readiness": "draft",
+  "updated": "2026-12-13",
+  "mode": "work",
+  "modeLabel": "Черновик ТЗ",
+  "gate": "Ответы утверждены человеком 12/12; впереди FBD/HMI и аппаратная проверка",
+  "counts": {
+    "requirements": 15,
+    "questions": 12,
+    "answersProposed": 12,
+    "answersApproved": 12,
+    "blocking": 0
+  },
+  "role": "SiaPLC-AiStudio · Аудит (Согласование)",
+  "handoff": {
+    "fbd": "data/, settings.json, scheme.json",
+    "hmi": "panel.json"
+  }
+}

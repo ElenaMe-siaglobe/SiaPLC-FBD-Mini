@@ -1,0 +1,32 @@
+{
+  "format": "siaplc/fbd-mini/settings/1",
+  "project": "Демо MAX7219 Тест",
+  "title": "SiaPLC Mini · Тест MAX7219",
+  "deviceName": "SiaPLC-MAX7219-Test",
+  "web": {
+    "port": 80,
+    "refreshMs": 700,
+    "periodMs": 700
+  },
+  "time": {
+    "timezone": "Asia/Vladivostok",
+    "gmtOffset": 36000,
+    "ntpServer": "pool.ntp.org"
+  },
+  "network": {
+    "hostname": "siaplc-max7219-test"
+  },
+  "clock": {
+    "brightness": 3,
+    "showSeconds": true,
+    "secondsSmall": true,
+    "blinkColon": true,
+    "secondsColon": true,
+    "alternate": true,
+    "timeSeconds": 55,
+    "dateSeconds": 5,
+    "dateFormat": "date_word",
+    "showYear": false,
+    "padHour": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "format": "siaplc/fbd-mini/settings/1",
+  "project": "PLC-16MR-Internal-Poster",
+  "title": "ПЛК SiaPLC-16MR-HMI изнутри · архитектурный плакат",
+  "description": "Полный визуальный разрез промышленного ПЛК: клеммы X0–X7/AD0–AD3, опторазвязка LTV-847, AI-каскад, ESP32-S3, FBD-логика, SSR/ТЭН, реле, HMI 128×64, RTC и RS-485.",
+  "deviceName": "SiaPLC-16MR-HMI",
+  "web": { "port": 80, "refreshMs": 2000, "periodMs": 2000 },
+  "thresholds": { "temperature": 60.0 },
+  "time": { "timezone": "Asia/Vladivostok", "gmtOffset": 36000, "ntpServer": "pool.ntp.org" },
+  "network": { "hostname": "plc-internal-poster" }
+}

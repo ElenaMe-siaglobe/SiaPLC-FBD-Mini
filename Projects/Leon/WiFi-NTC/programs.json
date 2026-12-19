@@ -1,0 +1,36 @@
+{
+  "format": "siaplc/fbd-mini/programs/1",
+  "schemaVersion": 1,
+  "title": "Будильники WiFi-NTC",
+  "programs": [
+    {
+      "id": "morning",
+      "name": "Утро",
+      "enabled": true,
+      "time": "07:00",
+      "days": ["mon", "tue", "wed", "thu", "fri"],
+      "action": "heat",
+      "targetTemp": 22.0,
+      "durationMin": 60
+    },
+    {
+      "id": "evening",
+      "name": "Вечер",
+      "enabled": false,
+      "time": "19:00",
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "action": "heat",
+      "targetTemp": 23.0,
+      "durationMin": 90
+    }
+  ],
+  "fields": [
+    { "id": "name", "label": "Название", "type": "string", "maxLength": 32 },
+    { "id": "enabled", "label": "Включено", "type": "bool" },
+    { "id": "time", "label": "Время", "type": "time" },
+    { "id": "days", "label": "Дни", "type": "days" },
+    { "id": "action", "label": "Действие", "type": "select", "options": ["heat", "cool", "light"] },
+    { "id": "targetTemp", "label": "Температура", "type": "temperature", "unit": "°C", "min": 5, "max": 60, "step": 0.5 },
+    { "id": "durationMin", "label": "Длительность, мин", "type": "number", "min": 1, "max": 1440, "step": 1 }
+  ]
+}

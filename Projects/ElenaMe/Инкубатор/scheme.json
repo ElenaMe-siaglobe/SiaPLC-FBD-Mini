@@ -1,0 +1,1 @@
+{"format":"siaplc/fbd-mini/1","board":"esp32-s3-devkitc-1","blocks":[{"id":"ads11151","passport":"sensor.ads1115","x":-312,"y":-192,"view":"text","params":{"address":72,"pollMs":100}}],"wires":[],"groups":[]}

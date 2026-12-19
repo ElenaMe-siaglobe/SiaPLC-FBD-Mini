@@ -1,0 +1,13 @@
+{
+  "format": "siaplc/fbd-mini/programs/1",
+  "schemaVersion": 1,
+  "title": "Программы Blink",
+  "programs": [],
+  "fields": [
+    { "id": "name", "label": "Название", "type": "string", "maxLength": 32 },
+    { "id": "enabled", "label": "Включено", "type": "bool" },
+    { "id": "time", "label": "Время", "type": "time" },
+    { "id": "days", "label": "Дни", "type": "days" },
+    { "id": "durationMin", "label": "Длительность, мин", "type": "number", "min": 1, "max": 1440, "step": 1 }
+  ]
+}

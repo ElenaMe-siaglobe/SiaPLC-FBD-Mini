@@ -1,0 +1,261 @@
+{
+  "_contract": "Список квартир подъезда: этаж, номер, код вызова, тип устройства. Нужен панели, чтобы знать, куда звонить, и чтобы не путать этажи при монтаже.",
+  "format": "siaplc/domofon/apartments/1",
+  "entrance": 1,
+  "codeDigits": 4,
+  "offset": 0,
+  "items": [
+    {
+      "apartment": 1,
+      "floor": 1,
+      "code": "0001",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 2,
+      "floor": 1,
+      "code": "0002",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 3,
+      "floor": 1,
+      "code": "0003",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 4,
+      "floor": 1,
+      "code": "0004",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 5,
+      "floor": 2,
+      "code": "0005",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 6,
+      "floor": 2,
+      "code": "0006",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 7,
+      "floor": 2,
+      "code": "0007",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 8,
+      "floor": 2,
+      "code": "0008",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 9,
+      "floor": 3,
+      "code": "0009",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 10,
+      "floor": 3,
+      "code": "0010",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 11,
+      "floor": 3,
+      "code": "0011",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 12,
+      "floor": 3,
+      "code": "0012",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 13,
+      "floor": 4,
+      "code": "0013",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 14,
+      "floor": 4,
+      "code": "0014",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 15,
+      "floor": 4,
+      "code": "0015",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 16,
+      "floor": 4,
+      "code": "0016",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 17,
+      "floor": 5,
+      "code": "0017",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 18,
+      "floor": 5,
+      "code": "0018",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 19,
+      "floor": 5,
+      "code": "0019",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 20,
+      "floor": 5,
+      "code": "0020",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 21,
+      "floor": 6,
+      "code": "0021",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 22,
+      "floor": 6,
+      "code": "0022",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 23,
+      "floor": 6,
+      "code": "0023",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 24,
+      "floor": 6,
+      "code": "0024",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 25,
+      "floor": 7,
+      "code": "0025",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 26,
+      "floor": 7,
+      "code": "0026",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 27,
+      "floor": 7,
+      "code": "0027",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 28,
+      "floor": 7,
+      "code": "0028",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 29,
+      "floor": 8,
+      "code": "0029",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 30,
+      "floor": 8,
+      "code": "0030",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 31,
+      "floor": 8,
+      "code": "0031",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 32,
+      "floor": 8,
+      "code": "0032",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 33,
+      "floor": 9,
+      "code": "0033",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 34,
+      "floor": 9,
+      "code": "0034",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 35,
+      "floor": 9,
+      "code": "0035",
+      "device": "tube",
+      "enabled": true
+    },
+    {
+      "apartment": 36,
+      "floor": 9,
+      "code": "0036",
+      "device": "tube",
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "format": "siaplc/fbd-mini/settings/1",
+  "project": "\u0422\u0438\u0445\u0438\u0439 \u0434\u043E\u043C \u2014 \u041D\u0430\u0441\u0442\u0435\u043D\u043D\u044B\u0439 480\u00D7480",
+  "title": "SiaPLC Mini · Тихий дом: тепло и влажность, теплица, свет, обогрев и ночной режим",
+  "deviceName": "SiaPLC-TihiyDom",
+  "web": {
+    "port": 80,
+    "refreshMs": 2000,
+    "periodMs": 2000
+  },
+  "thresholds": {
+    "temperature": 30.0
+  },
+  "time": {
+    "timezone": "Asia/Vladivostok",
+    "gmtOffset": 36000,
+    "ntpServer": "pool.ntp.org"
+  },
+  "network": {
+    "hostname": "siaplc-tihiy-dom"
+  }
+}

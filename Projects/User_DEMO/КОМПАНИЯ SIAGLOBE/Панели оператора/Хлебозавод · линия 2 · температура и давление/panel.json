@@ -1,0 +1,64 @@
+{
+  "format": "sia-panel/2",
+  "name": "Хлебозавод · линия 2 · температура и давление",
+  "mode": "tablet",
+  "settings": { "grid": true, "snap": true, "gridSize": 10, "editMode": true, "autoSave": true },
+  "activePageId": "main",
+  "pageOrder": ["main", "settings"],
+  "pages": {
+    "main": {
+      "id": "main",
+      "name": "Витрина",
+      "widgets": [
+        { "id": "header", "type": "web_header", "props": { "title": "Хлебозавод · линия 2", "status": "Смена 1", "alarm": false, "showClock": true, "showModes": true, "showSim": true, "bind": "" }, "layout": { "tablet": { "x": 20, "y": 16, "w": 984, "h": 56 }, "phone": { "x": 10, "y": 10, "w": 370, "h": 56 } } },
+        { "id": "temp1", "type": "temperature_big", "props": { "title": "ТЕМПЕРАТУРА ПЕЧИ", "value": 186.4, "unit": "°C", "decimals": 1, "warnHigh": 200, "alarmHigh": 230, "card": true, "bind": "" }, "layout": { "tablet": { "x": 20, "y": 90, "w": 250, "h": 110 }, "phone": { "x": 10, "y": 76, "w": 180, "h": 104 } } },
+        { "id": "press1", "type": "pressure_arc", "props": { "title": "ДАВЛЕНИЕ", "value": 4.2, "unit": "бар", "min": 0, "max": 10, "warn": 6, "alarm": 8.2, "decimals": 1 }, "layout": { "tablet": { "x": 282, "y": 90, "w": 230, "h": 220 }, "phone": { "x": 200, "y": 76, "w": 180, "h": 210 } } },
+        { "id": "gauge1", "type": "gauge_bar", "props": { "title": "ВЛАЖНОСТЬ", "value": 62, "unit": "%", "min": 0, "max": 100, "decimals": 0, "warn": 70, "alarm": 90, "bind": "" }, "layout": { "tablet": { "x": 524, "y": 90, "w": 300, "h": 100 }, "phone": { "x": 10, "y": 296, "w": 370, "h": 100 } } },
+        { "id": "progress1", "type": "progress_bar", "props": { "title": "ЦИКЛ ЗАМЕСА", "value": 68, "max": 100, "unit": "%", "hint": "2 из 3 · 14 мин" }, "layout": { "tablet": { "x": 838, "y": 90, "w": 166, "h": 100 }, "phone": { "x": 10, "y": 406, "w": 370, "h": 100 } } },
+        { "id": "thermo1", "type": "thermometer", "props": { "title": "ТЕСТО", "value": 28.5, "unit": "°C", "min": 0, "max": 60, "decimals": 1, "bind": "" }, "layout": { "tablet": { "x": 20, "y": 210, "w": 170, "h": 250 }, "phone": { "x": 10, "y": 516, "w": 180, "h": 250 } } },
+        { "id": "dial1", "type": "pressure_dial", "props": { "title": "ПАР", "value": 3.5, "unit": "бар", "min": 0, "max": 10, "warn": 6, "alarm": 8, "decimals": 1 }, "layout": { "tablet": { "x": 524, "y": 200, "w": 300, "h": 260 }, "phone": { "x": 200, "y": 516, "w": 180, "h": 250 } } },
+        { "id": "pled1", "type": "pressure_led", "props": { "title": "ВОЗДУХ", "value": 5.0, "unit": "бар", "min": 0, "max": 10, "lo": 2, "warn": 8, "alarm": 9, "decimals": 1 }, "layout": { "tablet": { "x": 838, "y": 200, "w": 166, "h": 160 }, "phone": { "x": 10, "y": 776, "w": 180, "h": 160 } } },
+        { "id": "info1", "type": "info_value", "props": { "label": "ПАРТИЯ", "value": "№ 1247", "unit": "", "hint": "пшеничная · 50 кг", "tone": "accent", "padding": 6, "paddingLeft": 6, "sensitive": false, "bind": "" }, "layout": { "tablet": { "x": 838, "y": 372, "w": 166, "h": 88 }, "phone": { "x": 200, "y": 776, "w": 180, "h": 88 } } },
+        { "id": "steps1", "type": "step_timeline", "props": { "steps": "Замес|Брожение|Формовка|Печь|Готово", "active": "Печь", "fault": false }, "layout": { "tablet": { "x": 20, "y": 470, "w": 492, "h": 76 }, "phone": { "x": 10, "y": 880, "w": 370, "h": 76 } } },
+        { "id": "btnStart", "type": "action_button", "props": { "label": "ПУСК", "kind": "primary", "disabled": false, "action": "pulse", "targetKey": "", "can": "" }, "layout": { "tablet": { "x": 524, "y": 470, "w": 150, "h": 76 }, "phone": { "x": 10, "y": 968, "w": 170, "h": 60 } } },
+        { "id": "btnStop", "type": "action_button", "props": { "label": "СТОП", "kind": "danger", "disabled": false, "action": "pulse", "targetKey": "", "can": "" }, "layout": { "tablet": { "x": 684, "y": 470, "w": 150, "h": 76 }, "phone": { "x": 200, "y": 968, "w": 170, "h": 60 } } },
+        { "id": "lamp1", "type": "status_lamp", "props": { "title": "ГОТОВНОСТЬ", "on": true, "colorOn": "#34d399", "colorOff": "#334155", "bind": "" }, "layout": { "tablet": { "x": 844, "y": 470, "w": 160, "h": 76 }, "phone": { "x": 10, "y": 1036, "w": 170, "h": 76 } } },
+        { "id": "clock1", "type": "segclock_small", "props": { "type": "segclock", "format": "HH:MM:SS", "seconds_small": true, "blink": true, "size": 54, "color": "#ffd166" }, "layout": { "tablet": { "x": 20, "y": 560, "w": 350, "h": 120 }, "phone": { "x": 10, "y": 1120, "w": 370, "h": 120 } } },
+        { "id": "meter1", "type": "value_meter", "props": { "title": "СКОРОСТЬ", "value": 42, "unit": "%", "min": 0, "max": 100, "decimals": 0, "bind": "" }, "layout": { "tablet": { "x": 382, "y": 560, "w": 230, "h": 120 }, "phone": { "x": 10, "y": 1248, "w": 180, "h": 110 } } },
+        { "id": "peak1", "type": "peak_meter", "props": { "title": "МОЩНОСТЬ", "value": 42, "unit": "%", "min": 0, "max": 100, "decimals": 0, "warnHigh": 70, "alarmHigh": 90, "holdMs": 1800, "decay": 0.7, "showPeakFrom": 0, "bind": "" }, "layout": { "tablet": { "x": 624, "y": 560, "w": 380, "h": 120 }, "phone": { "x": 200, "y": 1248, "w": 180, "h": 110 } } }
+      ]
+    },
+    "settings": {
+      "id": "settings",
+      "name": "Настройки",
+      "widgets": [
+        { "id": "header2", "type": "web_header", "props": { "title": "Настройки линии", "status": "Смена 1", "alarm": false, "showClock": true, "showModes": true, "showSim": true, "bind": "" }, "layout": { "tablet": { "x": 20, "y": 16, "w": 984, "h": 56 }, "phone": { "x": 10, "y": 10, "w": 370, "h": 56 } } },
+        { "id": "slider1", "type": "slider_control", "props": { "title": "УСТАВКА, °C", "value": 180, "min": 0, "max": 300, "step": 5, "unit": "°C", "bind": "", "targetKey": "", "action": "setNumber" }, "layout": { "tablet": { "x": 20, "y": 90, "w": 420, "h": 90 }, "phone": { "x": 10, "y": 76, "w": 370, "h": 90 } } },
+        { "id": "mode1", "type": "mode_selector", "props": { "title": "РЕЖИМ ПЕЧИ", "options": "Разогрев|Работа|Мойка", "value": 1, "columns": 3, "bind": "", "action": "mode" }, "layout": { "tablet": { "x": 460, "y": 90, "w": 544, "h": 180 }, "phone": { "x": 10, "y": 176, "w": 370, "h": 180 } } },
+        { "id": "wifi1", "type": "wifi_setup", "props": { "title": "СЕТЬ ЦЕХА", "buttonSave": "Сохранить", "buttonForget": "Забыть сеть", "sensitive": true, "bind": "", "targetKey": "wifi" }, "layout": { "tablet": { "x": 20, "y": 290, "w": 420, "h": 300 }, "phone": { "x": 10, "y": 366, "w": 370, "h": 300 } } },
+        { "id": "table1", "type": "hmi_table", "props": { "title": "ЖУРНАЛ СМЕНЫ", "source": "log", "bind": "", "columns": "time,level,text", "limit": 5 }, "layout": { "tablet": { "x": 460, "y": 290, "w": 544, "h": 300 }, "phone": { "x": 10, "y": 676, "w": 370, "h": 300 } } },
+        { "id": "info2", "type": "info_value", "props": { "label": "ОПЕРАТОР", "value": "Елена", "unit": "", "hint": "смена 1 · 08:00–20:00", "tone": "ok", "padding": 6, "paddingLeft": 6, "sensitive": false, "bind": "" }, "layout": { "tablet": { "x": 20, "y": 610, "w": 300, "h": 76 }, "phone": { "x": 10, "y": 986, "w": 370, "h": 76 } } }
+      ]
+    }
+  },
+  "sharedWidgets": [],
+  "selectedId": "temp1",
+  "widgets": [
+    { "id": "header", "type": "web_header", "props": { "title": "Хлебозавод · линия 2", "status": "Смена 1", "alarm": false, "showClock": true, "showModes": true, "showSim": true, "bind": "" }, "layout": { "tablet": { "x": 20, "y": 16, "w": 984, "h": 56 }, "phone": { "x": 10, "y": 10, "w": 370, "h": 56 } } },
+    { "id": "temp1", "type": "temperature_big", "props": { "title": "ТЕМПЕРАТУРА ПЕЧИ", "value": 186.4, "unit": "°C", "decimals": 1, "warnHigh": 200, "alarmHigh": 230, "card": true, "bind": "" }, "layout": { "tablet": { "x": 20, "y": 90, "w": 250, "h": 110 }, "phone": { "x": 10, "y": 76, "w": 180, "h": 104 } } },
+    { "id": "press1", "type": "pressure_arc", "props": { "title": "ДАВЛЕНИЕ", "value": 4.2, "unit": "бар", "min": 0, "max": 10, "warn": 6, "alarm": 8.2, "decimals": 1 }, "layout": { "tablet": { "x": 282, "y": 90, "w": 230, "h": 220 }, "phone": { "x": 200, "y": 76, "w": 180, "h": 210 } } },
+    { "id": "gauge1", "type": "gauge_bar", "props": { "title": "ВЛАЖНОСТЬ", "value": 62, "unit": "%", "min": 0, "max": 100, "decimals": 0, "warn": 70, "alarm": 90, "bind": "" }, "layout": { "tablet": { "x": 524, "y": 90, "w": 300, "h": 100 }, "phone": { "x": 10, "y": 296, "w": 370, "h": 100 } } },
+    { "id": "progress1", "type": "progress_bar", "props": { "title": "ЦИКЛ ЗАМЕСА", "value": 68, "max": 100, "unit": "%", "hint": "2 из 3 · 14 мин" }, "layout": { "tablet": { "x": 838, "y": 90, "w": 166, "h": 100 }, "phone": { "x": 10, "y": 406, "w": 370, "h": 100 } } },
+    { "id": "thermo1", "type": "thermometer", "props": { "title": "ТЕСТО", "value": 28.5, "unit": "°C", "min": 0, "max": 60, "decimals": 1, "bind": "" }, "layout": { "tablet": { "x": 20, "y": 210, "w": 170, "h": 250 }, "phone": { "x": 10, "y": 516, "w": 180, "h": 250 } } },
+    { "id": "dial1", "type": "pressure_dial", "props": { "title": "ПАР", "value": 3.5, "unit": "бар", "min": 0, "max": 10, "warn": 6, "alarm": 8, "decimals": 1 }, "layout": { "tablet": { "x": 524, "y": 200, "w": 300, "h": 260 }, "phone": { "x": 200, "y": 516, "w": 180, "h": 250 } } },
+    { "id": "pled1", "type": "pressure_led", "props": { "title": "ВОЗДУХ", "value": 5.0, "unit": "бар", "min": 0, "max": 10, "lo": 2, "warn": 8, "alarm": 9, "decimals": 1 }, "layout": { "tablet": { "x": 838, "y": 200, "w": 166, "h": 160 }, "phone": { "x": 10, "y": 776, "w": 180, "h": 160 } } },
+    { "id": "info1", "type": "info_value", "props": { "label": "ПАРТИЯ", "value": "№ 1247", "unit": "", "hint": "пшеничная · 50 кг", "tone": "accent", "padding": 6, "paddingLeft": 6, "sensitive": false, "bind": "" }, "layout": { "tablet": { "x": 838, "y": 372, "w": 166, "h": 88 }, "phone": { "x": 200, "y": 776, "w": 180, "h": 88 } } },
+    { "id": "steps1", "type": "step_timeline", "props": { "steps": "Замес|Брожение|Формовка|Печь|Готово", "active": "Печь", "fault": false }, "layout": { "tablet": { "x": 20, "y": 470, "w": 492, "h": 76 }, "phone": { "x": 10, "y": 880, "w": 370, "h": 76 } } },
+    { "id": "btnStart", "type": "action_button", "props": { "label": "ПУСК", "kind": "primary", "disabled": false, "action": "pulse", "targetKey": "", "can": "" }, "layout": { "tablet": { "x": 524, "y": 470, "w": 150, "h": 76 }, "phone": { "x": 10, "y": 968, "w": 170, "h": 60 } } },
+    { "id": "btnStop", "type": "action_button", "props": { "label": "СТОП", "kind": "danger", "disabled": false, "action": "pulse", "targetKey": "", "can": "" }, "layout": { "tablet": { "x": 684, "y": 470, "w": 150, "h": 76 }, "phone": { "x": 200, "y": 968, "w": 170, "h": 60 } } },
+    { "id": "lamp1", "type": "status_lamp", "props": { "title": "ГОТОВНОСТЬ", "on": true, "colorOn": "#34d399", "colorOff": "#334155", "bind": "" }, "layout": { "tablet": { "x": 844, "y": 470, "w": 160, "h": 76 }, "phone": { "x": 10, "y": 1036, "w": 170, "h": 76 } } },
+    { "id": "clock1", "type": "segclock_small", "props": { "type": "segclock", "format": "HH:MM:SS", "seconds_small": true, "blink": true, "size": 54, "color": "#ffd166" }, "layout": { "tablet": { "x": 20, "y": 560, "w": 350, "h": 120 }, "phone": { "x": 10, "y": 1120, "w": 370, "h": 120 } } },
+    { "id": "meter1", "type": "value_meter", "props": { "title": "СКОРОСТЬ", "value": 42, "unit": "%", "min": 0, "max": 100, "decimals": 0, "bind": "" }, "layout": { "tablet": { "x": 382, "y": 560, "w": 230, "h": 120 }, "phone": { "x": 10, "y": 1248, "w": 180, "h": 110 } } },
+    { "id": "peak1", "type": "peak_meter", "props": { "title": "МОЩНОСТЬ", "value": 42, "unit": "%", "min": 0, "max": 100, "decimals": 0, "warnHigh": 70, "alarmHigh": 90, "holdMs": 1800, "decay": 0.7, "showPeakFrom": 0, "bind": "" }, "layout": { "tablet": { "x": 624, "y": 560, "w": 380, "h": 120 }, "phone": { "x": 200, "y": 1248, "w": 180, "h": 110 } } }
+  ]
+}

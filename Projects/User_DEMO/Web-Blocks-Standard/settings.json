@@ -1,0 +1,23 @@
+{
+  "format": "siaplc/fbd-mini/settings/1",
+  "project": "Web-Blocks-Standard",
+  "title": "Эталон Веб-кубиков: правильно и неправильно",
+  "description": "Визуальный стенд веб-части: слева запрещённый комбайн, справа восемь однозадачных Веб-кубиков с явными пинами. Провода и прошивка не нужны.",
+  "deviceName": "SiaPLC-Mini-Web-Blocks",
+  "web": {
+    "port": 80,
+    "refreshMs": 2000,
+    "periodMs": 2000
+  },
+  "thresholds": {
+    "temperature": 40.0
+  },
+  "time": {
+    "timezone": "Asia/Vladivostok",
+    "gmtOffset": 36000,
+    "ntpServer": "pool.ntp.org"
+  },
+  "network": {
+    "hostname": "web-blocks-standard"
+  }
+}

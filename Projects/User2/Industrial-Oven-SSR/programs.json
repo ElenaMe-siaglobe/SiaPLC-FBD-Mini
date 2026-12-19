@@ -1,0 +1,34 @@
+{
+  "format": "siaplc/fbd-mini/programs/1",
+  "programs": [
+    {
+      "id": "night-boost",
+      "name": "Ночной прогрев печи",
+      "enabled": true,
+      "time": "23:00",
+      "days": ["mon", "tue", "wed", "thu", "fri"],
+      "action": "heat",
+      "targetTemp": 60.0,
+      "durationMin": 45
+    },
+    {
+      "id": "weekend-standby",
+      "name": "Выходные · дежурный нагрев",
+      "enabled": false,
+      "time": "09:00",
+      "days": ["sat", "sun"],
+      "action": "heat",
+      "targetTemp": 40.0,
+      "durationMin": 120
+    }
+  ],
+  "fields": [
+    { "id": "name", "type": "string", "label": "Название" },
+    { "id": "enabled", "type": "bool", "label": "Включено" },
+    { "id": "time", "type": "time", "label": "Время" },
+    { "id": "days", "type": "days", "label": "Дни" },
+    { "id": "action", "type": "select", "label": "Действие", "options": ["heat", "cool", "light"] },
+    { "id": "targetTemp", "type": "number", "label": "Цель, °C", "min": 5, "max": 150, "step": 0.5 },
+    { "id": "durationMin", "type": "number", "label": "Длительность, мин", "min": 1, "max": 1440, "step": 1 }
+  ]
+}

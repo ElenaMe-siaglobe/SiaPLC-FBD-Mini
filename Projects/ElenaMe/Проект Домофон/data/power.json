@@ -1,0 +1,93 @@
+{
+  "_contract": "Питание панели и замка и проверка просадки по стояку. Панель Метаком питается 15…18 В, замок — 12 В от своего блока. Считаем, что до последнего этажа доходит не меньше 90% напряжения, иначе замок гудит и не открывает.",
+  "format": "siaplc/domofon/power/1",
+  "panel": {
+    "voltageNominal": 12.0,
+    "voltageMin": 11.0,
+    "standbyMa": 160,
+    "maxMa": 400
+  },
+  "lock": {
+    "voltageNominal": 12.0,
+    "currentA": 0.35,
+    "peakA": 0.55,
+    "separatePsu": true
+  },
+  "line": {
+    "cableMm2": 0.5,
+    "rPerMeterOhm": 0.034,
+    "maxLengthM": 50,
+    "maxResistanceOhm": 30,
+    "note": "30 Ом — предел подъездной линии по паспорту Метакома."
+  },
+  "limits": {
+    "dropMaxPct": 10.0,
+    "dropWarnPct": 8.0
+  },
+  "floors": [
+    {
+      "floor": 1,
+      "cableMeters": 8.0,
+      "loadA": 0.35,
+      "dropV": 0.19,
+      "dropPct": 1.6
+    },
+    {
+      "floor": 2,
+      "cableMeters": 11.0,
+      "loadA": 0.35,
+      "dropV": 0.26,
+      "dropPct": 2.2
+    },
+    {
+      "floor": 3,
+      "cableMeters": 14.0,
+      "loadA": 0.35,
+      "dropV": 0.33,
+      "dropPct": 2.8
+    },
+    {
+      "floor": 4,
+      "cableMeters": 17.0,
+      "loadA": 0.35,
+      "dropV": 0.4,
+      "dropPct": 3.4
+    },
+    {
+      "floor": 5,
+      "cableMeters": 20.0,
+      "loadA": 0.35,
+      "dropV": 0.48,
+      "dropPct": 4.0
+    },
+    {
+      "floor": 6,
+      "cableMeters": 23.0,
+      "loadA": 0.35,
+      "dropV": 0.55,
+      "dropPct": 4.6
+    },
+    {
+      "floor": 7,
+      "cableMeters": 26.0,
+      "loadA": 0.35,
+      "dropV": 0.62,
+      "dropPct": 5.2
+    },
+    {
+      "floor": 8,
+      "cableMeters": 29.0,
+      "loadA": 0.35,
+      "dropV": 0.69,
+      "dropPct": 5.8
+    },
+    {
+      "floor": 9,
+      "cableMeters": 32.0,
+      "loadA": 0.55,
+      "dropV": 1.2,
+      "dropPct": 10.0
+    }
+  ],
+  "verdict": "warn"
+}

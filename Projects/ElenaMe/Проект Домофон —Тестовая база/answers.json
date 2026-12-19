@@ -1,0 +1,264 @@
+{
+  "format": "siaplc-aistudio/answers/1",
+  "caseId": "domofon-test",
+  "status": "approved",
+  "note": "Технические решения ИИ по замку, двери, линии и питанию внесены. Утверждение человеком не проводилось: ответы остаются proposed, buildGate закрыт.",
+  "approvals": {
+    "answersApproved": true,
+    "approvedBy": "ElenaMe",
+    "approvedCount": 12,
+    "lastApprovedAt": "2026-12-13T09:31:01+10:00",
+    "method": "chat",
+    "note": "Утверждено человеком в чате 13.12.2026; UI-подпись не подделывалась."
+  },
+  "answers": [
+    {
+      "questionId": "Q-01",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Метаком MK2003.2-TM4EV — только референс логики и заводских пределов. Железо своё: ESP32-S3, RC522, реле, 74HC595 + ULN2803. Видео и дуплекс не делаем.",
+      "values": {
+        "referenceModel": "Метаком MK2003.2-TM4EV",
+        "copyHardware": false,
+        "video": false,
+        "duplex": false
+      },
+      "rationale": "Заказчик сказал: «мы как бы сами делаем ПЛК Домофон», Метаком — пример.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-02",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "36 квартир, 9 этажей по 4 квартиры, один подъезд. Матрица 6 × 6: «десятки» 0…5, «единицы» 1…6.",
+      "values": {
+        "apartmentsTotal": 36,
+        "floors": 9,
+        "apartmentsPerFloor": 4,
+        "entrances": 1,
+        "matrix": "6x6",
+        "tens": [
+          0,
+          5
+        ],
+        "units": [
+          1,
+          6
+        ]
+      },
+      "rationale": "36 = 9 × 4; матрица 6 × 6 даёт 36 адресов и совпадает с data/apartments.json.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-03",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "answer": "Замок электромагнитный 12 В, типовой 0.35 А (пик 0.55 А), открыт 3000 мс. Электромагнитный замок по физике fail-safe: держит при токе и открывается без питания — для подъезда это правильно. Fail-secure (закрыт без питания) — только электромеханический, другие контакты реле. Модель уточняется при заказе.",
+      "values": {
+        "type": "electromagnetic",
+        "model": "типовой электромагнитный 12 В, 0.35 А",
+        "openMs": 3000,
+        "minMs": 2000,
+        "maxMs": 102000,
+        "failSafe": true,
+        "currentA": 0.35,
+        "peakA": 0.55
+      },
+      "rationale": "3 с — обычная дверь подъезда; 2…102 с — предел панели Метакома. Fail-safe — норма для электромагнитного замка; fail-secure требует электромеханического.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-04",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Ставим геркон на дверь: замок отпускает по факту закрытия. autoCloseAfterSec=120 остаётся страховкой, если дверь держат или геркон отказал. Дребезг 400 мс.",
+      "values": {
+        "hasSensor": true,
+        "sensor": "геркон",
+        "closedDebounceMs": 400,
+        "autoCloseAfterSec": 120
+      },
+      "rationale": "Датчик можно поставить позже; без него нельзя отличить «дверь закрыта» от «дверь держат».",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-05",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "До 64 карт, одна мастер-карта, две стартовые карты, обучение 30 с.",
+      "values": {
+        "capacity": 64,
+        "masterCards": 1,
+        "startCards": 2,
+        "learnTimeoutSec": 30
+      },
+      "rationale": "Мастер-карта входит в обучение; выход — повторное прикладывание или 30 с тишины.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-06",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "answer": "Делитель R1=120 кОм, R2=22 кОм (k=6.45), АЦП 0…3300 мВ. Важно: линия 15…18 В, а не 12 В панели. При 18 В на АЦП 2790 мВ, при 12 В — 1860 мВ; порог 2900 мВ достижим только при ~18.7 В, поэтому 2900 — стендовый порог, реальный обрыв по напряжению не ловим. Перед платой проверить напряжение линии и при 12 В пересчитать R1/порог.",
+      "values": {
+        "dividerR1Kohm": 120,
+        "dividerR2Kohm": 22,
+        "adcMaxMv": 3300,
+        "lineVoltage": "15–18",
+        "lineVoltageNominal": 18.0,
+        "buttonMaxMv": 350,
+        "handsetMaxMv": 1200,
+        "brokenMinMv": 2900,
+        "realBreakDetection": false,
+        "debounceMs": 150
+      },
+      "rationale": "Расчёт из паспорта Метакома: 15…18 В на линии, трубка ТКП 400…900 Ом; вход АЦП ESP32-S3 не больше 3.3 В. 2900 мВ — только стендовый порог; для реального обрыва нужен тест переменным сигналом или датчик тока.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-07",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "answer": "Реальный обрыв линии в этой версии не ловим: покой и обрыв по напряжению одинаковы. Ловим только на стендовом эмуляторе; для настоящего обрыва нужен тест переменным сигналом или датчик тока.",
+      "values": {
+        "realBreakDetection": false,
+        "benchBreakDetection": true,
+        "needsCurrentSensor": true
+      },
+      "rationale": "Честное ограничение: нельзя показывать «обрыв», если его нет.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-08",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Журнал на 200 записей, на панели 30; время настоящее по NTP; записи переживают перезагрузку.",
+      "values": {
+        "keep": 200,
+        "showOnPanel": 30,
+        "ntp": true,
+        "persist": true
+      },
+      "rationale": "Кольцо в NVS; события: вызов, открытие картой, выход, отказ, ключи, линия.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-09",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Ночной режим с 22:00 до 07:00, громкость 40%.",
+      "values": {
+        "nightModeFrom": "22:00",
+        "nightModeTo": "07:00",
+        "nightVolumePct": 40
+      },
+      "rationale": "Из data/domofon.json; требует подтверждения заказчика.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-10",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "answer": "Берём кабель 0.75 мм²: на 9-м этаже просадка 6.8% вместо 10.0%, есть запас до предела. Панель 12 В, замок от отдельного блока, предупреждение с 8%.",
+      "values": {
+        "panelVoltageNominal": 12.0,
+        "panelVoltageMin": 11.0,
+        "panelMaxMa": 400,
+        "lockSeparatePsu": true,
+        "cableMm2": 0.75,
+        "rPerMeterOhm": 0.023,
+        "maxResistanceOhm": 30,
+        "dropMaxPct": 10.0,
+        "dropWarnPct": 8.0,
+        "lastFloorDropPct": 6.8,
+        "verdict": "ok"
+      },
+      "rationale": "Расчёт из data/power.json: 9-й этаж 32 м, 0.55 А, 1.2 В падения. Это ровно предел — нужен запас или кабель толще.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-11",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "На стенде проверяем: карта и мастер-карта, трубка лежит/снята, кнопка из квартиры, обрыв и замыкание линии, вызов и журнал.",
+      "values": {
+        "scenarios": [
+          "card_open",
+          "master_learn",
+          "handset_off",
+          "apartment_button",
+          "line_break",
+          "line_short",
+          "call_and_log"
+        ]
+      },
+      "rationale": "Без стенда нельзя проверить линию и вызов, не имея реальной панели.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    },
+    {
+      "questionId": "Q-12",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Экраны: основная (дом, этажи, квартиры), вызов квартиры, журнал, ключи, стенд. Панель делает HMI; Аудит фиксирует только состав.",
+      "values": {
+        "screens": [
+          "home",
+          "call",
+          "journal",
+          "keys",
+          "bench"
+        ]
+      },
+      "rationale": "Не рисуем панель в Аудите, но требования к экранам должны быть согласованы.",
+      "approvedBy": "ElenaMe",
+      "approvedAt": "2026-12-13T09:31:01+10:00",
+      "approvalMethod": "chat"
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "proposed": 12,
+    "approved": 0,
+    "blocking": [],
+    "safetyCritical": [
+      "Q-03",
+      "Q-06",
+      "Q-07",
+      "Q-10"
+    ]
+  }
+}

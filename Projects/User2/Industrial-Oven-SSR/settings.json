@@ -1,0 +1,23 @@
+{
+  "format": "siaplc/fbd-mini/settings/1",
+  "project": "Industrial-Oven-SSR",
+  "title": "Industrial-Oven-SSR · печь полимеризации",
+  "description": "Промышленная печь полимеризации: SiaPLC-16MR-HMI, NTC, кнопка «Пуск», защита от перегрева, SSR 25 А и ТЭН 2 кВт.",
+  "deviceName": "SiaPLC-16MR-HMI",
+  "web": {
+    "port": 80,
+    "refreshMs": 2000,
+    "periodMs": 2000
+  },
+  "thresholds": {
+    "temperature": 60.0
+  },
+  "time": {
+    "timezone": "Asia/Vladivostok",
+    "gmtOffset": 36000,
+    "ntpServer": "pool.ntp.org"
+  },
+  "network": {
+    "hostname": "industrial-oven"
+  }
+}
