@@ -56,3 +56,7 @@ pio-outbox.jsonl
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Документация не отдаётся в GitHub — папка docs остаётся только локально.
+docs/
+**/docs/
