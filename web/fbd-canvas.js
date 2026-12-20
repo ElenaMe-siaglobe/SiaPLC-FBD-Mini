@@ -151,8 +151,12 @@
       state.scheme.wires.some((w) => w.from === block.id + '.' + p.id))).join('');
     const conflict = conflicts.has(block.id);
     const warn = FBD.needsName ? FBD.needsName(block) : false;
-    // Имя экземпляра важнее имени типа: человек пишет «Веб-часы», и это видно сразу.
-    const blockName = FBD.instanceTitle ? FBD.instanceTitle(block) : (passport.name || block.passport);
+    // Две строки шапки: сверху — русское имя типа из библиотеки и его код,
+    // ниже — пользовательское имя экземпляра в схеме. Раньше имя экземпляра
+    // затирало тип, и по карточке нельзя было понять, где MOD, а где DIV.
+    const ownTitle = String(block.params && block.params.title || '').trim();
+    const typeName = String(passport.name || block.passport || 'Блок');
+    const typeCode = String(passport.id || block.passport || '');
     const pinBadge = block.passport === 'status.rgb_led'
       ? '<span class="pin-badge">GPIO' + FBD.html(block.params.pin ?? 48) + '</span>'
       : '';
@@ -168,10 +172,16 @@
       ? '<span class="name-need" title="' + FBD.html('У блока нет своего названия. Откройте свойства и напишите, что он делает, — например «Веб-часы».') + '">назовите блок</span>'
       : '';
     const footBadges = pinBadge + (FBD.linkBadge ? FBD.linkBadge(block) : '') + nameBadge;
-    const html = '<div class="fbd-head">' +
+    const html = '<div class="fbd-head fbd-head-typed">' +
       '<span class="ic">' + FBD.html(passport.icon || '◈') + '</span>' +
-      '<span class="nm" title="' + FBD.html(blockName) + '">' + FBD.html(blockName) + '</span>' +
-      '<span class="pid">' + FBD.html(block.id) + '</span>' +
+      '<div class="fbd-head-copy">' +
+        '<div class="fbd-type-row">' +
+          '<span class="nm fbd-type-name" title="' + FBD.html(typeName + (typeCode ? ' · ' + typeCode : '')) + '">' + FBD.html(typeName) + '</span>' +
+          (typeCode ? '<span class="type-code" title="Код типа блока">' + FBD.html(typeCode) + '</span>' : '') +
+        '</div>' +
+        (ownTitle ? '<div class="instance-title" title="' + FBD.html('Название блока в схеме: ' + ownTitle) + '">' + FBD.html(ownTitle) + '</div>' : '') +
+      '</div>' +
+      '<span class="pid" title="ID экземпляра в схеме">' + FBD.html(block.id) + '</span>' +
       '</div>' +
       '<div class="fbd-body">' +
         '<div class="port-col in">' + inRows + '</div>' +

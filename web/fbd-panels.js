@@ -648,11 +648,15 @@
         '<input id="' + id + '" data-param="' + FBD.html(key) + '" type="' + inputType + '"' + extra + ' value="' + FBD.html(value ?? '') + '"></div>';
     }).join('');
 
+    const propTypeName = String(passport.name || '');
+    const propTypePart = propTypeName && propTypeName !== block.passport
+      ? ' — <span class="prop-type-name">' + FBD.html(propTypeName) + '</span>'
+      : '';
     propsEl.innerHTML = '<h2>' + FBD.html(FBD.instanceTitle ? FBD.instanceTitle(block) : (passport.name || block.passport)) + '</h2>' +
       (FBD.needsName && FBD.needsName(block)
         ? '<div class="hint hint-name">У блока нет своего названия. Напишите, что он делает, — например «Веб-часы»: имя видно на карточке схемы и в списке источников панели.</div>'
         : '') +
-      '<div class="sub">' + FBD.html(block.id) + ' · ' + FBD.html(block.passport) + '</div>' +
+      '<div class="sub">' + FBD.html(block.id) + ' · <span class="prop-type-code">' + FBD.html(block.passport) + '</span>' + propTypePart + '</div>' +
       viewField +
       help +
       (fields || '<div class="hint">У блока нет параметров.</div>') +

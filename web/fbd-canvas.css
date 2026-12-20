@@ -347,6 +347,17 @@
   overflow: hidden;
 }
 
+/* Обычный FBD-блок: сверху русское имя типа из библиотеки и код типа,
+   ниже — пользовательское имя экземпляра. Обе строки остаются в шапке. */
+.fbd-head-typed { padding: 6px 9px; gap: 7px; }
+.fbd-head-copy { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.fbd-type-row { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 5px; row-gap: 0; min-width: 0; }
+.fbd-head-typed .fbd-type-name { flex: 0 1 auto; min-width: 0; font-size: 12px; line-height: 1.18; color: var(--acc-hover, var(--acc)); }
+.type-code { flex: 0 0 auto; color: var(--muted); font: 700 9.5px var(--mono); line-height: 1.25; white-space: nowrap; }
+.instance-title { font-size: 12px; line-height: 1.2; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.props .prop-type-name { color: var(--text); font-family: var(--font); font-weight: 700; }
+.props .prop-type-code { color: var(--acc-hover, var(--acc)); font-weight: 700; }
+
 .fbd-head .pid { margin-left: auto; color: var(--muted); font: 9px var(--mono); }
 
 .pin-badge {
