@@ -15,6 +15,8 @@ internal static class WindowPlacement
     private const uint SwpNoActivate = 0x0010;
     private const uint SwpNoMove = 0x0002;
     private const uint SwpNoSize = 0x0001;
+    private const int SwShow = 5;
+    private const int SwRestore = 9;
 
     private static readonly IntPtr Topmost = new(-1);
     private static readonly IntPtr NotTopmost = new(-2);
@@ -46,6 +48,30 @@ internal static class WindowPlacement
 
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr handle, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr handle, int command);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr handle);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr handle);
+
+    [DllImport("user32.dll")]
+    private static extern bool BringWindowToTop(IntPtr handle);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr handle, out uint processId);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [DllImport("user32.dll")]
+    private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
 
     /// <summary>Прямоугольник в физических пикселях экрана.</summary>
     public readonly record struct Bounds(int X, int Y, int Width, int Height);
@@ -102,4 +128,44 @@ internal static class WindowPlacement
     /// </summary>
     public static bool RaiseAboveAll(IntPtr handle) =>
         SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
+
+    /// <summary>
+    /// Показать и поднять уже работающее окно на передний план по внешнему запросу
+    /// (например, SiaPLC-FBD-Mini нажал «Панель HMI»). Окно из свёрнутого
+    /// восстанавливаем, обычное не разворачиваем. Windows не даёт фоновому
+    /// процессу произвольно менять foreground, поэтому на время вызова
+    /// присоединяем входную очередь к потоку текущего активного окна.
+    /// </summary>
+    public static bool BringToForeground(IntPtr handle)
+    {
+        if (handle == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        ShowWindow(handle, IsIconic(handle) ? SwRestore : SwShow);
+        if (GetForegroundWindow() == handle)
+        {
+            return true;
+        }
+
+        var foregroundThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        var currentThread = GetCurrentThreadId();
+        var attached = foregroundThread != 0 && foregroundThread != currentThread
+            && AttachThreadInput(currentThread, foregroundThread, true);
+        try
+        {
+            BringWindowToTop(handle);
+            SetForegroundWindow(handle);
+        }
+        finally
+        {
+            if (attached)
+            {
+                AttachThreadInput(currentThread, foregroundThread, false);
+            }
+        }
+
+        return GetForegroundWindow() == handle;
+    }
 }

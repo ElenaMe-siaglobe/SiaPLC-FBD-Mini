@@ -14,9 +14,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-FBD-Mini — мини-редактор FBD-схем на scheme.json</Description>
     <FileDescription>SiaPLC-FBD-Mini — мини-редактор FBD-схем</FileDescription>
-    <Version>0.5.361</Version>
-    <FileVersion>0.5.361</FileVersion>
-    <AssemblyVersion>0.5.361</AssemblyVersion>
+    <Version>0.5.362</Version>
+    <FileVersion>0.5.362</FileVersion>
+    <AssemblyVersion>0.5.362</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
