@@ -95,6 +95,19 @@
   const GROUPS_KEY = 'fbd-palette-groups';
 
   let expandedGroups = new Set();
+  // На время поиска ветки раскрываются временно: сохранённое состояние
+  // пользователя не меняется и возвращается при очистке.
+  let searchCollapsedGroups = new Set();
+  let searchTargets = new Map();
+
+  const searchBox = searchEl ? searchEl.closest('.palette-search') : null;
+  const searchFocusBtn = document.getElementById('paletteSearchFocus');
+  const searchClearBtn = document.getElementById('paletteSearchClear');
+  const searchMetaEl = document.getElementById('paletteSearchMeta');
+  const searchEmptyEl = document.getElementById('paletteEmpty');
+  const searchEmptyTitleEl = document.getElementById('paletteEmptyTitle');
+  const searchEmptyHintEl = document.getElementById('paletteEmptyHint');
+  const searchEmptyClearBtn = document.getElementById('paletteEmptyClear');
 
   try {
     const saved = JSON.parse(localStorage.getItem(GROUPS_KEY) || '[]');
@@ -114,12 +127,202 @@
   }
 
 
+  // ── поиск по палитре ───────────────────────────────────────────────────
+  function uiText(key, vars, fallback) {
+    const i18n = window.SiaI18n;
+    let value = '';
+    if (i18n && typeof i18n.text === 'function') {
+      try { value = i18n.text(key, vars); } catch (_) { value = ''; }
+    }
+    if (value) return value;
+    return String(fallback || '').replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
+      vars && Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match);
+  }
+
+
+  function normalizeSearch(value) {
+    let text = value == null ? '' : String(value);
+    try { if (typeof text.normalize === 'function') text = text.normalize('NFKC'); } catch (_) { /* старый движок */ }
+    return text.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  }
+
+
+  function addSearchValue(parts, value) {
+    if (typeof value !== 'string' && typeof value !== 'number') return;
+    const text = String(value).trim();
+    if (text) parts.push(text);
+  }
+
+
+  function addNamedSearchValues(parts, collection) {
+    if (!collection) return;
+    if (Array.isArray(collection)) {
+      for (const entry of collection) {
+        if (typeof entry === 'string' || typeof entry === 'number') {
+          addSearchValue(parts, entry);
+        } else if (entry && typeof entry === 'object') {
+          for (const field of ['id', 'key', 'label', 'title', 'name', 'description', 'desc']) {
+            addSearchValue(parts, entry[field]);
+          }
+        }
+      }
+      return;
+    }
+    if (typeof collection === 'object') {
+      for (const key of Object.keys(collection)) {
+        addSearchValue(parts, key);
+        const entry = collection[key];
+        if (typeof entry === 'string' || typeof entry === 'number') {
+          addSearchValue(parts, entry);
+        } else if (entry && typeof entry === 'object') {
+          for (const field of ['id', 'key', 'label', 'title', 'name', 'description', 'desc', 'unit']) {
+            addSearchValue(parts, entry[field]);
+          }
+        }
+      }
+    }
+  }
+
+
+  function buildSearchTargets() {
+    searchTargets = new Map();
+    const i18n = window.SiaI18n;
+    const translate = i18n && typeof i18n.translate === 'function' ? i18n.translate : null;
+    for (const item of state.palette) {
+      if (!item || item.hidden) continue;
+      const raw = [];
+      addSearchValue(raw, item.name);
+      addSearchValue(raw, item.id);
+      addSearchValue(raw, item.group || 'Логические операции');
+      for (const field of ['description', 'desc', 'purpose']) addSearchValue(raw, item[field]);
+      const human = item.human && typeof item.human === 'object' ? item.human : {};
+      for (const field of ['problem', 'how', 'tip', 'description', 'purpose']) addSearchValue(raw, human[field]);
+      addNamedSearchValues(raw, item.inputs);
+      addNamedSearchValues(raw, item.outputs);
+      addNamedSearchValues(raw, item.parameters);
+
+      // Подпись группы на странице переводит i18n; ищем и по сырым данным,
+      // и по тому, что человек реально видит на текущем языке.
+      const all = [];
+      for (const value of raw) {
+        all.push(value);
+        if (translate) {
+          let translated = '';
+          try { translated = translate(value); } catch (_) { translated = ''; }
+          if (translated && translated !== value) all.push(String(translated));
+        }
+      }
+      searchTargets.set(String(item.id), normalizeSearch(all.join('\n')));
+    }
+  }
+
+
+  function updateSearchTexts() {
+    const label = uiText('palette.search.label', null, 'Поиск блоков');
+    const placeholder = uiText('palette.search.placeholder', null, 'Поиск: имя, ID, описание…');
+    const focusLabel = uiText('palette.search.focus', null, 'Перейти к поиску блоков');
+    const clearLabel = uiText('palette.search.clear', null, 'Очистить поиск');
+    searchEl.setAttribute('aria-label', label);
+    searchEl.setAttribute('placeholder', placeholder);
+    if (searchBox) searchBox.setAttribute('aria-label', label);
+    if (searchFocusBtn) {
+      searchFocusBtn.setAttribute('aria-label', focusLabel);
+      searchFocusBtn.setAttribute('title', focusLabel);
+    }
+    if (searchClearBtn) {
+      searchClearBtn.setAttribute('aria-label', clearLabel);
+      searchClearBtn.setAttribute('title', clearLabel);
+    }
+    if (searchEmptyTitleEl) searchEmptyTitleEl.textContent = uiText('palette.search.empty', null, 'Ничего не найдено');
+    if (searchEmptyHintEl) searchEmptyHintEl.textContent = uiText('palette.search.emptyHint', null, 'Измените запрос или очистите поиск.');
+    if (searchEmptyClearBtn) searchEmptyClearBtn.textContent = clearLabel;
+  }
+
+
+  // Фильтр не перерисовывает разметку: строки и поле остаются теми же узлами,
+  // поэтому фокус, каретка, выделение и активная строка переживают каждый ввод.
+  function applyPaletteFilter() {
+    const raw = searchEl.value || '';
+    const normalized = normalizeSearch(raw);
+    const tokens = normalized ? normalized.split(' ') : [];
+    const searching = tokens.length > 0;
+    if (searchBox) searchBox.classList.toggle('has-value', raw.length > 0);
+    if (searchClearBtn) searchClearBtn.hidden = raw.length === 0;
+
+    let total = 0;
+    let found = 0;
+    const sections = groupsEl.querySelectorAll('.group');
+    for (const section of sections) {
+      const group = section.getAttribute('data-group') || '';
+      const rows = section.querySelectorAll('.palette-item');
+      let groupTotal = 0;
+      let groupFound = 0;
+      for (const row of rows) {
+        groupTotal += 1;
+        total += 1;
+        const target = searchTargets.get(row.getAttribute('data-passport')) || '';
+        const matches = !searching || tokens.every((token) => target.includes(token));
+        row.hidden = !matches;
+        if (matches) groupFound += 1;
+      }
+      if (searching) found += groupFound;
+      const visible = !searching || groupFound > 0;
+      section.hidden = !visible;
+      const open = searching ? visible && !searchCollapsedGroups.has(group) : expandedGroups.has(group);
+      section.classList.toggle('open', open);
+      const head = section.querySelector('.group-head');
+      if (head) head.setAttribute('aria-expanded', String(open));
+      const twist = section.querySelector('.group-tw');
+      if (twist) twist.textContent = open ? '▾' : '▸';
+      const count = section.querySelector('.group-count');
+      if (count) count.textContent = String(searching ? groupFound : groupTotal);
+    }
+    if (!searching) found = total;
+
+    const noResults = searching && found === 0;
+    if (searchMetaEl) {
+      searchMetaEl.hidden = !searching;
+      searchMetaEl.textContent = searching
+        ? uiText('palette.search.results', { found, total }, 'Найдено: {found} из {total}')
+        : '';
+    }
+    groupsEl.hidden = noResults;
+    if (searchEmptyEl) searchEmptyEl.hidden = !noResults;
+    return { searching, found, total };
+  }
+
+
+  function focusPaletteSearch(selectAll) {
+    const layout = document.querySelector('.layout');
+    if (layout && layout.classList.contains('left-collapsed')) {
+      const toggle = document.getElementById('toggleLeft');
+      if (toggle) toggle.click();
+    }
+    try { searchEl.focus({ preventScroll: true }); } catch (_) { searchEl.focus(); }
+    if (selectAll) {
+      try { searchEl.select(); } catch (_) { /* не текстовый движок */ }
+    } else if (document.activeElement === searchEl) {
+      const end = searchEl.value.length;
+      try { searchEl.setSelectionRange(end, end); } catch (_) { /* не текстовый движок */ }
+    }
+  }
+
+
+  function clearPaletteSearch(focus) {
+    if (searchEl.value) searchEl.value = '';
+    searchCollapsedGroups.clear();
+    applyPaletteFilter();
+    if (focus) {
+      try { searchEl.focus({ preventScroll: true }); } catch (_) { searchEl.focus(); }
+      try { searchEl.setSelectionRange(0, 0); } catch (_) { /* не критично */ }
+    }
+  }
+
+
   function renderPalette() {
-    const query = searchEl.value.trim().toLowerCase();
     const groups = new Map();
     for (const item of state.palette) {
-      if (item.hidden) continue;
-      if (query && !(item.name + ' ' + item.id).toLowerCase().includes(query)) continue;
+      if (!item || item.hidden) continue;
       const group = item.group || 'Логические операции';
       if (!groups.has(group)) groups.set(group, []);
       groups.get(group).push(item);
@@ -137,17 +340,23 @@
           '<span class="pid">' + FBD.html(item.id.split('.').pop()) + '</span>' +
         '</div>';
       }).join('');
-      const open = !!query || expandedGroups.has(group);
-      return '<section class="group' + (open ? ' open' : '') + '" data-group="' + FBD.html(group) + '">' +
-        '<button class="group-head" type="button" aria-expanded="' + String(open) + '"' +
+      return '<section class="group" data-group="' + FBD.html(group) + '">' +
+        '<button class="group-head" type="button" aria-expanded="false"' +
         ' title="' + FBD.html(groupHints[group] || group) + '">' +
-          '<span class="group-tw">' + (open ? '▾' : '▸') + '</span>' +
+          '<span class="group-tw">▸</span>' +
           '<span class="group-name">' + FBD.html(group) + '</span>' +
           '<span class="group-count">' + groups.get(group).length + '</span>' +
         '</button>' +
         '<div class="group-list">' + items + '</div>' +
       '</section>';
-    }).join('') || '<div class="props-empty">Ничего не найдено</div>';
+    }).join('');
+    // Пакет языка мог смениться до прихода новой палитры: переводим весь
+    // только что построенный список сразу, не дожидаясь debounce наблюдателя.
+    if (window.SiaI18n && typeof window.SiaI18n.apply === 'function') {
+      try { window.SiaI18n.apply(groupsEl); } catch (_) { /* перевод не критичен для поиска */ }
+    }
+    buildSearchTargets();
+    applyPaletteFilter();
   }
 
 
@@ -480,6 +689,14 @@
       const section = head.closest('.group');
       const name = section ? section.getAttribute('data-group') : '';
       if (!name) return;
+      // Во время поиска сворачиваем ветку только на время: сохранённое
+      // состояние раскрытия вернётся, как только запрос очищен.
+      if (normalizeSearch(searchEl.value)) {
+        if (searchCollapsedGroups.has(name)) searchCollapsedGroups.delete(name);
+        else searchCollapsedGroups.add(name);
+        applyPaletteFilter();
+        return;
+      }
       if (expandedGroups.has(name)) expandedGroups.delete(name);
       else expandedGroups.add(name);
       saveGroups();
@@ -532,7 +749,65 @@
   });
 
 
-  searchEl.addEventListener('input', renderPalette);
+  // Ввод только переключает видимость уже построенных строк: никакого
+  // innerHTML на каждый символ, поле и каретка остаются нетронутыми.
+  searchEl.addEventListener('input', () => {
+    searchCollapsedGroups.clear();
+    applyPaletteFilter();
+  });
+
+  searchEl.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return;
+    if (!searchEl.value) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clearPaletteSearch(true);
+  });
+
+  function keepSearchFocusOnMouseDown(button) {
+    if (!button) return;
+    button.addEventListener('mousedown', (event) => event.preventDefault());
+  }
+
+  keepSearchFocusOnMouseDown(searchFocusBtn);
+  keepSearchFocusOnMouseDown(searchClearBtn);
+
+  if (searchFocusBtn) {
+    searchFocusBtn.addEventListener('click', () => focusPaletteSearch(false));
+  }
+
+  if (searchClearBtn) {
+    searchClearBtn.addEventListener('click', () => clearPaletteSearch(true));
+  }
+
+  if (searchEmptyClearBtn) {
+    searchEmptyClearBtn.addEventListener('click', () => clearPaletteSearch(true));
+  }
+
+
+  // Ctrl+F / Cmd+F в фазе перехвата: палитра получает сочетание раньше
+  // любых глобальных обработчиков и встроенного поиска WebView.
+  window.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    const key = String(event.key || '').toLowerCase();
+    if (key !== 'f' && event.code !== 'KeyF') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+    focusPaletteSearch(true);
+  }, true);
+
+
+  document.addEventListener('sia-language', () => {
+    updateSearchTexts();
+    buildSearchTargets();
+    applyPaletteFilter();
+  });
+
+
+  function hasActiveSearch() {
+    return normalizeSearch(searchEl.value).length > 0;
+  }
 
 
   // Кнопки в шапке палитры: свернуть/развернуть все группы разом.
@@ -542,22 +817,39 @@
 
   if (collapseAllBtn) {
     collapseAllBtn.addEventListener('click', () => {
-      expandedGroups.clear();
-      saveGroups();
-      renderPalette();
+      if (hasActiveSearch()) {
+        groupsEl.querySelectorAll('.group:not([hidden])').forEach((section) => {
+          const name = section.getAttribute('data-group');
+          if (name) searchCollapsedGroups.add(name);
+        });
+        applyPaletteFilter();
+      } else {
+        expandedGroups.clear();
+        saveGroups();
+        renderPalette();
+      }
       FBD.setStatus('все группы палитры свёрнуты');
     });
   }
 
   if (expandAllBtn) {
     expandAllBtn.addEventListener('click', () => {
-      allGroupNames().forEach((name) => expandedGroups.add(name));
-      saveGroups();
-      renderPalette();
+      if (hasActiveSearch()) {
+        searchCollapsedGroups.clear();
+        applyPaletteFilter();
+      } else {
+        allGroupNames().forEach((name) => expandedGroups.add(name));
+        saveGroups();
+        renderPalette();
+      }
       FBD.setStatus('все группы палитры развёрнуты');
     });
   }
 
+
+  updateSearchTexts();
+  buildSearchTargets();
+  applyPaletteFilter();
 
 
   Object.assign(FBD, {

@@ -48,6 +48,13 @@
   "patterns": [],
   "strings": {
     "linkBadge.tooltip": "В панели на этот кубик ссылаются виджеты: {count} — {names}",
-    "linkBadge.tooltipZero": "В панели на этот кубик не ссылается ни один виджет"
+    "linkBadge.tooltipZero": "В панели на этот кубик не ссылается ни один виджет",
+    "palette.search.label": "Поиск блоков",
+    "palette.search.placeholder": "Поиск: имя, ID, описание…",
+    "palette.search.focus": "Перейти к поиску блоков",
+    "palette.search.clear": "Очистить поиск",
+    "palette.search.results": "Найдено: {found} из {total}",
+    "palette.search.empty": "Ничего не найдено",
+    "palette.search.emptyHint": "Измените запрос или очистите поиск."
   }
 }

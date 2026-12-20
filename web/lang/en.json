@@ -1125,6 +1125,13 @@
   },
   "strings": {
     "linkBadge.tooltip": "Panel widgets referencing this block: {count} — {names}",
-    "linkBadge.tooltipZero": "No panel widgets reference this block"
+    "linkBadge.tooltipZero": "No panel widgets reference this block",
+    "palette.search.label": "Search blocks",
+    "palette.search.placeholder": "Search: name, ID, purpose…",
+    "palette.search.focus": "Focus block search",
+    "palette.search.clear": "Clear search",
+    "palette.search.results": "Found: {found} of {total}",
+    "palette.search.empty": "Nothing found",
+    "palette.search.emptyHint": "Try a different query or clear the search."
   }
 }

@@ -200,7 +200,9 @@
       .catch(function () { startObserver(); });
   }
 
-  window.SiaI18n = { set: set, get: function () { return current; }, apply: apply, text: text };
+  // translate() — тот же мягкий перевод, что применяется к узлам страницы.
+  // Он нужен поиску палитры: искать надо по видимой подписи текущего языка.
+  window.SiaI18n = { set: set, get: function () { return current; }, apply: apply, text: text, translate: translateText };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

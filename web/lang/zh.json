@@ -1123,6 +1123,13 @@
   },
   "strings": {
     "linkBadge.tooltip": "面板中引用此块的控件：{count} — {names}",
-    "linkBadge.tooltipZero": "面板中没有控件引用此块"
+    "linkBadge.tooltipZero": "面板中没有控件引用此块",
+    "palette.search.label": "搜索模块",
+    "palette.search.placeholder": "搜索：名称、ID、用途…",
+    "palette.search.focus": "聚焦模块搜索",
+    "palette.search.clear": "清除搜索",
+    "palette.search.results": "找到：{found} / {total}",
+    "palette.search.empty": "未找到结果",
+    "palette.search.emptyHint": "请更改查询或清除搜索。"
   }
 }

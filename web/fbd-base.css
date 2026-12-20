@@ -277,19 +277,134 @@ body.serial-collapsed .serial { display: none; }
 
 .palette-head h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); }
 
-.palette-head input {
-  width: 100%;
-  padding: 9px 11px;
-  border-radius: 9px;
+/* Поле поиска — обычная строка над списком, не оверлей. Шапка палитры
+   остаётся на месте, а прокручивается только список групп ниже. */
+.palette { display: flex; flex-direction: column; overflow: hidden; }
+
+.palette-head { flex: 0 0 auto; }
+
+.palette-search {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 3px 3px 4px;
   border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--panel2);
+}
+
+.palette-search:focus-within {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 2px var(--acc-soft);
+}
+
+.palette-head .palette-search input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
   color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
   outline: none;
 }
 
-.palette-head input:focus { border-color: var(--acc); }
+.palette-head .palette-search input:focus { border-color: transparent; }
 
-.groups { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.palette-search input::placeholder { color: var(--muted); opacity: .86; }
+
+.palette-search-icon,
+.palette-search-clear {
+  flex: 0 0 28px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.palette-search-icon { color: var(--acc); }
+
+.palette-search-icon:hover,
+.palette-search-clear:hover { background: var(--panel); color: var(--acc2); }
+
+.palette-search-icon:focus-visible,
+.palette-search-clear:focus-visible,
+.palette-search-empty button:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+
+.palette-search-icon svg,
+.palette-search-clear svg { display: block; width: 17px; height: 17px; pointer-events: none; }
+
+.palette-search-clear[hidden] { display: none; }
+
+.palette-search-meta {
+  margin: 9px 2px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.palette-search-meta[hidden] { display: none; }
+
+.groups {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 10px;
+  padding-right: 2px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.groups[hidden] { display: none; }
+
+.palette-item[hidden] { display: none; }
+
+.group[hidden] { display: none; }
+
+.palette-search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 16px 13px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 11px;
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.palette-search-empty[hidden] { display: none; }
+
+.palette-search-empty b { color: var(--text); font-size: 13px; }
+
+.palette-search-empty button {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--acc2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.palette-search-empty button:hover { border-color: var(--acc); color: var(--text); }
 
 /* Группа палитры — «папка»: шапка с треугольником, счётчиком и списком внутри. */
 .group-head {
