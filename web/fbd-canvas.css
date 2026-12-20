@@ -413,7 +413,7 @@
   position: fixed;
   z-index: 100000;
   box-sizing: border-box;
-  max-width: min(360px, calc(100vw - 16px));
+  max-width: min(480px, calc(100vw - 16px));
   padding: 7px 10px;
   border: 1px solid var(--link-tip-border, var(--line));
   border-radius: var(--link-tip-radius, 10px);
@@ -423,7 +423,7 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
-  white-space: normal;
+  white-space: pre-line;
   overflow-wrap: anywhere;
   box-shadow: var(--link-tip-shadow, 0 10px 26px rgba(0, 0, 0, .35));
   pointer-events: none;

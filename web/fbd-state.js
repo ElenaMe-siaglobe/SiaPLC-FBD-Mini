@@ -81,6 +81,7 @@
     readOnly: false,
     panelLinks: {},
     panelLinkNames: {},
+    panelLinkWidgets: {},
     panelLinksReady: false,
     byId: new Map(),
     scheme: { format: 'siaplc/fbd-mini/1', board: 'esp32-s3-devkitc-1', blocks: [], wires: [], groups: [] },

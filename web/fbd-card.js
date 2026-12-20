@@ -172,10 +172,12 @@
     if (!state.panelLinksReady) return null;
     const links = state.panelLinks || {};
     const byKey = state.panelLinkNames || {};
+    const byKeyWidgets = state.panelLinkWidgets || {};
     return {
       key: key,
       count: Number(links[key]) || 0,
-      names: Array.isArray(byKey[key]) ? byKey[key].map(String) : []
+      names: Array.isArray(byKey[key]) ? byKey[key].map(String) : [],
+      widgets: Array.isArray(byKeyWidgets[key]) ? byKeyWidgets[key] : []
     };
   }
 
@@ -186,11 +188,32 @@
     return '';
   }
 
+  /**
+   * Строка виджета для подсказки: id отличает одинаково названные виджеты,
+   * роль и технический тип говорят, что он делает (ползунок или показывает
+   * значение). Неизвестный тип остаётся как есть и не ломает подсказку.
+   */
+  function widgetLine(widget) {
+    const id = String(widget && widget.id || '').trim();
+    const type = String(widget && widget.type || '').trim();
+    const name = String(widget && (widget.name || widget.type) || '').trim();
+    const role = type ? translate('linkBadge.role.' + type) : '';
+    const kind = type ? (role ? role + ' [' + type + ']' : type) : '';
+    const titled = name && name !== type && name !== id;
+    const head = [id || '—', kind].filter(Boolean).join(' · ');
+    return titled
+      ? (translate('linkBadge.widget', { id: id || '—', kind: kind || '—', name: name }) || ('• ' + head + ' — «' + name + '»'))
+      : '• ' + head;
+  }
+
   /** Текст подсказки — только из lang/{ru,en,zh}.json (раздел strings). */
   function linkTipText(info) {
     if (!info) return '';
     if (info.count <= 0) return translate('linkBadge.tooltipZero');
-    return translate('linkBadge.tooltip', { count: info.count, names: info.names.join(', ') });
+    const lines = info.widgets && info.widgets.length
+      ? info.widgets.map(widgetLine).join('\n')
+      : info.names.join(', ');
+    return translate('linkBadge.tooltip', { count: info.count, names: lines });
   }
 
   const SCREEN_ICON =

@@ -106,14 +106,22 @@
       counts[key] = Number(value) || 0;
     });
     const names = {};
+    const widgetsByKey = {};
     for (const widget of data.widgets || []) {
       const key = widget && widget.key ? String(widget.key).trim() : '';
       if (!key) continue;
       const name = String(widget.name || widget.type || '').trim();
       if (!name) continue;
       (names[key] = names[key] || []).push(name);
+      // Для подсказки на карточке нужны не только подписи: одинаковые
+      // «Яркость» у ползунка и показа различают id, тип и роль виджета.
+      (widgetsByKey[key] = widgetsByKey[key] || []).push({
+        id: String(widget.id || '').trim(),
+        type: String(widget.type || '').trim(),
+        name: name
+      });
     }
-    const signature = JSON.stringify({ counts, names });
+    const signature = JSON.stringify({ counts, widgets: widgetsByKey });
     const wasReady = state.panelLinksReady === true;
     state.panelLinksReady = true;
     if (signature === linksSignature) {
@@ -124,6 +132,7 @@
     linksSignature = signature;
     state.panelLinks = counts;
     state.panelLinkNames = names;
+    state.panelLinkWidgets = widgetsByKey;
     if (state.scheme) FBD.renderBlocks();
   }
 
