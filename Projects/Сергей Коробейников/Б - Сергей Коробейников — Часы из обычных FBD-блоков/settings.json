@@ -1,0 +1,6 @@
+{
+  "format": "siaplc/fbd-mini/settings/1",
+  "project": "sergey-clock-inside-fbd",
+  "title": "Б - Сергей Коробейников — Часы из обычных FBD-блоков",
+  "description": "Учебный разрез блока «Часы с прокруткой цифр · WS2812B 48×8» на обычных FBD-кубиках. Только логика: без матрицы, RTC, Wi-Fi, NTP и HMI."
+}
