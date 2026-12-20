@@ -1,0 +1,88 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "display",
+  "scope": "standard",
+  "group": "displays",
+  "id": "display.ws2812b-clock-matrix",
+  "version": "1.0.0",
+  "name": "Часы с прокруткой цифр · WS2812B 48×8",
+  "short": "ЧАСЫ WS2812",
+  "symbol": "clock_matrix",
+  "human": {
+    "icon": "⏱",
+    "problem": "Нужны эффектные часы на светодиодной матрице 48×8 WS2812B с точным временем NTP и ходом от DS3231.",
+    "how": "Читает DS3231 по I2C, синхронизирует её временем из блока NTP и выводит три пары цифр 6×8 на 48×8 WS2812B (GPIO 14). Каждые 8 секунд время ЧЧ:ММ:СС сменяется датой ДД:ММ:ГГ; изменившаяся цифра плавно въезжает снизу вверх.",
+    "tip": "Матрица питается отдельно 5 В с общим GND; сигнал данных 3,3→5 В через согласователь. DS3231 — I2C 0x68 с батарейкой CR2032. Для ярких 384 светодиодов яркость в исходнике 100 из 255."
+  },
+  "terminals": [
+    { "id": "din", "kind": "digital-input" },
+    { "id": "vcc", "kind": "power", "voltage": 5 },
+    { "id": "gnd", "kind": "ground" }
+  ],
+  "parameters": {
+    "pin": { "type": "integer", "title": "GPIO данных WS2812B", "default": 14 },
+    "width": { "type": "integer", "title": "Ширина матрицы, px", "default": 48 },
+    "height": { "type": "integer", "title": "Высота матрицы, px", "default": 8 },
+    "brightness": { "type": "integer", "title": "Яркость 0…255 (как FastLED)", "default": 100 },
+    "utcOffsetHours": { "type": "integer", "title": "Часовой пояс, часов от UTC", "default": 10 },
+    "switchSeconds": { "type": "integer", "title": "Через сколько секунд менять время и дату", "default": 8 }
+  },
+  "inputs": [
+    { "id": "epoch", "type": "integer", "title": "UTC epoch из блока NTP" },
+    { "id": "ntpSynced", "type": "bool", "title": "NTP синхронизирован" },
+    { "id": "brightness", "type": "integer", "title": "Яркость 1…255 (0 игнорируется)" }
+  ],
+  "outputs": [
+    { "id": "hour", "type": "integer" },
+    { "id": "minute", "type": "integer" },
+    { "id": "second", "type": "integer" },
+    { "id": "day", "type": "integer" },
+    { "id": "month", "type": "integer" },
+    { "id": "year", "type": "integer" },
+    { "id": "time", "type": "string" },
+    { "id": "date", "type": "string" },
+    { "id": "mode", "type": "string" },
+    { "id": "synced", "type": "bool" },
+    { "id": "rtcValid", "type": "bool" },
+    { "id": "brightnessLevel", "type": "integer" }
+  ],
+  "card": {
+    "lines": [
+      "{title} · GPIO {pin} · {width}×{height}",
+      "NTP → DS3231 → прокрутка цифр WS2812B",
+      "время ЧЧ:ММ:СС ↔ дата ДД:ММ:ГГ · {switchSeconds} с"
+    ]
+  },
+  "codegenKey": "ws2812b-clock-matrix",
+  "codegen": {
+    "class": "Ws2812bClockMatrix",
+    "snippet": "blocks/ws2812b_clock_matrix.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@pin, @width, @height, @brightness, @utcOffsetHours, @switchSeconds)",
+    "inputs": {
+      "epoch": { "type": "integer", "method": "setEpoch", "default": "0" },
+      "ntpSynced": { "type": "bool", "method": "setSynced", "default": "false" },
+      "brightness": { "type": "integer", "method": "setBrightness", "defaultParam": "brightness", "default": "100" }
+    },
+    "outputs": {
+      "hour": { "type": "integer", "method": "hour" },
+      "minute": { "type": "integer", "method": "minute" },
+      "second": { "type": "integer", "method": "second" },
+      "day": { "type": "integer", "method": "day" },
+      "month": { "type": "integer", "method": "month" },
+      "year": { "type": "integer", "method": "year" },
+      "time": { "type": "string", "method": "timeText" },
+      "date": { "type": "string", "method": "dateText" },
+      "mode": { "type": "string", "method": "modeText" },
+      "synced": { "type": "bool", "method": "synced" },
+      "rtcValid": { "type": "bool", "method": "rtcValid" },
+      "brightnessLevel": { "type": "integer", "method": "brightnessLevel" }
+    },
+    "libraries": [
+      "adafruit/Adafruit NeoPixel@^1.12.3"
+    ]
+  }
+}

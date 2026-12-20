@@ -1,0 +1,19 @@
+{
+  "format": "siaplc/fbd-mini/settings/1",
+  "project": "sergey-ws2812-clock",
+  "title": "А - Сергей Коробейников — Часы с прокруткой цифр WS2812B 48×8",
+  "description": "Часы на матрице 48×8 WS2812B: NTP → DS3231, время и дата с прокруткой цифр. По мотивам FLProg-проекта Сергея Коробейникова.",
+  "deviceName": "SiaPLC-Clock-WS2812-48x8",
+  "web": {
+    "port": 80,
+    "refreshMs": 2000
+  },
+  "time": {
+    "timezone": "Asia/Vladivostok",
+    "gmtOffset": 36000,
+    "ntpServer": "pool.ntp.org"
+  },
+  "network": {
+    "hostname": "sergey-ws2812-clock"
+  }
+}

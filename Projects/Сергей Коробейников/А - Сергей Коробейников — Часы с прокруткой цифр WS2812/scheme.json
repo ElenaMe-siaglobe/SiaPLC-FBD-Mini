@@ -1,0 +1,247 @@
+{
+  "format": "siaplc/fbd-mini/1",
+  "board": "esp32-s3-devkitc-1",
+  "blocks": [
+    {
+      "id": "noteTop",
+      "passport": "ui.note",
+      "x": 0,
+      "y": -320,
+      "view": "text",
+      "params": {
+        "collapsed": false,
+        "fontSize": 14,
+        "height": 210,
+        "textHidden": false,
+        "title": "А - Сергей Коробейников · Часы с прокруткой цифр WS2812B 48×8",
+        "width": 1500,
+        "text": "А - Сергей Коробейников · Часы с прокруткой цифр на WS2812B 48×8.\nОригинальная идея и FLProg-схема Сергея: матрица 48×8 WS2812B на GPIO 14, DS3231 по I2C (0x68) и точное время из NTP.\nКаждые 8 секунд часы ЧЧ:ММ:СС (салатовый) сменяются датой ДД:ММ:ГГ (бирюзовый). Изменившаяся цифра плавно въезжает снизу вверх — три пары по две цифры 6×8.\nNTP сразу и затем каждые 30 минут обновляет DS3231; без сети часы идут от батарейки RTC. Часовой пояс UTC+10 (Владивосток), яркость 100 из 255.\nПитание матрицы — отдельные 5 В с общим GND и запасом по току; данные 3,3→5 В через согласователь уровня. DS3231: SDA/SCL ESP32-S3 по умолчанию."
+      }
+    },
+    {
+      "id": "sliderBright",
+      "passport": "hmi.web_slider",
+      "x": 0,
+      "y": -110,
+      "view": "text",
+      "params": {
+        "title": "Яркость часов (1–100)",
+        "key": "brightness"
+      }
+    },
+    {
+      "id": "wifi",
+      "passport": "net.wifi",
+      "x": 0,
+      "y": 70,
+      "view": "text",
+      "params": {
+        "hostname": "sergey-ws2812-clock",
+        "key": "wifi"
+      }
+    },
+    {
+      "id": "ntp",
+      "passport": "net.ntp",
+      "x": 0,
+      "y": 300,
+      "view": "text",
+      "params": {
+        "server": "pool.ntp.org"
+      }
+    },
+    {
+      "id": "srv",
+      "passport": "web.server",
+      "x": 0,
+      "y": 540,
+      "view": "text",
+      "params": {
+        "host": "example.local",
+        "port": 80,
+        "refreshMs": 2000,
+        "simPin": ""
+      }
+    },
+    {
+      "id": "hdr",
+      "passport": "hmi.web_header",
+      "x": 0,
+      "y": 720,
+      "view": "text",
+      "params": {
+        "title": "Часы Сергея · WS2812 48×8",
+        "key": "header"
+      }
+    },
+    {
+      "id": "clock",
+      "passport": "display.ws2812b-clock-matrix",
+      "x": 380,
+      "y": 60,
+      "view": "text",
+      "params": {
+        "pin": 14,
+        "width": 48,
+        "height": 8,
+        "brightness": 100,
+        "utcOffsetHours": 10,
+        "switchSeconds": 8
+      }
+    },
+    {
+      "id": "dispTime",
+      "passport": "hmi.web_display",
+      "x": 810,
+      "y": 40,
+      "view": "text",
+      "params": {
+        "default": "00:00:00",
+        "title": "Время · ЧЧ:ММ:СС → матрица",
+        "key": "clock_time"
+      }
+    },
+    {
+      "id": "dispDate",
+      "passport": "hmi.web_display",
+      "x": 810,
+      "y": 210,
+      "view": "text",
+      "params": {
+        "default": "00.00.0000",
+        "title": "Дата · ДД.ММ.ГГГГ → матрица",
+        "key": "clock_date"
+      }
+    },
+    {
+      "id": "dispMode",
+      "passport": "hmi.web_display",
+      "x": 810,
+      "y": 380,
+      "view": "text",
+      "params": {
+        "default": "—",
+        "title": "Сейчас на матрице",
+        "key": "clock_mode"
+      }
+    },
+    {
+      "id": "dispBright",
+      "passport": "hmi.web_display",
+      "x": 810,
+      "y": 550,
+      "view": "text",
+      "params": {
+        "default": "100",
+        "title": "Яркость матрицы (0–255)",
+        "key": "clock_brightness"
+      }
+    },
+    {
+      "id": "indSync",
+      "passport": "hmi.web_indicator",
+      "x": 1190,
+      "y": 40,
+      "view": "text",
+      "params": {
+        "title": "NTP → DS3231: время записано",
+        "key": "clock_synced"
+      }
+    },
+    {
+      "id": "indRtc",
+      "passport": "hmi.web_indicator",
+      "x": 1190,
+      "y": 190,
+      "view": "text",
+      "params": {
+        "title": "DS3231: время читается",
+        "key": "clock_rtc"
+      }
+    },
+    {
+      "id": "indNtp",
+      "passport": "hmi.web_indicator",
+      "x": 1190,
+      "y": 340,
+      "view": "text",
+      "params": {
+        "title": "NTP: интернет-время получено",
+        "key": "clock_ntp"
+      }
+    },
+    {
+      "id": "indWifi",
+      "passport": "hmi.web_indicator",
+      "x": 1190,
+      "y": 490,
+      "view": "text",
+      "params": {
+        "title": "Wi‑Fi подключён",
+        "key": "wifi_connected"
+      }
+    },
+    {
+      "id": "dispIp",
+      "passport": "hmi.web_display",
+      "x": 1190,
+      "y": 650,
+      "view": "text",
+      "params": {
+        "default": "—",
+        "title": "IP-адрес платы",
+        "key": "board_ip"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": "sliderBright.number",
+      "to": "clock.brightness"
+    },
+    {
+      "from": "ntp.epoch",
+      "to": "clock.epoch"
+    },
+    {
+      "from": "ntp.synced",
+      "to": "clock.ntpSynced"
+    },
+    {
+      "from": "clock.time",
+      "to": "dispTime.text"
+    },
+    {
+      "from": "clock.date",
+      "to": "dispDate.text"
+    },
+    {
+      "from": "clock.mode",
+      "to": "dispMode.text"
+    },
+    {
+      "from": "clock.brightnessLevel",
+      "to": "dispBright.value"
+    },
+    {
+      "from": "clock.synced",
+      "to": "indSync.active"
+    },
+    {
+      "from": "clock.rtcValid",
+      "to": "indRtc.active"
+    },
+    {
+      "from": "ntp.synced",
+      "to": "indNtp.active"
+    },
+    {
+      "from": "wifi.staConnected",
+      "to": "indWifi.active"
+    },
+    {
+      "from": "wifi.ip",
+      "to": "dispIp.text"
+    }
+  ]
+}

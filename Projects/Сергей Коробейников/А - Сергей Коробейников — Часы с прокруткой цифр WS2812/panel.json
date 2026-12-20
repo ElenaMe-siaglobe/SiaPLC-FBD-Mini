@@ -1,0 +1,680 @@
+{
+  "format": "sia-panel/2",
+  "name": "А - Сергей Коробейников — Часы с прокруткой цифр WS2812B 48×8",
+  "mode": "tablet",
+  "settings": {
+    "grid": true,
+    "snap": true,
+    "gridSize": 10,
+    "editMode": false,
+    "autoSave": false,
+    "header": {
+      "show": true,
+      "showClock": false,
+      "showStatus": true
+    }
+  },
+  "activePageId": "main",
+  "pageOrder": [
+    "main",
+    "network"
+  ],
+  "pages": {
+    "main": {
+      "id": "main",
+      "name": "Часы Сергея",
+      "widgets": [
+        {
+          "id": "timeMain",
+          "type": "segclock",
+          "props": {
+            "format": "HH:MM:SS",
+            "seconds": "auto",
+            "blink": true,
+            "color": "#a3ff12",
+            "title": "ВРЕМЯ НА МАТРИЦЕ",
+            "bind": "clock_time",
+            "card": true,
+            "background": true
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 92,
+              "w": 620,
+              "h": 190
+            },
+            "phone": {
+              "x": 10,
+              "y": 76,
+              "w": 358,
+              "h": 150
+            },
+            "square": {
+              "x": 8,
+              "y": 56,
+              "w": 464,
+              "h": 150
+            }
+          }
+        },
+        {
+          "id": "dateCard",
+          "type": "info_value",
+          "props": {
+            "label": "ДАТА НА МАТРИЦЕ",
+            "value": "20.12.2026",
+            "unit": "",
+            "hint": "через 8 секунд после времени",
+            "tone": "normal",
+            "bind": "clock_date"
+          },
+          "layout": {
+            "tablet": {
+              "x": 660,
+              "y": 92,
+              "w": 344,
+              "h": 88
+            },
+            "phone": {
+              "x": 10,
+              "y": 236,
+              "w": 358,
+              "h": 80
+            },
+            "square": {
+              "x": 8,
+              "y": 214,
+              "w": 224,
+              "h": 88
+            }
+          }
+        },
+        {
+          "id": "modeCard",
+          "type": "info_value",
+          "props": {
+            "label": "СЕЙЧАС ГОРИТ",
+            "value": "ВРЕМЯ",
+            "unit": "",
+            "hint": "время ↔ дата каждые 8 с",
+            "tone": "normal",
+            "bind": "clock_mode"
+          },
+          "layout": {
+            "tablet": {
+              "x": 660,
+              "y": 196,
+              "w": 344,
+              "h": 86
+            },
+            "phone": {
+              "x": 10,
+              "y": 326,
+              "w": 358,
+              "h": 80
+            },
+            "square": {
+              "x": 240,
+              "y": 214,
+              "w": 224,
+              "h": 88
+            }
+          }
+        },
+        {
+          "id": "brightCard",
+          "type": "info_value",
+          "props": {
+            "label": "ЯРКОСТЬ МАТРИЦЫ",
+            "value": "100",
+            "unit": "/ 255",
+            "hint": "FastLED setBrightness(100)",
+            "tone": "normal",
+            "bind": "clock_brightness"
+          },
+          "layout": {
+            "tablet": {
+              "x": 660,
+              "y": 290,
+              "w": 344,
+              "h": 88
+            },
+            "phone": {
+              "x": 10,
+              "y": 416,
+              "w": 358,
+              "h": 80
+            },
+            "square": {
+              "x": 8,
+              "y": 310,
+              "w": 224,
+              "h": 88
+            }
+          }
+        },
+        {
+          "id": "brightSlider",
+          "type": "slider_control",
+          "props": {
+            "title": "ЯРКОСТЬ · 1–100",
+            "value": 100,
+            "min": 1,
+            "max": 100,
+            "step": 1,
+            "unit": "",
+            "bind": "brightness",
+            "action": "value"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 300,
+              "w": 620,
+              "h": 88
+            },
+            "phone": {
+              "x": 10,
+              "y": 506,
+              "w": 358,
+              "h": 80
+            },
+            "square": {
+              "x": 240,
+              "y": 310,
+              "w": 224,
+              "h": 88
+            }
+          }
+        },
+        {
+          "id": "indSync",
+          "type": "status_lamp",
+          "props": {
+            "title": "NTP → DS3231 · ВРЕМЯ ЗАПИСАНО",
+            "on": false,
+            "colorOn": "#a3ff12",
+            "colorOff": "#475569",
+            "bind": "clock_synced"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 408,
+              "w": 480,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 596,
+              "w": 358,
+              "h": 80
+            },
+            "square": {
+              "x": 8,
+              "y": 406,
+              "w": 224,
+              "h": 88
+            }
+          }
+        },
+        {
+          "id": "indRtc",
+          "type": "status_lamp",
+          "props": {
+            "title": "DS3231 · RTC ОТВЕЧАЕТ",
+            "on": false,
+            "colorOn": "#22d3ee",
+            "colorOff": "#475569",
+            "bind": "clock_rtc"
+          },
+          "layout": {
+            "tablet": {
+              "x": 520,
+              "y": 408,
+              "w": 484,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 686,
+              "w": 358,
+              "h": 80
+            },
+            "square": {
+              "x": 240,
+              "y": 406,
+              "w": 224,
+              "h": 88
+            }
+          }
+        },
+        {
+          "id": "indWifi",
+          "type": "status_lamp",
+          "props": {
+            "title": "WI-FI · ПЛАТА В СЕТИ",
+            "on": false,
+            "colorOn": "#22d3ee",
+            "colorOff": "#475569",
+            "bind": "wifi_connected"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 500,
+              "w": 480,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 776,
+              "w": 358,
+              "h": 80
+            },
+            "square": {
+              "x": 8,
+              "y": 502,
+              "w": 224,
+              "h": 88
+            }
+          }
+        },
+        {
+          "id": "indNtp",
+          "type": "status_lamp",
+          "props": {
+            "title": "NTP · ИНТЕРНЕТ-ВРЕМЯ ПОЛУЧЕНО",
+            "on": false,
+            "colorOn": "#fbbf24",
+            "colorOff": "#475569",
+            "bind": "clock_ntp"
+          },
+          "layout": {
+            "tablet": {
+              "x": 520,
+              "y": 500,
+              "w": 484,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 866,
+              "w": 358,
+              "h": 80
+            },
+            "square": {
+              "x": 240,
+              "y": 502,
+              "w": 224,
+              "h": 88
+            }
+          }
+        }
+      ]
+    },
+    "network": {
+      "id": "network",
+      "name": "Wi‑Fi",
+      "widgets": [
+        {
+          "id": "wifiSetup",
+          "type": "wifi_setup",
+          "props": {
+            "buttonSave": "Сохранить",
+            "buttonForget": "Забыть сеть",
+            "sensitive": true,
+            "bind": "wifi"
+          },
+          "layout": {
+            "tablet": {
+              "x": 202,
+              "y": 112,
+              "w": 620,
+              "h": 260
+            },
+            "phone": {
+              "x": 10,
+              "y": 86,
+              "w": 358,
+              "h": 230
+            },
+            "square": {
+              "x": 8,
+              "y": 76,
+              "w": 464,
+              "h": 288
+            }
+          }
+        }
+      ]
+    }
+  },
+  "sharedWidgets": [
+    {
+      "id": "header",
+      "type": "web_header",
+      "props": {
+        "title": "ЧАСЫ СЕРГЕЯ · WS2812B 48×8",
+        "status": "NTP → DS3231 → матрица",
+        "alarm": false,
+        "showClock": false,
+        "showModes": false,
+        "showSim": false,
+        "bind": "header"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 16,
+          "w": 984,
+          "h": 56
+        },
+        "phone": {
+          "x": 10,
+          "y": 10,
+          "w": 358,
+          "h": 52
+        },
+        "square": {
+          "x": 8,
+          "y": 8,
+          "w": 464,
+          "h": 40
+        }
+      }
+    }
+  ],
+  "selectedId": null,
+  "widgets": [
+    {
+      "id": "timeMain",
+      "type": "segclock",
+      "props": {
+        "format": "HH:MM:SS",
+        "seconds": "auto",
+        "blink": true,
+        "color": "#a3ff12",
+        "title": "ВРЕМЯ НА МАТРИЦЕ",
+        "bind": "clock_time",
+        "card": true,
+        "background": true
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 92,
+          "w": 620,
+          "h": 190
+        },
+        "phone": {
+          "x": 10,
+          "y": 76,
+          "w": 358,
+          "h": 150
+        },
+        "square": {
+          "x": 8,
+          "y": 56,
+          "w": 464,
+          "h": 150
+        }
+      }
+    },
+    {
+      "id": "dateCard",
+      "type": "info_value",
+      "props": {
+        "label": "ДАТА НА МАТРИЦЕ",
+        "value": "20.12.2026",
+        "unit": "",
+        "hint": "через 8 секунд после времени",
+        "tone": "normal",
+        "bind": "clock_date"
+      },
+      "layout": {
+        "tablet": {
+          "x": 660,
+          "y": 92,
+          "w": 344,
+          "h": 88
+        },
+        "phone": {
+          "x": 10,
+          "y": 236,
+          "w": 358,
+          "h": 80
+        },
+        "square": {
+          "x": 8,
+          "y": 214,
+          "w": 224,
+          "h": 88
+        }
+      }
+    },
+    {
+      "id": "modeCard",
+      "type": "info_value",
+      "props": {
+        "label": "СЕЙЧАС ГОРИТ",
+        "value": "ВРЕМЯ",
+        "unit": "",
+        "hint": "время ↔ дата каждые 8 с",
+        "tone": "normal",
+        "bind": "clock_mode"
+      },
+      "layout": {
+        "tablet": {
+          "x": 660,
+          "y": 196,
+          "w": 344,
+          "h": 86
+        },
+        "phone": {
+          "x": 10,
+          "y": 326,
+          "w": 358,
+          "h": 80
+        },
+        "square": {
+          "x": 240,
+          "y": 214,
+          "w": 224,
+          "h": 88
+        }
+      }
+    },
+    {
+      "id": "brightCard",
+      "type": "info_value",
+      "props": {
+        "label": "ЯРКОСТЬ МАТРИЦЫ",
+        "value": "100",
+        "unit": "/ 255",
+        "hint": "FastLED setBrightness(100)",
+        "tone": "normal",
+        "bind": "clock_brightness"
+      },
+      "layout": {
+        "tablet": {
+          "x": 660,
+          "y": 290,
+          "w": 344,
+          "h": 88
+        },
+        "phone": {
+          "x": 10,
+          "y": 416,
+          "w": 358,
+          "h": 80
+        },
+        "square": {
+          "x": 8,
+          "y": 310,
+          "w": 224,
+          "h": 88
+        }
+      }
+    },
+    {
+      "id": "brightSlider",
+      "type": "slider_control",
+      "props": {
+        "title": "ЯРКОСТЬ · 1–100",
+        "value": 100,
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "unit": "",
+        "bind": "brightness",
+        "action": "value"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 300,
+          "w": 620,
+          "h": 88
+        },
+        "phone": {
+          "x": 10,
+          "y": 506,
+          "w": 358,
+          "h": 80
+        },
+        "square": {
+          "x": 240,
+          "y": 310,
+          "w": 224,
+          "h": 88
+        }
+      }
+    },
+    {
+      "id": "indSync",
+      "type": "status_lamp",
+      "props": {
+        "title": "NTP → DS3231 · ВРЕМЯ ЗАПИСАНО",
+        "on": false,
+        "colorOn": "#a3ff12",
+        "colorOff": "#475569",
+        "bind": "clock_synced"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 408,
+          "w": 480,
+          "h": 80
+        },
+        "phone": {
+          "x": 10,
+          "y": 596,
+          "w": 358,
+          "h": 80
+        },
+        "square": {
+          "x": 8,
+          "y": 406,
+          "w": 224,
+          "h": 88
+        }
+      }
+    },
+    {
+      "id": "indRtc",
+      "type": "status_lamp",
+      "props": {
+        "title": "DS3231 · RTC ОТВЕЧАЕТ",
+        "on": false,
+        "colorOn": "#22d3ee",
+        "colorOff": "#475569",
+        "bind": "clock_rtc"
+      },
+      "layout": {
+        "tablet": {
+          "x": 520,
+          "y": 408,
+          "w": 484,
+          "h": 80
+        },
+        "phone": {
+          "x": 10,
+          "y": 686,
+          "w": 358,
+          "h": 80
+        },
+        "square": {
+          "x": 240,
+          "y": 406,
+          "w": 224,
+          "h": 88
+        }
+      }
+    },
+    {
+      "id": "indWifi",
+      "type": "status_lamp",
+      "props": {
+        "title": "WI-FI · ПЛАТА В СЕТИ",
+        "on": false,
+        "colorOn": "#22d3ee",
+        "colorOff": "#475569",
+        "bind": "wifi_connected"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 500,
+          "w": 480,
+          "h": 80
+        },
+        "phone": {
+          "x": 10,
+          "y": 776,
+          "w": 358,
+          "h": 80
+        },
+        "square": {
+          "x": 8,
+          "y": 502,
+          "w": 224,
+          "h": 88
+        }
+      }
+    },
+    {
+      "id": "indNtp",
+      "type": "status_lamp",
+      "props": {
+        "title": "NTP · ИНТЕРНЕТ-ВРЕМЯ ПОЛУЧЕНО",
+        "on": false,
+        "colorOn": "#fbbf24",
+        "colorOff": "#475569",
+        "bind": "clock_ntp"
+      },
+      "layout": {
+        "tablet": {
+          "x": 520,
+          "y": 500,
+          "w": 484,
+          "h": 80
+        },
+        "phone": {
+          "x": 10,
+          "y": 866,
+          "w": 358,
+          "h": 80
+        },
+        "square": {
+          "x": 240,
+          "y": 502,
+          "w": 224,
+          "h": 88
+        }
+      }
+    }
+  ]
+}
