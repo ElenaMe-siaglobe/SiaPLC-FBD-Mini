@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "network",
   "scope": "standard",
+  "group": "network",
   "id": "io.can_bytes_to_float",
   "version": "1.0.0",
   "name": "CAN 4 байта → float32",

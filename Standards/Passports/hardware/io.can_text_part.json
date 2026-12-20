@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "network",
   "scope": "standard",
+  "group": "network",
   "id": "io.can_text_part",
   "version": "1.0.0",
   "name": "CAN фрагмент строки (номер + текст)",

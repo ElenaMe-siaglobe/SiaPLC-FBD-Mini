@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "load",
   "scope": "standard",
+  "group": "actuators",
   "id": "load.heater",
   "version": "1.0.0",
   "name": "Нагреватель",

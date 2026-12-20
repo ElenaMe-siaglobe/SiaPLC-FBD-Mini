@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "pwm",
     "scope":  "standard",
+    "group": "actuators",
     "id":  "pwm.pca9685",
     "version":  "1.0.0",
     "name":  "PCA9685 · 16 ШИМ/серв (I2C)",

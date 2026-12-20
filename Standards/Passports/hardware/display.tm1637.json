@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "display",
     "scope":  "standard",
+    "group": "displays",
     "id":  "display.tm1637",
     "version":  "1.0.0",
     "name":  "TM1637 · 4 цифры",

@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "timers",
   "id": "logic.tof",
   "version": "1.0.0",
   "name": "Таймер задержки выключения TOF",

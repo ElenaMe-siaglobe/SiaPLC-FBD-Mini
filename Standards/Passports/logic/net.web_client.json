@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "network",
     "id":  "net.web_client",
     "version":  "1.0.0",
     "name":  "WebClient (HTTP GET)",

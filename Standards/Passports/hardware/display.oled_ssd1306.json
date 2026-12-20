@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "display",
     "scope":  "standard",
+    "group": "displays",
     "id":  "display.oled_ssd1306",
     "version":  "1.0.0",
     "name":  "OLED SSD1306 (I2C)",

@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "network",
   "scope": "standard",
+  "group": "network",
   "id": "io.can_tx",
   "version": "1.0.0",
   "name": "CAN передача кадра (8 байт)",

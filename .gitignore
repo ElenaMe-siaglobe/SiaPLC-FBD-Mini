@@ -51,6 +51,9 @@ idea-outbox.jsonl
 files.zip
 pio-outbox.jsonl
 
+# Снимки, созданные программой во время работы, — не исходники.
+Projects/**/Скриншоты/
+
 # OS / editor
 Thumbs.db
 Desktop.ini

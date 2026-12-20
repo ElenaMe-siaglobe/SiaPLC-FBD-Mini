@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "io",
     "scope":  "standard",
+    "group": "inputs",
     "id":  "io.expander_mcp23017",
     "version":  "1.0.0",
     "name":  "Расширитель MCP23017",

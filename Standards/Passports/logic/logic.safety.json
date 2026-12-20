@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "plc",
   "id": "logic.safety",
   "version": "1.0.0",
   "name": "Супервизор безопасности",

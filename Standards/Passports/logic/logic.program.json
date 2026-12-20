@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "logic",
   "id": "logic.program",
   "version": "1.1.0",
   "name": "Программа-рецепт",

@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "logic",
   "id": "logic.filter",
   "version": "1.0.0",
   "name": "Цифровой фильтр",

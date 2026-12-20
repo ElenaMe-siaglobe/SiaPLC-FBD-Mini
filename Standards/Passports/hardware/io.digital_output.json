@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "output",
   "scope": "standard",
+  "group": "actuators",
   "id": "io.digital_output",
   "version": "1.0.0",
   "name": "Дискретный выход",

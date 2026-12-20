@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "sensor",
     "scope":  "standard",
+    "group": "timers",
     "id":  "sensor.rtc_ds3231",
     "version":  "1.0.0",
     "name":  "Часы реального времени DS3231",

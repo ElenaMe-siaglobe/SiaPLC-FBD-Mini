@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "power",
   "scope": "standard",
+  "group": "plc",
   "id": "power.5v",
   "version": "1.0.0",
   "name": "Блок питания 5 В",

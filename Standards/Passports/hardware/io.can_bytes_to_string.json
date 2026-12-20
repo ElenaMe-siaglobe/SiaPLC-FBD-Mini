@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "network",
   "scope": "standard",
+  "group": "network",
   "id": "io.can_bytes_to_string",
   "version": "1.0.0",
   "name": "CAN 8 байт → строка",

@@ -322,6 +322,8 @@
     "Программа в бета-тестировании": "The program is in beta testing",
     "Идёт проверка и стандартизация всех блоков и виджетов. Мы приводим их к единому стандарту: некоторые блоки могут получить новые названия, быть разделены на части или изменить набор портов и параметров.": "All blocks and widgets are being checked and standardised. We are bringing them to a common standard: some blocks may get new names, be split into parts, or change their set of pins and parameters.",
     "Поэтому схема, собранная в бета-версии, после обновления может потребоваться проверить и поправить. Это не значит, что изменится всё — затронуты будут только блоки, которых коснулась стандартизация.": "A scheme built in the beta may therefore need checking and small fixes after an update. This does not mean everything will change — only the blocks affected by standardisation.",
+    "Как двигать схему": "How to move around the diagram",
+    "Колесо мыши — масштаб. Чтобы сдвинуть схему, нажмите на колесо мыши (среднюю кнопку), удерживайте его и потяните холст в нужную сторону.": "Mouse wheel — zoom. To move the diagram, press the mouse wheel (middle button), hold it down and drag the canvas in the direction you need.",
     "Понятно": "Got it",
     "SiaPLC-FBD-Mini — бета-тестирование": "SiaPLC-FBD-Mini — beta testing",
     "Снимок программы": "Program snapshot",

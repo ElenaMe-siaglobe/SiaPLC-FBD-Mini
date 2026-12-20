@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "data",
     "id":  "logic.string_array_find",
     "version":  "1.0.0",
     "name":  "Список строк: поиск",

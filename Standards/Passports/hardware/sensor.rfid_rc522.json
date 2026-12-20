@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "sensor",
     "scope":  "standard",
+    "group": "sensors",
     "id":  "sensor.rfid_rc522",
     "version":  "1.0.0",
     "name":  "RFID RC522",

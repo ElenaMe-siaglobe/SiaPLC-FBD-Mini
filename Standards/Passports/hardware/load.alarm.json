@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "load",
   "scope": "standard",
+  "group": "displays",
   "version": "1.0.0",
   "id": "load.alarm",
   "name": "Лампа / сирена «Авария»",

@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "hmi",
   "scope": "standard",
+  "group": "web",
   "id": "hmi.web_button",
   "version": "1.2.0",
   "name": "Веб-кнопка",

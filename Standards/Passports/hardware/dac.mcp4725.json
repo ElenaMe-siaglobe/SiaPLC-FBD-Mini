@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "dac",
     "scope":  "standard",
+    "group": "actuators",
     "id":  "dac.mcp4725",
     "version":  "1.0.0",
     "name":  "ЦАП MCP4725 (I2C)",

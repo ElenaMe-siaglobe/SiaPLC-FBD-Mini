@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "network",
   "scope": "standard",
+  "group": "network",
   "id": "io.can_rx_data",
   "version": "1.0.0",
   "name": "CAN приём данных (float+bool / текст)",

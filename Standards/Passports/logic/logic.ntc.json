@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "sensors",
   "id": "logic.ntc",
   "version": "1.0.0",
   "name": "Чтение NTC",

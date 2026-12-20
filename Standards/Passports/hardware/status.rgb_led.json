@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "output",
   "scope": "standard",
+  "group": "displays",
   "id": "status.rgb_led",
   "version": "1.0.0",
   "name": "Встроенный RGB-светодиод",

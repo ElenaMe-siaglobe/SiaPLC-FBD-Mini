@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "output",
     "scope":  "standard",
+    "group": "actuators",
     "id":  "output.piezo",
     "version":  "1.0.0",
     "name":  "Пьезо-излучатель (тон)",

@@ -24,6 +24,9 @@ public sealed class NoticeWindow : Window
         "Идёт проверка и стандартизация всех блоков и виджетов. Мы приводим их к единому стандарту: некоторые блоки могут получить новые названия, быть разделены на части или изменить набор портов и параметров.";
     private const string BetaSecond =
         "Поэтому схема, собранная в бета-версии, после обновления может потребоваться проверить и поправить. Это не значит, что изменится всё — затронуты будут только блоки, которых коснулась стандартизация.";
+    private const string BetaHintHeading = "Как двигать схему";
+    private const string BetaHint =
+        "Колесо мыши — масштаб. Чтобы сдвинуть схему, нажмите на колесо мыши (среднюю кнопку), удерживайте его и потяните холст в нужную сторону.";
     private const string ShotSavedBody =
         "Файл сохранён в папке проекта «Скриншоты». Путь к файлу:";
     private const string AtlasMissingHeading = "SiaPLC-Atlas не запущен";
@@ -34,6 +37,10 @@ public sealed class NoticeWindow : Window
     private readonly TextBlock _heading;
     private readonly List<TextBlock> _paragraphs = new();
     private readonly List<string> _paragraphSources = new();
+    private readonly TextBlock? _hintHeading;
+    private readonly TextBlock? _hintBody;
+    private readonly string? _hintHeadingSource;
+    private readonly string? _hintSource;
     private readonly TextBlock? _detail;
     private readonly Button _ok;
     private readonly Button? _action;
@@ -49,13 +56,17 @@ public sealed class NoticeWindow : Window
         string okSource,
         string? detail = null,
         string? actionSource = null,
-        Action? action = null)
+        Action? action = null,
+        string? hintHeadingSource = null,
+        string? hintSource = null)
     {
         _titleSource = titleSource;
         _headingSource = headingSource;
         _paragraphSources.AddRange(paragraphSources);
         _actionSource = actionSource;
         _actionHandler = action;
+        _hintHeadingSource = hintHeadingSource;
+        _hintSource = hintSource;
 
         WindowDecorations = WindowDecorations.None;
         TransparencyLevelHint = new[] { Avalonia.Controls.WindowTransparencyLevel.Transparent };
@@ -79,6 +90,39 @@ public sealed class NoticeWindow : Window
 
         var text = new StackPanel { Spacing = 12 };
         text.Children.Add(_heading);
+        if (!string.IsNullOrWhiteSpace(hintSource))
+        {
+            // Подсказка об управлении — отдельной акцентной карточкой под заголовком,
+            // чтобы её было видно до длинного текста о бета-версии.
+            var hint = new StackPanel { Spacing = 6 };
+            if (!string.IsNullOrWhiteSpace(hintHeadingSource))
+            {
+                _hintHeading = new TextBlock
+                {
+                    FontWeight = FontWeight.Bold,
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = ThemeManager.Br("ThTextBrush")
+                };
+                hint.Children.Add(_hintHeading);
+            }
+
+            _hintBody = new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = ThemeManager.Br("ThTextBrush")
+            };
+            hint.Children.Add(_hintBody);
+            text.Children.Add(new Border
+            {
+                Background = ThemeManager.Br("ThAccentSoftBrush"),
+                BorderBrush = ThemeManager.Br("ThAccentBrush"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(14, 10, 14, 12),
+                Child = hint
+            });
+        }
+
         foreach (var source in paragraphSources)
         {
             var paragraph = new TextBlock
@@ -190,7 +234,9 @@ public sealed class NoticeWindow : Window
             "SiaPLC-FBD-Mini — бета-тестирование",
             BetaHeading,
             new[] { BetaFirst, BetaSecond },
-            "Понятно");
+            "Понятно",
+            hintHeadingSource: BetaHintHeading,
+            hintSource: BetaHint);
     }
 
     /// <summary>Предупреждение по кнопке «?», если локальный SiaPLC-Atlas не отвечает.</summary>
@@ -226,6 +272,8 @@ public sealed class NoticeWindow : Window
         {
             _paragraphs[i].Text = Loc.T(_paragraphSources[i]);
         }
+        if (_hintHeading is not null) _hintHeading.Text = Loc.T(_hintHeadingSource);
+        if (_hintBody is not null) _hintBody.Text = Loc.T(_hintSource);
 
         if (_action is not null && _actionSource is not null)
         {
@@ -246,6 +294,16 @@ public sealed class NoticeWindow : Window
         {
             paragraph.FontSize = size;
             paragraph.LineHeight = size * 1.46;
+        }
+        if (_hintHeading is not null)
+        {
+            _hintHeading.FontSize = Math.Max(14, size * 0.95);
+            _hintHeading.LineHeight = size * 1.3;
+        }
+        if (_hintBody is not null)
+        {
+            _hintBody.FontSize = size;
+            _hintBody.LineHeight = size * 1.46;
         }
 
         if (_detail is not null)

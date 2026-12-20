@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "network",
     "id":  "logic.modbus_master",
     "version":  "1.0.0",
     "name":  "Modbus RTU master",

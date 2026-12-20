@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "data",
     "id":  "logic.number_to_string",
     "version":  "1.0.0",
     "name":  "Число → строка",

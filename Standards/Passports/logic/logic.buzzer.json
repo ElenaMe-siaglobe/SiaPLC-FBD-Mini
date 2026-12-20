@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "actuators",
   "id": "logic.buzzer",
   "version": "1.0.0",
   "name": "Звуковая сигнализация",

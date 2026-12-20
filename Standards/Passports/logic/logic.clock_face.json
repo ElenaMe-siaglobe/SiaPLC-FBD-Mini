@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "time",
   "scope": "standard",
+  "group": "displays",
   "id": "logic.clock_face",
   "version": "1.0.0",
   "name": "Цифры часов",

@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "input",
     "scope":  "standard",
+    "group": "inputs",
     "id":  "input.keypad",
     "version":  "1.0.0",
     "name":  "Матричная клавиатура 4×4",

@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "timers",
     "id":  "logic.clock_display",
     "version":  "1.0.0",
     "name":  "Часы для индикатора",

@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "sensor",
   "scope": "standard",
+  "group": "sensors",
   "id": "sensor.hcsr04",
   "version": "1.0.0",
   "name": "Ультразвуковой дальномер HC-SR04",

@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "display",
   "scope": "standard",
+  "group": "displays",
   "id": "display.max7219_matrix",
   "version": "1.1.0",
   "name": "MAX7219 · Матрица 64×8",

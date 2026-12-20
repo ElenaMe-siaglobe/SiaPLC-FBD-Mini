@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "display",
     "scope":  "standard",
+    "group": "displays",
     "id":  "display.seg_595",
     "version":  "1.0.0",
     "name":  "74HC595 · 4 цифры",

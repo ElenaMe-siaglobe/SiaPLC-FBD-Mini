@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "timers",
   "id": "logic.pulse",
   "version": "1.0.0",
   "name": "Импульсный выход",

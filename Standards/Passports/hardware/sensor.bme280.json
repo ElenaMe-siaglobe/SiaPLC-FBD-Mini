@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "sensor",
   "scope": "standard",
+  "group": "sensors",
   "id": "sensor.bme280",
   "version": "1.0.0",
   "name": "Датчик BME280",

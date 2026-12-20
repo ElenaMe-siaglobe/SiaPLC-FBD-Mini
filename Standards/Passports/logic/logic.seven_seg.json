@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "displays",
     "id":  "logic.seven_seg",
     "version":  "1.0.0",
     "name":  "Дешифратор 7 сегментов",

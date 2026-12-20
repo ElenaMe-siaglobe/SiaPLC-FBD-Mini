@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "logic",
   "id": "logic.r_trig",
   "version": "1.0.0",
   "name": "Детектор переднего фронта",

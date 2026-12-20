@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "logic",
     "id":  "logic.switch_case",
     "version":  "1.0.0",
     "name":  "Выбор SWITCH-CASE",

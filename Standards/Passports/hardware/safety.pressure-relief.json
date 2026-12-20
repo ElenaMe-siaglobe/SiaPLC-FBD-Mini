@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "safety",
   "scope": "standard",
+  "group": "plc",
   "id": "safety.pressure-relief",
   "version": "1.0.0",
   "name": "Предохранительный клапан",

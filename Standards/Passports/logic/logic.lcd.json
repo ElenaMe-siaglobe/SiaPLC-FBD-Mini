@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "displays",
   "id": "logic.lcd",
   "version": "1.0.0",
   "name": "Экран LCD (формирователь)",

@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "data",
     "id":  "logic.record_split",
     "version":  "1.0.0",
     "name":  "Разобрать запись",

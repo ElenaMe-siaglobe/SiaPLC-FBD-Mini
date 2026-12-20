@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "sensor",
   "scope": "standard",
+  "group": "sensors",
   "id": "sensor.ds18b20",
   "version": "1.0.0",
   "name": "Термодатчик DS18B20",

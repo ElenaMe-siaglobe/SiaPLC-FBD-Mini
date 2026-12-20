@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "logic",
     "id":  "logic.string_char_at",
     "version":  "1.0.0",
     "name":  "Символ строки",

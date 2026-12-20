@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "display",
     "scope":  "standard",
+    "group": "displays",
     "id":  "display.max7219",
     "version":  "1.0.0",
     "name":  "MAX7219 · 4/8 цифр",

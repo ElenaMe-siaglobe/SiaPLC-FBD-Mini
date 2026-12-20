@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "data",
     "id":  "logic.array_push",
     "version":  "1.0.0",
     "name":  "Массив: добавить",

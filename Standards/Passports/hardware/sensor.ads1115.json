@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "sensor",
     "scope":  "standard",
+    "group": "sensors",
     "id":  "sensor.ads1115",
     "version":  "1.0.0",
     "name":  "АЦП ADS1115 (I2C)",

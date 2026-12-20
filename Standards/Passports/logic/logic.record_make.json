@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "data",
     "id":  "logic.record_make",
     "version":  "1.0.0",
     "name":  "Собрать запись",

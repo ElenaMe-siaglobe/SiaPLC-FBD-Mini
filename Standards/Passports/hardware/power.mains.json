@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "power",
   "scope": "standard",
+  "group": "plc",
   "id": "power.mains",
   "version": "1.0.0",
   "name": "Сеть 230 В",

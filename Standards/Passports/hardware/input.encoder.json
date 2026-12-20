@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "input",
     "scope":  "standard",
+    "group": "inputs",
     "id":  "input.encoder",
     "version":  "1.0.0",
     "name":  "Энкодер (A/B + кнопка)",

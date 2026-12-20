@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "sensor",
   "scope": "standard",
+  "group": "sensors",
   "id": "sensor.ntc",
   "version": "1.0.0",
   "name": "NTC-термистор",

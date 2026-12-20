@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "data",
   "id": "logic.event_log",
   "version": "1.4.0",
   "name": "Журнал событий",

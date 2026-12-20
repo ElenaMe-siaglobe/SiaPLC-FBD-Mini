@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "actuator",
   "scope": "standard",
+  "group": "actuators",
   "version": "1.0.0",
   "id": "actuator.ssr",
   "name": "Твердотельное реле SSR 25 А",

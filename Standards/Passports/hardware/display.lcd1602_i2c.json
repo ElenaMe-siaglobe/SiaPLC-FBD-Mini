@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "display",
   "scope": "standard",
+  "group": "displays",
   "id": "display.lcd1602_i2c",
   "version": "1.0.0",
   "name": "LCD 16x2 I2C",

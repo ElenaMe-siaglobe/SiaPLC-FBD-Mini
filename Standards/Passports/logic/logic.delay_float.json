@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "timers",
   "id": "logic.delay_float",
   "version": "1.0.0",
   "name": "Задержка числа",

@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "io",
     "scope":  "standard",
+    "group": "network",
     "id":  "io.can",
     "version":  "1.0.0",
     "name":  "CAN (TWAI ESP32-S3)",

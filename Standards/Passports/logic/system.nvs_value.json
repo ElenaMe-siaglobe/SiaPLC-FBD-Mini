@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "system",
   "scope": "standard",
+  "group": "data",
   "id": "system.nvs_value",
   "version": "1.0.0",
   "name": "NVS-уставка",

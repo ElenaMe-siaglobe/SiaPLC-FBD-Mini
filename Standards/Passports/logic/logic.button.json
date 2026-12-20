@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "inputs",
   "id": "logic.button",
   "version": "1.1.0",
   "name": "Кнопка",

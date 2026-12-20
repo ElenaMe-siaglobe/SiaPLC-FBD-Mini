@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "logic",
   "version": "1.0.0",
   "id": "logic.soft_start",
   "name": "Плавный старт (нарастание ШИМ)",

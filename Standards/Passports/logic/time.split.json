@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "time",
   "scope": "standard",
+  "group": "timers",
   "id": "time.split",
   "version": "1.0.0",
   "name": "Разбор времени",

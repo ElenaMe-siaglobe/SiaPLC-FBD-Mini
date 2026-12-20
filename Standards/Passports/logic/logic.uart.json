@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "network",
     "id":  "logic.uart",
     "version":  "1.0.0",
     "name":  "UART: приём/передача",

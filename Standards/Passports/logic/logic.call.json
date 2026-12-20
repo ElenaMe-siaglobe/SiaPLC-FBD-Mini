@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "logic",
   "id": "logic.call",
   "version": "1.3.0",
   "name": "Вызов квартиры",

@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "output",
   "scope": "standard",
+  "group": "actuators",
   "id": "output.buzzer",
   "version": "1.0.0",
   "name": "Зуммер",

@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "display",
     "scope":  "standard",
+    "group": "displays",
     "id":  "display.seg_gpio",
     "version":  "1.0.0",
     "name":  "7-сегмент · прямое GPIO",

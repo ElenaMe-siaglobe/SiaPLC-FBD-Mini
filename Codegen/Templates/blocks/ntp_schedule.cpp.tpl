@@ -9,8 +9,8 @@ class NtpSchedule {
   void setEnable(bool value) { enable_ = value; }
   void update(uint32_t) {
     if (!enable_) { q_ = false; return; }
-    // Эпоху берём у HAL: в стенде её можно перемотать командой bench.time.*
-    int64_t epoch = g_hal->epoch();
+    // Системное время Arduino/ESP синхронизирует configTime; до синхронизации epoch мал.
+    int64_t epoch = static_cast<int64_t>(::time(nullptr));
     if (epoch < 1600000000) { q_ = false; return; }  // NTP ещё не синхронизирован
     time_t now = static_cast<time_t>(epoch);
     struct tm local;

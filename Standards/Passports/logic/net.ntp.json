@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "time",
   "scope": "standard",
+  "group": "timers",
   "id": "net.ntp",
   "version": "2.0.0",
   "name": "Часы NTP",

@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "network",
   "scope": "standard",
+  "group": "network",
   "id": "io.can_bool_to_byte",
   "version": "1.0.0",
   "name": "CAN bool → байт",

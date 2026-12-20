@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "level",
   "scope": "standard",
+  "group": "plc",
   "id": "level.3v3-5v",
   "version": "1.0.0",
   "name": "Level shifter 3.3–5 В",

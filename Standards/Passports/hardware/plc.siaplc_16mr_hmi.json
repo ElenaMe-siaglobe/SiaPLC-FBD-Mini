@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "plc",
   "scope": "standard",
+  "group": "plc",
   "version": "1.1.0",
   "id": "plc.siaplc_16mr_hmi",
   "name": "SiaPLC-16MR-HMI · STM32F407",

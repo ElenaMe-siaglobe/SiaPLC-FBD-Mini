@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "output",
   "scope": "standard",
+  "group": "displays",
   "id": "output.ws2812b-strip",
   "version": "1.0.0",
   "name": "Адресная LED-лента WS2812B",

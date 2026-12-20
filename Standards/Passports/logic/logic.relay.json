@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "actuators",
   "id": "logic.relay",
   "version": "1.1.0",
   "name": "Управление реле",

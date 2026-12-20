@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "logic",
     "id":  "logic.mod",
     "version":  "1.0.0",
     "name":  "Остаток от деления modulo",

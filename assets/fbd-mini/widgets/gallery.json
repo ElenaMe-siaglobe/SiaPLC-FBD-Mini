@@ -1,6 +1,6 @@
 {
   "format": "siaplc/fbd-mini/widget-gallery/1",
-  "generated": "2026-12-07T15:49:52.508Z",
+  "generated": "2026-12-19T22:31:37.252Z",
   "groups": [
     {
       "title": "Входы",
@@ -400,6 +400,46 @@
           "inputs": "value, colon",
           "outputs": "",
           "image": "displays/display.tm1637.png"
+        },
+        {
+          "id": "logic.clock_face",
+          "name": "Цифры часов",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужно показать на матрице время, дату или день недели по настройкам с веб-панели.",
+          "how": "Берёт поля времени из «Часов NTP» и собирает строку для MAX7219: секунды можно сделать мелкими, а время и дату — чередовать.",
+          "inputs": "hour, minute, second, day, month, year, weekday, synced",
+          "outputs": "text, brightness",
+          "image": "displays/logic.clock_face.png"
+        },
+        {
+          "id": "ui.screen_panel",
+          "name": "Экран платы",
+          "group": "Дисплеи и индикация",
+          "desc": "У платы есть свой экран, и оператор должен видеть панель прямо на корпусе, без телефона и Wi-Fi.",
+          "how": "Объявляет встроенный экран устройства: какой он по справочнику экранов, как повёрнут и насколько ярко горит. Сами виджеты на нём — та же панель из редактора интерфейса, только собрана под этот экран.",
+          "inputs": "",
+          "outputs": "",
+          "image": "displays/ui.screen_panel.png"
+        },
+        {
+          "id": "display.max7219_matrix_probe",
+          "name": "MAX7219 · Диагностика матрицы 64×8",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужно подобрать правильную раскладку восьми модулей MAX7219 без пересборки прошивки.",
+          "how": "Выводит строку или тестовый узор на матрицу 64×8. Раскладка (строки или столбцы в регистрах), зеркала, порядок модулей, узор и яркость переключаются с веб-панели.",
+          "inputs": "text, brightnessIn",
+          "outputs": "",
+          "image": "displays/display.max7219_matrix_probe.png"
+        },
+        {
+          "id": "display.max7219_matrix",
+          "name": "MAX7219 · Матрица 64×8",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужно показать время или короткий текст на длинной точечной матрице.",
+          "how": "Восемь модулей 8×8 объединяются в экран 64×8; вход text рисует круглые светодиоды, фрагмент [45] — мелким шрифтом.",
+          "inputs": "text, brightnessIn",
+          "outputs": "",
+          "image": "displays/display.max7219_matrix.png"
         }
       ]
     },
@@ -547,6 +587,16 @@
           "inputs": "ch0, ch1, ch2, ch3",
           "outputs": "",
           "image": "actuators/pwm.pca9685.png"
+        },
+        {
+          "id": "logic.decode",
+          "name": "Коммутация линий",
+          "group": "Исполнительные устройства",
+          "desc": "Нужно выбрать одну линию квартиры из матрицы «десятки/единицы» своими ключами, а не коммутатором Метакома.",
+          "how": "Берёт адрес «десятки/единицы» и выдаёт 16 бит для сдвиговых регистров (74HC595): младший байт — десятки, старший — единицы. Один ключ открыт в каждой группе.",
+          "inputs": "tens, units, enable",
+          "outputs": "mask",
+          "image": "actuators/logic.decode.png"
         }
       ]
     },
@@ -654,6 +704,146 @@
           "inputs": "",
           "outputs": "staConnected, apActive, ip",
           "image": "network/net.wifi.png"
+        },
+        {
+          "id": "web.dashboard",
+          "name": "Веб-интерфейс",
+          "group": "Связь и сеть",
+          "desc": "Нужна страница с часами, температурой и настройками прямо с платы.",
+          "how": "Блок принимает значения по проводам и отдаёт страницу на порту 80.",
+          "inputs": "temperature, time, connected, ip, heater",
+          "outputs": "benchEnabled, alarmActive, setpoint, benchTemperature, benchFault",
+          "image": "network/web.dashboard.png"
+        },
+        {
+          "id": "time.split",
+          "name": "Разбор времени",
+          "group": "Связь и сеть",
+          "desc": "Нужны дата, время и день недели для выбранного часового пояса, а не только UTC epoch.",
+          "how": "Прибавляет к epoch смещение gmtOffset, затем через gmtime_r раскладывает значение на часы, минуты, секунды, дату и день недели. Сеть не используется.",
+          "inputs": "epoch, gmtOffset",
+          "outputs": "hour, minute, second, day, month, year, weekday, time",
+          "image": "network/time.split.png"
+        },
+        {
+          "id": "io.can_bytes_to_float",
+          "name": "CAN 4 байта → float32",
+          "group": "Связь и сеть",
+          "desc": "Нужно собрать float32 из 4 принятых по CAN байт.",
+          "how": "Собирает little-endian байты data0..data3 (IEEE-754 float32): data0 — младший, data3 — старший.",
+          "inputs": "data0, data1, data2, data3",
+          "outputs": "value",
+          "image": "network/io.can_bytes_to_float.png"
+        },
+        {
+          "id": "io.can_bytes_to_string",
+          "name": "CAN 8 байт → строка",
+          "group": "Связь и сеть",
+          "desc": "Нужно собрать строку из принятых по CAN байт и их длины.",
+          "how": "Берёт length (обрезается до 0..8) байт из data0..data7 и собирает строку; на первом нулевом байте останавливается.",
+          "inputs": "length, data0, data1, data2, data3, data4, data5, data6, data7",
+          "outputs": "text",
+          "image": "network/io.can_bytes_to_string.png"
+        },
+        {
+          "id": "io.can_byte_to_bool",
+          "name": "CAN байт → bool",
+          "group": "Связь и сеть",
+          "desc": "Нужно превратить байт CAN-кадра в bool.",
+          "how": "Любой ненулевой байт → true, ноль → false.",
+          "inputs": "byte",
+          "outputs": "value",
+          "image": "network/io.can_byte_to_bool.png"
+        },
+        {
+          "id": "io.can_tx_data",
+          "name": "CAN передача данных (float+bool / текст)",
+          "group": "Связь и сеть",
+          "desc": "Нужно отправить по CAN не сырые байты, а значение датчика: float32, bool или строковый фрагмент.",
+          "how": "Раскладку задаёт параметр payload. value: байты 0..3 — float32 little-endian, байт 4 — bool (0/1), длина кадра 5. text: до 8 байт строки (UTF-8), длина — число байт. intervalMs = 0 — отправка по фронту send, intervalMs > 0 — периодически, пока send включён. sent и valid — как у io.can_tx.",
+          "inputs": "send, id, extended, floatValue, flag, text",
+          "outputs": "sent, valid",
+          "image": "network/io.can_tx_data.png"
+        },
+        {
+          "id": "io.can_tx",
+          "name": "CAN передача кадра (8 байт)",
+          "group": "Связь и сеть",
+          "desc": "Нужно отправить по CAN кадр до 8 байт со своим ID: стандартным (11 бит) или расширенным (29 бит).",
+          "how": "Собирает кадр из id, extended, length (0..8) и data0..data7 и отдаёт его в общий TWAI ESP32-S3. intervalMs = 0 — отправка по фронту send; intervalMs > 0 — пока send включён, кадр повторяется каждые intervalMs, первый уходит по фронту. sent — драйвер принял кадр (ESP_OK), valid — драйвер TWAI поднят.",
+          "inputs": "send, id, extended, length, data0, data1, data2, data3, data4, data5, data6, data7",
+          "outputs": "sent, valid",
+          "image": "network/io.can_tx.png"
+        },
+        {
+          "id": "io.can_rx_data",
+          "name": "CAN приём данных (float+bool / текст)",
+          "group": "Связь и сеть",
+          "desc": "Нужно принимать по CAN значение датчика (float32 + bool) или строковый фрагмент и сразу получить его в удобном виде.",
+          "how": "Раскладку задаёт payload. value: байты 0..3 — float32 little-endian, байт 4 — bool (0/1); кадр короче 5 байт даёт floatValue = 0 и flag = false. text: строка из первых до 8 байт кадра (до нулевого байта). filterId < 0 — принимать все кадры, иначе только кадр с этим ID и filterExtended. received — импульс на один скан, id/extended/length — из принятого кадра.",
+          "inputs": "",
+          "outputs": "floatValue, flag, text, length, id, extended, received, valid",
+          "image": "network/io.can_rx_data.png"
+        },
+        {
+          "id": "io.can_rx",
+          "name": "CAN приём кадра (8 байт)",
+          "group": "Связь и сеть",
+          "desc": "Нужно принимать по CAN кадры до 8 байт: несколько разных ID, стандартные и расширенные, с реальной длиной.",
+          "how": "Слушает общий TWAI ESP32-S3 и при новом подходящем кадре выставляет id, extended, length (0..8), data0..data7 и импульс received на один скан. Прежние данные хранятся до следующего кадра. filterId = -1 — принимать все кадры, иначе только кадр с этим ID и признаком filterExtended. valid — драйвер TWAI поднят.",
+          "inputs": "",
+          "outputs": "id, extended, length, data0, data1, data2, data3, data4, data5, data6, data7, received, valid",
+          "image": "network/io.can_rx.png"
+        },
+        {
+          "id": "io.can_text_collector",
+          "name": "CAN сборщик строки",
+          "group": "Связь и сеть",
+          "desc": "Нужно собрать длинную строку из нескольких коротких фрагментов, пришедших по CAN (до 8 байт каждый).",
+          "how": "Первый символ part — номер части '1'..'8', остаток (до 8 байт) — её текст. Когда заполнены все partsCount частей, text = склейка частей 1..partsCount, complete = true на один скан, буфер очищается. Фрагмент принимается по фронту newPart (подключите rx.received) или, если newPart не подключён, по изменению строки part. clear сбрасывает буфер.",
+          "inputs": "part, newPart, clear",
+          "outputs": "text, complete, filled",
+          "image": "network/io.can_text_collector.png"
+        },
+        {
+          "id": "io.can_string_to_bytes",
+          "name": "CAN строка → 8 байт",
+          "group": "Связь и сеть",
+          "desc": "Нужно разложить короткую строку по байтам CAN-кадра.",
+          "how": "Первые до 8 байт строки (UTF-8) попадают в data0..data7, их число — в length; хвост кадра — нули.",
+          "inputs": "text",
+          "outputs": "length, data0, data1, data2, data3, data4, data5, data6, data7",
+          "image": "network/io.can_string_to_bytes.png"
+        },
+        {
+          "id": "io.can_text_part",
+          "name": "CAN фрагмент строки (номер + текст)",
+          "group": "Связь и сеть",
+          "desc": "Нужно упаковать номер части и текст в один CAN-кадр до 8 байт для последующей сборки строки.",
+          "how": "Собирает строку части: цифра номера 1..8 плюс до 7 байт текста — всего не больше 8 байт. Номер вне 1..8 даёт пустую строку.",
+          "inputs": "number, text",
+          "outputs": "part",
+          "image": "network/io.can_text_part.png"
+        },
+        {
+          "id": "io.can_bool_to_byte",
+          "name": "CAN bool → байт",
+          "group": "Связь и сеть",
+          "desc": "Нужно положить bool в байт CAN-кадра.",
+          "how": "Истина → 1, ложь → 0.",
+          "inputs": "value",
+          "outputs": "byte",
+          "image": "network/io.can_bool_to_byte.png"
+        },
+        {
+          "id": "io.can_float_to_bytes",
+          "name": "CAN float32 → 4 байта",
+          "group": "Связь и сеть",
+          "desc": "Нужно разложить float32 на 4 байта для CAN-кадра.",
+          "how": "IEEE-754 float32 раскладывается little-endian: data0 — младший байт, data3 — старший (как float в памяти ESP32/Arduino).",
+          "inputs": "value",
+          "outputs": "data0, data1, data2, data3",
+          "image": "network/io.can_float_to_bytes.png"
         }
       ]
     },
@@ -871,6 +1061,56 @@
           "inputs": "temperature, sensorValid",
           "outputs": "heaterEnable, fault",
           "image": "logic/logic.safety.png"
+        },
+        {
+          "id": "hmi.web_header",
+          "name": "Веб-шапка",
+          "group": "Логические операции",
+          "desc": "Нужна системная шапка страницы: заголовок, связь, часы, вид и симуляция.",
+          "how": "Публикует под своим ключом заголовок, статус и флаг тревоги; штатный виджет шапки показывает их в браузере.",
+          "inputs": "title, status, alarm",
+          "outputs": "",
+          "image": "logic/hmi.web_header.png"
+        },
+        {
+          "id": "logic.call",
+          "name": "Вызов квартиры",
+          "group": "Логические операции",
+          "desc": "Нужно позвонить в квартиру так же, как это делает панель Метакома: адрес из «десятков» и «единиц» и несколько импульсов звонка.",
+          "how": "Берёт номер квартиры и раскладывает его по координатной матрице: «десятки» 0–5, «единицы» 1–6 (36 квартир). По фронту входа «вызов» сначала замыкает ключи этой линии и ждёт «успокоение линии» — только потом смотрит, что на ней: снятая трубка значит «линия занята», обрыв значит «вызов не пошёл», иначе идут звонки: импульс, пауза, снова импульс. Сняли во время звонков — звонки прекращаются и начинается разговор. Разговор идёт не дольше «Время разговора», затем линия освобождается (как в паспорте Метакома); положили трубку раньше — линия свободна сразу.",
+          "inputs": "start, apartment, line",
+          "outputs": "tens, units, apartment, bell, active, event",
+          "image": "logic/logic.call.png"
+        },
+        {
+          "id": "logic.line",
+          "name": "Линия квартиры",
+          "group": "Логические операции",
+          "desc": "Панель должна понимать, что с трубкой в квартире: лежит, снята, нажата кнопка или линии нет вовсе.",
+          "how": "По напряжению выбранной линии (милливольты с делителя или АЦП) различает пороги: ниже «кнопка» — замыкание линии, до «трубка снята» — разговор, ниже «обрыв» — трубка лежит, выше — линии нет. Кнопкой считается только замыкание при снятой трубке: пока трубка лежит, 0 мВ — это неисправность линии, а не «открыть дверь». Считать события блок начинает только после того, как линия выбрана и устоялась: первое прочитанное состояние — точка отсчёта, а не событие, иначе проверка занятой линии писала бы «Трубку взяли». Дребезг гасится временем, события пишутся на переходе: взяли трубку (7), кнопка (8), обрыв (9), положили (13), замыкание (14).",
+          "inputs": "mv, enabled",
+          "outputs": "state, offHook, button, openLine, mv, event",
+          "image": "logic/logic.line.png"
+        },
+        {
+          "id": "logic.keybase",
+          "name": "Сравнение с базой ключей",
+          "group": "Логические операции",
+          "desc": "Нужно пускать своих по карте и не пускать чужих — без компьютера.",
+          "how": "Код карты сверяется с базой в памяти платы. Мастер-карта включает обучение: следующая карта добавляется, знакомая — убирается. На каждое действие блок выставляет код события: 1 открыто картой, 2 кнопкой, 3 отказ, 4 ключ добавлен, 5 ключ удалён.",
+          "inputs": "uid, present",
+          "outputs": "allowed, learn, count, event",
+          "image": "logic/logic.keybase.png"
+        },
+        {
+          "id": "logic.sim_line",
+          "name": "Стендовая линия",
+          "group": "Логические операции",
+          "desc": "На столе нет настоящей трубки и делителя, а проверять поведение панели надо.",
+          "how": "Выдаёт те же милливольты, что дала бы линия: трубка лежит, трубка снята, нажата кнопка, обрыв. Переключается кнопками стенда на панели.",
+          "inputs": "handset, button, broken",
+          "outputs": "mv",
+          "image": "logic/logic.sim_line.png"
         }
       ]
     },
@@ -1262,6 +1502,16 @@
           "inputs": "pv, sp, enable",
           "outputs": "out",
           "image": "math/logic.pid.png"
+        },
+        {
+          "id": "logic.constant",
+          "name": "Уставка (число)",
+          "group": "Математика",
+          "desc": "Нужно задать число: код ключа, порог, время, уставку.",
+          "how": "Блок отдаёт на выходе то число, которое вписано в его свойствах.",
+          "inputs": "",
+          "outputs": "value",
+          "image": "math/logic.constant.png"
         }
       ]
     },
@@ -1529,6 +1779,16 @@
           "inputs": "log, value",
           "outputs": "count, valid",
           "image": "data/storage.sd.png"
+        },
+        {
+          "id": "logic.event_log",
+          "name": "Журнал событий",
+          "group": "Строки и данные",
+          "desc": "Нужно помнить, кто и когда открывал, кому отказали, что добавляли в базу.",
+          "how": "Каждое новое число на входе «событие» становится записью журнала вместе с кодом ключа. Событие держится один скан, между событиями идёт ноль — поэтому два одинаковых события подряд не склеиваются. «Событие 2» — кнопка у двери, «событие 3» — вызов квартиры, «событие 4» — состояние линии (трубка, кнопка, обрыв); у третьего и четвёртого свои ключи.",
+          "inputs": "event, event2, key, clock, event3, key3, event4, key4",
+          "outputs": "count, lastEvent, lastKey",
+          "image": "data/logic.event_log.png"
         }
       ]
     },
@@ -1783,23 +2043,6 @@
           "inputs": "ad0, ad1, ad2, ad3, x0, x1, x2, x3, x4, x5, x6, x7, benchMode, line1, line2, line3, line4",
           "outputs": "y0, y1, y2, y3, y4, y5, y6, y7, ao0, ao1, btnUp, btnDown, btnOk, btnBack, rtcTime",
           "image": "plc/plc.siaplc_16mr_hmi.png"
-        }
-      ]
-    },
-    {
-      "title": "Комментарии",
-      "desc": "Заметки на холсте — пояснения для человека, в прошивку не идут.",
-      "slug": "notes",
-      "items": [
-        {
-          "id": "ui.note",
-          "name": "Заметка",
-          "group": "Комментарии",
-          "desc": "",
-          "how": "",
-          "inputs": "",
-          "outputs": "",
-          "image": "notes/ui.note.png"
         }
       ]
     }

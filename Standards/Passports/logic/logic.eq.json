@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "logic",
   "id": "logic.eq",
   "version": "1.0.0",
   "name": "Компаратор EQ (=)",

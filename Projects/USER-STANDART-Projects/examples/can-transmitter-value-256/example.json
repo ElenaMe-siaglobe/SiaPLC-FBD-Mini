@@ -39,5 +39,20 @@
     "logic.blink",
     "logic.constant"
   ],
-  "publication": "published"
+  "publication": "published",
+  "screenshots": [
+    {
+      "src": "media/scheme.png",
+      "alt": {
+        "ru": "FBD-схема «CAN: передатчик значения · ID 256»: мигалка, две числовые уставки, передатчик CAN и пояснительная заметка.",
+        "en": "FBD scheme “CAN: value transmitter · ID 256”: a blink block, two numeric constants, a CAN transmitter and an explanatory note.",
+        "zh": "FBD 电路图“CAN：数值发送端 · ID 256”：闪烁模块、两个数值常量、CAN 发送模块和说明便签。"
+      },
+      "caption": {
+        "ru": "Мигалка, уставки 256 и 24 и передатчик CAN; четыре провода подключены к send, flag, id и floatValue.",
+        "en": "A blink block, constants 256 and 24 and a CAN transmitter; four wires connect to send, flag, id and floatValue.",
+        "zh": "闪烁模块、常量 256 和 24 以及 CAN 发送模块；四根导线分别接到 send、flag、id 和 floatValue。"
+      }
+    }
+  ]
 }

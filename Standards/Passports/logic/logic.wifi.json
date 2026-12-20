@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "logic",
   "scope": "standard",
+  "group": "network",
   "id": "logic.wifi",
   "version": "1.0.0",
   "name": "WiFi",

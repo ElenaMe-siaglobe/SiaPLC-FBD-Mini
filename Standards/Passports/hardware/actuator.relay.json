@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "actuator",
   "scope": "standard",
+  "group": "actuators",
   "id": "actuator.relay",
   "version": "1.0.0",
   "name": "Реле",

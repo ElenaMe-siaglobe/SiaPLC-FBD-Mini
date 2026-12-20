@@ -68,20 +68,55 @@ internal static class Program
         {
             "can-transmitter-value-256", "can-receiver-value-256", "and-two-buttons-relay", "blink-relay"
         };
+        var publishedSlugs = new HashSet<string>(StringComparer.Ordinal);
+        var skippedStates = new List<string>();
         var linkedBlocks = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var dir in exampleDirs)
         {
-            var slug = Path.GetFileName(dir);
+            var slug = Path.GetFileName(dir) ?? string.Empty;
             var manifestPath = Path.Combine(dir, "example.json");
             var schemePath = Path.Combine(dir, "project", "scheme.json");
-            Require(File.Exists(manifestPath) && File.Exists(schemePath), "пакет example.json + project/scheme.json: " + slug);
-            using var manifest = JsonDocument.Parse(File.ReadAllText(manifestPath));
+            if (!File.Exists(manifestPath))
+            {
+                skippedStates.Add(slug + " — нет example.json: не опубликован или ещё готовится");
+                continue;
+            }
+
+            JsonDocument manifest;
+            try
+            {
+                manifest = JsonDocument.Parse(File.ReadAllText(manifestPath));
+            }
+            catch (Exception ex) when (ex is JsonException or IOException)
+            {
+                // Параллельная фабрика могла ещё не дописать файл. Это состояние, а не
+                // опубликованный пример; не редактируем чужой пакет и не считаем его в контракте.
+                skippedStates.Add(slug + " — example.json пока не читается (" + ex.Message + ")");
+                continue;
+            }
+
+            using var manifestScope = manifest;
             var m = manifest.RootElement;
+            if (m.ValueKind != JsonValueKind.Object)
+            {
+                skippedStates.Add(slug + " — example.json ещё не объект: не опубликован");
+                continue;
+            }
+
+            var publication = Text(m, "publication");
+            if (publication != "published")
+            {
+                skippedStates.Add(slug + " — publication="
+                    + (publication.Length > 0 ? publication : "<не указана>")
+                    + ": не опубликован, контракт не применяется");
+                continue;
+            }
+
+            Require(File.Exists(schemePath), "у опубликованного примера есть project/scheme.json: " + slug);
             Require(Text(m, "schema") == "siaplc/fbd-mini/example/1", "schema примера: " + slug);
             Require(Text(m, "id") == slug && Text(m, "slug") == slug, "id и slug совпадают с папкой: " + slug);
             Require(Text(m, "contentVersion").Split('.').Length == 3, "SemVer contentVersion: " + slug);
-            Require(Text(m, "publication") == "published", "publication=published: " + slug);
             Require(Text(m, "difficulty") is "basic" or "practice" or "project", "difficulty допустим: " + slug);
             foreach (var lang in new[] { "ru", "en", "zh" })
             {
@@ -105,11 +140,19 @@ internal static class Program
 
             var check = FbdComposer.Check(File.ReadAllText(schemePath), root, Path.GetDirectoryName(schemePath)!);
             Require(check.Ok, "FbdComposer.Check(" + slug + "): " + check.Message);
+            publishedSlugs.Add(slug);
             Console.WriteLine("  Check OK: " + slug + " — " + check.Message);
         }
 
-        Require(required.IsSubsetOf(exampleDirs.Select(dir => Path.GetFileName(dir) ?? string.Empty).ToHashSet()),
-            "есть все четыре утверждённых примера");
+        foreach (var skipState in skippedStates)
+        {
+            Console.WriteLine("  СОСТОЯНИЕ (пропущен, не опубликован): " + skipState);
+        }
+        Console.WriteLine("  Состояние библиотеки: папок " + exampleDirs.Count
+                          + ", опубликовано и проверено " + publishedSlugs.Count
+                          + ", пропущено неопубликованных/неполных " + skippedStates.Count + ".");
+        Require(publishedSlugs.Count >= 4, "опубликовано и проверено не менее четырёх примеров");
+        Require(required.IsSubsetOf(publishedSlugs), "четыре утверждённых канонических примера опубликованы и проверены");
         foreach (var block in new[]
                  {
                      "io.can_tx_data", "io.can_rx_data", "logic.and", "logic.blink", "logic.constant", "logic.number_to_string"
@@ -151,12 +194,18 @@ internal static class Program
         }
         Pass("UserCatalog исключает библиотеку из users/projects/images");
 
+        var expectedListed = exampleDirs
+            .Where(dir => File.Exists(Path.Combine(dir, "project", "scheme.json")))
+            .Select(dir => Path.GetFileName(dir) ?? string.Empty)
+            .ToHashSet(StringComparer.Ordinal);
+        var canonicalSchemeCount = expectedListed.Count;
         var listed = service.ListProjects().Cast<object>().ToList();
-        Require(listed.Count == 4, "диспетчер видит четыре системных примера");
+        Require(listed.Count == expectedListed.Count,
+            "диспетчер видит все системные проекты: ожидалось " + expectedListed.Count + ", получено " + listed.Count);
         Require(listed.All(item => Prop<bool>(item, "readOnly") && Prop<bool>(item, "systemExample")
                                    && Prop<string>(item, "user") == string.Empty),
             "все примеры помечены readOnly/systemExample и не имеют пользователя-владельца");
-        Require(listed.Select(item => Prop<string>(item, "folder")).ToHashSet().SetEquals(required),
+        Require(listed.Select(item => Prop<string>(item, "folder")).ToHashSet().SetEquals(expectedListed),
             "в диспетчере слаги, а не имя project");
         Pass("ListProjects показывает примеры отдельными read-only объектами");
 
@@ -311,7 +360,8 @@ internal static class Program
         Require(FbdComposer.Check(File.ReadAllText(service.CurrentProjectPath!), root, Path.GetDirectoryName(service.CurrentProjectPath!)!).Ok,
             "Check копии блика");
         Require(Directory.GetDirectories(library, "*", SearchOption.AllDirectories)
-            .Count(dir => File.Exists(Path.Combine(dir, "scheme.json"))) == 4, "в каноне по-прежнему ровно четыре проекта");
+            .Count(dir => File.Exists(Path.Combine(dir, "scheme.json"))) == canonicalSchemeCount,
+            "Duplicate не добавил схему в канон: проектов по-прежнему " + canonicalSchemeCount);
         Require(Snapshot(library).SequenceEqual(canonBefore), "Duplicate не изменил канон");
         Pass("Duplicate системного примера перенаправлен в пользовательскую копию");
 

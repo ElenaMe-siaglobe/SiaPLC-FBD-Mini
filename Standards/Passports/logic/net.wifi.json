@@ -4,6 +4,7 @@
   "kind": "logic",
   "category": "network",
   "scope": "standard",
+  "group": "network",
   "id": "net.wifi",
   "version": "1.1.0",
   "name": "WiFi STA/AP",

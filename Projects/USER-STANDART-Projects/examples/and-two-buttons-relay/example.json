@@ -39,5 +39,20 @@
     "input.button",
     "logic.relay"
   ],
-  "publication": "published"
+  "publication": "published",
+  "screenshots": [
+    {
+      "src": "media/scheme.png",
+      "alt": {
+        "ru": "FBD-схема «Основы: И — две кнопки и реле»: кнопка 1, кнопка 2, логическое И, реле и пояснительная заметка.",
+        "en": "FBD scheme “Basics: AND — two buttons and a relay”: Button 1, Button 2, logical AND, a relay and an explanatory note.",
+        "zh": "FBD 电路图“基础：与门——两个按钮和一个继电器”：按钮 1、按钮 2、逻辑“与”门、继电器和说明便签。"
+      },
+      "caption": {
+        "ru": "Две кнопки, логическое И и реле; оба входа И соединены с кнопками.",
+        "en": "Two buttons, a logical AND and a relay; both AND inputs are wired to the buttons.",
+        "zh": "两个按钮、逻辑“与”门和继电器；两个按钮分别接到“与”门的两个输入。"
+      }
+    }
+  ]
 }

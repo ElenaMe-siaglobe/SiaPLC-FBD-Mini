@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "input",
   "scope": "standard",
+  "group": "inputs",
   "id": "input.button",
   "version": "1.0.0",
   "name": "Кнопка",

@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "storage",
     "scope":  "standard",
+    "group": "data",
     "id":  "storage.eeprom",
     "version":  "1.0.0",
     "name":  "EEPROM (эмуляция flash)",

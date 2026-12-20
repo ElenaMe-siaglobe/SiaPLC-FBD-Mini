@@ -4,6 +4,7 @@
   "kind": "hardware",
   "category": "display",
   "scope": "standard",
+  "group": "displays",
   "id": "display.max7219_matrix_probe",
   "version": "1.0.0",
   "name": "MAX7219 · Диагностика матрицы 64×8",

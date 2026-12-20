@@ -4,6 +4,7 @@
     "kind":  "logic",
     "category":  "logic",
     "scope":  "standard",
+    "group": "data",
     "id":  "logic.array_sum",
     "version":  "1.0.0",
     "name":  "Массив: сумма",

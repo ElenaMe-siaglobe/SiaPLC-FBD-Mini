@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "load",
     "scope":  "standard",
+    "group": "actuators",
     "id":  "load.stepper",
     "version":  "1.0.0",
     "name":  "Шаговый мотор (STEP/DIR)",

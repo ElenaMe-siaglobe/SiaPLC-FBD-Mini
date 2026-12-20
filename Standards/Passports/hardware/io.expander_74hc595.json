@@ -4,6 +4,7 @@
     "kind":  "hardware",
     "category":  "io",
     "scope":  "standard",
+    "group": "actuators",
     "id":  "io.expander_74hc595",
     "version":  "1.0.0",
     "name":  "Расширитель 74HC595",

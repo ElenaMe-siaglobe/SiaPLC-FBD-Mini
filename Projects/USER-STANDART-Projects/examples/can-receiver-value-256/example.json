@@ -38,5 +38,20 @@
     "io.can_rx_data",
     "logic.number_to_string"
   ],
-  "publication": "published"
+  "publication": "published",
+  "screenshots": [
+    {
+      "src": "media/scheme.png",
+      "alt": {
+        "ru": "FBD-схема «CAN: приёмник значения · ID 256»: приёмник CAN, блок «Число → строка» и пояснительная заметка.",
+        "en": "FBD scheme “CAN: value receiver · ID 256”: a CAN receiver, a Number → String block and an explanatory note.",
+        "zh": "FBD 电路图“CAN：数值接收端 · ID 256”：CAN 接收模块、“数值 → 字符串”模块和说明便签。"
+      },
+      "caption": {
+        "ru": "Приём CAN значения с ID 256 и преобразование floatValue в строку с одним знаком после запятой.",
+        "en": "Receiving a CAN value with ID 256 and converting floatValue to a string with one decimal place.",
+        "zh": "接收 ID 256 的 CAN 数值，并将 floatValue 转换为保留一位小数的字符串。"
+      }
+    }
+  ]
 }
