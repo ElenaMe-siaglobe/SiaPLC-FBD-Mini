@@ -2,7 +2,7 @@
 /*
  * Photo Studio portraits for the FBD passport gallery.
  *
- * The old 170 PNGs are the canon and this tool never touches them in normal mode.
+ * The canon is all live passports, photographed in the LUMA-1 canvas theme.
  * It reads the live palette from the running SiaPLC-FBD-Mini API, opens the
  * program's own web/index.html?studio=<id>&clean=1 in a private headless Edge
  * (temporary profile and free local debugging port), lets FBD.buildCard() draw
@@ -15,6 +15,9 @@
  *
  *   node tools/render-fbd-mini-photos.mjs --force
  *       Re-shoot only the 26 portraits added on 2026-12-20.
+ *
+ *   node tools/render-fbd-mini-photos.mjs --all
+ *       Re-shoot every live passport in LUMA-1 (canonical gallery refresh).
  *
  *   node tools/render-fbd-mini-photos.mjs --id=logic.event_log
  *       Re-shoot explicitly named blocks (repeat --id for several).
@@ -36,13 +39,14 @@ const WIDGETS = join(ROOT, 'assets', 'fbd-mini', 'widgets');
 const GALLERY = join(WIDGETS, 'gallery.json');
 const STUDIO_HTML = join(ROOT, 'web', 'index.html');
 const PAGE_WIDTH = 800;
-const CANVAS_WIDTH = 560;
 const OUT_WIDTH = 600;
+const CANVAS_WIDTH = OUT_WIDTH; // honest 600px crop of the real LUMA-1 studio, no pasted strip
 const RIGHT_PAD = OUT_WIDTH - CANVAS_WIDTH;
 const CANON_GUTTER = 74;
 const DEFAULT_OUTER_WIDTH = 252; // 250px content + 1px borders in the old canon.
 const DEFAULT_SCALE = 2.092;     // 250px content -> 523px, centred in the 560px studio canvas.
-const FRAME_BG = '#f3f6fb';
+const PHOTO_THEME = 'luma-1';
+const FRAME_BG = '#fff8ee'; // LUMA-1 colors.bg; studio background is the same flat theme ground.
 
 // Added on 2026-12-20 to the 170 already valid canonical screenshots.
 const RESTORED_IDS = Object.freeze([
@@ -55,35 +59,18 @@ const RESTORED_IDS = Object.freeze([
   'time.split', 'ui.screen_panel', 'web.dashboard'
 ]);
 
-// The 170 old PNGs are dark cards on a pale studio canvas. The current live
-// configuration uses the warm LUMA-1 theme, so it cannot be used for this set.
-// These tokens are the dark tokens of web/fbd-base.css plus the dark completion
-// tokens required by FBD.visualGlyph(); the gradient direction, content-box
-// width and 74px vertical gutter reproduce the old canonical frames. Applied
-// in the private page only; no project source file or user setting is changed.
-const CANON_CSS = [
-  ':root{',
-  '--line-strong:#2b3d5f;--blue:#4f8cff;--green:#34d399;--green-soft:#0f332c;',
-  '--acc-hover:#5a9bff;--acc-soft:#12335c;--acc-text:#e8eefb;',
-  '--alarm:#ff6b6b;--alarm-soft:#3a1b22;--primary:#2f7bff;--primary-fg:#ffffff;',
-  '--input-bg:#070b14;',
-  '}',
-  '.studio-mode .fbd-block{',
-  'box-sizing:content-box;',
-  'background:linear-gradient(180deg,var(--panel2),var(--panel));',
-  '}'
-].join('');
-
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex');
 
 function parseArgs(argv) {
   const ids = [];
+  let all = false;
   for (const arg of argv) {
     if (arg.startsWith('--id=')) ids.push(...arg.slice(5).split(',').map((part) => part.trim()).filter(Boolean));
+    else if (arg === '--all') all = true;
     else if (arg !== '--force') throw new Error('Unknown argument: ' + arg);
   }
-  return { force: argv.includes('--force'), ids };
+  return { force: argv.includes('--force'), all, ids };
 }
 
 function readPort() {
@@ -159,7 +146,9 @@ async function launchEdge() {
     '--user-data-dir=' + profile, '--no-first-run', '--no-default-browser-check',
     '--disable-extensions', '--disable-sync', '--disable-background-networking',
     '--disable-component-update', '--disable-default-apps', '--disable-notifications',
-    '--mute-audio', '--hide-scrollbars', '--window-size=1000,1000', 'about:blank'
+    '--mute-audio', '--hide-scrollbars', '--window-size=1000,1000',
+    // The studio is opened as a local page; its real themes live in web/themes/*.json.
+    '--allow-file-access-from-files', 'about:blank'
   ], { stdio: 'ignore', windowsHide: true });
   child.on('error', () => {});
   let version = null;
@@ -242,7 +231,9 @@ async function main() {
   const groupByTitle = new Map(gallery.groups.map((group) => [group.title, group]));
 
   let targets;
-  if (args.force || args.ids.length) {
+  if (args.all) {
+    targets = live.slice();
+  } else if (args.force || args.ids.length) {
     const wanted = new Set(args.ids);
     if (args.force) for (const id of RESTORED_IDS) wanted.add(id);
     for (const id of wanted) if (!liveById.has(id)) throw new Error('No live passport with id ' + id);
@@ -256,7 +247,7 @@ async function main() {
 
   if (!targets.length) {
     const missing = live.filter((block) => !mapped.has(block.id)).map((block) => block.id);
-    console.log(`Live passports: ${live.length}; gallery: ${beforeItems.filter((item) => liveById.has(item.id)).length}; missing images: ${missing.length}. Nothing to render. Use --force to re-shoot the 26 restored portraits.`);
+    console.log(`Live passports: ${live.length}; gallery: ${beforeItems.filter((item) => liveById.has(item.id)).length}; missing images: ${missing.length}. Nothing to render. Use --force for the 26 restored portraits or --all for the full LUMA-1 gallery.`);
     if (missing.length) process.exitCode = 1;
     return;
   }
@@ -311,27 +302,26 @@ async function main() {
       const kind = await page.ev(`(() => { const b=document.querySelector('.studio-mode .fbd-block'); return b.classList.contains('fbd-visual') ? 'visual' : 'plain'; })()`);
       if (!['visual', 'plain'].includes(kind)) throw new Error('Unsupported block kind for ' + id + ': ' + kind);
 
-      // Photo Studio currently omits block.view, which selects the compact chip.
-      // 'text' is the FBD renderer's own full portrait view: icon, name, typed ports.
+      // Photo Studio omits block.view, which would select the compact chip.
+      // 'text' is the FBD renderer's own full portrait view: icon, Russian
+      // library type plus code, optional instance title, and typed ports.
       await page.ev(`FBD.state.scheme.blocks[0].view='text'; FBD.renderAll(); 'ok'`);
+      // The gallery canon is LUMA-1 regardless of the theme selected by the
+      // person in the live program. This is the real theme JSON and real card
+      // renderer — no palette override or hand-drawn substitute.
+      const applied = await page.ev(`(async()=>{ const ok=await FBD.setCanvasTheme('${PHOTO_THEME}'); FBD.renderAll(); const s=getComputedStyle(document.documentElement); return {ok, theme:FBD.canvasTheme(), bg:s.getPropertyValue('--bg').trim(), accent:s.getPropertyValue('--acc-hover').trim(), studioBg:getComputedStyle(document.getElementById('canvasWrap')).backgroundColor}; })()`);
+      if (!applied.ok || applied.theme !== PHOTO_THEME || applied.bg.toLowerCase() !== '#fff8ee'
+        || applied.accent.toLowerCase() !== '#e67628' || applied.studioBg !== 'rgb(255, 248, 238)') {
+        throw new Error('Photo Studio is not in the LUMA-1 theme for ' + id + ': ' + JSON.stringify(applied));
+      }
       await sleep(100);
-
-      // Same dark canonical palette as the old 170 PNGs (private page only).
-      await page.ev(`(() => {
-        if (document.getElementById('fbdCanonPhotoStyle')) return 'ok';
-        const style=document.createElement('style');
-        style.id='fbdCanonPhotoStyle';
-        style.textContent=${JSON.stringify(CANON_CSS)};
-        document.head.appendChild(style);
-        return 'ok';
-      })()`);
 
       // Unnamed web-cube blocks are painted amber with "назовите блок" while editing.
       // A portrait is the named example block, as in the old canon, so give the
       // preview instance the passport's own name (the summary text is unchanged).
       const titleFix = await page.ev(`(() => {
         const bl=FBD.state.scheme.blocks[0];
-        if (bl.params && bl.params.title === '' && FBD.needsName && FBD.needsName(bl)) {
+        if (bl.params && !String(bl.params.title || '').trim() && FBD.needsName && FBD.needsName(bl)) {
           bl.params.title=FBD.passportById(bl.passport).name;
           FBD.renderAll();
           return true;
@@ -344,14 +334,16 @@ async function main() {
         b.style.transform='translate(-50%,-50%) scale(1)';
         const inspect=()=>{
           const q=b.getBoundingClientRect();
-          const nodes=[...b.querySelectorAll('.plabel,.ptype,.fbd-port,.chip-label,.nm,.ic,.pin-badge,.name-need')];
-          const rects=nodes.map(e=>({e,r:e.getBoundingClientRect()}));
+          const nodes=[...b.querySelectorAll('.plabel,.ptype,.fbd-port,.chip-label,.nm,.type-code,.instance-title,.ic,.pin-badge,.name-need')];
+          // display:none decorations on visual cards have an empty rect at 0,0;
+          // they are not text outside the block.
+          const rects=nodes.map(e=>({e,r:e.getBoundingClientRect()})).filter(({r})=>r.width>0.1&&r.height>0.1);
           const outside=rects.map(({e,r})=>({
-            cls:String(e.className),text:(e.textContent||'').trim(),
+            cls:String(e.className),text:(e.textContent||'').trim(),port:e.classList.contains('fbd-port'),
             overLeft:Math.round((q.left-r.left)*10)/10,overRight:Math.round((r.right-q.right)*10)/10,
             overTop:Math.round((q.top-r.top)*10)/10,overBottom:Math.round((r.bottom-q.bottom)*10)/10
-          })).filter(x=>x.overLeft>0.8||x.overRight>0.8||x.overTop>0.8||x.overBottom>0.8);
-          const clipped=[...b.querySelectorAll('.nm,.plabel,.ptype,.chip-label,.fbd-card span,.visual-label')].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).map(e=>({cls:String(e.className),text:e.textContent}));
+          })).filter(x=>{const tolerance=x.port?8:0.8;return x.overLeft>tolerance||x.overRight>tolerance||x.overTop>tolerance||x.overBottom>tolerance;});
+          const clipped=[...b.querySelectorAll('.nm,.type-code,.instance-title,.plabel,.ptype,.chip-label,.fbd-card span,.visual-label')].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).map(e=>({cls:String(e.className),text:e.textContent}));
           const overlaps=[];
           for(let i=0;i<rects.length;i++) for(let j=i+1;j<rects.length;j++) {
             const a=rects[i],c=rects[j];
@@ -364,7 +356,11 @@ async function main() {
         };
         const original=inspect();
         let natural=null;
-        if(original.outside.length){
+        // LUMA uses a wider mono fallback than the old dark canon. If a port
+        // label is ellipsized, let the portrait grow to its natural width just
+        // as for text outside the border: a gallery picture must show the full
+        // pin name (for example brightness on logic.effects).
+        if(original.outside.length || original.clipped.length){
           b.style.width='auto';
           natural=inspect();
           const naturalContentWidth=b.offsetWidth-2;
@@ -379,7 +375,9 @@ async function main() {
 
       const contentWidth = sizing.width - 2;
       const targetScale = contentWidth === 300 ? 523 / 300 : (contentWidth > 250 ? 523 / contentWidth : DEFAULT_SCALE);
-      const viewportHeight = Math.ceil((targetScale * sizing.height) / 0.68);
+      // Keep enough headroom for the portrait frame: short cards (power.5v)
+      // otherwise produce a 210px viewport for a 217px clip and fail at y=-3.
+      const viewportHeight = Math.ceil((targetScale * sizing.height) / 0.68) + 40;
       await page.call('Emulation.setDeviceMetricsOverride', { width: PAGE_WIDTH, height: viewportHeight, deviceScaleFactor: 1, mobile: false });
       await sleep(80);
       await page.ev(`document.fonts.ready.then(() => { FBD.fitStudioBlock(); return 'ok'; })`);
@@ -395,6 +393,9 @@ async function main() {
         return {transform:b.style.transform, x:r.x,y:r.y,width:r.width,height:r.height,
           title:(b.querySelector('.nm')||{}).textContent||'', ports,labels,types,cardLines,
           cls:String(b.className),name:(b.querySelector('.nm')||{}).textContent||'',
+          mcu:b.classList.contains('fbd-mcu'),
+          typeName:(b.querySelector('.fbd-type-name')||{}).textContent||'',
+          typeCode:(b.querySelector('.type-code')||{}).textContent||'',
           summary:b.querySelector('.fbd-card')?[...b.querySelectorAll('.fbd-card span')].map(e=>e.textContent):[]};
       })()`);
       const scaleMatch = String(geom.transform).match(/scale\(([^)]+)\)/);
@@ -415,9 +416,13 @@ async function main() {
         const type = String(port.type || 'any');
         return type === 'integer' ? 'int' : type;
       });
-      if (JSON.stringify(geom.labels) !== JSON.stringify(wantedLabels)) throw new Error('Rendered port names do not match live passport ' + id);
-      if (JSON.stringify(geom.types) !== JSON.stringify(wantedTypes)) throw new Error('Rendered port types do not match live passport ' + id);
+      // MCU has its own visual pin layout (.mcu-port-row): ids on pins, no .plabel/.ptype.
+      if (!geom.mcu && JSON.stringify(geom.labels) !== JSON.stringify(wantedLabels)) throw new Error('Rendered port names do not match live passport ' + id);
+      if (!geom.mcu && JSON.stringify(geom.types) !== JSON.stringify(wantedTypes)) throw new Error('Rendered port types do not match live passport ' + id);
       if (geom.name !== block.name) throw new Error('Rendered block name does not match live passport ' + id + ': ' + geom.name);
+      if (kind === 'plain' && (geom.typeName !== block.name || geom.typeCode !== block.id)) {
+        throw new Error('Portrait header does not show Russian type and code for ' + id + ': ' + JSON.stringify({typeName: geom.typeName, typeCode: geom.typeCode}));
+      }
       const frameHeight = Math.ceil(geom.height) + CANON_GUTTER;
       const clip = { x: Math.round(PAGE_WIDTH / 2 - CANVAS_WIDTH / 2), y: Math.round(viewportHeight / 2 - frameHeight / 2), width: CANVAS_WIDTH, height: frameHeight, scale: 1 };
       if (clip.x < 0 || clip.y < 0 || clip.x + clip.width > PAGE_WIDTH || clip.y + clip.height > viewportHeight) {
@@ -426,8 +431,8 @@ async function main() {
       const raw = await page.call('Page.captureScreenshot', { format: 'png', fromSurface: true, clip });
       if (!raw.result?.data) throw new Error('No screenshot data for ' + id + ': ' + JSON.stringify(raw.error || raw.result || {}).slice(0, 300));
 
-      // The old canon is 560px of live studio on the left and 40px of the neutral
-      // #f3f6fb page background on the right. Compose that in Chromium, no Pillow.
+      // Decode the real 600px LUMA-1 studio crop and re-capture it as a clean PNG
+      // in Chromium. No pasted background strip: shadow and warm ground are whole.
       await comp.call('Emulation.setDeviceMetricsOverride', { width: OUT_WIDTH, height: frameHeight, deviceScaleFactor: 1, mobile: false });
       const html = '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:' + FRAME_BG + '}img{display:block;width:' + CANVAS_WIDTH + 'px;height:' + frameHeight + 'px}</style><img src="data:image/png;base64,' + raw.result.data + '">';
       await comp.ev(`document.open(); document.write(${JSON.stringify(html)}); document.close(); 'ok'`);

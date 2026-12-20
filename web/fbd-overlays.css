@@ -395,7 +395,7 @@
 /* ── Фотостудия блока ─────────────────────────────────────────────── */
 .studio-bar { display: none; }
 
-.studio-mode { overflow: hidden; background: #f3f6fb; }
+.studio-mode { overflow: hidden; background: var(--bg); }
 
 .studio-mode .topbar,
 .studio-mode .project-bar,
@@ -413,7 +413,7 @@
 
 .studio-mode #canvasWrap {
   position: fixed; inset: 0; z-index: 1; overflow: hidden;
-  background: radial-gradient(circle at 50% 42%, #ffffff 0, #eef3fa 58%, #e7edf7 100%);
+  background: var(--bg);
 }
 
 .studio-mode #canvasWrap::before { display: none; }
