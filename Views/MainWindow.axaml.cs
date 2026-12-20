@@ -110,6 +110,10 @@ public partial class MainWindow : ChromeWindow
     private bool? _monitorPending;
     private Button? _logButton;
     private Button? _formButton;
+    private Button? _projectsButton;
+    private Button? _ideaButton;
+    private bool _projectsOpen;
+    private bool _ideasOpen;
     private Button? _helpButton;
     private bool _helpOpen;
     private HelpWindow? _helpWindow;
@@ -610,12 +614,69 @@ public partial class MainWindow : ChromeWindow
                 ["type"] = "projects",
                 ["projects"] = projects
             }));
+            _projectsOpen = true;
+            ApplyOverlayButtons();
             SessionLog.System("проекты: отдано в редактор " + projects.Count);
         }
         catch (Exception ex)
         {
             _vm.ShowFlash("Список проектов: " + ex.Message);
             SessionLog.System("проекты: " + ex);
+        }
+    }
+
+    /// <summary>Открыть/закрыть «Проекты» одной и той же кнопкой шапки.</summary>
+    private void ToggleProjects()
+    {
+        if (_projectsOpen)
+        {
+            PostJson("{\"type\":\"close-projects\"}");
+            _projectsOpen = false;
+            ApplyOverlayButtons();
+            return;
+        }
+        if (_ideasOpen)
+        {
+            CloseIdeas();
+        }
+        ShowProjects();
+    }
+
+    private void CloseIdeas()
+    {
+        PostJson("{\"type\":\"cmd:idea-close\"}");
+        _ideasOpen = false;
+        ApplyOverlayButtons();
+    }
+
+    /// <summary>«Идея» — переключатель: второй клик закрывает форму и ленту идей.</summary>
+    private void ToggleIdeas()
+    {
+        if (_ideasOpen)
+        {
+            CloseIdeas();
+            return;
+        }
+        if (_projectsOpen)
+        {
+            PostJson("{\"type\":\"close-projects\"}");
+            _projectsOpen = false;
+        }
+        _ideasOpen = true;
+        ApplyOverlayButtons();
+        PostJson("{\"type\":\"cmd:idea\"}");
+    }
+
+    /// <summary>Подсветка выбранного раздела — тот же мягкий фон, что у открытой «Доп. формы».</summary>
+    private void ApplyOverlayButtons()
+    {
+        if (_projectsButton is not null)
+        {
+            _projectsButton.Background = ThemeManager.Br(_projectsOpen ? "ThGreenSoftBrush" : "ThPanelAltBrush");
+        }
+        if (_ideaButton is not null)
+        {
+            _ideaButton.Background = ThemeManager.Br(_ideasOpen ? "ThGreenSoftBrush" : "ThPanelAltBrush");
         }
     }
     // ── подвал окна: авторская строка по LICENSE_STYLE.md ──────────────────
@@ -780,10 +841,11 @@ public partial class MainWindow : ChromeWindow
         AutomationProperties.SetAutomationId(saveAs, "SaveAs");
         AutomationProperties.SetName(saveAs, "Сохранить как");
         rightBar.Children.Add(saveAs);
-        rightBar.Children.Add(PanelButton("Проекты", "Список проектов (Ctrl+O)", ShowProjects, bold: true));
+        _projectsButton = PanelButton("Проекты", "Список проектов (Ctrl+O) — нажмите ещё раз, чтобы закрыть", ToggleProjects, bold: true);
+        rightBar.Children.Add(_projectsButton);
         // «Идея» — на виду: сюда приходят предложения по блокам и программе.
-        rightBar.Children.Add(PanelButton("Идея", "Прислать идею (форма и лента)",
-            () => PostJson("{\"type\":\"cmd:idea\"}")));
+        _ideaButton = PanelButton("Идея", "Прислать идею (форма и лента) — нажмите ещё раз, чтобы закрыть", ToggleIdeas);
+        rightBar.Children.Add(_ideaButton);
         // «Панель HMI» — про проект целиком, поэтому её место в шапке рядом
         // с сохранением, а не в рабочей полосе, где жмут сборку и порт.
         // Панель редактирует отдельная программа SiaPLC-HMI-Mini: здесь только
@@ -3533,6 +3595,9 @@ public partial class MainWindow : ChromeWindow
                     // во время загрузки, применяем его выбор; иначе монитор остаётся
                     // выключенным — после перезагрузки страница его не держит.
                     _pageReady = true;
+                    _projectsOpen = false;
+                    _ideasOpen = false;
+                    ApplyOverlayButtons();
                     SendThemeToWeb();
                     ApplyMonitorAfterReady();
                     // Новая/перезагруженная страница ещё не знает выбранный порт,
@@ -3598,6 +3663,14 @@ public partial class MainWindow : ChromeWindow
                     _panels.right = root.TryGetProperty("right", out var right) && right.GetBoolean();
                     _panels.serial = root.TryGetProperty("serial", out var serial) && serial.GetBoolean();
                     SyncPanelToggles();
+                    break;
+
+                // Фактическая видимость окон «Проекты» и «Идея» из WebView.
+                // Так подсветка кнопки гаснет и при закрытии окна крестиком/Escape.
+                case "ui:overlays":
+                    _projectsOpen = root.TryGetProperty("projects", out var projectsEl) && projectsEl.GetBoolean();
+                    _ideasOpen = root.TryGetProperty("ideas", out var ideasEl) && ideasEl.GetBoolean();
+                    ApplyOverlayButtons();
                     break;
 
                 // Состояние живого монитора из страницы: подключение, IP с числом сигналов

@@ -728,6 +728,9 @@
       case 'cmd:idea':
         FBD.openIdeaModal();
         break;
+      case 'cmd:idea-close':
+        FBD.closeIdeaModal();
+        break;
       case 'cmd:build':
         // Сборка тоже сохраняет схему: запоминаем снимок, чтобы погасить индикатор,
         // только если за время сборки в схеме ничего не поменяли.
@@ -938,6 +941,25 @@
   post({ type: 'ports' });
 
   post({ type: 'ready' });
+
+  // Нативные кнопки «Проекты» и «Идеи» показывают открытое состояние.
+  // Наблюдаем фактическую видимость окон: закрытие крестиком, Escape или
+  // кликом по фону тоже сразу снимает подсветку кнопки в родной панели.
+  const projectsOverlayEl = document.getElementById('projectsModal');
+  const ideaOverlayEl = document.getElementById('ideaModal');
+  function notifyOverlayState() {
+    post({
+      type: 'ui:overlays',
+      projects: !!(projectsOverlayEl && !projectsOverlayEl.classList.contains('hidden')),
+      ideas: !!(ideaOverlayEl && !ideaOverlayEl.classList.contains('hidden'))
+    });
+  }
+  if (window.MutationObserver) {
+    const overlayObserver = new MutationObserver(notifyOverlayState);
+    if (projectsOverlayEl) overlayObserver.observe(projectsOverlayEl, { attributes: true, attributeFilter: ['class'] });
+    if (ideaOverlayEl) overlayObserver.observe(ideaOverlayEl, { attributes: true, attributeFilter: ['class'] });
+  }
+  notifyOverlayState();
 
   window.addEventListener('focus', () => refreshPanelLinks());
 

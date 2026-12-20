@@ -155,7 +155,7 @@
 
 .view-option.active { background: var(--acc); border-color: var(--acc); color: #fff; }
 
-.fbd-block.selected { border-color: var(--acc); box-shadow: 0 0 0 2px rgba(79, 140, 255, .35), 0 12px 26px rgba(0, 0, 0, .4); cursor: default; }
+.fbd-block.selected { border-color: var(--acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent), 0 12px 26px rgba(0, 0, 0, .4); cursor: default; }
 
 /* Взяли карточку (одну или группу) — курсор сжимается в кулак. */
 .fbd-block.dragging { cursor: grabbing; }
@@ -593,15 +593,15 @@
 
 .fbd-group.selected {
   border-color: var(--acc);
-  box-shadow: 0 0 0 2px rgba(79, 140, 255, .4), 0 14px 30px rgba(0, 0, 0, .45), inset 3px 0 0 var(--blue);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 40%, transparent), 0 14px 30px rgba(0, 0, 0, .45), inset 3px 0 0 var(--acc);
 }
 
 /* Развёрнутый узел: пунктирная рамка вокруг участников и кнопка «свернуть». */
 .fbd-group-frame {
   position: absolute;
-  border: 1px dashed rgba(79, 140, 255, .8);
+  border: 1px dashed color-mix(in srgb, var(--acc) 80%, transparent);
   border-radius: 16px;
-  background: rgba(79, 140, 255, .045);
+  background: color-mix(in srgb, var(--acc) 4.5%, transparent);
   pointer-events: none;
   z-index: 1;
 }
