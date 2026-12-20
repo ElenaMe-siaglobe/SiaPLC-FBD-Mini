@@ -55,6 +55,7 @@
       "время ЧЧ:ММ:СС ↔ дата ДД:ММ:ГГ · {switchSeconds} с"
     ]
   },
+  "autoWidth": true,
   "codegenKey": "ws2812b-clock-matrix",
   "codegen": {
     "class": "Ws2812bClockMatrix",

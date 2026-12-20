@@ -474,9 +474,9 @@ body.serial-collapsed .serial { display: none; }
 
 .blocks { position: absolute; inset: 0; z-index: 1; }
 
-.plabel { font: 11px var(--mono); color: var(--text); }
+.plabel { font: 11px var(--mono); color: var(--text); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.ptype { color: var(--muted); font: 9px var(--mono); margin-left: auto; }
+.ptype { color: var(--muted); font: 9px var(--mono); margin-left: auto; flex: 0 0 auto; white-space: nowrap; }
 
 .props-empty { color: var(--muted); padding: 16px 4px; }
 

@@ -94,7 +94,7 @@
 
 .fbd-block {
   position: absolute;
-  width: 250px;
+  width: var(--block-w, 250px);
   border-radius: var(--radius-card, 12px);
   border: 1px solid var(--line-strong);
   background: linear-gradient(180deg, var(--panel), var(--panel2));
@@ -497,7 +497,7 @@
 
 .fbd-head .del:hover { color: var(--err); }
 
-.fbd-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 7px 0 9px; }
+.fbd-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; padding: 7px 0 9px; }
 
 .port-col { display: flex; flex-direction: column; gap: 3px; }
 

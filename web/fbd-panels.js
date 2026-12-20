@@ -362,11 +362,14 @@
 
   function portRow(block, port, dir, connected) {
     const type = port.type || 'any';
+    // В карточке тип — подпись для человека: полное «integer» съедает ширину
+    // колонки и выталкивает длинные имена портов за край блока.
+    const typeLabel = type === 'integer' ? 'int' : type;
     const label = port.label || port.id;
     return '<div class="port-row">' +
       '<span class="fbd-port t-' + FBD.html(type) + (connected ? ' connected' : '') + '" data-block="' + FBD.html(block.id) + '" data-port="' + FBD.html(port.id) + '" data-dir="' + dir + '" data-type="' + FBD.html(type) + '"></span>' +
-      '<span class="plabel">' + FBD.html(label) + '</span>' +
-      '<span class="ptype">' + FBD.html(type) + '</span>' +
+      '<span class="plabel" title="' + FBD.html(label) + '">' + FBD.html(label) + '</span>' +
+      '<span class="ptype" title="' + FBD.html(type) + '">' + FBD.html(typeLabel) + '</span>' +
     '</div>';
   }
 

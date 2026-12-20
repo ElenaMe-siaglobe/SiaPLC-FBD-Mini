@@ -504,6 +504,45 @@
     return Math.max(100, Math.min(190, Math.round(Math.max(titleWidth, portsWidth))));
   }
 
+  // Ширина обычной карточки по фактическому содержимому колонок портов.
+  // По умолчанию карточка остаётся 250 px: старые схемы не должны разъезжаться
+  // из-за пересчёта ширины. Паспорт с длинными именами включает "autoWidth": true
+  // и получает ширину под самые длинные строки. Для остальных длинный label
+  // аккуратно подрезается многоточием (полное имя — в title), а тип показывается
+  // коротко: integer → int.
+  let measureContext = null;
+  const measureCache = new Map();
+  function monoTextWidth(text, size) {
+    const family = getComputedStyle(document.documentElement).getPropertyValue('--mono').trim() || 'monospace';
+    const key = size + '|' + family + '|' + text;
+    if (measureCache.has(key)) return measureCache.get(key);
+    let width = String(text).length * size * 0.62;
+    try {
+      if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
+      if (measureContext) {
+        measureContext.font = size + 'px ' + family;
+        width = measureContext.measureText(String(text)).width;
+      }
+    } catch (_) { /* без canvas остаётся запас по длине строки */ }
+    measureCache.set(key, width);
+    return width;
+  }
+
+  function plainWidth(inputs, outputs) {
+    const listWidth = (list) => list.reduce((max, p) => {
+      const label = String(p.label || p.id);
+      const type = String(p.type || 'any');
+      const typeLabel = type === 'integer' ? 'int' : type;
+      // padding 9+9, точка 12, два промежутка по 6, имя 11 px, тип 9 px.
+      const row = 42 + monoTextWidth(label, 11) + monoTextWidth(typeLabel, 9);
+      return Math.max(max, row);
+    }, 0);
+    const column = Math.max(listWidth(inputs), listWidth(outputs));
+    // Две равные колонки, зазор 4, две рамки и небольшой запас на отрисовку шрифта.
+    return Math.min(560, Math.ceil(Math.max(250, column * 2 + 16)));
+  }
+
+
   function chipCard(block, selected) {
     const passport = FBD.passportById(block.passport) || { id: block.passport, name: block.passport };
     const inputs = FBD.portsOf(block, 'inputs');
@@ -620,8 +659,14 @@
         const title = shortTitle(passport) + instanceNumber(block);
         const width = chipWidth(passport, title, FBD.portsOf(block, 'inputs'), FBD.portsOf(block, 'outputs'));
         rec.el.style.setProperty('--chip-w', width + 'px');
+        rec.el.style.removeProperty('--block-w');
+      } else if (kind === 'plain' && FBD.passportById(block.passport)?.autoWidth === true) {
+        const width = plainWidth(FBD.portsOf(block, 'inputs'), FBD.portsOf(block, 'outputs'));
+        rec.el.style.setProperty('--block-w', width + 'px');
+        rec.el.style.removeProperty('--chip-w');
       } else {
         rec.el.style.removeProperty('--chip-w');
+        rec.el.style.removeProperty('--block-w');
       }
     });
 
