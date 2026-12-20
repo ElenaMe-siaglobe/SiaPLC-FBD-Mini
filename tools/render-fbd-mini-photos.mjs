@@ -408,7 +408,13 @@ async function main() {
         throw new Error('Rendered ports do not match live passport ' + id + ': ' + JSON.stringify(geom.ports));
       }
       const wantedLabels = [...(block.inputs || []), ...(block.outputs || [])].map((port) => String(port.label || port.id));
-      const wantedTypes = [...(block.inputs || []), ...(block.outputs || [])].map((port) => String(port.type || 'any'));
+      // FBD shows the short human label "int" for passport type "integer"
+      // (fbd-panels.js portRow), while data-type stays "integer". Validate the
+      // visible labels the same way the renderer writes them.
+      const wantedTypes = [...(block.inputs || []), ...(block.outputs || [])].map((port) => {
+        const type = String(port.type || 'any');
+        return type === 'integer' ? 'int' : type;
+      });
       if (JSON.stringify(geom.labels) !== JSON.stringify(wantedLabels)) throw new Error('Rendered port names do not match live passport ' + id);
       if (JSON.stringify(geom.types) !== JSON.stringify(wantedTypes)) throw new Error('Rendered port types do not match live passport ' + id);
       if (geom.name !== block.name) throw new Error('Rendered block name does not match live passport ' + id + ': ' + geom.name);

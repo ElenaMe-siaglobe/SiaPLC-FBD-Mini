@@ -50,9 +50,9 @@
   ],
   "card": {
     "lines": [
-      "{title} · GPIO {pin} · {width}×{height}",
-      "NTP → DS3231 → прокрутка цифр WS2812B",
-      "время ЧЧ:ММ:СС ↔ дата ДД:ММ:ГГ · {switchSeconds} с"
+      "GPIO {pin} · {width}×{height} · ярк. {brightness}",
+      "NTP → DS3231 → цифры WS2812B",
+      "время ↔ дата · {switchSeconds} с"
     ]
   },
   "autoWidth": true,
