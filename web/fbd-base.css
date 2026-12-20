@@ -488,8 +488,10 @@ body.serial-collapsed .serial { display: none; }
 
 .field label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
 
-.field input, .field select {
+.field input, .field select, .field textarea {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 8px 9px;
   border-radius: 8px;
   border: 1px solid var(--line);
@@ -497,7 +499,9 @@ body.serial-collapsed .serial { display: none; }
   color: var(--text);
 }
 
-.field input:focus, .field select:focus { outline: none; border-color: var(--acc); }
+.field textarea { display: block; line-height: 1.45; }
+
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--acc); }
 
 .props .delete {
   margin-top: 8px;
