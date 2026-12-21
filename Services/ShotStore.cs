@@ -8,22 +8,33 @@ namespace SiaPLC.FbdMini.Services;
 public sealed record ShotResult(string File);
 
 /// <summary>
-/// Снимки окна и пульта живут по одному правилу: папка <c>Скриншоты</c> рядом со схемой проекта,
-/// имя <c>&lt;проект&gt;-&lt;метка&gt;-&lt;дата-время&gt;.png</c>. Копий в общей папке больше нет:
-/// сайт читает снимки прямо из папки проекта, поэтому история проекта лежит в одном месте.
-/// Старая папка <c>shots</c> при первом обращении переезжает в <c>Скриншоты</c> — файлы не теряются.
+/// Снимки живут рядом со схемой проекта, каждый в своей папке: окно программы — в
+/// <c>Скриншоты</c>, холст FBD — в <c>Скриншот FBD</c>, пульт — в <c>Скриншот HMI</c>.
+/// Имя — <c>&lt;проект&gt;-&lt;метка&gt;-&lt;дата-время&gt;.png</c>. Диспетчер проектов
+/// читает две последние папки напрямую: свежий кадр каждой сразу становится превью.
+/// Старая общая папка <c>shots</c> при первом обращении к окну переезжает в <c>Скриншоты</c>.
 /// </summary>
 public static class ShotStore
 {
     /// <summary>Имя папки снимков внутри проекта.</summary>
     public const string FolderName = "Скриншоты";
 
+    /// <summary>Снимок только холста FBD для окна «Скриншот FBD» в диспетчере.</summary>
+    public const string FbdFolderName = "Скриншот FBD";
+
+    /// <summary>Снимок пульта оператора для окна «Скриншот HMI» в диспетчере.</summary>
+    public const string HmiFolderName = "Скриншот HMI";
+
     /// <summary>Как папка снимков называлась раньше — её содержимое переезжает в новую.</summary>
     private const string LegacyFolderName = "shots";
 
-    /// <summary>Папка снимков проекта: &lt;папка проекта&gt;\Скриншоты. Проект не открыт — рядом с exe.</summary>
-    public static string FolderFor(string? projectPath)
+    /// <summary>
+    /// Папка снимков проекта: &lt;папка проекта&gt;\&lt;имя папки&gt;. По умолчанию — «Скриншоты»
+    /// для окна программы; FBD и HMI передают свои имена. Проект не открыт — рядом с exe.
+    /// </summary>
+    public static string FolderFor(string? projectPath, string? folderName = null)
     {
+        var name = string.IsNullOrWhiteSpace(folderName) ? FolderName : folderName;
         var parent = AppContext.BaseDirectory;
         if (!string.IsNullOrWhiteSpace(projectPath))
         {
@@ -34,11 +45,14 @@ public static class ShotStore
             }
         }
 
-        var folder = Path.Combine(parent, FolderName);
+        var folder = Path.Combine(parent, name);
         try
         {
             Directory.CreateDirectory(folder);
-            MoveLegacy(parent, folder);
+            if (string.Equals(name, FolderName, StringComparison.Ordinal))
+            {
+                MoveLegacy(parent, folder);
+            }
         }
         catch (Exception ex)
         {

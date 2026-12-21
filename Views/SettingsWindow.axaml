@@ -4,7 +4,7 @@
         xmlns:controls="using:SiaPLC.FbdMini.Controls"
         x:Class="SiaPLC.FbdMini.Views.SettingsWindow"
         Title="SiaPLC-FBD-Mini — Настройки"
-        Width="940" Height="712" MinWidth="760" MinHeight="600"
+        Width="1060" Height="800" MinWidth="820" MinHeight="640"
         ShowInTaskbar="True"
         WindowStartupLocation="CenterScreen"
         WindowDecorations="None"
@@ -168,6 +168,8 @@
               </Border>
               <TextBlock Text="SiaPLC-FBD-Mini — Настройки" FontSize="17" FontWeight="Bold"
                          Foreground="{DynamicResource ThHeaderTextBrush}" VerticalAlignment="Center"/>
+              <TextBlock x:Name="SettingsVersionText" FontSize="13" FontWeight="SemiBold"
+                         Foreground="{DynamicResource ThAccentBrush}" VerticalAlignment="Center" Margin="2,2,0,0"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0">
               <Button Classes="sysBtn" Click="OnMinimizeClick"><TextBlock Text="—"/></Button>
@@ -181,31 +183,66 @@
           <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <Grid Margin="18,16,18,18" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12">
 
-              <!-- Общие параметры: одна широкая карточка -->
+              <!-- Общие параметры: слева язык/тема/обновление (как раньше), справа выбор Атласа и пояснение -->
               <controls:ThemeCard Grid.Row="0" Classes="card" Padding="18,14,18,16">
                 <StackPanel Spacing="10">
                   <TextBlock Classes="cardTitle" Text="Общие параметры"/>
-                  <StackPanel Spacing="6">
-                    <TextBlock Classes="caption" Text="Язык интерфейса"/>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <Button x:Name="SettingsLangRuButton" Classes="choice" Content="RU" Tag="ru" Click="OnLanguageClick"/>
-                      <Button x:Name="SettingsLangEnButton" Classes="choice" Content="EN" Tag="en" Click="OnLanguageClick"/>
-                      <Button x:Name="SettingsLangZhButton" Classes="choice" Content="ZH" Tag="zh" Click="OnLanguageClick"/>
+                  <Grid ColumnDefinitions="*,Auto,2*" ColumnSpacing="18">
+                    <StackPanel Grid.Column="0" Spacing="10">
+                      <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="Язык интерфейса"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Button x:Name="SettingsLangRuButton" Classes="choice" Content="RU" Tag="ru" Click="OnLanguageClick"/>
+                          <Button x:Name="SettingsLangEnButton" Classes="choice" Content="EN" Tag="en" Click="OnLanguageClick"/>
+                          <Button x:Name="SettingsLangZhButton" Classes="choice" Content="ZH" Tag="zh" Click="OnLanguageClick"/>
+                        </StackPanel>
+                      </StackPanel>
+                      <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="Тема оформления"/>
+                        <ComboBox x:Name="ThemePicker" AutomationProperties.AutomationId="SettingsThemePicker" MinWidth="230" HorizontalAlignment="Left"/>
+                      </StackPanel>
+                      <Border Height="1" Background="{DynamicResource ThLineBrush}"/>
+                      <StackPanel Spacing="6">
+                        <TextBlock Text="Обновление" FontSize="13" FontWeight="Bold"
+                                   Foreground="{DynamicResource ThTextBrush}"/>
+                        <TextBlock x:Name="UpdateStatusText" Classes="small"/>
+                        <Button Classes="tool" Content="Проверить обновление"
+                                Click="OnUpdateClick" HorizontalAlignment="Left"/>
+                        <Button Classes="tool" Content="Запустить SiaUpdater"
+                                Click="OnRunUpdaterClick" HorizontalAlignment="Left"
+                                AutomationProperties.AutomationId="SettingsRunUpdater"/>
+                      </StackPanel>
                     </StackPanel>
-                  </StackPanel>
-                  <StackPanel Spacing="6">
-                    <TextBlock Classes="caption" Text="Тема оформления"/>
-                    <ComboBox x:Name="ThemePicker" AutomationProperties.AutomationId="SettingsThemePicker" MinWidth="230" HorizontalAlignment="Left"/>
-                  </StackPanel>
-                  <Border Height="1" Background="{DynamicResource ThLineBrush}"/>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                    <StackPanel VerticalAlignment="Center" Spacing="2">
-                      <TextBlock Text="Обновление" FontSize="13" FontWeight="Bold"
-                                 Foreground="{DynamicResource ThTextBrush}"/>
-                      <TextBlock x:Name="UpdateStatusText" Classes="small"/>
-                    </StackPanel>
-                    <Button Grid.Column="1" Classes="tool" Content="Проверить обновление"
-                            Click="OnUpdateClick" VerticalAlignment="Center"/>
+                    <Border Grid.Column="1" Width="1" Background="{DynamicResource ThLineBrush}"/>
+                    <Border Grid.Column="2" Background="{DynamicResource ThPanelAltBrush}"
+                            BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource ThButtonRadius}" Padding="14,10,14,12">
+                      <StackPanel Spacing="6">
+                        <TextBlock Classes="cardTitle" Text="Атлас и справка"/>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                          <TextBlock Text="Использовать Локальный Атлас" FontSize="13.5" FontWeight="Bold"
+                                     TextWrapping="Wrap" VerticalAlignment="Center"/>
+                          <ToggleSwitch Grid.Column="1" x:Name="LocalAtlasToggle"
+                                        AutomationProperties.AutomationId="SettingsLocalAtlasToggle"
+                                        OnContent="" OffContent="" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock x:Name="AtlasModeText" Classes="small" FontWeight="SemiBold"
+                                   Text="Выключено — справка открывается онлайн: https://siaplc.ru/atlas"/>
+                        <Border Height="1" Background="{DynamicResource ThLineBrush}"/>
+                        <StackPanel Spacing="2">
+                          <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThAccentBrush}" Text="Онлайн-Атлас"/>
+                          <TextBlock Classes="small" Text="Справочник на сайте siaplc.ru/atlas. Открывается в браузере, всегда актуальный, установка не нужна."/>
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                          <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThAccentBrush}" Text="Офлайн-Атлас"/>
+                          <TextBlock Classes="small" Text="Программа SiaPLC-Atlas на этом компьютере или в локальной сети. Работает без интернета."/>
+                        </StackPanel>
+                        <StackPanel Spacing="2">
+                          <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThAccentBrush}" Text="Как включить офлайн"/>
+                          <TextBlock Classes="small" Text="Скачайте SiaPLC-Atlas с сайта siaplc.ru/atlas и запустите на этом компьютере, затем включите тумблер. Если локальный Атлас не запущен, FBD покажет предупреждение."/>
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
                   </Grid>
                 </StackPanel>
               </controls:ThemeCard>
@@ -249,7 +286,6 @@
                 <StackPanel Spacing="8">
                   <TextBlock Classes="cardTitle" Text="О программе и разработчик"/>
                   <TextBlock x:Name="AboutPurposeText" Text="SiaPLC-FBD-Mini — мини-редактор FBD-схем." FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>
-                  <TextBlock x:Name="AboutVersionText" Classes="small"/>
                   <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <TextBlock Classes="aboutLine" Text="SiaGlobe © 2026"/>
                     <Button Classes="link" Click="OnOpenSiteClick" Content="Сайт: https://siaplc.ru" Margin="8,0,0,0"/>

@@ -26,6 +26,7 @@ public sealed class UpdateCheckResult
     public string? LatestVersion { get; init; }
     public string? SiteDownloadUrl { get; init; }
     public string? GitHubDownloadUrl { get; init; }
+    public string? StoreDownloadUrl { get; init; }
     public bool HasUnavailableSources { get; init; }
     public bool HasNewVersion => Outcome == UpdateCheckOutcome.UpdateAvailable;
 }
@@ -40,6 +41,7 @@ public static class UpdateCheckService
 {
     private const string SiteBaseUrl = "https://siaplc.ru/Core/";
     private const string GitHubOwner = "ElenaMe-siaglobe";
+    private const string StoreCatalogUrl = "https://siaplc.ru/programs.json";
 
     private static readonly Regex ProgramDataPattern = new(
         @"<script\b[^>]*\bid\s*=\s*[""']programData[""'][^>]*>(.*?)</script\s*>",
@@ -98,6 +100,144 @@ public static class UpdateCheckService
             Log.Write("проверка обновлений: " + id + ": " + error.GetType().Name + ": " + error.Message);
             return Failed(currentDisplay);
         }
+    }
+
+    /// <summary>
+    /// Тихая проверка только по каталогу Store — тот же принцип, что у SiaUpdater:
+    /// <c>programs.json</c> → запись программы → релизный артефакт → числовое сравнение версий.
+    /// Ничего не скачивает и не запускает; результат используется только для подсказки.
+    /// </summary>
+    public static async Task<UpdateCheckResult> CheckStoreAsync(
+        string programId,
+        string currentVersion,
+        CancellationToken cancellationToken = default)
+    {
+        string id = (programId ?? "").Trim();
+        string currentText = (currentVersion ?? "").Trim();
+        if (id.Length == 0 || id.Length > 128 || !SafeProgramId.IsMatch(id)
+            || !TryParseVersion(currentText, out Version current))
+        {
+            return Failed(currentText);
+        }
+
+        string currentDisplay = FormatVersion(current);
+        try
+        {
+            using HttpResponseMessage response = await Http.GetAsync(
+                StoreCatalogUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                Log.Write($"проверка Store {id}: каталог недоступен, HTTP {(int)response.StatusCode}");
+                return Failed(currentDisplay);
+            }
+
+            string json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            JsonDocument document;
+            try
+            {
+                document = JsonDocument.Parse(json);
+            }
+            catch (JsonException error)
+            {
+                Log.Write($"проверка Store {id}: каталог не JSON: {error.Message}");
+                return Failed(currentDisplay);
+            }
+
+            using (document)
+            {
+                JsonElement root = document.RootElement;
+                if (root.ValueKind != JsonValueKind.Object
+                    || !TryGetStoreEntry(root, id, out JsonElement entry)
+                    || !TryGetStoreRelease(entry, out string? versionText, out string? file)
+                    || string.IsNullOrWhiteSpace(file)
+                    || !TryParseVersion(versionText, out Version latest))
+                {
+                    Log.Write($"проверка Store {id}: релиза нет в каталоге");
+                    return new UpdateCheckResult
+                    {
+                        Outcome = UpdateCheckOutcome.NoPublicRelease,
+                        CurrentVersion = currentDisplay
+                    };
+                }
+
+                string latestDisplay = FormatVersion(latest);
+                bool isNewer = latest > current;
+                Log.Write($"проверка Store {id}: установлена {currentDisplay}; в каталоге {latestDisplay}; " +
+                          $"итог — {(isNewer ? UpdateCheckOutcome.UpdateAvailable : UpdateCheckOutcome.UpToDate)}");
+                return new UpdateCheckResult
+                {
+                    Outcome = isNewer ? UpdateCheckOutcome.UpdateAvailable : UpdateCheckOutcome.UpToDate,
+                    CurrentVersion = currentDisplay,
+                    LatestVersion = latestDisplay,
+                    StoreDownloadUrl = isNewer
+                        ? "https://siaplc.ru/download/" + Uri.EscapeDataString(id)
+                        : null
+                };
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception error)
+        {
+            Log.Write($"проверка Store {id}: {error.GetType().Name}: {error.Message}");
+            return Failed(currentDisplay);
+        }
+    }
+
+    private static bool TryGetStoreEntry(JsonElement root, string id, out JsonElement entry)
+    {
+        entry = default;
+        if (!root.TryGetProperty("programs", out JsonElement programs)
+            || programs.ValueKind != JsonValueKind.Array)
+        {
+            return false;
+        }
+
+        foreach (JsonElement item in programs.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object) continue;
+            string? itemId = ReadString(item, "id");
+            if (string.Equals(itemId, id, StringComparison.OrdinalIgnoreCase))
+            {
+                entry = item;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Выбор релиза как в SiaUpdater.Catalog.Release: other→release, активный release или legacy release.</summary>
+    private static bool TryGetStoreRelease(JsonElement entry, out string? version, out string? file)
+    {
+        JsonElement release = entry;
+        string? channel = ReadString(entry, "channel");
+        if (entry.TryGetProperty("other", out JsonElement other)
+            && other.ValueKind == JsonValueKind.Object
+            && string.Equals(ReadString(other, "channel"), "release", StringComparison.OrdinalIgnoreCase))
+        {
+            release = other;
+        }
+        else if (!string.Equals(channel, "release", StringComparison.OrdinalIgnoreCase))
+        {
+            if (entry.TryGetProperty("release", out JsonElement legacy)
+                && legacy.ValueKind == JsonValueKind.Object)
+            {
+                release = legacy;
+            }
+            else
+            {
+                version = null;
+                file = null;
+                return false;
+            }
+        }
+
+        version = ReadString(release, "version") ?? ReadString(entry, "version");
+        file = ReadString(release, "file");
+        return !string.IsNullOrWhiteSpace(version) && !string.IsNullOrWhiteSpace(file);
     }
 
     private static UpdateCheckResult Combine(string id, Version current, SourceProbe site, SourceProbe github)

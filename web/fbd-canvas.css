@@ -162,9 +162,8 @@
 
 .fbd-block.pin-conflict { border-color: var(--warn); box-shadow: 0 0 0 2px rgba(245, 183, 61, .28); }
 
-/* Наложение карточек: обе рамки красные, чтобы было видно, что именно перекрыто. */
-.fbd-block.overlap { border-color: var(--err); box-shadow: 0 0 0 2px rgba(248, 113, 113, .38), 0 10px 24px rgba(0, 0, 0, .35); }
-.fbd-block.overlap.selected { border-color: var(--err); box-shadow: 0 0 0 2px rgba(248, 113, 113, .55), 0 12px 26px rgba(0, 0, 0, .4); }
+/* Наложение карточек — постоянная красная рамка, без выделения. Сам стиль
+   приоритетов стоит в конце файла, после тем и подсказки needs-name. */
 
 .fbd-note {
   width: 360px;
@@ -781,4 +780,33 @@ html[data-canvas-theme="vectra-9"] .fbd-port:hover {
 
 html[data-canvas-theme="vectra-9"] .fbd-port.connected {
   box-shadow: 0 0 7px color-mix(in srgb, var(--acc) 65%, transparent);
+}
+
+/* ── Наложения важнее других состояний рамки ─────────────────────────────
+   Раньше совпадающие по весу needs-name/pin-conflict объявлялись ниже и
+   гасили красную рамку; её видели только у выбранного блока, где
+   специфичность .overlap.selected была выше. Здесь наложение — самый
+   поздний и сильный слой: видно сразу у обоих блоков, в том числе когда
+   они не названы, конфликтуют по GPIO, выделены или тема VECTRA. */
+.fbd-block.overlap,
+.fbd-block.overlap.needs-name,
+.fbd-block.overlap.pin-conflict,
+.fbd-block.overlap.selected,
+html[data-canvas-theme="vectra-9"] .fbd-block.overlap,
+html[data-canvas-theme="vectra-9"] .fbd-block.overlap.needs-name,
+html[data-canvas-theme="vectra-9"] .fbd-block.overlap.pin-conflict,
+html[data-canvas-theme="vectra-9"] .fbd-block.overlap.selected {
+  border-color: var(--err);
+  box-shadow:
+    0 0 0 2px var(--err),
+    0 0 0 5px color-mix(in srgb, var(--err) 24%, transparent),
+    0 10px 24px rgba(0, 0, 0, .35);
+}
+
+/* У VECTRA угловые скобки тоже часть рамки: у наложения они красные, как
+   и весь контур, иначе циановая выбранная карточка выглядела бы исправной. */
+html[data-canvas-theme="vectra-9"] .fbd-block.overlap:not(.fbd-note)::before,
+html[data-canvas-theme="vectra-9"] .fbd-block.overlap:not(.fbd-note)::after {
+  border-color: var(--err);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--err) 65%, transparent));
 }

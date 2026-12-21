@@ -27,14 +27,21 @@ public sealed class NoticeWindow : Window
     private const string BetaHintHeading = "Как двигать схему";
     private const string BetaHint =
         "Колесо мыши — масштаб. Чтобы сдвинуть схему, нажмите на колесо мыши (среднюю кнопку), удерживайте его и потяните холст в нужную сторону.";
+    private const string BetaManualUpdate =
+        "Запустить обновление можно вручную из папки проекта — нажмите кнопку «Запустить SiaUpdater» ниже.";
+    private const string BetaStartUpdater = "Запустить SiaUpdater";
     private const string ShotSavedBody =
         "Файл сохранён в папке проекта «Скриншоты». Путь к файлу:";
+    private const string FbdShotSavedBody =
+        "Файл сохранён в папке проекта «Скриншот FBD». Путь к файлу:";
     private const string AtlasMissingHeading = "SiaPLC-Atlas не запущен";
     private const string AtlasMissingBody =
         "Чтобы открыть атлас, запустите локальный SiaPLC-Atlas на этом компьютере и повторите попытку.";
 
     private readonly Border _card;
     private readonly TextBlock _heading;
+    private readonly Border _updateCard;
+    private readonly TextBlock _updateText;
     private readonly List<TextBlock> _paragraphs = new();
     private readonly List<string> _paragraphSources = new();
     private readonly TextBlock? _hintHeading;
@@ -48,6 +55,7 @@ public sealed class NoticeWindow : Window
     private readonly string _headingSource;
     private readonly string? _actionSource;
     private readonly Action? _actionHandler;
+    private string? _storeAvailableVersion;
 
     private NoticeWindow(
         string titleSource,
@@ -58,7 +66,8 @@ public sealed class NoticeWindow : Window
         string? actionSource = null,
         Action? action = null,
         string? hintHeadingSource = null,
-        string? hintSource = null)
+        string? hintSource = null,
+        bool primaryAction = false)
     {
         _titleSource = titleSource;
         _headingSource = headingSource;
@@ -78,7 +87,7 @@ public sealed class NoticeWindow : Window
         CanMaximize = false;
         WindowStartupLocation = WindowStartupLocation.Manual;
         SizeToContent = SizeToContent.Height;
-        Width = 760;
+        Width = 880;
         AutomationProperties.SetAutomationId(this, "Notice");
 
         _heading = new TextBlock
@@ -90,6 +99,24 @@ public sealed class NoticeWindow : Window
 
         var text = new StackPanel { Spacing = 12 };
         text.Children.Add(_heading);
+        _updateText = new TextBlock
+        {
+            FontWeight = FontWeight.Bold,
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = ThemeManager.Br("ThAccentBrush")
+        };
+        AutomationProperties.SetAutomationId(_updateText, "NoticeUpdateAvailable");
+        _updateCard = new Border
+        {
+            Background = ThemeManager.Br("ThAccentSoftBrush"),
+            BorderBrush = ThemeManager.Br("ThAccentBrush"),
+            BorderThickness = new Thickness(1.5),
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(14, 10, 14, 12),
+            IsVisible = false,
+            Child = _updateText
+        };
+        text.Children.Add(_updateCard);
         if (!string.IsNullOrWhiteSpace(hintSource))
         {
             // Подсказка об управлении — отдельной акцентной карточкой под заголовком,
@@ -163,7 +190,7 @@ public sealed class NoticeWindow : Window
                 Padding = new Thickness(16, 0),
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Classes = { "soft" }
+                Classes = { primaryAction ? "primary" : "soft" }
             };
             AutomationProperties.SetAutomationId(_action, "NoticeAction");
             _action.Click += (_, _) =>
@@ -188,7 +215,7 @@ public sealed class NoticeWindow : Window
             Padding = new Thickness(18, 0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            Classes = { "primary" }
+            Classes = { primaryAction ? "soft" : "primary" }
         };
         AutomationProperties.SetAutomationId(_ok, "NoticeOk");
         _ok.Click += (_, _) => Close();
@@ -228,15 +255,18 @@ public sealed class NoticeWindow : Window
     }
 
     /// <summary>Стартовое уведомление о бете — крупным текстом, до «Понятно».</summary>
-    public static NoticeWindow ForBeta()
+    public static NoticeWindow ForBeta(Action startUpdater)
     {
         return new NoticeWindow(
             "SiaPLC-FBD-Mini — бета-тестирование",
             BetaHeading,
-            new[] { BetaFirst, BetaSecond },
+            new[] { BetaFirst, BetaSecond, BetaManualUpdate },
             "Понятно",
+            actionSource: BetaStartUpdater,
+            action: startUpdater,
             hintHeadingSource: BetaHintHeading,
-            hintSource: BetaHint);
+            hintSource: BetaHint,
+            primaryAction: true);
     }
 
     /// <summary>Предупреждение по кнопке «?», если локальный SiaPLC-Atlas не отвечает.</summary>
@@ -250,14 +280,14 @@ public sealed class NoticeWindow : Window
     }
 
     /// <summary>Подтверждение снимка: заголовок, полный путь и кнопка показа в Проводнике.</summary>
-    public static NoticeWindow ForSnapshot(string path, bool isScheme, Action revealInExplorer)
+    public static NoticeWindow ForSnapshot(string path, bool isFbd, Action revealInExplorer)
     {
-        var heading = isScheme ? "Снимок схемы сохранён" : "Снимок программы сохранён";
-        var title = isScheme ? "SiaPLC-FBD-Mini — снимок схемы" : "SiaPLC-FBD-Mini — снимок программы";
+        var heading = isFbd ? "Скриншот FBD сохранён" : "Снимок программы сохранён";
+        var title = isFbd ? "SiaPLC-FBD-Mini — скриншот FBD" : "SiaPLC-FBD-Mini — снимок программы";
         return new NoticeWindow(
             title,
             heading,
-            new[] { ShotSavedBody },
+            new[] { isFbd ? FbdShotSavedBody : ShotSavedBody },
             "Понятно",
             path,
             "Показать в Проводнике",
@@ -274,6 +304,12 @@ public sealed class NoticeWindow : Window
         }
         if (_hintHeading is not null) _hintHeading.Text = Loc.T(_hintHeadingSource);
         if (_hintBody is not null) _hintBody.Text = Loc.T(_hintSource);
+        if (_storeAvailableVersion is not null)
+        {
+            _updateText.Text = Loc.T("Доступна новая версия {version}")
+                .Replace("{version}", _storeAvailableVersion);
+            AutomationProperties.SetName(_updateText, _updateText.Text);
+        }
 
         if (_action is not null && _actionSource is not null)
         {
@@ -290,6 +326,9 @@ public sealed class NoticeWindow : Window
         FontFamily = new FontFamily(ThemeManager.Current.UiFont);
         var size = Math.Clamp(UiSettingsStore.Current.FontSize, 16, 28);
         _heading.FontSize = size * 1.18;
+        _updateCard.CornerRadius = new CornerRadius(Math.Max(0, ThemeManager.Current.CardRadius));
+        _updateText.FontSize = size;
+        _updateText.LineHeight = size * 1.4;
         foreach (var paragraph in _paragraphs)
         {
             paragraph.FontSize = size;
@@ -318,5 +357,19 @@ public sealed class NoticeWindow : Window
         {
             _action.FontSize = Math.Max(14, size * 0.8);
         }
+    }
+
+    /// <summary>Проверка Store нашла более новую версию — показать строку в стартовом уведомлении.</summary>
+    public void ShowStoreUpdateAvailable(string? version)
+    {
+        string clean = (version ?? string.Empty).Trim();
+        if (clean.Length == 0)
+        {
+            return;
+        }
+
+        _storeAvailableVersion = clean;
+        _updateCard.IsVisible = true;
+        ApplyLanguage();
     }
 }

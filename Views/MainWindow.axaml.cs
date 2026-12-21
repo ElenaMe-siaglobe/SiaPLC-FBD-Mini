@@ -22,6 +22,7 @@ using Avalonia.VisualTree;
 using SiaPLC.FbdMini.Controls;
 using SiaPLC.FbdMini.Models;
 using SiaPLC.FbdMini.Services;
+using SiaPLC.FbdMini.Services.UpdateCheck;
 using SiaPLC.FbdMini.ViewModels;
 
 namespace SiaPLC.FbdMini.Views;
@@ -121,6 +122,7 @@ public partial class MainWindow : ChromeWindow
     private NoticeWindow? _snapshotNoticeWindow;
     private NoticeWindow? _atlasNoticeWindow;
     private bool _betaNoticeDismissed;
+    private bool _betaStoreCheckStarted;
     private bool _logOpen;
     private bool _formOpen;
     private readonly Dictionary<string, Button> _langButtons = new();
@@ -683,7 +685,7 @@ public partial class MainWindow : ChromeWindow
     /// <summary>
     /// «Продукт · SiaGlobe © год · Сайт · Разработчик · Лицензия: MIT».
     /// Сайт и профиль автора — кликабельные ссылки, открываются системным браузером.
-    /// Технические маркеры (MANIFEST-FOOTER-FREE) в видимый текст не попадают.
+    /// Технические маркеры (MANIFEST-FOOTER-MIT) в видимый текст не попадают.
     /// </summary>
     private void BuildFooter()
     {
@@ -997,6 +999,11 @@ public partial class MainWindow : ChromeWindow
     private void OnUiSettingsChanged() => Dispatcher.UIThread.Post(() =>
     {
         ApplyKitLook(UiSettingsStore.Current);
+        RefreshHelpButtonMode();
+        if (!UiSettingsStore.Current.UseLocalAtlas)
+        {
+            _atlasNoticeWindow?.Close();
+        }
     });
 
     private void OnThemeChanged() => Dispatcher.UIThread.Post(() =>
@@ -1023,6 +1030,7 @@ public partial class MainWindow : ChromeWindow
             _chromeTitleBlock.Foreground = ThemeManager.Br("ThHeaderTextBrush");
         }
         RefreshLanguageButtons();
+        RefreshHelpButtonMode();
         ApplyLogState();
         ApplyFormState();
         ApplyHelpState();
@@ -1191,6 +1199,15 @@ public partial class MainWindow : ChromeWindow
         // «Снимок» на рабочей полосе — снимок всего окна программы и путь к файлу.
         host.Children.Add(ToolButton("📷", "Снимок программы в папку проекта",
             () => _ = SaveProgramShotWithNoticeAsync("кнопка")));
+
+        // Рядом с камерой — отдельная съёмка FBD. Только холст схемы, без панелей окна:
+        // свежий файл из папки «Скриншот FBD» диспетчер проектов показывает вторым превью.
+        var shotFbdQuick = ToolButton("▦",
+            "Скриншот FBD — только холст схемы в папку проекта «Скриншот FBD»",
+            () => _ = SaveFbdShotAsync("кнопка Скриншот FBD на главной форме"));
+        AutomationProperties.SetAutomationId(shotFbdQuick, "FbdShotQuick");
+        AutomationProperties.SetName(shotFbdQuick, "Скриншот FBD");
+        host.Children.Add(shotFbdQuick);
 
         // С «Вписать» и до «Симуляции» — правая группа: прижата к правому краю панели.
         var right = ToolBarHostRight ?? host;
@@ -2249,12 +2266,15 @@ public partial class MainWindow : ChromeWindow
         }
 
         RefreshUserCatalog();
-        ShowSnapshotNotice(saved.File, isScheme: false);
+        ShowSnapshotNotice(saved.File, isFbd: false);
         return Task.CompletedTask;
     }
 
-    /// <summary>Снимок только холста схемы — без панелей и оформления окна программы.</summary>
-    private async Task SaveSchemeCanvasShotAsync(string reason)
+    /// <summary>
+    /// Скриншот FBD: только холст схемы — без панелей и оформления окна программы.
+    /// Файл ложится в «Скриншот FBD» папки проекта и сразу доступен диспетчеру проектов.
+    /// </summary>
+    private async Task SaveFbdShotAsync(string reason)
     {
         try
         {
@@ -2271,35 +2291,35 @@ public partial class MainWindow : ChromeWindow
                 ToggleForm();
             }
 
-            var folder = ShotStore.FolderFor(_projects.CurrentProjectPath);
+            var folder = ShotStore.FolderFor(_projects.CurrentProjectPath, ShotStore.FbdFolderName);
             var file = ShotStore.Unique(Path.Combine(folder, ShotStore.NameFor(_projects.CurrentProjectName, "схема")));
             var savedFile = await WebHost.CaptureCanvasPngAsync(file);
             if (savedFile is null)
             {
-                SessionLog.System("снимок схемы не сохранён (" + reason + ")");
-                _vm.ShowFlash("Снимок схемы не получился", MainViewModel.MessageKind.Error);
+                SessionLog.System("скриншот FBD не сохранён (" + reason + ")");
+                _vm.ShowFlash("Скриншот FBD не получился", MainViewModel.MessageKind.Error);
                 return;
             }
 
             var saved = ShotStore.Finish(savedFile, reason);
             if (saved is null)
             {
-                _vm.ShowFlash("Снимок схемы не получился", MainViewModel.MessageKind.Error);
+                _vm.ShowFlash("Скриншот FBD не получился", MainViewModel.MessageKind.Error);
                 return;
             }
 
             RefreshUserCatalog();
-            ShowSnapshotNotice(saved.File, isScheme: true);
+            ShowSnapshotNotice(saved.File, isFbd: true);
         }
         catch (Exception ex)
         {
-            SessionLog.System("снимок схемы: " + ex.Message);
-            _vm.ShowFlash("Снимок схемы не получился", MainViewModel.MessageKind.Error);
+            SessionLog.System("скриншот FBD: " + ex.Message);
+            _vm.ShowFlash("Скриншот FBD не получился", MainViewModel.MessageKind.Error);
         }
     }
 
     /// <summary>Наше всплывающее окно: показать пользователю, куда лёг снимок, и дать открыть его в Проводнике.</summary>
-    private void ShowSnapshotNotice(string file, bool isScheme)
+    private void ShowSnapshotNotice(string file, bool isFbd)
     {
         try
         {
@@ -2307,7 +2327,7 @@ public partial class MainWindow : ChromeWindow
             _betaNoticeWindow?.Close();
             _snapshotNoticeWindow?.Close();
 
-            var window = NoticeWindow.ForSnapshot(file, isScheme,
+            var window = NoticeWindow.ForSnapshot(file, isFbd,
                 () => RevealInFileExplorer(file));
             _snapshotNoticeWindow = window;
             window.Closed += (_, _) =>
@@ -2679,14 +2699,14 @@ public partial class MainWindow : ChromeWindow
         var background = CreateBackgroundControl();
 
         // «Панель HMI» и «Пульт» здесь не нужны: они уже есть на верхней панели в шапке.
-        // Два разных снимка: всё окно программы или только холст схемы.
+        // Два разных снимка: всё окно программы или только холст FBD.
         var shotProgram = ToolButton("Снимок программы",
             "Снимок всего окна программы в папку проекта — покажу, куда сохранён файл",
             () => _ = SaveProgramShotWithNoticeAsync("кнопка Снимок программы"));
         AutomationProperties.SetAutomationId(shotProgram, "ProgramShot");
-        var shotScheme = ToolButton("Снимок схемы",
-            "Снимок только холста схемы в папку проекта — покажу, куда сохранён файл",
-            () => _ = SaveSchemeCanvasShotAsync("кнопка Снимок схемы"));
+        var shotScheme = ToolButton("Скриншот FBD",
+            "Скриншот FBD — только холст схемы в папку проекта «Скриншот FBD»",
+            () => _ = SaveFbdShotAsync("кнопка Скриншот FBD в Доп. настройках"));
         AutomationProperties.SetAutomationId(shotScheme, "SchemeShot");
 
         // «PlatformIO» переехал сюда из рабочей полосы: где лежит комплект и куда его
@@ -3013,9 +3033,8 @@ public partial class MainWindow : ChromeWindow
     // ── справка (вопрос на верхней панели) ────────────────────────────────
 
     /// <summary>
-    /// Кнопка «?» на верхней панели: открывает локальный SiaPLC-Atlas в браузере.
-    /// Адрес не зашит: его отдаёт сам Атлас для этой сети, иначе собираем из
-    /// локального IPv4 этого ПК и порта из config.json.
+    /// Кнопка «?» на верхней панели: по умолчанию открывает онлайн-Атлас,
+    /// а при включённом тумблере — локальный SiaPLC-Atlas по адресу этой сети.
     /// </summary>
     private Button CreateHelpButton()
     {
@@ -3039,16 +3058,51 @@ public partial class MainWindow : ChromeWindow
         };
         AutomationProperties.SetName(button, "Открыть SiaPLC-Atlas");
         AutomationProperties.SetAutomationId(button, "Atlas");
-        ToolTip.SetTip(button, "Открыть SiaPLC-Atlas в браузере — локальный адрес этой сети (F1)");
+        ApplyHelpButtonMode(button);
         button.Click += (_, _) => OpenAtlasInBrowser();
         return button;
     }
 
-    /// <summary>Открыть локальный Атлас в браузере по адресу, который знает эта сеть.</summary>
+    /// <summary>Подсказка кнопки «?» и её доступное имя соответствуют выбранному режиму Атласа.</summary>
+    private void RefreshHelpButtonMode()
+    {
+        if (_helpButton is not null)
+        {
+            ApplyHelpButtonMode(_helpButton);
+        }
+    }
+
+    private static void ApplyHelpButtonMode(Button button)
+    {
+        bool local = UiSettingsStore.Current.UseLocalAtlas;
+        UiLocalizer.SetTip(button, local
+            ? "Открыть SiaPLC-Atlas в браузере — локальный адрес этой сети (F1)"
+            : "Открыть онлайн-Атлас в браузере: https://siaplc.ru/atlas (F1)");
+        AutomationProperties.SetName(button, Loc.T(local ? "Открыть SiaPLC-Atlas" : "Открыть онлайн-Атлас"));
+    }
+
+    /// <summary>
+    /// Кнопка «?»: по умолчанию открывает онлайн-Атлас https://siaplc.ru/atlas.
+    /// Локальный Атлас используется только при включённом тумблере в настройках;
+    /// если он не запущен, показываем предупреждение, а не мёртвую ссылку.
+    /// </summary>
     private async void OpenAtlasInBrowser()
     {
         try
         {
+            if (!UiSettingsStore.Current.UseLocalAtlas)
+            {
+                if (!AtlasLink.TryOpenInBrowser(AtlasLink.OnlineUrl, out var onlineError))
+                {
+                    Log.Write("атлас: онлайн-браузер не открылся — " + onlineError);
+                    _vm.ShowFlash("Не удалось открыть браузер для SiaPLC-Atlas", MainViewModel.MessageKind.Error);
+                    return;
+                }
+
+                Log.Write("атлас: онлайн открыт в браузере — " + AtlasLink.OnlineUrl);
+                return;
+            }
+
             var url = await AtlasLink.ResolveAsync(AppConfig.AtlasPort);
             if (string.IsNullOrWhiteSpace(url))
             {
@@ -3064,7 +3118,7 @@ public partial class MainWindow : ChromeWindow
                 return;
             }
 
-            Log.Write("атлас: открыт в браузере");
+            Log.Write("атлас: локальный открыт в браузере — " + url);
         }
         catch (Exception error)
         {
@@ -3113,8 +3167,9 @@ public partial class MainWindow : ChromeWindow
 
         if (_betaNoticeWindow is null)
         {
-            _betaNoticeWindow = NoticeWindow.ForBeta();
-            _betaNoticeWindow.Closed += (_, _) =>
+            var notice = NoticeWindow.ForBeta(StartManualSiaUpdater);
+            _betaNoticeWindow = notice;
+            notice.Closed += (_, _) =>
             {
                 _betaNoticeWindow = null;
                 _betaNoticeDismissed = true;
@@ -3123,6 +3178,11 @@ public partial class MainWindow : ChromeWindow
             PositionChanged += (_, _) => PlaceNoticeWindow(_betaNoticeWindow);
             SizeChanged += (_, _) => PlaceNoticeWindow(_betaNoticeWindow);
             MiniBar.SizeChanged += (_, _) => PlaceNoticeWindow(_betaNoticeWindow);
+            if (!_betaStoreCheckStarted)
+            {
+                _betaStoreCheckStarted = true;
+                _ = CheckBetaStoreUpdateAsync(notice);
+            }
         }
 
         if (!_betaNoticeWindow.IsVisible)
@@ -3132,6 +3192,51 @@ public partial class MainWindow : ChromeWindow
         }
 
         Dispatcher.UIThread.Post(() => PlaceNoticeWindow(_betaNoticeWindow), DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Тихо спросить Store, нет ли версии новее установленной; только подсказка в стартовом окне.</summary>
+    private async Task CheckBetaStoreUpdateAsync(NoticeWindow notice)
+    {
+        try
+        {
+            UpdateCheckResult result = await UpdateCheckService.CheckStoreAsync(AppConfig.ProgramId, AppConfig.Version);
+            if (!result.HasNewVersion || string.IsNullOrWhiteSpace(result.LatestVersion)) return;
+            if (!ReferenceEquals(notice, _betaNoticeWindow)) return;
+            notice.ShowStoreUpdateAvailable(result.LatestVersion);
+            Log.Write("бета-уведомление: в Store доступна новая версия " + result.LatestVersion);
+        }
+        catch (Exception error)
+        {
+            Log.Write("бета-уведомление: проверка Store не удалась — " + error.GetType().Name + ": " + error.Message);
+        }
+    }
+
+    /// <summary>Явный ручной запуск SiaUpdater из папки программы — только по кнопке в стартовом окне.</summary>
+    private void StartManualSiaUpdater()
+    {
+        string exe = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "SiaUpdater.exe"));
+        if (!File.Exists(exe))
+        {
+            Log.Write("SiaUpdater: ручной запуск не выполнен — рядом с программой нет SiaUpdater.exe");
+            _vm.ShowFlash("Рядом с программой нет SiaUpdater.exe — обновление недоступно.", MainViewModel.MessageKind.Error);
+            return;
+        }
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = exe,
+                WorkingDirectory = AppContext.BaseDirectory,
+                UseShellExecute = true
+            });
+            Log.Write("SiaUpdater: ручной запуск из стартового окна — " + exe);
+        }
+        catch (Exception ex)
+        {
+            Log.Write("SiaUpdater: ручной запуск не удался — " + ex.GetType().Name + ": " + ex.Message);
+            _vm.ShowFlash("Не удалось запустить SiaUpdater", MainViewModel.MessageKind.Error);
+        }
     }
 
     /// <summary>Держать уведомление под панелями, по центру видимой части окна.</summary>
@@ -3146,7 +3251,7 @@ public partial class MainWindow : ChromeWindow
         var left = this.PointToScreen(new Point(0, 0)).X;
         var right = this.PointToScreen(new Point(Math.Max(1, ClientSize.Width), 0)).X;
         var top = MiniBar.PointToScreen(new Point(0, Math.Max(1, MiniBar.Bounds.Height))).Y;
-        var width = Math.Min(760.0, Math.Max(420.0, (right - left) / scale - 48.0));
+        var width = Math.Min(880.0, Math.Max(420.0, (right - left) / scale - 48.0));
         if (Math.Abs(window.Width - width) > 0.5)
         {
             window.Width = width;
@@ -3479,7 +3584,7 @@ public partial class MainWindow : ChromeWindow
         _vm.ShowFlash("открыты настройки");
         try
         {
-            SettingsWindow.ShowSettings(this, context, ChangeLanguage);
+            SettingsWindow.ShowSettings(this, context, ChangeLanguage, StartManualSiaUpdater);
         }
         catch (Exception ex)
         {
@@ -4903,7 +5008,7 @@ public partial class MainWindow : ChromeWindow
 
         if (e.Key == Key.F1)
         {
-            // Справка теперь — локальный SiaPLC-Atlas. Адрес определяется для этой сети.
+            // Справка: онлайн-Атлас по умолчанию или локальный SiaPLC-Atlas по тумблеру в настройках.
             e.Handled = true;
             OpenAtlasInBrowser();
         }
@@ -6243,8 +6348,8 @@ public partial class MainWindow : ChromeWindow
     }
 
     /// <summary>
-    /// Снимок по просьбе снаружи: окно, пульт или оба. Файлы — в папку проекта,
-    /// копия — в общую папку сайта. target по умолчанию «both».
+    /// Снимок по просьбе снаружи: окно, пульт или оба. Файлы — в папку проекта:
+    /// окно в «Скриншоты», пульт в «Скриншот HMI». target по умолчанию «both».
     /// </summary>
     private MiniResponse ShotApi(string query)
     {
@@ -6317,7 +6422,9 @@ public partial class MainWindow : ChromeWindow
             target,
             files,
             errors,
-            folder = ShotStore.FolderFor(_projects.CurrentProjectPath)
+            folder = target is "pult" or "hmi"
+                ? ShotStore.FolderFor(_projects.CurrentProjectPath, ShotStore.HmiFolderName)
+                : ShotStore.FolderFor(_projects.CurrentProjectPath)
         });
 
         return MiniResponse.Json(json);

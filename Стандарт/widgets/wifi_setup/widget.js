@@ -52,6 +52,11 @@ function siaWidgetJsonFetch() {
 
   function applyValues(values) {
     if (!values) return;
+    // Название и подписи кнопок — параметры панели, а не зашитый текст:
+    // разные проекты называют сетевой блок по-своему.
+    if (values.title && els.title) els.title.textContent = String(values.title);
+    if (values.buttonSave && els.save) els.save.textContent = String(values.buttonSave);
+    if (values.buttonForget && els.forget) els.forget.textContent = String(values.buttonForget);
     if (values.bind) bindKey = String(values.bind);
     if (values.apName) {
       apName = String(values.apName);

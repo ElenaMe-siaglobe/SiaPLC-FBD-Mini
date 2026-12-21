@@ -1,4 +1,4 @@
-<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-FREE -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
 <!doctype html>
 <html lang="ru">
 <head>
@@ -191,11 +191,16 @@
         <b id="projectsTitle">Диспетчер проектов</b>
         <span id="projectsCount" class="ps-count">0 проектов</span>
       </div>
+      <div class="ps-head-center">
+        <button id="pdOpenFbd" class="ps-open-primary hidden" type="button" data-action="open" title="Открыть выбранный проект в FBD">
+          <span class="ps-open-icon" aria-hidden="true">▶</span><span class="ps-open-label">Открыть в FBD</span>
+        </button>
+      </div>
       <div class="ps-head-actions">
         <input id="projectsNewName" class="ps-new-name hidden" type="text" maxlength="60" placeholder="Имя проекта" autocomplete="off">
         <button id="projectsShortcut" class="ghost" type="button" title="Создать ярлык на рабочем столе: сразу диспетчер проектов">Создать ярлык</button>
         <button id="projectsNew" class="primary" type="button">+ Создать проект</button>
-        <button id="projectsClose" class="ps-close" type="button" aria-label="Закрыть">×</button>
+        <button id="projectsClose" class="ps-close" type="button" aria-label="Закрыть"><span class="ps-close-icon" aria-hidden="true">×</span><span>Закрыть</span></button>
       </div>
     </div>
     <div class="ps-tools">
@@ -257,7 +262,6 @@
               <div id="pdSummary" class="pd-summary"></div>
             </section>
           </div>
-          </div>
           <div id="pdDelete" class="ps-delete hidden">
             <div class="ps-delete-text">Удаление проекта целиком: схема, панель и все файлы папки. Потяните ползунок вправо — кнопка удаления станет доступна.</div>
             <div class="ps-delete-row">
@@ -269,17 +273,17 @@
           </div>
           <div class="ps-actions">
             <button class="primary hidden" id="pdCopyExample" type="button" data-action="copy-example">Создать копию у меня</button>
-            <button class="primary" type="button" data-action="open">Открыть в FBD</button>
             <button type="button" data-action="open-hmi">Открыть панель HMI</button>
             <button type="button" data-action="open-aistudio">Открыть в SiaPLC-AiStudio</button>
             <button type="button" data-action="duplicate">Дублировать</button>
             <button type="button" data-action="zip">Упаковать в ZIP</button>
             <button class="danger" type="button" data-action="delete">Удалить…</button>
           </div>
+          </div>
         </div>
       </section>
     </div>
-    <div class="ps-foot"><span id="projectsStatusText" class="muted"></span><button id="projectsCancel" class="ghost" type="button">Закрыть</button></div>
+    <div class="ps-foot"><span id="projectsStatusText" class="muted"></span></div>
   </div>
 
   <div id="ideaModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ideaTitle">

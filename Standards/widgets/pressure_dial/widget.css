@@ -1,0 +1,26 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; overflow: hidden; }
+#wb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+:root{--mono:'Consolas','Courier New',monospace}
+.pgw{box-sizing:border-box;width:100%;height:100%;max-width:320px;max-height:320px;margin:0 auto;padding:10px 10px 8px;border-radius:18px;text-align:center;
+  background:radial-gradient(circle at 50% 8%,#1b2537,#0b1220 74%);border:1px solid #243247}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:1.5px;color:#93a3c0;margin-bottom:4px}
+.mdial{width:100%;height:auto;max-height:calc(100% - 70px);display:block;margin:0 auto}
+.mbezel{fill:url(#mgBez);stroke:#0a0e15;stroke-width:2}
+.mface{fill:url(#mgFace);stroke:#7c745f;stroke-width:1.4}
+.mzone{fill:none;stroke-width:5;opacity:.92}
+.mz-g{stroke:#16a34a}.mz-y{stroke:#d9a808}.mz-r{stroke:#dc2626}
+.mtickM{stroke:#191a1e;stroke-width:2.4;stroke-linecap:round}
+.mtickm{stroke:#191a1e;stroke-width:1.1;opacity:.7}
+.mnum{fill:#191a1e;font-family:var(--mono);font-size:11px;font-weight:800}
+.munit{fill:#8a7a52;font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:2px}
+.mbrand{fill:#a39679;font-family:var(--mono);font-size:7px;letter-spacing:1.6px}
+.mneedle{fill:#b3161c}
+.mneedle polygon{filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
+.mhub{fill:url(#mgHub);stroke:#151a22;stroke-width:1.5}
+.mglare{fill:url(#mgGlare);opacity:.45;pointer-events:none}
+.mval{font-family:var(--mono);margin-top:2px}
+.mval .dv{font-size:26px;font-weight:900;color:#e2e8f0}
+.mval .u{font-size:12px;font-weight:700;color:#94a3b8;margin-left:4px}
+.dlab{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:#64748b;margin-top:2px}

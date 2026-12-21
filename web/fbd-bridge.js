@@ -624,6 +624,7 @@
         try {
           state.projects = Array.isArray(message.projects) ? message.projects : [];
           state.keepProjectsOpen = true;
+          FBD.resetProjectsTreeForOpen?.();
           FBD.renderProjects();
           document.getElementById('projectsModal').classList.remove('hidden');
         } catch (error) {

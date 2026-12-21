@@ -33,8 +33,10 @@ public sealed class SettingsContext
 
 /// <summary>
 /// Собственное немодальное окно настроек FBD-Mini по живой форме SiaBlank:
-/// широкие ThemeCard, общие параметры → два Slider.aged в ряд → два CheckBox в ряд →
-/// «О программе и разработчик». Открывается через Show(), без модальности и вкладок.
+/// широкие ThemeCard, общие параметры в две колонки (слева язык/тема/обновление,
+/// справа тумблер локального Атласа и пояснение) → два Slider.aged в ряд →
+/// два CheckBox в ряд → «О программе и разработчик». Открывается через Show(),
+/// без модальности и вкладок.
 /// </summary>
 public partial class SettingsWindow : Window
 {
@@ -44,31 +46,38 @@ public partial class SettingsWindow : Window
 
     private readonly SettingsContext _context;
     private readonly Action<string>? _setLanguage;
+    private readonly Action? _startUpdater;
     private readonly double _heightAtScaleOne;
     private bool _loading = true;
     private bool _updateCheckInFlight;
     private string _updateStatusSource = InitialUpdateStatus;
 
-    public SettingsWindow(SettingsContext context, Action<string>? setLanguage = null)
+    public SettingsWindow(SettingsContext context, Action<string>? setLanguage = null, Action? startUpdater = null)
     {
         _context = context;
         _setLanguage = setLanguage;
+        _startUpdater = startUpdater;
         InitializeComponent();
         UiLocalizer.Attach(this);
         UiLocalizer.SetText(UpdateStatusText, _updateStatusSource);
 
-        WindowChrome.ApplyWorkAreaFit(this, 940, 712, 760, 600);
+        WindowChrome.ApplyWorkAreaFit(this, 1060, 800, 820, 640);
         _heightAtScaleOne = Height;
         var titleBar = this.FindControl<Border>("TitleBar");
         if (titleBar is not null) WindowChrome.AttachDrag(this, titleBar);
 
-        this.FindControl<TextBlock>("AboutVersionText")!.Text = $"v{AppConfig.Version} · debug";
+        // Версия — компактно в шапке рядом с названием окна; режим берём из метаданных EXE.
+        string versionMode = BuildInfo.Full.EndsWith("+Release", StringComparison.OrdinalIgnoreCase)
+            ? "release"
+            : BuildInfo.Full.EndsWith("+Debug", StringComparison.OrdinalIgnoreCase) ? "debug" : "";
+        SettingsVersionText.Text = $"v{AppConfig.Version}" + (versionMode.Length > 0 ? " · " + versionMode : "");
 
         var cfg = UiSettingsStore.Current;
         FontSlider.Value = Math.Clamp(cfg.FontSize, 14, 32);
         ZoomSlider.Value = Math.Clamp(cfg.Zoom, 0.8, 1.4);
         StartInTrayCheck.IsChecked = cfg.StartInTray;
         OpenMaximizedCheck.IsChecked = cfg.OpenMaximized;
+        LocalAtlasToggle.IsChecked = cfg.UseLocalAtlas;
         ThemePicker.ItemsSource = ThemeManager.Themes.Select(t => t.DisplayName).ToList();
 
         ThemePicker.SelectionChanged += (_, _) => OnThemeSelected();
@@ -76,6 +85,7 @@ public partial class SettingsWindow : Window
         ZoomSlider.ValueChanged += (_, _) => OnScaleChanged();
         StartInTrayCheck.PropertyChanged += (_, e) => { if (e.Property == ToggleButton.IsCheckedProperty && !_loading) OnOptionChanged(); };
         OpenMaximizedCheck.PropertyChanged += (_, e) => { if (e.Property == ToggleButton.IsCheckedProperty && !_loading) OnOptionChanged(); };
+        LocalAtlasToggle.PropertyChanged += (_, e) => { if (e.Property == ToggleButton.IsCheckedProperty && !_loading) OnOptionChanged(); };
         PropertyChanged += (_, e) =>
         {
             if (e.Property == WindowStateProperty)
@@ -104,7 +114,8 @@ public partial class SettingsWindow : Window
     }
 
     /// <summary>Показать немодальную форму; вторую копию не открывать, а поднять существующую.</summary>
-    public static void ShowSettings(Window owner, SettingsContext context, Action<string>? setLanguage = null)
+    public static void ShowSettings(Window owner, SettingsContext context, Action<string>? setLanguage = null,
+        Action? startUpdater = null)
     {
         if (_open is { IsVisible: true })
         {
@@ -112,7 +123,7 @@ public partial class SettingsWindow : Window
             return;
         }
 
-        var window = new SettingsWindow(context, setLanguage);
+        var window = new SettingsWindow(context, setLanguage, startUpdater);
         _open = window;
         window.Show();
     }
@@ -155,6 +166,7 @@ public partial class SettingsWindow : Window
             if (Math.Abs(ZoomSlider.Value - cfg.Zoom) > 0.001) ZoomSlider.Value = cfg.Zoom;
             if (StartInTrayCheck.IsChecked != cfg.StartInTray) StartInTrayCheck.IsChecked = cfg.StartInTray;
             if (OpenMaximizedCheck.IsChecked != cfg.OpenMaximized) OpenMaximizedCheck.IsChecked = cfg.OpenMaximized;
+            if (LocalAtlasToggle.IsChecked != cfg.UseLocalAtlas) LocalAtlasToggle.IsChecked = cfg.UseLocalAtlas;
         }
         finally
         {
@@ -168,6 +180,7 @@ public partial class SettingsWindow : Window
         SettingsLangRuButton.Classes.Set("active", lang == "ru");
         SettingsLangEnButton.Classes.Set("active", lang == "en");
         SettingsLangZhButton.Classes.Set("active", lang == "zh");
+        UpdateAtlasModeText();
 
         int index = ThemeManager.Themes.ToList().FindIndex(t => t.Id.Equals(ThemeManager.Current.Id, StringComparison.OrdinalIgnoreCase));
         bool previousLoading = _loading;
@@ -187,6 +200,16 @@ public partial class SettingsWindow : Window
         var cfg = UiSettingsStore.Current;
         FontValueText.Text = $"{Math.Round(cfg.FontSize):0} px";
         ZoomValueText.Text = $"{Math.Round(cfg.Zoom * 100):0}%";
+        UpdateAtlasModeText();
+    }
+
+    /// <summary>Подпись под тумблером и доступное имя переключателя следуют выбранному режиму и языку.</summary>
+    private void UpdateAtlasModeText()
+    {
+        UiLocalizer.SetText(AtlasModeText, LocalAtlasToggle.IsChecked == true
+            ? "Включено — справка открывается из локального SiaPLC-Atlas."
+            : "Выключено — справка открывается онлайн: https://siaplc.ru/atlas");
+        AutomationProperties.SetName(LocalAtlasToggle, Loc.T("Использовать Локальный Атлас"));
     }
 
     private void OnScaleChanged()
@@ -209,7 +232,9 @@ public partial class SettingsWindow : Window
         {
             state.StartInTray = StartInTrayCheck.IsChecked == true;
             state.OpenMaximized = OpenMaximizedCheck.IsChecked == true;
+            state.UseLocalAtlas = LocalAtlasToggle.IsChecked == true;
         });
+        UpdateAtlasModeText();
     }
 
     private void ApplyScale()
@@ -241,6 +266,9 @@ public partial class SettingsWindow : Window
     {
         if (sender is Button { Tag: string code }) _setLanguage?.Invoke(code);
     }
+
+    /// <summary>Ручной запуск SiaUpdater из окна настроек — по отдельной явной кнопке.</summary>
+    private void OnRunUpdaterClick(object? sender, RoutedEventArgs e) => _startUpdater?.Invoke();
 
     private async void OnUpdateClick(object? sender, RoutedEventArgs e)
     {

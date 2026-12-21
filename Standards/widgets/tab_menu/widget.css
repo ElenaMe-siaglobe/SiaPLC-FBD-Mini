@@ -1,0 +1,56 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; overflow: hidden; }
+
+.tab-menu {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: rgba(15, 26, 44, 0.72);
+  border: 1px solid #22314d;
+  border-radius: 10px;
+}
+.tab-menu::-webkit-scrollbar { display: none; }
+
+.tab-menu button {
+  flex: 0 0 auto;
+  min-height: 28px;
+  height: calc(100% - 2px);
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #93a5c4;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.tab-menu button:hover { color: #e6eefc; background: rgba(34, 49, 77, 0.45); }
+.tab-menu button.active {
+  color: #041420;
+  background: linear-gradient(180deg, #7dd3fc, #38bdf8);
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.22);
+}
+
+/* Компактнее на очень узкой ширине (контейнер смартфона) */
+@container (max-width: 360px) {
+  .tab-menu { gap: 2px; padding: 3px; }
+  .tab-menu button { padding: 0 9px; font-size: 11px; }
+}
+
+/* Fallback без container queries */
+@media (max-width: 380px) {
+  .tab-menu button { padding: 0 9px; font-size: 11px; }
+}

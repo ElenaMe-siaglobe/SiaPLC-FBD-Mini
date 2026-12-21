@@ -1,0 +1,53 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* 7-сегментные часы с маленькими секундами — оформление для панели устройства.
+   В файле только то, что рисует часы: карточка-кадр, геометрия сегментов,
+   двоеточие и мигание. Чужие правила сюда не подмешиваются: раньше в этом
+   файле лежала вёрстка «живого экрана», и её body-фон перекрашивал часы. */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: var(--sia-text, #e8f0ff); }
+/* Карточка-кадр: часы стоят на своей подложке, как остальные карточки панели.
+   Без неё вокруг цифр просвечивал белый холст встроенного кадра. */
+#wb { width: 100%; height: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: var(--sia-card, #101a2b); border: 1px solid var(--sia-border, #1e2f4d);
+  border-radius: 12px; }
+#wb .seg-wrap { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center;
+  gap: calc(var(--seg-w, 46px) * .20); width: max-content; max-width: 100%; margin: 0 auto; }
+#wb .seg-wrap > .seg-display { flex: 0 0 auto; }
+#wb .seg-display.seg-small { align-self: center; margin-left: 6px; }
+
+/* 7-сегментный индикатор (как на табло): часы (segclock) и число (segdigits) */
+.seg-wrap { display: block; text-align: center; }
+.seg-display { display: inline-flex; max-width: 100%; box-sizing: border-box;
+  gap: calc(var(--seg-w, 46px) * .20); justify-content: center; align-items: center;
+  padding: 8px 12px; background: #0b1220; border: 1px solid #2b3d61; border-radius: 12px; }
+.seg-digit { position: relative; flex: 0 1 auto; min-width: 0; width: var(--seg-w, 46px); height: var(--seg-h, 78px); }
+.seg-bar { position: absolute; background: #232c44; opacity: .55; transition: background 80ms linear, opacity 80ms linear; }
+.seg-bar.on { background: var(--seg-color, #ffd166); opacity: 1; box-shadow: 0 0 8px var(--seg-color, #ffd166); }
+/* Геометрия сегментов — как в эталоне «7 сег Часы (полные)»: фаски clip-path */
+.seg-a, .seg-g, .seg-d { left: 14%; width: 72%; height: 8.9%; clip-path: polygon(0 50%, 11.1% 0, 77.8% 0, 100% 50%, 77.8% 100%, 11.1% 100%); }
+.seg-a { top: 1.1%; }
+.seg-g { top: 45.6%; }
+.seg-d { top: 90%; }
+.seg-f, .seg-b, .seg-e, .seg-c { width: 16%; height: 40%; clip-path: polygon(50% 0, 100% 11.1%, 100% 77.8%, 50% 100%, 0 77.8%, 0 11.1%); }
+.seg-f { top: 7.8%; left: 2%; }
+.seg-b { top: 7.8%; left: 82%; }
+.seg-e { top: 52.2%; left: 2%; }
+.seg-c { top: 52.2%; left: 82%; }
+.seg-colon { width: calc(var(--seg-w, 46px) * .18); display: flex; flex-direction: column;
+  justify-content: center; gap: calc(var(--seg-h, 78px) * .36); }
+.seg-colon::before, .seg-colon::after { content: ""; width: 100%; aspect-ratio: 1; border-radius: 20%;
+  background: var(--seg-color, #ffd166); box-shadow: 0 0 8px var(--seg-color, #ffd166); }
+.seg-dot { width: calc(var(--seg-w, 46px) * .24); }
+.seg-dot::after { content: ""; position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%);
+  width: 40%; height: 10%; background: var(--seg-color, #ffd166); border-radius: 2px; }
+/* Стандарт «7 сег Часы (полные)»: слева от секунд точек нет — вместо них отступ */
+.seg-ss { display: inline-flex; gap: calc(var(--seg-w, 46px) * .20); align-items: center;
+  margin-left: calc(var(--seg-w, 46px) * .15); }
+.seg-unit { color: var(--sia-text, #e8f0ff); font-weight: 800; margin-top: 6px; }
+/* Секунды вдвое меньше + мигающие точки-разделители */
+.seg-display { vertical-align: bottom; }
+.seg-display.seg-small { margin-left: calc(var(--seg-w, 46px) * .10); }
+.seg-display.seg-small .seg-digit { width: calc(var(--seg-w, 46px) * .55); height: calc(var(--seg-h, 78px) * .55); }
+.seg-wrap.seg-blink .seg-colon::before,
+.seg-wrap.seg-blink .seg-colon::after { animation: clnblink 1s steps(1, end) infinite; }
+@keyframes clnblink { 0%, 50% { opacity: 1 } 50.01%, 100% { opacity: .12 } }

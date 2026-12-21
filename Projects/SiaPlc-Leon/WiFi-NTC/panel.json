@@ -1,0 +1,955 @@
+{
+  "format": "sia-panel/2",
+  "name": "WiFi-NTC · Термостат",
+  "mode": "tablet",
+  "settings": {
+    "grid": true,
+    "snap": true,
+    "gridSize": 10,
+    "editMode": true,
+    "autoSave": true,
+    "header": {
+      "show": true,
+      "showClock": true,
+      "showStatus": true
+    },
+    "useBoardIp": true,
+    "boardIp": "192.168.100.125"
+  },
+  "activePageId": "garden",
+  "pageOrder": [
+    "garden",
+    "lab",
+    "cockpit"
+  ],
+  "pages": {
+    "garden": {
+      "id": "garden",
+      "name": "Теплица",
+      "theme": "garden",
+      "widgets": [
+        {
+          "id": "g_temp",
+          "type": "temperature_big",
+          "props": {
+            "title": "ТЕМПЕРАТУРА В ТЕПЛИЦЕ",
+            "value": 25,
+            "unit": "°C",
+            "decimals": 1,
+            "warnHigh": 100,
+            "alarmHigh": 110,
+            "card": true,
+            "min": 0,
+            "max": 120,
+            "bind": "temperature"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 140,
+              "w": 380,
+              "h": 250
+            },
+            "phone": {
+              "x": 10,
+              "y": 118,
+              "w": 370,
+              "h": 220
+            }
+          }
+        },
+        {
+          "id": "g_mission",
+          "type": "info_value",
+          "props": {
+            "label": "ТВОЯ ЗАДАЧА · ПОЙМАЙ ЦЕЛЬ",
+            "value": 60,
+            "unit": "°C",
+            "hint": "Нагреватель сам берёт паузу чуть выше цели и возвращается, когда станет прохладнее. Это гистерезис.",
+            "tone": "accent",
+            "size": "l",
+            "bind": "setpoint"
+          },
+          "layout": {
+            "tablet": {
+              "x": 420,
+              "y": 140,
+              "w": 584,
+              "h": 124
+            },
+            "phone": {
+              "x": 10,
+              "y": 348,
+              "w": 370,
+              "h": 138
+            }
+          }
+        },
+        {
+          "id": "g_heater",
+          "type": "status_lamp",
+          "props": {
+            "title": "НАГРЕВАТЕЛЬ",
+            "on": false,
+            "colorOn": "#EE8622",
+            "colorOff": "#9BB3A3",
+            "onLabel": "ГРЕЕТ",
+            "offLabel": "ОТДЫХАЕТ",
+            "bind": "heater"
+          },
+          "layout": {
+            "tablet": {
+              "x": 420,
+              "y": 278,
+              "w": 280,
+              "h": 112
+            },
+            "phone": {
+              "x": 10,
+              "y": 496,
+              "w": 180,
+              "h": 106
+            }
+          }
+        },
+        {
+          "id": "g_run",
+          "type": "action_button",
+          "props": {
+            "label": "НАЧАТЬ",
+            "kind": "primary",
+            "disabled": false,
+            "action": "toggle",
+            "targetKey": "run",
+            "toggleLabels": [
+              "НАЧАТЬ",
+              "ПАУЗА"
+            ]
+          },
+          "layout": {
+            "tablet": {
+              "x": 716,
+              "y": 278,
+              "w": 288,
+              "h": 112
+            },
+            "phone": {
+              "x": 200,
+              "y": 496,
+              "w": 180,
+              "h": 106
+            }
+          }
+        },
+        {
+          "id": "g_power",
+          "type": "progress_bar",
+          "props": {
+            "title": "СИЛА НАГРЕВА",
+            "value": 0,
+            "max": 100,
+            "unit": "%",
+            "hint": "Полная полоса — тепло идёт в теплицу.",
+            "bind": "progress"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 406,
+              "w": 380,
+              "h": 104
+            },
+            "phone": {
+              "x": 10,
+              "y": 612,
+              "w": 370,
+              "h": 92
+            }
+          }
+        },
+        {
+          "id": "g_set",
+          "type": "slider_control",
+          "props": {
+            "title": "ЦЕЛЬ НАГРЕВА",
+            "value": 60,
+            "min": 30,
+            "max": 80,
+            "step": 1,
+            "unit": "°C",
+            "bind": "setpoint",
+            "targetKey": "setpoint",
+            "action": "setNumber"
+          },
+          "layout": {
+            "tablet": {
+              "x": 420,
+              "y": 406,
+              "w": 584,
+              "h": 104
+            },
+            "phone": {
+              "x": 10,
+              "y": 714,
+              "w": 370,
+              "h": 94
+            }
+          }
+        },
+        {
+          "id": "g_tip",
+          "type": "info_value",
+          "props": {
+            "label": "ПОДСКАЗКА",
+            "value": "Тепло любит паузу",
+            "hint": "Растёт → пауза → снова растёт. Смотри на оранжевую рамку температуры и лампу нагревателя: они подскажут, когда тепло идёт в дело.",
+            "tone": "accent",
+            "size": "l"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 534,
+              "w": 984,
+              "h": 130
+            },
+            "phone": {
+              "x": 10,
+              "y": 818,
+              "w": 370,
+              "h": 164
+            }
+          }
+        }
+      ]
+    },
+    "lab": {
+      "id": "lab",
+      "name": "Лаборатория",
+      "theme": "lab",
+      "widgets": [
+        {
+          "id": "l_temp",
+          "type": "temperature_big",
+          "props": {
+            "title": "ТЕМПЕРАТУРА ОБЪЕКТА",
+            "value": 25,
+            "unit": "°C",
+            "decimals": 1,
+            "warnHigh": 70,
+            "alarmHigh": 78,
+            "card": true,
+            "min": 10,
+            "max": 90,
+            "bind": "temperature"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 140,
+              "w": 300,
+              "h": 220
+            },
+            "phone": {
+              "x": 10,
+              "y": 118,
+              "w": 370,
+              "h": 190
+            }
+          }
+        },
+        {
+          "id": "l_chart",
+          "type": "trend_chart",
+          "props": {
+            "title": "ТЕМПЕРАТУРА И ЦЕЛЬ",
+            "value": 25,
+            "reference": 60,
+            "heating": false,
+            "unit": "°C",
+            "min": 10,
+            "max": 90,
+            "decimals": 1,
+            "windowSec": 45,
+            "bind": "temperature",
+            "referenceKey": "setpoint",
+            "heatingKey": "heater"
+          },
+          "layout": {
+            "tablet": {
+              "x": 332,
+              "y": 140,
+              "w": 672,
+              "h": 220
+            },
+            "phone": {
+              "x": 10,
+              "y": 318,
+              "w": 370,
+              "h": 230
+            }
+          }
+        },
+        {
+          "id": "l_heater",
+          "type": "status_lamp",
+          "props": {
+            "title": "НАГРЕВАТЕЛЬ",
+            "on": false,
+            "colorOn": "#EA7625",
+            "colorOff": "#8AA5B7",
+            "onLabel": "АКТИВЕН",
+            "offLabel": "ПАУЗА",
+            "bind": "heater"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 372,
+              "w": 180,
+              "h": 108
+            },
+            "phone": {
+              "x": 10,
+              "y": 558,
+              "w": 180,
+              "h": 100
+            }
+          }
+        },
+        {
+          "id": "l_run",
+          "type": "action_button",
+          "props": {
+            "label": "НАЧАТЬ ОПЫТ",
+            "kind": "primary",
+            "disabled": false,
+            "action": "toggle",
+            "targetKey": "run",
+            "toggleLabels": [
+              "НАЧАТЬ ОПЫТ",
+              "ПАУЗА"
+            ]
+          },
+          "layout": {
+            "tablet": {
+              "x": 212,
+              "y": 372,
+              "w": 200,
+              "h": 108
+            },
+            "phone": {
+              "x": 200,
+              "y": 558,
+              "w": 180,
+              "h": 100
+            }
+          }
+        },
+        {
+          "id": "l_set",
+          "type": "slider_control",
+          "props": {
+            "title": "УСТАВКА",
+            "value": 60,
+            "min": 30,
+            "max": 80,
+            "step": 1,
+            "unit": "°C",
+            "bind": "setpoint",
+            "targetKey": "setpoint",
+            "action": "setNumber"
+          },
+          "layout": {
+            "tablet": {
+              "x": 424,
+              "y": 372,
+              "w": 300,
+              "h": 108
+            },
+            "phone": {
+              "x": 10,
+              "y": 770,
+              "w": 370,
+              "h": 94
+            }
+          }
+        },
+        {
+          "id": "l_power",
+          "type": "progress_bar",
+          "props": {
+            "title": "МОЩНОСТЬ НАГРЕВАТЕЛЯ",
+            "value": 0,
+            "max": 100,
+            "unit": "%",
+            "hint": "нагрузка на нагреватель · 0…100%",
+            "bind": "progress"
+          },
+          "layout": {
+            "tablet": {
+              "x": 736,
+              "y": 372,
+              "w": 268,
+              "h": 108
+            },
+            "phone": {
+              "x": 10,
+              "y": 668,
+              "w": 370,
+              "h": 92
+            }
+          }
+        },
+        {
+          "id": "l_goal",
+          "type": "info_value",
+          "props": {
+            "label": "ЦЕЛЬ РЕГУЛИРОВАНИЯ",
+            "value": 60,
+            "unit": "°C",
+            "hint": "уставка контура",
+            "tone": "accent",
+            "size": "l",
+            "bind": "setpoint"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 496,
+              "w": 190,
+              "h": 150
+            },
+            "phone": {
+              "x": 10,
+              "y": 874,
+              "w": 370,
+              "h": 120
+            }
+          }
+        },
+        {
+          "id": "l_band",
+          "type": "info_value",
+          "props": {
+            "label": "ЗОНА ГИСТЕРЕЗИСА",
+            "value": "59–61 °C",
+            "hint": "вкл ≤59 °C · выкл ≥61 °C · между ними состояние сохраняется",
+            "tone": "ok",
+            "size": "l"
+          },
+          "layout": {
+            "tablet": {
+              "x": 222,
+              "y": 496,
+              "w": 250,
+              "h": 150
+            },
+            "phone": {
+              "x": 10,
+              "y": 1004,
+              "w": 370,
+              "h": 140
+            }
+          }
+        },
+        {
+          "id": "l_note",
+          "type": "info_value",
+          "props": {
+            "label": "НАБЛЮДАЙ",
+            "value": "Пауза — часть управления",
+            "hint": "Оранжевая линия — температура. Синий пунктир — цель. Оранжевые полосы — нагреватель работает. Пауза тоже управляет!",
+            "tone": "accent",
+            "size": "l"
+          },
+          "layout": {
+            "tablet": {
+              "x": 484,
+              "y": 496,
+              "w": 520,
+              "h": 150
+            },
+            "phone": {
+              "x": 10,
+              "y": 1154,
+              "w": 370,
+              "h": 170
+            }
+          }
+        }
+      ]
+    },
+    "cockpit": {
+      "id": "cockpit",
+      "name": "Кокпит",
+      "theme": "cockpit",
+      "widgets": [
+        {
+          "id": "p_temp",
+          "type": "temperature_big",
+          "props": {
+            "title": "ТЕМПЕРАТУРА · ОБЪЕКТ",
+            "value": 25,
+            "unit": "°C",
+            "decimals": 1,
+            "warnHigh": 70,
+            "alarmHigh": 78,
+            "card": true,
+            "min": 10,
+            "max": 90,
+            "bind": "temperature"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 140,
+              "w": 300,
+              "h": 198
+            },
+            "phone": {
+              "x": 10,
+              "y": 118,
+              "w": 370,
+              "h": 190
+            }
+          }
+        },
+        {
+          "id": "p_chart",
+          "type": "trend_chart",
+          "props": {
+            "title": "ТРЕНД · ТЕМПЕРАТУРА",
+            "value": 25,
+            "reference": 60,
+            "heating": false,
+            "unit": "°C",
+            "min": 10,
+            "max": 90,
+            "decimals": 1,
+            "windowSec": 30,
+            "bind": "temperature",
+            "referenceKey": "setpoint",
+            "heatingKey": "heater"
+          },
+          "layout": {
+            "tablet": {
+              "x": 332,
+              "y": 140,
+              "w": 400,
+              "h": 198
+            },
+            "phone": {
+              "x": 10,
+              "y": 318,
+              "w": 370,
+              "h": 230
+            }
+          }
+        },
+        {
+          "id": "p_heater",
+          "type": "status_lamp",
+          "props": {
+            "title": "НАГРЕВАТЕЛЬ",
+            "on": false,
+            "colorOn": "#FFB454",
+            "colorOff": "#254155",
+            "onLabel": "НАГРЕВ",
+            "offLabel": "ПАУЗА",
+            "bind": "heater"
+          },
+          "layout": {
+            "tablet": {
+              "x": 746,
+              "y": 140,
+              "w": 258,
+              "h": 84
+            },
+            "phone": {
+              "x": 10,
+              "y": 558,
+              "w": 180,
+              "h": 104
+            }
+          }
+        },
+        {
+          "id": "p_power",
+          "type": "progress_bar",
+          "props": {
+            "title": "МОЩНОСТЬ",
+            "value": 0,
+            "max": 100,
+            "unit": "%",
+            "hint": "нагрузка · 0…100%",
+            "bind": "progress"
+          },
+          "layout": {
+            "tablet": {
+              "x": 746,
+              "y": 232,
+              "w": 258,
+              "h": 106
+            },
+            "phone": {
+              "x": 200,
+              "y": 558,
+              "w": 180,
+              "h": 104
+            }
+          }
+        },
+        {
+          "id": "p_run",
+          "type": "action_button",
+          "props": {
+            "label": "ЗАПУСК",
+            "kind": "primary",
+            "disabled": false,
+            "action": "toggle",
+            "targetKey": "run",
+            "toggleLabels": [
+              "ЗАПУСК",
+              "ОСТАНОВ"
+            ]
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 350,
+              "w": 180,
+              "h": 96
+            },
+            "phone": {
+              "x": 10,
+              "y": 672,
+              "w": 180,
+              "h": 96
+            }
+          }
+        },
+        {
+          "id": "p_set",
+          "type": "slider_control",
+          "props": {
+            "title": "УСТАВКА",
+            "value": 60,
+            "min": 30,
+            "max": 80,
+            "step": 1,
+            "unit": "°C",
+            "bind": "setpoint",
+            "targetKey": "setpoint",
+            "action": "setNumber"
+          },
+          "layout": {
+            "tablet": {
+              "x": 212,
+              "y": 350,
+              "w": 420,
+              "h": 96
+            },
+            "phone": {
+              "x": 10,
+              "y": 778,
+              "w": 370,
+              "h": 94
+            }
+          }
+        },
+        {
+          "id": "p_bench",
+          "type": "bench_panel",
+          "props": {
+            "title": "Стенд"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 456,
+              "w": 620,
+              "h": 226
+            },
+            "phone": {
+              "x": 10,
+              "y": 882,
+              "w": 370,
+              "h": 300
+            }
+          }
+        },
+        {
+          "id": "p_wifi",
+          "type": "wifi_setup",
+          "props": {
+            "title": "СЕТЕВОЙ КАНАЛ",
+            "apName": "SiaPLC-Mini",
+            "buttonSave": "Сохранить",
+            "buttonForget": "Забыть сеть",
+            "sensitive": true,
+            "bind": "wifi"
+          },
+          "layout": {
+            "tablet": {
+              "x": 656,
+              "y": 350,
+              "w": 348,
+              "h": 332
+            },
+            "phone": {
+              "x": 10,
+              "y": 1192,
+              "w": 370,
+              "h": 330
+            }
+          }
+        }
+      ]
+    }
+  },
+  "sharedWidgets": [
+    {
+      "id": "hdr",
+      "type": "web_header",
+      "props": {
+        "title": "WiFi-NTC · Термостат",
+        "status": "",
+        "alarm": false,
+        "showClock": true,
+        "showModes": false,
+        "showSim": false,
+        "bind": "header"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 16,
+          "w": 984,
+          "h": 56
+        },
+        "phone": {
+          "x": 10,
+          "y": 10,
+          "w": 370,
+          "h": 54
+        }
+      }
+    },
+    {
+      "id": "tabs",
+      "type": "tab_menu",
+      "props": {},
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 82,
+          "w": 984,
+          "h": 44
+        },
+        "phone": {
+          "x": 10,
+          "y": 70,
+          "w": 370,
+          "h": 40
+        }
+      }
+    }
+  ],
+  "selectedId": "g_temp",
+  "widgets": [
+    {
+      "id": "g_temp",
+      "type": "temperature_big",
+      "props": {
+        "title": "ТЕМПЕРАТУРА В ТЕПЛИЦЕ",
+        "value": 25,
+        "unit": "°C",
+        "decimals": 1,
+        "warnHigh": 100,
+        "alarmHigh": 110,
+        "card": true,
+        "min": 0,
+        "max": 120,
+        "bind": "temperature"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 140,
+          "w": 380,
+          "h": 250
+        },
+        "phone": {
+          "x": 10,
+          "y": 118,
+          "w": 370,
+          "h": 220
+        }
+      }
+    },
+    {
+      "id": "g_mission",
+      "type": "info_value",
+      "props": {
+        "label": "ТВОЯ ЗАДАЧА · ПОЙМАЙ ЦЕЛЬ",
+        "value": 60,
+        "unit": "°C",
+        "hint": "Нагреватель сам берёт паузу чуть выше цели и возвращается, когда станет прохладнее. Это гистерезис.",
+        "tone": "accent",
+        "size": "l",
+        "bind": "setpoint"
+      },
+      "layout": {
+        "tablet": {
+          "x": 420,
+          "y": 140,
+          "w": 584,
+          "h": 124
+        },
+        "phone": {
+          "x": 10,
+          "y": 348,
+          "w": 370,
+          "h": 138
+        }
+      }
+    },
+    {
+      "id": "g_heater",
+      "type": "status_lamp",
+      "props": {
+        "title": "НАГРЕВАТЕЛЬ",
+        "on": false,
+        "colorOn": "#EE8622",
+        "colorOff": "#9BB3A3",
+        "onLabel": "ГРЕЕТ",
+        "offLabel": "ОТДЫХАЕТ",
+        "bind": "heater"
+      },
+      "layout": {
+        "tablet": {
+          "x": 420,
+          "y": 278,
+          "w": 280,
+          "h": 112
+        },
+        "phone": {
+          "x": 10,
+          "y": 496,
+          "w": 180,
+          "h": 106
+        }
+      }
+    },
+    {
+      "id": "g_run",
+      "type": "action_button",
+      "props": {
+        "label": "НАЧАТЬ",
+        "kind": "primary",
+        "disabled": false,
+        "action": "toggle",
+        "targetKey": "run",
+        "toggleLabels": [
+          "НАЧАТЬ",
+          "ПАУЗА"
+        ]
+      },
+      "layout": {
+        "tablet": {
+          "x": 716,
+          "y": 278,
+          "w": 288,
+          "h": 112
+        },
+        "phone": {
+          "x": 200,
+          "y": 496,
+          "w": 180,
+          "h": 106
+        }
+      }
+    },
+    {
+      "id": "g_power",
+      "type": "progress_bar",
+      "props": {
+        "title": "СИЛА НАГРЕВА",
+        "value": 0,
+        "max": 100,
+        "unit": "%",
+        "hint": "Полная полоса — тепло идёт в теплицу.",
+        "bind": "progress"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 406,
+          "w": 380,
+          "h": 104
+        },
+        "phone": {
+          "x": 10,
+          "y": 612,
+          "w": 370,
+          "h": 92
+        }
+      }
+    },
+    {
+      "id": "g_set",
+      "type": "slider_control",
+      "props": {
+        "title": "ЦЕЛЬ НАГРЕВА",
+        "value": 60,
+        "min": 30,
+        "max": 80,
+        "step": 1,
+        "unit": "°C",
+        "bind": "setpoint",
+        "targetKey": "setpoint",
+        "action": "setNumber"
+      },
+      "layout": {
+        "tablet": {
+          "x": 420,
+          "y": 406,
+          "w": 584,
+          "h": 104
+        },
+        "phone": {
+          "x": 10,
+          "y": 714,
+          "w": 370,
+          "h": 94
+        }
+      }
+    },
+    {
+      "id": "g_tip",
+      "type": "info_value",
+      "props": {
+        "label": "ПОДСКАЗКА",
+        "value": "Тепло любит паузу",
+        "hint": "Растёт → пауза → снова растёт. Смотри на оранжевую рамку температуры и лампу нагревателя: они подскажут, когда тепло идёт в дело.",
+        "tone": "accent",
+        "size": "l"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 534,
+          "w": 984,
+          "h": 130
+        },
+        "phone": {
+          "x": 10,
+          "y": 818,
+          "w": 370,
+          "h": 164
+        }
+      }
+    }
+  ]
+}

@@ -40,19 +40,24 @@
   </Style>
   <Style Selector="Button.tool.primary">
     <Setter Property="Background" Value="{DynamicResource ThPrimaryBgBrush}" />
-    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="{DynamicResource ThPrimaryFgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ThPrimaryBorderBrush}" />
     <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <!-- Обычное состояние тоже явно: общий Button.tool /template/ ContentPresenter
+       иначе перекрашивает текст в ThTextBrush (чёрный на акцентной заливке). -->
+  <Style Selector="Button.tool.primary /template/ ContentPresenter">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThPrimaryFgBrush}" />
   </Style>
   <Style Selector="Button.tool.primary:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ThPrimaryHoverBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ThPrimaryHoverBorderBrush}" />
-    <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThPrimaryFgBrush}" />
   </Style>
   <Style Selector="Button.tool.primary:pressed /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ThPrimaryHoverBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ThPrimaryHoverBorderBrush}" />
-    <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThPrimaryFgBrush}" />
   </Style>
   <Style Selector="Button.tool.danger">
     <Setter Property="Background" Value="{DynamicResource ThAlarmSoftBrush}" />

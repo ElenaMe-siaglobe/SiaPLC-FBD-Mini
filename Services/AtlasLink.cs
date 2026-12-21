@@ -13,6 +13,9 @@ namespace SiaPLC.FbdMini.Services;
 /// </summary>
 public static class AtlasLink
 {
+    /// <summary>Онлайн-Атлас — публичная справка по умолчанию, если локальный режим не включён в настройках.</summary>
+    public const string OnlineUrl = "https://siaplc.ru/atlas";
+
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMilliseconds(1500) };
 
     /// <summary>LAN-адрес живого Атласа или null, если локальный Атлас не отвечает.</summary>

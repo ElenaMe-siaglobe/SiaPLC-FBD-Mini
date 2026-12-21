@@ -1,0 +1,35 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Плавающая кнопка перехода: маленькая полупрозрачная плитка со значком.
+   Лежит поверх остальных виджетов (слой задаёт панель), поэтому подложка
+   просвечивает, а значок остаётся ярким — на стену смотрят с двух метров. */
+/* Холст встроенного кадра не бывает прозрачным: браузер рисует его своим
+   цветом, и сквозь него не видно карточку панели. Поэтому подложкой служит
+   сам цвет карточки (--nav-backdrop): плитка полупрозрачная, а «окно» кадра
+   сливается с тем, на чём кнопка лежит. */
+html, body { height: 100%; margin: 0; background: #0a1322; }
+body { font-family: "Segoe UI", Arial, sans-serif; overflow: hidden; }
+.nav-btn {
+  box-sizing: border-box;
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 0;
+  border: 1px solid rgba(232, 240, 255, 0.26);
+  border-radius: 16px;
+  background: rgba(13, 25, 43, 0.8);
+  color: #e8f0ff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .12s ease, filter .12s ease;
+}
+.nav-btn:active { filter: brightness(1.45); border-color: rgba(147, 197, 253, 0.9); }
+.nav-btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.nav-icon {
+  width: 62%; height: 62%; max-width: 40px; max-height: 40px;
+  flex: 0 0 auto; display: block;
+}
+.nav-label {
+  font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .02em;
+  color: #e8f0ff; white-space: nowrap;
+}
+.nav-btn:not(.has-label) .nav-label { display: none; }
+.nav-btn.has-label .nav-icon { width: 52%; height: 52%; }

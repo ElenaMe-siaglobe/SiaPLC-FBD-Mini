@@ -8,6 +8,7 @@ class WebControl {
     prefs_.begin("blockcomp", false);
     value_ = prefs_.getBool(key_.c_str(), false);
     number_ = prefs_.getFloat((String(key_) + "_n").c_str(), 0);
+    numberSet_ = prefs_.isKey((String(key_) + "_n").c_str());
   }
   void update(uint32_t now) {
     // Импульс приходит из веб-обработчика уже после снимка now: millis() там больше,
@@ -32,9 +33,11 @@ class WebControl {
   // Импульс — только в памяти: после перезагрузки кнопка всегда false,
   // а частые нажатия не изнашивают Flash (Preferences не трогаем).
   void pulse() { value_ = true; pulse_ = true; pulseAt_ = millis(); event_ = kEventOpenByButton; }
-  void setNumber(float value) { number_ = value; dirty_ = true; }
+  void setNumber(float value) { number_ = value; numberSet_ = true; dirty_ = true; }
   bool value() const { return value_; }
   float number() const { return number_; }
+  // Для необязательной ручной команды: до первого ввода это NaN, а не ложный ноль.
+  float numberOrNan() const { return numberSet_ ? number_ : NAN; }
 
   // Код события для журнала: 2 — открыто кнопкой. Живёт, пока идёт импульс
   // (250 мс), поэтому журнал успевает прочитать его в любом порядке блоков.
@@ -48,6 +51,7 @@ class WebControl {
   Preferences prefs_;
   bool value_ = false;
   float number_ = 0;
+  bool numberSet_ = false;
   bool dirty_ = false;
   uint32_t dirtyAt_ = 0;
   bool pulse_ = false;

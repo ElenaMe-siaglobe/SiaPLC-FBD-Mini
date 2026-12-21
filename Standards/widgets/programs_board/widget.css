@@ -1,0 +1,182 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+:root {
+  --bg: #0b1220;
+  --panel: #0e1626;
+  --panel-2: #131f33;
+  --line: #24344d;
+  --text: #e6edf7;
+  --muted: #93a4bd;
+  --accent: #22d3ee;
+  --danger: #f87171;
+  --ok: #34d399;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0b1220; }
+body { font: 13px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--text); }
+
+.pb { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 10px 12px; overflow: auto; background: #0b1220; }
+
+.pb-head { display: flex; align-items: center; gap: 10px; }
+.pb-title { font-weight: 700; font-size: 15px; }
+.pb-head .pb-btn { margin-left: auto; }
+
+.pb-btn {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.pb-btn:hover { border-color: #355273; }
+.pb-btn.primary { background: var(--accent); border-color: transparent; color: #04222b; font-weight: 700; }
+.pb-btn.danger { color: var(--danger); }
+.pb-btn.ghost { background: transparent; }
+
+.pb-groups { display: flex; flex-wrap: wrap; gap: 6px; }
+.pb-group {
+  font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer;
+}
+.pb-group.on { background: var(--accent); border-color: transparent; color: #04222b; font-weight: 700; }
+
+.pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+
+.pb-card {
+  border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  background: linear-gradient(180deg, var(--panel), #0b1322);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.pb-card.active { border-color: rgba(34, 211, 238, .7); box-shadow: 0 0 0 1px rgba(34, 211, 238, .35) inset; }
+.pb-card-head { display: flex; align-items: baseline; gap: 8px; }
+.pb-no { color: var(--muted); font-size: 11.5px; }
+.pb-name { font-weight: 700; font-size: 13.5px; }
+.pb-meta { color: var(--muted); font-size: 12px; }
+.pb-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.pb-actions .pb-btn { padding: 5px 9px; font-size: 12px; }
+
+.pb-queue { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--panel); }
+.pb-queue-head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+.pb-spacer { flex: 1 1 auto; }
+.pb-queue-list { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.pb-qrow {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 8px; background: #0a1322;
+}
+.pb-qno { color: var(--muted); font-size: 11.5px; width: 18px; }
+.pb-qname { flex: 1 1 auto; font-size: 12.5px; }
+.pb-qmeta { color: var(--muted); font-size: 11.5px; }
+.pb-qbtn { font: inherit; font-size: 12px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line); background: #131f33; color: var(--text); cursor: pointer; }
+
+.pb-status { min-height: 16px; color: var(--muted); font-size: 11.5px; margin-top: 6px; }
+.pb-status.bad { color: var(--danger); }
+.pb-status.ok { color: var(--ok); }
+
+.pb-modal { position: fixed; inset: 0; background: rgba(4, 8, 14, .72); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
+.pb-modal[hidden] { display: none; }
+.pb-modal-card { width: min(440px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.pb-modal-head { display: flex; align-items: center; }
+.pb-close { margin-left: auto; background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+.pb-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.pb-field input, .pb-field select {
+  font: inherit; font-size: 13px; padding: 7px 9px; border-radius: 8px;
+  border: 1px solid var(--line); background: #0a1322; color: var(--text); min-height: 34px;
+}
+.pb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Цвет программы: системный выбор цвета + поле #rrggbb рядом. */
+.pb-color { display: flex; gap: 8px; align-items: stretch; }
+.pb-color input[type="color"] {
+  width: 56px;
+  flex: 0 0 auto;
+  padding: 2px;
+  cursor: pointer;
+}
+.pb-color input[type="text"] { flex: 1 1 auto; min-width: 0; }
+.pb-modal-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  /* Кнопки остаются на виду, даже если полей много и карточка прокручивается. */
+  position: sticky;
+  bottom: 0;
+  padding-top: 8px;
+  background: var(--panel);
+}
+
+@media (max-width: 720px) {
+  .pb-grid { grid-template-columns: 1fr; }
+  .pb-two { grid-template-columns: 1fr; }
+  .pb-head { flex-wrap: wrap; }
+  .pb-head .pb-btn { margin-left: 0; width: 100%; }
+  .pb-queue-head { flex-wrap: wrap; }
+}
+
+/* ── Сенсорный редактор: крупные кнопки и поля под палец ── */
+.pb-modal-card { max-height: calc(100vh - 24px); overflow: auto; }
+.pb-field input,
+.pb-field select { min-height: 46px; font-size: 15px; }
+.pb-btn { min-height: 44px; }
+.pb-modal-actions .pb-btn { min-height: 48px; flex: 1 1 auto; }
+.pb-stepper { display: flex; align-items: stretch; gap: 6px; }
+.pb-stepper input {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.pb-stepper input::-webkit-outer-spin-button,
+.pb-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pb-step {
+  flex: 0 0 52px;
+  width: 52px;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pb-step:active { background: var(--accent); color: #04222b; border-color: transparent; }
+@media (max-width: 720px) {
+  .pb-modal { padding: 8px; align-items: flex-end; }
+  .pb-modal-card { width: 100%; max-height: calc(100vh - 16px); }
+  .pb-modal-actions { flex-direction: column; }
+  .pb-modal-actions .pb-btn { width: 100%; flex: 0 0 auto; }
+}
+/* Модалка не должна вылезать за экран телефона */
+.pb-modal { overflow: auto; box-sizing: border-box; }
+.pb-modal-card { width: 100%; max-width: 440px; min-width: 0; margin: 0 auto; box-sizing: border-box; }
+.pb-field { min-width: 0; }
+.pb-stepper { width: 100%; min-width: 0; }
+.pb-stepper input { flex: 1 1 0; width: 0; min-width: 0; }
+@media (max-width: 720px) {
+  .pb-modal-card { max-width: 100%; }
+  .pb-stepper input { width: 100%; }
+}
+/* Телефон: модалка по ширине экрана, без горизонтального выезда */
+@media (max-width: 720px) {
+  .pb-modal { display: block; padding: 0; overflow-y: auto; background: rgba(4, 8, 14, .86); }
+  .pb-modal-card {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    top: auto;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+  }
+}

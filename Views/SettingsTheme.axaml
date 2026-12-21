@@ -5,18 +5,18 @@
   <!-- Кнопки диалогов: основная по токенам Primary*, мягкая — по PanelAlt/Text/Line. -->
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{DynamicResource ThPrimaryBgBrush}"/>
-    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="Foreground" Value="{DynamicResource ThPrimaryFgBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource ThPrimaryBorderBrush}"/>
     <Setter Property="FontWeight" Value="Bold"/>
   </Style>
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ThPrimaryHoverBgBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource ThPrimaryHoverBorderBrush}"/>
-    <Setter Property="TextBlock.Foreground" Value="#FFFFFF"/>
+    <Setter Property="TextBlock.Foreground" Value="{DynamicResource ThPrimaryFgBrush}"/>
   </Style>
   <Style Selector="Button.primary:pressed /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ThPrimaryHoverBgBrush}"/>
-    <Setter Property="TextBlock.Foreground" Value="#FFFFFF"/>
+    <Setter Property="TextBlock.Foreground" Value="{DynamicResource ThPrimaryFgBrush}"/>
   </Style>
   <Style Selector="Button.soft">
     <Setter Property="Background" Value="{DynamicResource ThPanelAltBrush}"/>

@@ -95,6 +95,7 @@
 
   // ── диспетчер проектов: дерево, три превью, файлы, удаление ползунком ───
   let selectedProjectPath = '';
+  const expandedProjectFolders = new Set();
 
   function formatSize(bytes) {
     const value = Number(bytes) || 0;
@@ -247,8 +248,8 @@
     if (!message) return;
     const dir = String(message.dir || '');
     if (!dir || dir !== projectShotsState.dir) return;
-    fillShotCard('pdPreviewShotFbd', 'pdShotFbdCount', message.fbd, 'Схема FBD');
-    fillShotCard('pdPreviewShotHmi', 'pdShotHmiCount', message.hmi, 'Панель HMI');
+    fillShotCard('pdPreviewShotFbd', 'pdShotFbdCount', message.fbd, 'Скриншот FBD');
+    fillShotCard('pdPreviewShotHmi', 'pdShotHmiCount', message.hmi, 'Скриншот HMI');
   }
 
   /** Снимок во весь экран: рассмотреть детали проекта. */
@@ -285,14 +286,23 @@
   function renderProjectDetail(project) {
     const empty = document.getElementById('projectDetailEmpty');
     const body = document.getElementById('projectDetail');
+    const headerOpen = document.getElementById('pdOpenFbd');
     if (!project) {
       body.classList.add('hidden');
       empty.classList.remove('hidden');
+      if (headerOpen) {
+        headerOpen.classList.add('hidden');
+        headerOpen.disabled = true;
+      }
       return;
     }
 
     empty.classList.add('hidden');
     body.classList.remove('hidden');
+    if (headerOpen) {
+      headerOpen.classList.remove('hidden');
+      headerOpen.disabled = false;
+    }
     resetDeletePanel();
     const scroller = body.querySelector('.ps-detail-scroll');
     if (scroller) scroller.scrollTop = 0;
@@ -311,14 +321,15 @@
 
     // У канона Атласа только просмотр и явная пользовательская копия.
     // Редактирование, удаление, упаковка и внешние редакторы остаются для копии.
+    if (headerOpen) {
+      const label = headerOpen.querySelector('.ps-open-label');
+      if (label) label.textContent = isExample ? 'Открыть для просмотра' : 'Открыть в FBD';
+      headerOpen.classList.toggle('is-readonly', isExample);
+      headerOpen.title = isExample ? 'Открыть учебный пример для просмотра в FBD' : 'Открыть выбранный проект в FBD';
+    }
     const detailActions = document.querySelector('#projectDetail .ps-actions');
     if (detailActions) {
-      const openButton = detailActions.querySelector('[data-action="open"]');
       const copyButton = detailActions.querySelector('[data-action="copy-example"]');
-      if (openButton) {
-        openButton.textContent = isExample ? 'Открыть для просмотра' : 'Открыть в FBD';
-        openButton.classList.toggle('primary', !isExample);
-      }
       if (copyButton) copyButton.classList.toggle('hidden', !isExample);
       ['open-hmi', 'open-aistudio', 'duplicate', 'zip', 'delete'].forEach((action) => {
         const button = detailActions.querySelector('[data-action="' + action + '"]');
@@ -365,6 +376,13 @@
     ];
     document.getElementById('pdSummary').innerHTML = summary.map((row) =>
       '<div class="pd-summary-row"><span>' + FBD.html(row[0]) + '</span><span>' + FBD.html(row[1]) + '</span></div>').join('');
+  }
+
+  /// Каждый новый вход в диспетчер начинается со свёрнутого дерева.
+  function resetProjectsTreeForOpen() {
+    expandedProjectFolders.clear();
+    const search = document.getElementById('projectsSearch');
+    if (search) search.value = '';
   }
 
   function renderProjects() {
@@ -435,21 +453,26 @@
         '<span class="ps-tree-meta">' + (open ? '● ' : '') + FBD.html(project.updated || '') + '</span></button>';
     };
 
-    const renderNode = (node, depth) => {
+    const searching = search.length > 0;
+    const renderNode = (node, depth, prefix) => {
       let html = '';
       [...node.children.keys()].sort((a, b) => a.localeCompare(b, 'ru')).forEach((name) => {
         const child = node.children.get(name);
-        html += '<div class="ps-folder" style="--depth:' + depth + '">' +
-          '<span class="ps-folder-icon">▸</span>' +
+        const key = prefix ? prefix + '/' + name : name;
+        // Поиск временно раскрывает ветки с найденными проектами; обычный вход — всё свёрнуто.
+        const open = searching || expandedProjectFolders.has(key);
+        html += '<button class="ps-folder" type="button" data-folder-key="' + FBD.html(key) + '" aria-expanded="' +
+          (open ? 'true' : 'false') + '" style="--depth:' + depth + '">' +
+          '<span class="ps-folder-icon" aria-hidden="true">▸</span>' +
           '<span class="ps-folder-name">' + FBD.html(name) + '</span>' +
-          '<span class="ps-folder-count">' + countIn(child) + '</span></div>';
-        html += renderNode(child, depth + 1);
+          '<span class="ps-folder-count">' + countIn(child) + '</span></button>';
+        if (open) html += renderNode(child, depth + 1, key);
       });
       node.projects.forEach((project) => { html += projectButton(project, depth); });
       return html;
     };
 
-    const tree = renderNode(root, 0);
+    const tree = renderNode(root, 0, '');
     document.getElementById('projectsList').innerHTML = tree;
 
     // Выбор: прежний, иначе открытый проект, иначе первый в списке.
@@ -480,6 +503,17 @@
   });
 
   document.getElementById('projectsList').addEventListener('click', (event) => {
+    const folder = event.target.closest('button.ps-folder');
+    if (folder) {
+      // Пока идёт поиск, ветки с результатами раскрыты; ручное сворачивание — после очистки поиска.
+      if ((document.getElementById('projectsSearch').value || '').trim()) return;
+      const key = folder.getAttribute('data-folder-key') || '';
+      if (!key) return;
+      if (expandedProjectFolders.has(key)) expandedProjectFolders.delete(key);
+      else expandedProjectFolders.add(key);
+      renderProjects();
+      return;
+    }
     const item = event.target.closest('button.ps-tree-item');
     if (!item) return;
     selectedProjectPath = item.getAttribute('data-path') || '';
@@ -494,7 +528,7 @@
     FBD.post({ type: 'open-path', path });
   });
 
-  document.getElementById('projectsDetail').addEventListener('click', (event) => {
+  document.getElementById('projectsModal').addEventListener('click', (event) => {
     const button = event.target.closest('button[data-action]');
     if (!button || !selectedProjectPath) return;
     const action = button.getAttribute('data-action');
@@ -742,11 +776,6 @@
     document.getElementById('projectsModal').classList.add('hidden');
   });
 
-  document.getElementById('projectsCancel').addEventListener('click', () => {
-    document.getElementById('projectsModal').classList.add('hidden');
-  });
-
-
   var showState = { on: false, focus: null, dim: true, flow: false, chrome: true };
 
   function showLayerEl() {
@@ -925,6 +954,6 @@
 
   Object.assign(FBD, {
     applyProjectShots, openShotZoom, closeShotZoom,
-    fitStudioBlock, enterStudio, openStudioGallery, renderProjects, ideaLabels, ideaStatusLabels, reloadIdeaFeed, switchIdeaTab, loadIdeaFeed, renderIdeaFeed, openIdeaModal, closeIdeaModal, sendIdea, showLayerEl, showCaption, showTag, applyShowState, animateView, showFocus, showOff, runShowAction, runShowActions
+    fitStudioBlock, enterStudio, openStudioGallery, renderProjects, resetProjectsTreeForOpen, ideaLabels, ideaStatusLabels, reloadIdeaFeed, switchIdeaTab, loadIdeaFeed, renderIdeaFeed, openIdeaModal, closeIdeaModal, sendIdea, showLayerEl, showCaption, showTag, applyShowState, animateView, showFocus, showOff, runShowAction, runShowActions
   });
 })(window.FBD = window.FBD || {});

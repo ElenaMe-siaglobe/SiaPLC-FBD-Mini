@@ -1,0 +1,12 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "json_view",
+  "name": "JSON проекта",
+  "category": "Диагностика",
+  "purpose": "Живые JSON проекта: список файлов из LittleFS/Demo-FS, путь, размер и текст выбранного файла. Данные только по HTTP, вшитых копий нет.",
+  "params": {
+    "title": "JSON проекта"
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

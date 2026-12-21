@@ -220,12 +220,12 @@ public sealed class PultWindow : ChromeWindow
         }
 
         var screen = EffectiveScreen();
-        var folder = ShotStore.FolderFor(_projects.CurrentProjectPath);
+        var folder = ShotStore.FolderFor(_projects.CurrentProjectPath, ShotStore.HmiFolderName);
         var file = ShotStore.Unique(Path.Combine(folder, ShotStore.NameFor(_projects.CurrentProjectName, string.Empty)));
         var shot = await _web.CapturePngAsync(file);
         if (shot is null)
         {
-            ShowStatus("снимок не получился: " + (_web.LastError ?? "страница не нарисована"), sticky: true);
+            ShowStatus("скриншот HMI не получился: " + (_web.LastError ?? "страница не нарисована"), sticky: true);
             return saved;
         }
 
@@ -238,8 +238,8 @@ public sealed class PultWindow : ChromeWindow
         }
 
         ShowStatus(saved.Count == 0
-            ? "снимок не получился"
-            : "снимок сохранён · " + ScreenLabel(screen) + " · страница: " + await PageModeAsync(), sticky: false);
+            ? "скриншот HMI не получился"
+            : "скриншот HMI сохранён · " + ScreenLabel(screen) + " · страница: " + await PageModeAsync(), sticky: false);
         return saved;
     }
 
@@ -502,9 +502,9 @@ public sealed class PultWindow : ChromeWindow
         ToolTip.SetTip(open, "Открыть этот адрес на плате (Enter в поле адреса делает то же)");
         AutomationProperties.SetAutomationId(open, "PultOpenAddress");
 
-        var shot = new Chip("📷 Снимок", fontSize: 14);
-        shot.Click += () => _ = ShotAsync("кнопка", 8000);
-        ToolTip.SetTip(shot, "Снимок того, что внутри пульта — смартфон и планшет, в папку проекта, копии на сайт");
+        var shot = new Chip("📷 Скриншот HMI", fontSize: 14);
+        shot.Click += () => _ = ShotAsync("кнопка Скриншот HMI", 8000);
+        ToolTip.SetTip(shot, "Скриншот HMI — то, что видно в пульте; файл в папке проекта «Скриншот HMI»");
         AutomationProperties.SetAutomationId(shot, "PultShot");
 
         status = new TextBlock

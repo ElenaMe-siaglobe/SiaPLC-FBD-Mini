@@ -1,0 +1,60 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Универсальный живой график: значение, цель и полосы активности нагревателя.
+   Палитра приходит из темы панели переменными --sia-*; без темы сохранены
+   прежние тёмно-синие цвета SiaPLC, чтобы виджет работал в любом проекте. */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+body {
+  color: var(--sia-text, #e8f0ff);
+  font-family: var(--aud-font, "Segoe UI", Arial, sans-serif);
+}
+.trend-card {
+  box-sizing: border-box;
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 10px 14px;
+  background: var(--sia-card, #101a2b);
+  border: 1px solid var(--sia-border, #1e2f4d);
+  border-radius: var(--aud-radius, 14px);
+  box-shadow: var(--aud-shadow, none);
+}
+.trend-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.trend-title {
+  color: var(--sia-muted, #8fa3c8);
+  font-size: 12px; line-height: 1.1; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.trend-readouts { display: flex; align-items: baseline; gap: 12px; flex: 0 0 auto; }
+.trend-current b {
+  color: var(--sia-heat, #fb923c);
+  font: 800 25px/1 Consolas, "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.trend-current i { color: var(--sia-heat, #fb923c); font-size: 13px; font-style: normal; font-weight: 800; margin-left: 2px; }
+.trend-target { color: var(--sia-muted, #8fa3c8); font-size: 12px; white-space: nowrap; }
+.trend-target b { color: var(--sia-accent, #38bdf8); font: 800 15px/1 Consolas, "Courier New", monospace; }
+.trend-plot { position: relative; flex: 1 1 auto; min-height: 0; }
+#chart { display: block; width: 100%; height: 100%; overflow: visible; }
+.trend-empty {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--sia-muted, #8fa3c8); font-size: 13px; pointer-events: none;
+}
+.trend-empty.hidden { display: none; }
+.trend-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--sia-muted, #8fa3c8); font-size: 11px; min-width: 0; }
+.trend-state { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trend-state i { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--sia-muted, #8fa3c8); }
+.trend-state.heating { color: var(--sia-heat, #fb923c); font-weight: 700; }
+.trend-state.heating i { background: var(--sia-heat, #fb923c); box-shadow: 0 0 8px color-mix(in srgb, var(--sia-heat, #fb923c) 65%, transparent); }
+.trend-state.cooling { color: var(--sia-accent, #38bdf8); }
+.trend-state.cooling i { background: var(--sia-accent, #38bdf8); }
+.trend-range { flex: 0 0 auto; font: 700 10px Consolas, "Courier New", monospace; }
+.trend-grid { stroke: var(--sia-grid, rgba(143, 163, 200, .18)); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.trend-tick { fill: var(--sia-muted, #8fa3c8); font: 600 10px Consolas, "Courier New", monospace; }
+.trend-band { fill: var(--sia-heat, #fb923c); opacity: .09; }
+.trend-target { stroke: var(--sia-accent, #38bdf8); stroke-width: 1.3; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; opacity: .9; }
+.trend-target-label { fill: var(--sia-accent, #38bdf8); font: 700 10px Consolas, "Courier New", monospace; }
+.trend-stop-top { stop-color: var(--sia-heat, #fb923c); stop-opacity: .24; }
+.trend-stop-bottom { stop-color: var(--sia-heat, #fb923c); stop-opacity: 0; }
+.trend-area { fill: url(#trendArea); }
+.trend-temp { fill: none; stroke: var(--sia-heat, #fb923c); stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--sia-heat, #fb923c) 35%, transparent)); }
+.trend-dot { fill: var(--sia-heat, #fb923c); stroke: var(--sia-card, #101a2b); stroke-width: 2; vector-effect: non-scaling-stroke; }

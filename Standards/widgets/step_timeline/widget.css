@@ -1,0 +1,21 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; overflow: hidden; }
+.timeline {
+  box-sizing: border-box; width: 100%; height: 100%;
+  padding: 10px 12px; border-radius: 14px;
+  background: #101a2b; border: 1px solid #1e2f4d;
+  display: flex; align-items: flex-end; gap: 6px;
+}
+.step { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.dot { display: block; height: 5px; border-radius: 999px; background: #1b2941; transition: background .25s, box-shadow .25s; }
+.label {
+  font-size: 9px; line-height: 1.2; text-align: center; color: #6b7d9c;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.step.done .dot { background: rgba(52, 211, 153, 0.55); }
+.step.done .label { color: #93a5c4; }
+.step.active .dot { background: linear-gradient(90deg, #0ea5e9, #34d399); box-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
+.step.active .label { color: #38bdf8; font-weight: 700; }
+.timeline.fault .dot { background: rgba(251, 113, 133, 0.62); }
+.timeline.fault .label { color: #fb7185; }

@@ -1,0 +1,91 @@
+{
+  "schema": "sia.updater.theme/1",
+  "id": "kiber-7",
+  "display_name": "KIBER-7",
+  "order": 30,
+  "aliases": [],
+  "hud": false,
+  "colors": {
+    "bg": "#F4F7FB",
+    "panel": "#FFFFFF",
+    "panel_alt": "#EAF2FD",
+    "line": "#D9E4F2",
+    "line_strong": "#B9CCE4",
+    "text": "#1F2A3A",
+    "muted": "#5C6F88",
+    "accent": "#2F80ED",
+    "accent_hover": "#2469C9",
+    "accent_soft": "#E8F1FD",
+    "accent_text": "#FFFFFF",
+    "blue": "#2F80ED",
+    "green": "#27AE60",
+    "green_soft": "#E6F6EE",
+    "warn": "#B86E00",
+    "alarm": "#D64545",
+    "alarm_soft": "#FDECEC",
+    "header": "#FFFFFF",
+    "header_text": "#1F2A3A",
+    "input_bg": "#F8FAFD",
+    "selection": "#552F80ED",
+    "grid_line": "#DCE5F0",
+    "primary_bg": "#2F80ED",
+    "primary_fg": "#FFFFFF",
+    "primary_border": "#2F80ED",
+    "primary_hover_bg": "#2469C9",
+    "primary_hover_border": "#2469C9",
+    "logo_fg": "#FFFFFF",
+    "card_shadow": "#1F2F80ED"
+  },
+  "fonts": {
+    "monospace": "Cascadia Mono, Consolas, Segoe UI",
+    "ui": "Segoe UI"
+  },
+  "geometry": {
+    "card_radius": 16,
+    "button_radius": 10,
+    "card_border_thickness": 1.5,
+    "grid_step": 24
+  },
+  "progress": {
+    "gradient_start": "#2F80ED",
+    "gradient_end": "#27AE60"
+  },
+  "labels": {
+    "ru": {
+      "header_subtitle": "Обновление программ SiaGlobe",
+      "progress_caption": "Что сейчас происходит",
+      "ip_caption": "Где плата в сети",
+      "wifi_caption": "Wi-Fi для платы",
+      "log_title": "Журнал событий",
+      "serial_caption": "Что пишет плата",
+      "theme_tooltip": "KIBER-7 — яркий учебный стенд",
+      "hide_ip_on": "🙈 IP скрыт",
+      "hide_ip_off": "👁 IP виден",
+      "hide_ip_tooltip": "Переключатель отображения IP платы: звёздочки http://192.168.***.***. Копирование и открытие пульта работают с полным адресом"
+    },
+    "en": {
+      "header_subtitle": "SiaGlobe program updates",
+      "progress_caption": "What's happening now",
+      "ip_caption": "Where the board is on the network",
+      "wifi_caption": "Wi-Fi for the board",
+      "log_title": "Event journal",
+      "serial_caption": "What the board says",
+      "theme_tooltip": "KIBER-7 — bright classroom stand",
+      "hide_ip_on": "🙈 IP hidden",
+      "hide_ip_off": "👁 IP visible",
+      "hide_ip_tooltip": "Toggle board IP display: asterisks http://192.168.***.***. Copy and open dashboard keep using the full address"
+    },
+    "zh": {
+      "header_subtitle": "SiaGlobe 程序更新",
+      "progress_caption": "现在在做什么",
+      "ip_caption": "板卡在网络中的位置",
+      "wifi_caption": "给板卡配 Wi-Fi",
+      "log_title": "事件记录",
+      "serial_caption": "板卡在说什么",
+      "theme_tooltip": "KIBER-7 — 明亮的课堂展示",
+      "hide_ip_on": "🙈 IP 已隐藏",
+      "hide_ip_off": "👁 IP 可见",
+      "hide_ip_tooltip": "切换板卡 IP 的显示方式：星号 http://192.168.***.***。复制和打开控制台仍使用完整地址"
+    }
+  }
+}

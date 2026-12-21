@@ -117,7 +117,7 @@ JSON не поддерживает комментарии, поэтому тех
 
 ### 3.1. Подвал окна
 
-В `Views/MainWindow.axaml` — одна авторская строка, сайт кликабельный, маркер `MANIFEST-FOOTER-FREE` остаётся в разметке:
+В `Views/MainWindow.axaml` — одна авторская строка, сайт кликабельный, маркер `MANIFEST-FOOTER-MIT` остаётся в разметке:
 
 ```text
 SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT
@@ -128,7 +128,7 @@ SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разра
 - сайт — ссылка с курсором-указателем;
 - ссылка открывается системным браузером;
 - текст не бледный, не мелкий, без технических маркеров в видимой строке;
-- `MANIFEST-FOOTER-FREE` — в XAML-комментарии рядом, а не в тексте для пользователя.
+- `MANIFEST-FOOTER-MIT` — в XAML-комментарии рядом, а не в тексте для пользователя.
 
 ### 3.2. README и документация
 
@@ -167,7 +167,7 @@ SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: <https://siaplc.ru> · Разр
 
 SiaPublish проверяет перед сборкой:
 
-- трафареты из `meta.manifests` (версия 8) и покрытие по расширениям (`MANIFEST-CODE-MIT`, `MANIFEST-XML-PROJECT`, `MANIFEST-FOOTER-FREE`, `MANIFEST-CORE-PRIVATE`);
+- трафареты из `meta.manifests` (версия 8) и покрытие по расширениям (`MANIFEST-CODE-MIT`, `MANIFEST-XML-PROJECT`, `MANIFEST-FOOTER-MIT`, `MANIFEST-CORE-PRIVATE`);
 - три базовых маркера в текстовых файлах `.cs/.axaml/.js/.css/.html/.md`: `MIT License` (или `Лицензия: MIT` / `Лицензия: [MIT]`), `Elena Me`, `siaplc.ru`;
 - поле `"license"` в **JSON внутри `Standards/`** — полная строка, без поля в `Projects/` и конфигах;
 - лицензионные записи программы (`LICENSE`, `csproj`, `Cargo.toml`, `widget.json`);

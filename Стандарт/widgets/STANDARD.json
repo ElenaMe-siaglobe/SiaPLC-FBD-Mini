@@ -30,9 +30,10 @@
     "tab_menu",
     "temperature_big",
     "thermometer",
+    "trend_chart",
     "value_meter",
     "wifi_setup"
   ],
-  "version": "1.9.0",
-  "count": 29
+  "version": "1.10.0",
+  "count": 30
 }

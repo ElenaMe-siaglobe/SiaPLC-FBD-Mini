@@ -14,9 +14,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-FBD-Mini — мини-редактор FBD-схем на scheme.json</Description>
     <FileDescription>SiaPLC-FBD-Mini — мини-редактор FBD-схем</FileDescription>
-    <Version>0.5.367</Version>
-    <FileVersion>0.5.367</FileVersion>
-    <AssemblyVersion>0.5.367</AssemblyVersion>
+    <Version>0.5.394</Version>
+    <FileVersion>0.5.394</FileVersion>
+    <AssemblyVersion>0.5.394</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -68,7 +68,7 @@
     <!-- Проекты пользователей едут рядом с exe. Папки «Скриншоты» не копируем:
          это личные снимки, они бывают с длинными именами и упираются в предел пути
          Windows — сборка падала. Программа читает снимки прямо из папки проекта. -->
-    <None Include="Projects\**\*" Exclude="Projects\**\Скриншоты\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="Projects\**\*" Exclude="Projects\**\Скриншоты\**;Projects\**\*.bak;Projects\**\*.bak-*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Справка — данные, а не код: текст и картинки можно править без пересборки. -->
     <None Include="Справка\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="_private\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

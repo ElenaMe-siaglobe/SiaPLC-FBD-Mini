@@ -278,6 +278,7 @@
         var doc = frame.contentDocument;
         if (doc && doc.documentElement) {
           doc.documentElement.style.background = 'transparent';
+          themeFrame(doc, frame);
         }
         if (doc && doc.body) {
           doc.body.style.background = 'transparent';
@@ -295,6 +296,36 @@
     }
 
     boxes[widget.id] = { def: widget, box: box, frame: frame, ready: false };
+  }
+
+  // Тема аудитории — свойство страницы panel.json (pages.<id>.theme). Это только
+  // цветовые роли, а не отдельная вёрстка: виджеты остаются универсальными.
+  function audienceTheme() {
+    var pages = (panel && panel.pages) || {};
+    var page = pages[activePageId] || pages[Object.keys(pages)[0]] || {};
+    var theme = String(page.theme || '');
+    return /^[a-z0-9-]+$/.test(theme) ? theme : '';
+  }
+
+  function themeFrame(doc, frame) {
+    if (!doc || !doc.documentElement) { return; }
+    var theme = audienceTheme();
+    var link = doc.getElementById('sia-audience-style');
+    if (!theme) {
+      doc.documentElement.removeAttribute('data-hmi-audience');
+      if (link && link.parentNode) { link.parentNode.removeChild(link); }
+      return;
+    }
+    doc.documentElement.setAttribute('data-hmi-audience', theme);
+    if (!link) {
+      link = doc.createElement('link');
+      link.id = 'sia-audience-style';
+      link.rel = 'stylesheet';
+      // От /hmi/widgets/<тип>/widget.html на ПК и /widgets/<тип>/widget.html
+      // на плате — в обоих случаях это файл рядом со страницей пульта.
+      link.setAttribute('href', '../../hmi-audience.css');
+      (doc.head || doc.documentElement).appendChild(link);
+    }
   }
 
   function revealOne(box) {
@@ -375,7 +406,28 @@
           values.unit = widget.type.indexOf('pressure') === 0 ? 'бар'
             : widget.type === 'info_value' ? '' : '°C';
         }
+        if (widget.type === 'temperature_big') {
+          // Нагреватель — необязательный булев сигнал: по нему карточка
+          // меняет цвет рамки, чтобы тепло было видно даже без чтения чисел.
+          var heatingValue = st.heater;
+          values.heating = heatingValue === true || heatingValue === 1
+            || heatingValue === '1' || heatingValue === 'true';
+        }
         break;
+      case 'trend_chart': {
+        var trendProps = widget.props || {};
+        var trendValue = Number(read(trendProps.value));
+        values.value = isFinite(trendValue) ? trendValue : null;
+        var refKey = trendProps.referenceKey ? String(trendProps.referenceKey) : '';
+        var refValue = refKey && Object.prototype.hasOwnProperty.call(st, refKey)
+          ? Number(st[refKey]) : NaN;
+        values.reference = isFinite(refValue) ? refValue : null;
+        var heatKey = trendProps.heatingKey ? String(trendProps.heatingKey) : '';
+        var heatValue = heatKey ? st[heatKey] : false;
+        values.heating = heatValue === true || heatValue === 1
+          || heatValue === '1' || heatValue === 'true';
+        break;
+      }
       case 'status_lamp':
         values.on = !!read((widget.props || {}).on);
         break;
@@ -626,6 +678,11 @@
     var list = (panel.sharedWidgets || []).concat(page.widgets || []);
     list.forEach(addWidget);
     bindEye();
+    // Аудитория меняется вместе со страницей: атрибут на корне включает палитру
+    // hmi-audience.css, а каждый загрузившийся iframe получает её из themeFrame().
+    var theme = audienceTheme();
+    if (theme) { document.documentElement.setAttribute('data-hmi-audience', theme); }
+    else { document.documentElement.removeAttribute('data-hmi-audience'); }
 
     var titleEl = document.getElementById('title');
     if (titleEl) { titleEl.textContent = panel.name || 'Пульт'; }
@@ -733,4 +790,3 @@
 
   window.addEventListener('beforeunload', function () { clearInterval(timer); });
 })();
-

@@ -21,6 +21,8 @@ public sealed class UiSettings
     public double Zoom { get; set; } = 1.0;
     public bool StartInTray { get; set; } = true;
     public bool OpenMaximized { get; set; } = true;
+    /// <summary>Локальный SiaPLC-Atlas по кнопке «?». По умолчанию выключено — открывается онлайн-Атлас.</summary>
+    public bool UseLocalAtlas { get; set; }
 }
 
 /// <summary>
@@ -60,6 +62,9 @@ public static class UiSettingsStore
                     if (window.TryGetProperty("open_maximized", out var max) && (max.ValueKind == JsonValueKind.True || max.ValueKind == JsonValueKind.False))
                         settings.OpenMaximized = max.GetBoolean();
                 }
+                if (root.TryGetProperty("use_local_atlas", out var localAtlas)
+                    && (localAtlas.ValueKind == JsonValueKind.True || localAtlas.ValueKind == JsonValueKind.False))
+                    settings.UseLocalAtlas = localAtlas.GetBoolean();
             }
         }
         catch (Exception error)
@@ -93,6 +98,7 @@ public static class UiSettingsStore
             window["start_in_tray"] = _current.StartInTray;
             window["open_maximized"] = _current.OpenMaximized;
             root["window"] = window;
+            root["use_local_atlas"] = _current.UseLocalAtlas;
 
             if (File.Exists(path))
             {

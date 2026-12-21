@@ -30,7 +30,7 @@ function siaWidgetJsonFetch() {
 
     if (card) card.classList.toggle("on", on);
     if (title) title.textContent = demo.title || "Лампа";
-    if (state) state.textContent = on ? "ВКЛ" : "ВЫКЛ";
+    if (state) state.textContent = on ? (demo.onLabel || "ВКЛ") : (demo.offLabel || "ВЫКЛ");
     if (dot) {
       var color = on ? (demo.colorOn || "#34d399") : (demo.colorOff || "#334155");
       dot.style.background = color;

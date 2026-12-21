@@ -1405,6 +1405,12 @@
     if (layer) {
       Array.from(layer.children).forEach((badge) => include(badge.getBoundingClientRect(), WIRE_MARGIN));
     }
+    // Наружные плашки чипов и границ узлов — тоже часть чертежа: «Вписать»
+    // должен видеть их целиком, хотя в ширину карточки они не входят.
+    const extLayer = document.getElementById('monitorExt');
+    if (extLayer) {
+      Array.from(extLayer.children).forEach((badge) => include(badge.getBoundingClientRect(), WIRE_MARGIN));
+    }
 
     if (!Number.isFinite(minX) || !Number.isFinite(maxX) || maxX <= minX) return null;
     return { minX, minY, maxX, maxY };

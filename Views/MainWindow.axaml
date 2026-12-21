@@ -366,7 +366,7 @@
       <ctl:WebView2Panel Grid.Row="3" x:Name="WebHost" UserDataName="FBDMini" Source="{Binding WebSource}" />
 
       <!-- Подвал окна: авторская строка по LICENSE_STYLE.md (раздел 3.1).
-           MANIFEST-FOOTER-FREE остаётся маркером в разметке, в видимый текст не попадает. -->
+           MANIFEST-FOOTER-MIT остаётся маркером в разметке, в видимый текст не попадает. -->
       <Border Grid.Row="5" x:Name="StatusFooter" Height="38" Background="{DynamicResource ThHeaderBrush}"
               BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="0,1,0,0">
         <Grid ColumnDefinitions="*,Auto,*" Margin="10,0" VerticalAlignment="Center">

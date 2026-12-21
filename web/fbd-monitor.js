@@ -156,9 +156,9 @@
     return '';
   }
 
-  /** Значение входа: с провода — сигнал источника, без провода — типовой ноль. */
-  function inputValue(blockId, portId, type, signals, wires) {
-    const wire = wires.find((item) => item.to === blockId + '.' + portId);
+  /** Значение входа по полному адресу «блок.порт»: с провода, иначе типовой ноль. */
+  function wireInputValue(target, type, signals, wires) {
+    const wire = wires.find((item) => item.to === target);
     if (wire && has(signals, wire.from)) {
       return { known: true, value: signals[wire.from] };
     }
@@ -166,6 +166,11 @@
       return { known: false, value: null };
     }
     return { known: true, value: portDefault(type), fallback: true };
+  }
+
+  /** Значение входа: с провода — сигнал источника, без провода — типовой ноль. */
+  function inputValue(blockId, portId, type, signals, wires) {
+    return wireInputValue(blockId + '.' + portId, type, signals, wires);
   }
 
   function pinText(type, value) {
@@ -180,42 +185,112 @@
     return { text: format(value), on: null };
   }
 
+  /** Верхний HTML-слой для значений у чипа и границы свёрнутого узла.
+   *  Он лежит внутри .canvas (едет и масштабируется с блоком), но выше .wires (z 2):
+   *  иначе линии проводов рисовались бы поверх наружных пилюль. */
+  function monitorExtLayer() {
+    let host = document.getElementById('monitorExt');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'monitorExt';
+      host.className = 'monitor-ext-layer';
+      FBD.el.canvas.appendChild(host);
+    }
+    return host;
+  }
+
+  /** Поставить наружную пилюлю у левого/правого контакта блока в мировых координатах. */
+  function placeExternalPin(label, dot, blockEl, dir) {
+    const canvasRect = FBD.el.canvas.getBoundingClientRect();
+    const blockRect = blockEl.getBoundingClientRect();
+    const dotRect = dot.getBoundingClientRect();
+    const zoom = FBD.state.zoom || 1;
+    const top = (dotRect.top + dotRect.height / 2 - canvasRect.top) / zoom;
+    let left;
+    if (dir === 'out') {
+      left = (blockRect.right - canvasRect.left) / zoom + 4;
+      label.style.transform = 'translateY(-50%)';
+    } else {
+      left = (blockRect.left - canvasRect.left) / zoom - 4;
+      label.style.transform = 'translate(-100%, -50%)';
+    }
+    label.style.left = left + 'px';
+    label.style.top = top + 'px';
+  }
+
   function renderPins(signals, wires) {
+    const extHost = monitorExtLayer();
     document.querySelectorAll('.fbd-port').forEach((dot) => {
       const blockId = dot.getAttribute('data-block');
       const portId = dot.getAttribute('data-port');
       const dir = dot.getAttribute('data-dir');
       const type = dot.getAttribute('data-type') || '';
       const block = FBD.blockById(blockId);
-      if (!block) return;
+      const group = block ? null : (typeof FBD.groupById === 'function' ? FBD.groupById(blockId) : null);
+      // Свёрнутый узел — тоже карточка: его контакты ведут к реальным точкам схемы.
+      // Показываем на границе то же значение, что у внутреннего порта: вход — с провода,
+      // выход — из сигналов внутреннего источника. Внутренние блоки здесь не видны.
+      if (!block && (!group || group.collapsed === false)) return;
 
       let result;
-      if (dir === 'out') {
+      if (group) {
+        const raw = String(portId || '');
+        const split = raw.indexOf(':');
+        const realKey = split >= 0 ? raw.slice(split + 1) : '';
+        if (!realKey) return;
+        if (dir === 'out') {
+          result = has(signals, realKey) ? { known: true, value: signals[realKey] } : { known: false, value: null };
+        } else {
+          result = wireInputValue(realKey, type, signals, wires);
+        }
+      } else if (dir === 'out') {
         const key = blockId + '.' + portId;
         result = has(signals, key) ? { known: true, value: signals[key] } : { known: false, value: null };
       } else {
         result = inputValue(blockId, portId, type, signals, wires);
       }
 
-      const row = dot.closest('.port-row') || dot.parentElement;
-      if (!row) return;
-      let label = row.querySelector('.mon-pin');
-      if (!label) {
-        label = document.createElement('span');
-        label.className = 'mon-pin';
-        row.appendChild(label);
-      }
-
+      const rawType = String(type || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '');
+      const typeClass = rawType ? ' t-' + rawType : '';
+      let text = '—';
+      let cls = 'mon-pin' + typeClass;
+      let title = group ? 'значение на границе узла' : 'живое значение';
       if (!result.known) {
-        label.textContent = '—';
-        label.className = 'mon-pin unknown';
-        return;
+        cls += ' unknown';
+      } else {
+        const shown = pinText(type, result.value);
+        text = shown.text;
+        if (shown.on === true) cls += ' on';
+        else if (shown.on === false) cls += ' off';
+        else if (shown.text === '—') cls += ' unknown';
+        if (result.fallback) title = 'вход не подключён — значение по умолчанию';
+        if (text !== '—' && (type === 'string' || typeof result.value === 'string')) title += ' · ' + result.value;
       }
 
-      const shown = pinText(type, result.value);
-      label.textContent = shown.text;
-      label.className = 'mon-pin' + (shown.on === true ? ' on' : shown.on === false ? ' off' : '');
-      label.title = result.fallback ? 'вход не подключён — значение по умолчанию' : 'живое значение';
+      const chip = dot.closest('.fbd-chip');
+      const groupRow = dot.closest('.group-port');
+      const owner = chip || (groupRow ? groupRow.closest('.fbd-group') : null);
+      let label;
+      if (owner) {
+        // Чип и свёрнутый узел не растягиваем: значение — отдельная плашка сверху
+        // у контакта, вне потока карточки.
+        label = document.createElement('span');
+        label.className = cls + ' mon-ext';
+        extHost.appendChild(label);
+        placeExternalPin(label, dot, owner, dir);
+      } else {
+        const row = dot.closest('.port-row') || dot.parentElement;
+        if (!row) return;
+        label = row.querySelector('.mon-pin');
+        if (!label) {
+          label = document.createElement('span');
+          label.className = 'mon-pin';
+          row.appendChild(label);
+        }
+        label.className = cls;
+      }
+      label.textContent = text;
+      label.title = title;
     });
   }
 
@@ -275,6 +350,9 @@
   function renderTelemetry(signals, wires) {
     let added = false;
     document.querySelectorAll('.fbd-block').forEach((card) => {
+      // Чип — миниатюра для профи: внутри только имя и порты, без телеметрии.
+      // Иначе строка «ключ …» добавляется в карточку 100 px и растягивает её.
+      if (card.classList.contains('fbd-chip')) return;
       const block = FBD.blockById(card.getAttribute('data-id'));
       if (!block) return;
       const text = telemetryText(block, signals, wires);
@@ -297,6 +375,8 @@
   function clearSimOverlays() {
     document.querySelectorAll('.mon-pin').forEach((el) => el.remove());
     document.querySelectorAll('.mon-telemetry').forEach((el) => el.remove());
+    const extHost = document.getElementById('monitorExt');
+    if (extHost) extHost.innerHTML = '';
     if (FBD.renderWires) FBD.renderWires();
   }
 
@@ -306,6 +386,7 @@
     const paths = FBD.el.wiresSvg.querySelectorAll('path[data-wire]');
     const layer = $('monitorLayer');
     if (layer) layer.innerHTML = '';
+    monitorExtLayer().innerHTML = '';
 
     // Считаем именно СИГНАЛЫ, а не провода: один выход часто разветвляется
     // (mux → web и mux → hyst), и «N сигналов» не должно завышаться.
@@ -313,7 +394,7 @@
     const badges = [];
 
     paths.forEach((path) => {
-      path.classList.remove('mon-on', 'mon-off', 'mon-num');
+      path.classList.remove('mon-on', 'mon-off', 'mon-num', 'mon-str');
       const index = Number(path.getAttribute('data-wire'));
       const wire = wires[index];
       if (!wire) return;
@@ -331,13 +412,15 @@
       // и плашку не рисуем, чтобы не показывать ложный ноль/«выключено».
       if (value === null || value === undefined || value === '') return;
 
-      if (isBoolValue(portType(blockId, portId), value)) {
+      const wireType = portType(blockId, portId);
+      if (isBoolValue(wireType, value)) {
         const on = value === true || value === 1 || value === '1';
         path.classList.add(on ? 'mon-on' : 'mon-off');
         return;
       }
 
       path.classList.add('mon-num');
+      if (wireType === 'string') path.classList.add('mon-str');
       badges.push({ path, text: format(value) });
     });
 
@@ -385,8 +468,10 @@
   function clearOverlay() {
     const layer = $('monitorLayer');
     if (layer) layer.innerHTML = '';
+    const extHost = document.getElementById('monitorExt');
+    if (extHost) extHost.innerHTML = '';
     FBD.el.wiresSvg.querySelectorAll('path[data-wire]').forEach((path) => {
-      path.classList.remove('mon-on', 'mon-off', 'mon-num');
+      path.classList.remove('mon-on', 'mon-off', 'mon-num', 'mon-str');
     });
   }
 

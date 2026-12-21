@@ -411,7 +411,7 @@ public sealed class HmiSimulator : IDisposable
 
     /// <summary>
     /// Статика пульта: страница (web\hmi), panel.json проекта и файлы виджетов
-    /// (Standards\widgets). Те же файлы потом уезжают в LittleFS устройства,
+    /// (WidgetCatalog.Root: Standards\widgets или фактический Стандарт\widgets). Те же файлы потом уезжают в LittleFS устройства,
     /// поэтому путь у них одинаковый: /hmi/panel.json, /hmi/widgets/&lt;id&gt;/widget.html.
     /// </summary>
     private MiniResponse? TryStatic(string path)
@@ -438,7 +438,7 @@ public sealed class HmiSimulator : IDisposable
         }
         else if (relative.StartsWith("widgets/", StringComparison.OrdinalIgnoreCase))
         {
-            file = Path.Combine(_root, "Standards", "widgets",
+            file = Path.Combine(WidgetCatalog.Root(_root),
                 relative["widgets/".Length..].Replace('/', Path.DirectorySeparatorChar));
         }
         else if (relative.Equals("i18n.js", StringComparison.OrdinalIgnoreCase)

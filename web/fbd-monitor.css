@@ -50,6 +50,159 @@
   filter: drop-shadow(0 0 4px rgba(143, 183, 255, .35));
 }
 
+/* ── Чип · профи и граница свёрнутого узла: значение живёт снаружи у контакта.
+   Отдельный HTML-слой внутри .canvas, но выше проводов (z 5): едет и масштабируется
+   вместе с блоком, не входит в его ширину/высоту и не перекрывается линией. */
+.monitor-ext-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
+}
+.monitor-ext-layer .mon-pin {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ── LUMA-1 и KIBER-7: светлые темы не терпят тёмных пилюль.
+   Берём характер 333.html: белая плашка, цветная рамка, тёмный текст;
+   число — зелёный, bool 1 — яркая зелёная, ноль/неизвестно — серые.
+   Тёмные QUBIT-11 и VECTRA-9 ниже не переопределяются — там прежний вид. */
+html[data-canvas-theme="luma-1"] {
+  --mon-value-bg: #eef8f2;
+  --mon-value-border: #2b8a57;
+  --mon-value-fg: #175433;
+  --mon-string-bg: #fff6e6;
+  --mon-string-border: #b87400;
+  --mon-string-fg: #7a4a00;
+  --mon-bool-bg: #238652;
+  --mon-bool-border: #1b6b41;
+  --mon-bool-fg: #ffffff;
+  --mon-off-bg: #ece8df;
+  --mon-off-border: #b8b0a2;
+  --mon-off-fg: #595248;
+  --mon-unknown-bg: #f1eee8;
+  --mon-unknown-border: #cfc8ba;
+  --mon-unknown-fg: #6b6358;
+  --mon-wire-bg: #ffffff;
+  --mon-wire-border: #2b8a57;
+  --mon-wire-fg: #175433;
+  --mon-wire-bool-border: #1d70b8;
+  --mon-wire-bool-fg: #12497a;
+  --mon-wire-num: #2b8a57;
+  --mon-wire-str: #b87400;
+  --mon-wire-bool: #1d70b8;
+  --mon-wire-off: #9ea6a0;
+}
+
+html[data-canvas-theme="kiber-7"] {
+  --mon-value-bg: #eaf8f1;
+  --mon-value-border: #1d8f61;
+  --mon-value-fg: #145a3c;
+  --mon-string-bg: #fff6e6;
+  --mon-string-border: #b87400;
+  --mon-string-fg: #7a4a00;
+  --mon-bool-bg: #2469c9;
+  --mon-bool-border: #1b56a8;
+  --mon-bool-fg: #ffffff;
+  --mon-off-bg: #eaf0f7;
+  --mon-off-border: #b9cce4;
+  --mon-off-fg: #42546b;
+  --mon-unknown-bg: #f0f4f9;
+  --mon-unknown-border: #cbd8e7;
+  --mon-unknown-fg: #556b83;
+  --mon-wire-bg: #ffffff;
+  --mon-wire-border: #1d8f61;
+  --mon-wire-fg: #145a3c;
+  --mon-wire-bool-border: #2f80ed;
+  --mon-wire-bool-fg: #164c88;
+  --mon-wire-num: #1d8f61;
+  --mon-wire-str: #b87400;
+  --mon-wire-bool: #2f80ed;
+  --mon-wire-off: #9aa9bb;
+}
+
+html[data-canvas-theme="luma-1"] .monitor-layer .mb-box,
+html[data-canvas-theme="kiber-7"] .monitor-layer .mb-box {
+  fill: #ffffff;
+  stroke: var(--mon-wire-border);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 2px 3px rgba(45, 35, 20, .10));
+}
+html[data-canvas-theme="luma-1"] .monitor-layer .mb-text,
+html[data-canvas-theme="kiber-7"] .monitor-layer .mb-text { fill: var(--mon-wire-fg); }
+
+html[data-canvas-theme="luma-1"] .mon-pin,
+html[data-canvas-theme="kiber-7"] .mon-pin {
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1.5px solid var(--mon-value-border);
+  border-radius: 999px;
+  background: var(--mon-value-bg);
+  color: var(--mon-value-fg);
+  font: 800 10.5px/1.45 var(--mono);
+  box-shadow: 0 1px 2px rgba(45, 35, 20, .06);
+}
+html[data-canvas-theme="luma-1"] .mon-pin.t-string,
+html[data-canvas-theme="kiber-7"] .mon-pin.t-string {
+  border-color: var(--mon-string-border);
+  background: var(--mon-string-bg);
+  color: var(--mon-string-fg);
+}
+html[data-canvas-theme="luma-1"] .mon-pin.on,
+html[data-canvas-theme="kiber-7"] .mon-pin.on {
+  border-color: var(--mon-bool-border);
+  background: var(--mon-bool-bg);
+  color: var(--mon-bool-fg);
+}
+html[data-canvas-theme="luma-1"] .mon-pin.off,
+html[data-canvas-theme="kiber-7"] .mon-pin.off {
+  border-color: var(--mon-off-border);
+  background: var(--mon-off-bg);
+  color: var(--mon-off-fg);
+}
+html[data-canvas-theme="luma-1"] .mon-pin.unknown,
+html[data-canvas-theme="kiber-7"] .mon-pin.unknown {
+  border-color: var(--mon-unknown-border);
+  background: var(--mon-unknown-bg);
+  color: var(--mon-unknown-fg);
+}
+
+/* Снаружи у контакта — та же светлая пилюля, но без auto-margin. */
+html[data-canvas-theme="luma-1"] .monitor-ext-layer .mon-pin,
+html[data-canvas-theme="kiber-7"] .monitor-ext-layer .mon-pin { margin: 0; }
+
+/* Провода LUMA: официальные зелёный и бирюзово-синий, чуть затемнённые
+   до читаемого контура; bool — синий, а не зелёный, чтобы тип читался с хода. */
+html[data-canvas-theme="luma-1"] .wires path.mon-num {
+  stroke: var(--mon-wire-num);
+  filter: drop-shadow(0 0 3px rgba(43, 138, 87, .16));
+}
+html[data-canvas-theme="luma-1"] .wires path.mon-num.mon-str {
+  stroke: var(--mon-wire-str);
+  filter: drop-shadow(0 0 3px rgba(184, 116, 0, .16));
+}
+html[data-canvas-theme="luma-1"] .wires path.mon-on {
+  stroke: var(--mon-wire-bool);
+  filter: drop-shadow(0 0 4px rgba(29, 112, 184, .22));
+}
+html[data-canvas-theme="luma-1"] .wires path.mon-off { stroke: var(--mon-wire-off); opacity: .65; filter: none; }
+html[data-canvas-theme="kiber-7"] .wires path.mon-num { stroke: #1d8f61; }
+html[data-canvas-theme="kiber-7"] .wires path.mon-num.mon-str { stroke: var(--mon-wire-str); }
+html[data-canvas-theme="kiber-7"] .wires path.mon-on { stroke: #2f80ed; }
+html[data-canvas-theme="kiber-7"] .wires path.mon-off { stroke: #9aa9bb; }
+
+/* LUMA: активный блок монитора получает тёплую оранжевую рамку из 333.html. */
+html[data-canvas-theme="luma-1"] body.sim-mode .fbd-block:not(.overlap):not(.pin-conflict) {
+  outline: 1px solid rgba(224, 109, 27, .55);
+}
+
 /* Карточка-переключатель под монитором: видно, что клик отправляет команду. */
 .fbd-block.mon-switch { cursor: pointer; }
 

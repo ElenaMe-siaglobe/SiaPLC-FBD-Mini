@@ -1,0 +1,32 @@
+<!-- SiaGlobe: параметры виджета. В srcdoc-встраивании панель передаёт их сообщением. -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тренд значения</title>
+  <link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <section class="trend-card" aria-label="График температуры и цели">
+    <header class="trend-head">
+      <span class="trend-title" id="title">ДИНАМИКА</span>
+      <span class="trend-readouts">
+        <span class="trend-current"><b id="value">—</b><i id="unit">°C</i></span>
+        <span class="trend-target">цель <b id="target">—</b></span>
+      </span>
+    </header>
+    <div class="trend-plot" id="trendPlot">
+      <svg id="chart" role="img" aria-label="Температура объекта и линия цели, оранжевые полосы — работа нагревателя"></svg>
+      <div class="trend-empty" id="empty">Собираем данные для графика…</div>
+    </div>
+    <footer class="trend-foot">
+      <span class="trend-state"><i id="stateDot"></i><span id="stateText">ожидание измерений</span></span>
+      <span class="trend-range" id="range"></span>
+    </footer>
+  </section>
+  <script src="widget.js"></script>
+</body>
+</html>

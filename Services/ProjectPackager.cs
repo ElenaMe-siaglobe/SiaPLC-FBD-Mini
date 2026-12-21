@@ -50,7 +50,7 @@ public static class ProjectPackager
         var wires = scheme["wires"] as JsonArray ?? new JsonArray();
 
         var masterPassportRoot = Path.Combine(root, "Standards", "Passports");
-        var widgetRoot = Path.Combine(root, "Standards", "widgets");
+        var widgetRoot = WidgetCatalog.Root(root);
 
         // Паспорта: мастер-Standards, затем USER-STANDART — одинаковый id перекрывает мастер.
         var byId = new Dictionary<string, (string File, string Relative, JsonObject Passport)>(StringComparer.OrdinalIgnoreCase);

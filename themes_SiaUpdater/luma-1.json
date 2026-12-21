@@ -1,0 +1,93 @@
+{
+  "schema": "sia.updater.theme/1",
+  "id": "luma-1",
+  "display_name": "LUMA-1",
+  "order": 10,
+  "aliases": [
+    "robot"
+  ],
+  "hud": false,
+  "colors": {
+    "bg": "#FFF8EE",
+    "panel": "#FFFFFF",
+    "panel_alt": "#FFF3E4",
+    "line": "#F0DFC4",
+    "line_strong": "#E6CFA8",
+    "text": "#3A2E22",
+    "muted": "#7B6853",
+    "accent": "#FF8A3D",
+    "accent_hover": "#E67628",
+    "accent_soft": "#FFF0E0",
+    "accent_text": "#FFFFFF",
+    "blue": "#4A90E2",
+    "green": "#3FA66B",
+    "green_soft": "#E7F6EE",
+    "warn": "#C99700",
+    "alarm": "#E5534B",
+    "alarm_soft": "#FDE8E7",
+    "header": "#FFFFFF",
+    "header_text": "#3A2E22",
+    "input_bg": "#FFF8EE",
+    "selection": "#55FF8A3D",
+    "grid_line": "#FFF8EE",
+    "primary_bg": "#FF8A3D",
+    "primary_fg": "#FFFFFF",
+    "primary_border": "#FF8A3D",
+    "primary_hover_bg": "#E67628",
+    "primary_hover_border": "#E67628",
+    "logo_fg": "#FFFFFF",
+    "card_shadow": "#1E8A7760"
+  },
+  "fonts": {
+    "monospace": "Cascadia Mono, Consolas, Segoe UI",
+    "ui": "Segoe UI"
+  },
+  "geometry": {
+    "card_radius": 14,
+    "button_radius": 12,
+    "card_border_thickness": 2,
+    "grid_step": 24
+  },
+  "progress": {
+    "gradient_start": "#FF9A4D",
+    "gradient_end": "#FF7A2F"
+  },
+  "labels": {
+    "ru": {
+      "header_subtitle": "Обновление программ · Sia Store",
+      "progress_caption": "Процесс прошивки",
+      "ip_caption": "Плата в сети",
+      "wifi_caption": "Настройка Wi-Fi платы",
+      "log_title": "Что происходит",
+      "serial_caption": "Serial-монитор",
+      "theme_tooltip": "LUMA-1 — светлый дружелюбный режим",
+      "hide_ip_on": "🙈 IP скрыт",
+      "hide_ip_off": "👁 IP виден",
+      "hide_ip_tooltip": "Переключатель отображения IP платы: звёздочки http://192.168.***.***. Копирование и открытие пульта работают с полным адресом"
+    },
+    "en": {
+      "header_subtitle": "Software updates · Sia Store",
+      "progress_caption": "Flashing progress",
+      "ip_caption": "Board online",
+      "wifi_caption": "Board Wi-Fi setup",
+      "log_title": "What's happening",
+      "serial_caption": "Serial monitor",
+      "theme_tooltip": "LUMA-1 — light friendly mode",
+      "hide_ip_on": "🙈 IP hidden",
+      "hide_ip_off": "👁 IP visible",
+      "hide_ip_tooltip": "Toggle board IP display: asterisks http://192.168.***.***. Copy and open dashboard keep using the full address"
+    },
+    "zh": {
+      "header_subtitle": "软件更新 · Sia Store",
+      "progress_caption": "烧录进度",
+      "ip_caption": "板卡在线",
+      "wifi_caption": "板卡 Wi-Fi 设置",
+      "log_title": "正在发生什么",
+      "serial_caption": "串口监视器",
+      "theme_tooltip": "LUMA-1 — 明亮友好模式",
+      "hide_ip_on": "🙈 IP 已隐藏",
+      "hide_ip_off": "👁 IP 可见",
+      "hide_ip_tooltip": "切换板卡 IP 的显示方式：星号 http://192.168.***.***。复制和打开控制面板仍使用完整地址"
+    }
+  }
+}

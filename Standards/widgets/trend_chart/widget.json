@@ -1,0 +1,32 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "trend_chart",
+  "name": "Живой график",
+  "category": "Индикаторы",
+  "purpose": "Строит скользящий график значения, цели и полос работы нагревателя по живым сообщениям панели.",
+  "how": "Привяжите value к измерению, referenceKey к уставке, heatingKey к булеву сигналу нагрева. История хранится в браузере и не расходует память платы.",
+  "hint": "Оранжевая линия — измерение, синяя пунктирная — цель, оранжевые полосы — нагреватель включён.",
+  "version": "1.0.0",
+  "params": {
+    "title": "ДИНАМИКА",
+    "unit": "°C",
+    "min": 20,
+    "max": 80,
+    "decimals": 1,
+    "windowSec": 45,
+    "bind": "temperature",
+    "referenceKey": "setpoint",
+    "heatingKey": "heater"
+  },
+  "demo": {
+    "type": "trend_chart",
+    "title": "ДИНАМИКА",
+    "unit": "°C",
+    "min": 20,
+    "max": 80,
+    "decimals": 1,
+    "windowSec": 45
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

@@ -1,0 +1,238 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Аудиторные палитры панели. Выбор живёт в panel.json → pages.<id>.theme.
+   Без data-hmi-audience файл ничего не меняет: обычные проекты сохраняют
+   прежний тёмно-синий вид виджетов. Цвет здесь несёт смысл: теплые оранжевые
+   акценты — энергия нагревателя, зелёные/бирюзовые — норма, красный — ошибка. */
+
+/* ── ТЕПЛИЦА · тёплый светлый сад для школьника ─────────────────────────── */
+html[data-hmi-audience="garden"] {
+  color-scheme: light;
+  --bg: #F4EFD9; --panel: #FFFDF5; --line: #E8D9B9; --text: #223D35; --muted: #62786C;
+  --accent: #168F70; --ok: #168F70; --err: #C94752;
+  --sia-card: #FFFDF5; --sia-border: #E7D7B2; --sia-text: #223D35; --sia-muted: #62786C;
+  --sia-accent: #168F70; --sia-warn: #B86E00; --sia-bad: #C94752; --sia-heat: #EE8622;
+  --sia-ok: #168F70; --sia-ok-soft: #E2F3E8; --sia-heat-soft: #FFF1DC; --sia-track: #EFE4C8;
+  --sia-grid: rgba(55, 99, 79, .14);
+  --aud-font: "Segoe UI", system-ui, sans-serif;
+  --aud-radius: 24px; --aud-radius-sm: 16px;
+  --aud-shadow: 0 8px 22px rgba(52, 89, 63, .11);
+  --aud-key-bg: #1D5446;
+  --aud-header-bg: linear-gradient(120deg, #1D5446, #286E5B);
+  --aud-header-border: #17483D; --aud-header-text: #FFFBEA; --aud-header-muted: #C3E5D3;
+  --aud-header-line: rgba(220, 245, 228, .22); --aud-header-live: #FFE084;
+  --aud-tab-bg: #FFF9E9; --aud-tab-border: #E6D6AF; --aud-tab-text: #4D6A5C;
+  --aud-tab-hover: #F6EBCF; --aud-tab-active-bg: #1A9B79; --aud-tab-active-fg: #FFFFFF;
+  --aud-tab-shadow: 0 3px 10px rgba(22, 143, 112, .24);
+  --aud-info-hint: 14px; --aud-info-pad: 12px 16px; --aud-info-value: 32px;
+  --aud-primary-bg: linear-gradient(180deg, #FFBF4A, #F29A1F); --aud-primary-fg: #3B2405;
+  --aud-primary-border: #DE8814; --aud-stop-bg: #FFF0D6; --aud-stop-fg: #8A480B;
+  --aud-stop-border: #F0B05E; --aud-ghost-bg: linear-gradient(180deg, #FFBF4A, #F29A1F);
+  --aud-ghost-fg: #3B2405; --aud-action-border: #DE8814;
+  --aud-action-shadow: 0 5px 0 rgba(154, 89, 10, .18);
+  --aud-progress-fill: linear-gradient(90deg, #55C59A, #F6A623);
+}
+html[data-hmi-audience="garden"] body {
+  background:
+    radial-gradient(circle at 8% 8%, rgba(255, 204, 96, .30), transparent 38%),
+    radial-gradient(circle at 94% 88%, rgba(95, 193, 148, .23), transparent 42%), var(--bg);
+}
+
+/* ── ЛАБОРАТОРИЯ · ясный дневной стенд для студента ─────────────────────── */
+html[data-hmi-audience="lab"] {
+  color-scheme: light;
+  --bg: #E9F4FA; --panel: #F8FCFF; --line: #C8DDEB; --text: #102F44; --muted: #53768D;
+  --accent: #0284C7; --ok: #0D9488; --err: #D1434F;
+  --sia-card: #FFFFFF; --sia-border: #C3DBEA; --sia-text: #102F44; --sia-muted: #53768D;
+  --sia-accent: #0284C7; --sia-warn: #B86E00; --sia-bad: #D1434F; --sia-heat: #EA7625;
+  --sia-ok: #0D9488; --sia-ok-soft: #DDF5F0; --sia-heat-soft: #FFF0E3; --sia-track: #DCEAF3;
+  --sia-grid: rgba(47, 104, 137, .15);
+  --aud-font: "Segoe UI", system-ui, sans-serif;
+  --aud-radius: 16px; --aud-radius-sm: 11px;
+  --aud-shadow: 0 6px 18px rgba(15, 86, 125, .10);
+  --aud-key-bg: #0B4F78;
+  --aud-header-bg: linear-gradient(120deg, #0B4F78, #0875A9);
+  --aud-header-border: #083A59; --aud-header-text: #F4FBFF; --aud-header-muted: #BFE5FA;
+  --aud-header-line: rgba(206, 236, 250, .22); --aud-header-live: #5EEAD4;
+  --aud-tab-bg: #F8FCFF; --aud-tab-border: #C8DDEB; --aud-tab-text: #426B83;
+  --aud-tab-hover: #E4F3FC; --aud-tab-active-bg: #0278BA; --aud-tab-active-fg: #FFFFFF;
+  --aud-tab-shadow: 0 3px 10px rgba(2, 132, 199, .24);
+  --aud-info-hint: 12.5px; --aud-info-pad: 10px 14px; --aud-info-value: 30px;
+  --aud-primary-bg: linear-gradient(180deg, #2CB5EE, #0278BA); --aud-primary-fg: #FFFFFF;
+  --aud-primary-border: #096CA3; --aud-stop-bg: #FFF0E3; --aud-stop-fg: #9C4812;
+  --aud-stop-border: #F2B17D; --aud-ghost-bg: linear-gradient(180deg, #2CB5EE, #0278BA);
+  --aud-ghost-fg: #FFFFFF; --aud-action-border: #096CA3;
+  --aud-action-shadow: 0 4px 12px rgba(2, 132, 199, .22);
+  --aud-progress-fill: linear-gradient(90deg, #22B8CF, #F28A35);
+}
+html[data-hmi-audience="lab"] body {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(125, 211, 252, .26), transparent 38%),
+    radial-gradient(circle at 100% 100%, rgba(45, 212, 191, .16), transparent 38%), var(--bg);
+}
+
+/* ── КОКПИТ · тёмная телеметрия VECTRA для профи ────────────────────────── */
+html[data-hmi-audience="cockpit"] {
+  color-scheme: dark;
+  --bg: #050B16; --panel: #071524; --line: #153349; --text: #E7F7FF; --muted: #82A8BF;
+  --accent: #00E5FF; --ok: #2EE6A6; --err: #FF5A6F;
+  --sia-card: #0B1D31; --sia-border: #1B4861; --sia-text: #E7F7FF; --sia-muted: #82A8BF;
+  --sia-accent: #00E5FF; --sia-warn: #FFB454; --sia-bad: #FF5A6F; --sia-heat: #FFB454;
+  --sia-ok: #2EE6A6; --sia-ok-soft: #0C2E2C; --sia-heat-soft: #241C12; --sia-track: #06111F;
+  --sia-grid: rgba(92, 181, 204, .18);
+  --aud-font: "Segoe UI", system-ui, sans-serif;
+  --aud-radius: 8px; --aud-radius-sm: 6px;
+  --aud-shadow: 0 0 0 1px rgba(0, 229, 255, .05), 0 10px 26px rgba(0, 0, 0, .48);
+  --aud-key-bg: #0B2638;
+  --aud-header-bg: linear-gradient(100deg, #061423, #0B2638);
+  --aud-header-border: #1B6077; --aud-header-text: #DDF8FF; --aud-header-muted: #7DD3E8;
+  --aud-header-line: rgba(0, 229, 255, .22); --aud-header-live: #00E5FF;
+  --aud-tab-bg: #071524; --aud-tab-border: #16405A; --aud-tab-text: #7FA8BF;
+  --aud-tab-hover: #0D263D; --aud-tab-active-bg: linear-gradient(180deg, #36E7FF, #00B5D1);
+  --aud-tab-active-fg: #03141D; --aud-tab-shadow: 0 0 14px rgba(0, 229, 255, .28);
+  --aud-info-hint: 10.5px; --aud-info-pad: 9px 12px; --aud-info-value: 27px;
+  --aud-primary-bg: linear-gradient(180deg, #36E7FF, #00B5D1); --aud-primary-fg: #03141D;
+  --aud-primary-border: #00E5FF; --aud-stop-bg: #241C12; --aud-stop-fg: #FFB454;
+  --aud-stop-border: #9A6425; --aud-ghost-bg: linear-gradient(180deg, #36E7FF, #00B5D1);
+  --aud-ghost-fg: #03141D; --aud-action-border: #00E5FF;
+  --aud-action-shadow: 0 0 18px rgba(0, 229, 255, .22);
+  --aud-progress-fill: linear-gradient(90deg, #00E5FF, #2EE6A6 56%, #FFB454);
+}
+html[data-hmi-audience="cockpit"] body {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(0, 229, 255, .11), transparent 40%),
+    radial-gradient(circle at 95% 92%, rgba(40, 100, 255, .11), transparent 38%), var(--bg);
+}
+
+/* ── Общая семантика для трёх тем ───────────────────────────────────────── */
+html[data-hmi-audience] body.sim .stage { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 38%, transparent) !important; }
+html[data-hmi-audience] .hmi-key {
+  color: var(--aud-header-text); background: var(--aud-key-bg);
+  border: 1px solid color-mix(in srgb, var(--aud-header-text) 24%, transparent); border-radius: 5px;
+  font-size: 9px; font-weight: 800;
+}
+
+/* Шапка и вкладки — внешний бренд, но в цвете своей аудитории. */
+html[data-hmi-audience] .hdr {
+  background: var(--aud-header-bg) !important; border-color: var(--aud-header-border) !important;
+  color: var(--aud-header-text) !important; border-radius: var(--aud-radius) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--aud-header-border) 32%, transparent) !important;
+}
+html[data-hmi-audience] .hdr-title { color: var(--aud-header-text) !important; font-weight: 750 !important; }
+html[data-hmi-audience] .hdr-status, html[data-hmi-audience] .hdr-clock { color: var(--aud-header-muted) !important; }
+html[data-hmi-audience] .hdr-dot { background: var(--aud-header-muted) !important; }
+html[data-hmi-audience] .hdr-dot.on { background: var(--aud-header-live) !important; box-shadow: 0 0 8px color-mix(in srgb, var(--aud-header-live) 65%, transparent); }
+html[data-hmi-audience] .hdr-bottom { border-top-color: var(--aud-header-line) !important; }
+html[data-hmi-audience] .hdr-modes button { color: var(--aud-header-muted) !important; background: color-mix(in srgb, var(--aud-header-text) 8%, transparent) !important; border-color: var(--aud-header-line) !important; }
+html[data-hmi-audience] .hdr-modes button:hover { color: var(--aud-header-text) !important; }
+html[data-hmi-audience] .hdr-modes button.on { color: var(--aud-header-text) !important; background: color-mix(in srgb, var(--aud-header-text) 17%, transparent) !important; border-color: var(--aud-header-muted) !important; }
+html[data-hmi-audience] .hdr-sim { color: var(--aud-header-text) !important; background: color-mix(in srgb, var(--aud-header-text) 12%, transparent) !important; border-color: var(--aud-header-line) !important; }
+
+html[data-hmi-audience] .tab-menu {
+  background: var(--aud-tab-bg) !important; border-color: var(--aud-tab-border) !important;
+  border-radius: var(--aud-radius-sm) !important; gap: 5px; padding: 4px;
+  box-shadow: var(--aud-shadow); backdrop-filter: none;
+}
+html[data-hmi-audience] .tab-menu button { color: var(--aud-tab-text) !important; font-weight: 750; border-radius: calc(var(--aud-radius-sm) - 3px); font-size: 14px; padding: 0 18px; }
+html[data-hmi-audience="garden"] .tab-menu button { font-size: 15px; }
+html[data-hmi-audience] .tab-menu button:hover { color: var(--aud-tab-active-fg); background: var(--aud-tab-hover) !important; }
+html[data-hmi-audience] .tab-menu button:hover:not(.active) { color: var(--sia-text); }
+html[data-hmi-audience] .tab-menu button.active { color: var(--aud-tab-active-fg) !important; background: var(--aud-tab-active-bg) !important; box-shadow: var(--aud-tab-shadow) !important; }
+
+/* Карточки показаний: одна геометрия и одна палитра для всех виджетов панели. */
+html[data-hmi-audience] .temperature-big,
+html[data-hmi-audience] .trend-card,
+html[data-hmi-audience] .lamp-card,
+html[data-hmi-audience] .slider,
+html[data-hmi-audience] .progress-card,
+html[data-hmi-audience] .meter-card,
+html[data-hmi-audience] .info-card {
+  border-radius: var(--aud-radius) !important;
+  border-color: var(--sia-border) !important;
+  color: var(--sia-text) !important;
+  box-shadow: var(--aud-shadow) !important;
+}
+html[data-hmi-audience] .temperature-big .eyebrow { line-height: 1.2 !important; }
+html[data-hmi-audience="garden"] .temperature-big { --temp-size: clamp(36px, min(28cqw, 76cqh), 86px); }
+html[data-hmi-audience] .temperature-big .eyebrow,
+html[data-hmi-audience] .slider .title,
+html[data-hmi-audience] .progress-title,
+html[data-hmi-audience] .meter-title,
+html[data-hmi-audience] .info-label { color: var(--sia-muted) !important; font-weight: 800; }
+html[data-hmi-audience] .temperature-big .temp-value,
+html[data-hmi-audience] .slider .value,
+html[data-hmi-audience] .progress-val,
+html[data-hmi-audience] .meter-value,
+html[data-hmi-audience] .info-card #value { color: var(--sia-text); }
+html[data-hmi-audience] .temperature-big .temp-unit,
+html[data-hmi-audience] .meter-unit,
+html[data-hmi-audience] .info-unit { color: var(--sia-accent); }
+html[data-hmi-audience] .temperature-big { transition: border-color .2s, box-shadow .2s; }
+html[data-hmi-audience] .temperature-big.heating {
+  border-color: var(--sia-heat) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sia-heat) 18%, transparent), var(--aud-shadow) !important;
+}
+html[data-hmi-audience] .temperature-big.heating .temp-unit { color: var(--sia-heat); }
+html[data-hmi-audience] .temperature-big.warn .temp-value { color: var(--sia-warn) !important; }
+html[data-hmi-audience] .temperature-big.alarm .temp-value { color: var(--sia-bad) !important; }
+
+html[data-hmi-audience] .lamp-card { background: var(--sia-card) !important; }
+html[data-hmi-audience] .lamp-title { color: var(--sia-text) !important; font-weight: 750; }
+html[data-hmi-audience] .lamp-state { color: var(--sia-muted) !important; }
+html[data-hmi-audience] .lamp-card.on { background: var(--sia-heat-soft) !important; border-color: var(--sia-heat) !important; }
+html[data-hmi-audience] .lamp-card.on .lamp-state { color: var(--sia-heat) !important; }
+
+html[data-hmi-audience] .slider { background: var(--sia-card) !important; }
+html[data-hmi-audience] .slider input[type=range] { accent-color: var(--sia-accent) !important; }
+
+html[data-hmi-audience] .progress-card,
+html[data-hmi-audience] .meter-card { background: var(--sia-card) !important; }
+html[data-hmi-audience] .progress-hint,
+html[data-hmi-audience] .meter-range { color: var(--sia-muted) !important; }
+html[data-hmi-audience] .progress-track,
+html[data-hmi-audience] .meter-track { background: var(--sia-track) !important; border-color: var(--sia-border) !important; }
+html[data-hmi-audience] .progress-fill,
+html[data-hmi-audience] .meter-fill { background: var(--aud-progress-fill) !important; }
+
+html[data-hmi-audience] .info-card {
+  background: var(--sia-card) !important; padding: var(--aud-info-pad) !important;
+  gap: 4px !important; overflow: hidden;
+}
+html[data-hmi-audience] .info-label { color: var(--sia-muted) !important; letter-spacing: .075em; }
+html[data-hmi-audience] .info-card #value { color: var(--sia-text) !important; font-family: var(--aud-font); font-weight: 750; }
+html[data-hmi-audience] .info-card .info-main { font-family: var(--aud-font); }
+html[data-hmi-audience] .info-card[data-size="l"] #value,
+html[data-hmi-audience] .info-card[data-size="xl"] #value { font-size: var(--aud-info-value) !important; line-height: 1.08; }
+html[data-hmi-audience] .info-hint {
+  color: var(--sia-muted) !important; font-size: var(--aud-info-hint) !important;
+  line-height: 1.32 !important; white-space: normal !important;
+  overflow: visible !important; text-overflow: clip !important; margin-top: 2px;
+}
+html[data-hmi-audience] .info-card[data-tone="ok"] #value { color: var(--sia-ok) !important; }
+html[data-hmi-audience] .info-card[data-tone="warn"] #value { color: var(--sia-warn) !important; }
+html[data-hmi-audience] .info-card[data-tone="bad"] #value { color: var(--sia-bad) !important; }
+html[data-hmi-audience] .info-card[data-tone="accent"] #value { color: var(--sia-accent) !important; }
+
+/* Кнопка — самый заметный цветной акцент: зовёт начать или честно говорит о паузе. */
+html[data-hmi-audience] .action-btn {
+  border-radius: var(--aud-radius-sm) !important;
+  background: var(--aud-ghost-bg) !important; color: var(--aud-ghost-fg) !important;
+  border-color: var(--aud-action-border) !important; font-weight: 800 !important;
+  letter-spacing: .035em; box-shadow: var(--aud-action-shadow) !important;
+}
+html[data-hmi-audience] .action-btn.kind-primary { background: var(--aud-primary-bg) !important; color: var(--aud-primary-fg) !important; border-color: var(--aud-primary-border) !important; }
+html[data-hmi-audience] .action-btn.kind-warm { background: var(--aud-stop-bg) !important; color: var(--aud-stop-fg) !important; border-color: var(--aud-stop-border) !important; }
+html[data-hmi-audience] .action-btn.kind-ghost { background: var(--aud-ghost-bg) !important; color: var(--aud-ghost-fg) !important; }
+html[data-hmi-audience] .action-btn:active { transform: translateY(1px); }
+
+/* Стенд и Wi-Fi — только в тёмном КОКПИТЕ. Им достаточно подогнать радиус/тень. */
+html[data-hmi-audience="cockpit"] .bench-card,
+html[data-hmi-audience="cockpit"] .wifi-card,
+html[data-hmi-audience="cockpit"] .wifi-setup { box-shadow: var(--aud-shadow); }
+
+/* Узкая карточка: длинная учебная фраза переносится, а не обрезается краем. */
+@media (max-width: 420px) {
+  html[data-hmi-audience] .info-card #value {
+    white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+    line-height: 1.1;
+  }
+}

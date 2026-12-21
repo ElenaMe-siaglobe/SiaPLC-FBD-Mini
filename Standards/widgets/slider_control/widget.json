@@ -1,0 +1,67 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "slider_control",
+  "name": "Ползунок",
+  "category": "Управление",
+  "purpose": "Универсальный ползунок значения с подписью, единицами и диапазоном.",
+  "how": "Показывает значение из bind, на отпускании отправляет action с payload value.",
+  "hint": "Для яркости, скорости, громкости и любых числовых настроек.",
+  "version": "1.0",
+  "display": [
+    "slider"
+  ],
+  "params": {
+    "title": "ЗНАЧЕНИЕ",
+    "value": 50,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "%",
+    "bind": "value",
+    "action": "value"
+  },
+  "bindings": [
+    {
+      "tag": "value",
+      "direction": "readwrite",
+      "type": "number"
+    }
+  ],
+  "events": [
+    {
+      "type": "value"
+    }
+  ],
+  "files": [
+    "widget.html",
+    "widget.js",
+    "widget.css"
+  ],
+  "demo": {
+    "title": "ЗНАЧЕНИЕ",
+    "value": 50,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "%"
+  },
+  "sizes": {
+    "tablet": {
+      "w": 6,
+      "h": 2
+    },
+    "phone": {
+      "w": 6,
+      "h": 2
+    }
+  },
+  "minSize": {
+    "w": 3,
+    "h": 1
+  },
+  "sizesVersion": 2,
+  "phoneRows": 2,
+  "status": "ready",
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

@@ -27,6 +27,7 @@ public sealed class ProjectService
         ProjectsDir = string.IsNullOrWhiteSpace(projectsDir)
             ? Path.Combine(_root, "Projects")
             : Path.GetFullPath(projectsDir);
+        SystemExamples.MigrateLegacy(ProjectsDir);
     }
 
     private static string ResolveRoot()
@@ -955,11 +956,11 @@ public sealed class ProjectService
             .ToList();
     }
 
-    /// <summary>Папка со снимком схемы внутри проекта — для карточки в диспетчере.</summary>
-    public const string ShotFbdFolder = "Скриншот FBD";
+    /// <summary>Папка со снимком холста FBD внутри проекта — для карточки в диспетчере.</summary>
+    public const string ShotFbdFolder = ShotStore.FbdFolderName;
 
     /// <summary>Папка со снимком панели оператора внутри проекта.</summary>
-    public const string ShotHmiFolder = "Скриншот HMI";
+    public const string ShotHmiFolder = ShotStore.HmiFolderName;
 
     /// <summary>
     /// Снимок проекта для карточки: имя файла и время. В папке может лежать несколько

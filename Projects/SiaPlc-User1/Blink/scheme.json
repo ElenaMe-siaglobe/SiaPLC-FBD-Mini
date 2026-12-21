@@ -1,0 +1,33 @@
+{
+  "format": "siaplc/fbd-mini/1",
+  "board": "esp32-s3-devkitc-1",
+  "blocks": [
+    {
+      "id": "blink1",
+      "passport": "logic.blink",
+      "x": 144,
+      "y": 192,
+      "params": {
+        "periodMs": 500
+      },
+      "view": "text"
+    },
+    {
+      "id": "relay1",
+      "passport": "logic.relay",
+      "x": 432,
+      "y": 192,
+      "params": {
+        "activeLow": false,
+        "pin": 2
+      },
+      "view": "compact"
+    }
+  ],
+  "wires": [
+    {
+      "from": "blink1.q",
+      "to": "relay1.in"
+    }
+  ]
+}

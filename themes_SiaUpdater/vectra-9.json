@@ -1,0 +1,95 @@
+{
+  "schema": "sia.updater.theme/1",
+  "id": "vectra-9",
+  "display_name": "VECTRA-9",
+  "order": 20,
+  "aliases": [
+    "space",
+    "space hud",
+    "space_hud"
+  ],
+  "hud": true,
+  "colors": {
+    "bg": "#070B12",
+    "panel": "#0E1522",
+    "panel_alt": "#0B121D",
+    "line": "#1E2A3A",
+    "line_strong": "#2A3B52",
+    "text": "#D8E2F2",
+    "muted": "#93A6BF",
+    "accent": "#00E5FF",
+    "accent_hover": "#38BDF8",
+    "accent_soft": "#0F2E3D",
+    "accent_text": "#00E5FF",
+    "blue": "#38BDF8",
+    "green": "#2EE6A6",
+    "green_soft": "#0E2C26",
+    "warn": "#FFC857",
+    "alarm": "#FF5A5F",
+    "alarm_soft": "#32171B",
+    "header": "#0A111C",
+    "header_text": "#D8E2F2",
+    "input_bg": "#070B12",
+    "selection": "#5500E5FF",
+    "grid_line": "#101824",
+    "primary_bg": "#0F2E3D",
+    "primary_fg": "#FFFFFF",
+    "primary_border": "#00E5FF",
+    "primary_hover_bg": "#123B4D",
+    "primary_hover_border": "#38BDF8",
+    "logo_fg": "#070B12",
+    "card_shadow": ""
+  },
+  "fonts": {
+    "monospace": "Cascadia Mono, Consolas, Courier New",
+    "ui": "Cascadia Mono, Consolas, Segoe UI"
+  },
+  "geometry": {
+    "card_radius": 0,
+    "button_radius": 0,
+    "card_border_thickness": 1,
+    "grid_step": 24
+  },
+  "progress": {
+    "gradient_start": "#00E5FF",
+    "gradient_end": "#38BDF8"
+  },
+  "labels": {
+    "ru": {
+      "header_subtitle": "ОБНОВЛЕНИЕ ПРОГРАММ // SIA STORE",
+      "progress_caption": "ПРОЦЕСС ПРОШИВКИ // TELEMETRY",
+      "ip_caption": "СЕТЬ ПЛАТЫ // BOARD NETWORK",
+      "wifi_caption": "WI-FI // NVS FBD-WIFI",
+      "log_title": "SYSTEM LOG // СОБЫТИЯ",
+      "serial_caption": "SERIAL MONITOR // UART",
+      "theme_tooltip": "VECTRA-9 — тёмная тактическая консоль",
+      "hide_ip_on": "🙈 IP скрыт",
+      "hide_ip_off": "👁 IP виден",
+      "hide_ip_tooltip": "Переключатель отображения IP платы: звёздочки http://192.168.***.***. Копирование и открытие пульта работают с полным адресом"
+    },
+    "en": {
+      "header_subtitle": "SOFTWARE UPDATE // SIA STORE",
+      "progress_caption": "FLASH PROCESS // TELEMETRY",
+      "ip_caption": "BOARD NETWORK // NETWORK",
+      "wifi_caption": "WI-FI // NVS FBD-WIFI",
+      "log_title": "SYSTEM LOG // EVENTS",
+      "serial_caption": "SERIAL MONITOR // UART",
+      "theme_tooltip": "VECTRA-9 — dark tactical console",
+      "hide_ip_on": "🙈 IP hidden",
+      "hide_ip_off": "👁 IP visible",
+      "hide_ip_tooltip": "Toggle board IP display: asterisks http://192.168.***.***. Copy and open dashboard keep using the full address"
+    },
+    "zh": {
+      "header_subtitle": "软件更新 // SIA STORE",
+      "progress_caption": "烧录过程 // 遥测",
+      "ip_caption": "板卡网络 // BOARD NETWORK",
+      "wifi_caption": "Wi-Fi // NVS FBD-WIFI",
+      "log_title": "系统日志 // 事件",
+      "serial_caption": "串口监视器 // UART",
+      "theme_tooltip": "VECTRA-9 — 暗色战术控制台",
+      "hide_ip_on": "🙈 IP 已隐藏",
+      "hide_ip_off": "👁 IP 可见",
+      "hide_ip_tooltip": "切换板卡 IP 的显示方式：星号 http://192.168.***.***。复制和打开控制面板仍使用完整地址"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "pressure_arc",
+  "name": "Манометр (дуга с зонами)",
+  "category": "Индикаторы / Приборы",
+  "purpose": "Современная дуга 240° со светящейся дугой значения и числом в центре.",
+  "params": {
+    "title": "Давление",
+    "value": 4.2,
+    "unit": "бар",
+    "min": 0,
+    "max": 10,
+    "warn": 6,
+    "alarm": 8.2,
+    "decimals": 1
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

@@ -7,6 +7,7 @@ namespace SiaPLC.FbdMini.Services;
 
 /// <summary>
 /// Каталог виджетов панели для холста: читает мастер-стандарт <c>Standards\widgets</c>
+/// или фактическую папку файлов <c>Стандарт\widgets</c> (в поставке встречались обе).
 /// (в каждой папке — widget.json, widget.html, widget.js, widget.css).
 /// Стандарт — единственный источник: страница ничего не додумывает, а показывает
 /// ровно то, что лежит в стандарте. Сами файлы виджетов программа не правит и не копирует.
@@ -58,8 +59,33 @@ public static class WidgetCatalog
         ["wifi_setup"] = (360, 300)
     };
 
-    /// <summary>Папка стандарта виджетов рядом с exe.</summary>
-    public static string Root(string baseDir) => Path.Combine(baseDir, "Standards", "widgets");
+    /// <summary>
+    /// Папка стандарта виджетов рядом с exe. Исторически мастер-файлы лежат в
+    /// кириллическом «Стандарт», а пустой каркас — в «Standards». Нельзя выбирать
+    /// каталог только по имени: пустой каркас приводил к панели без widget.html.
+    /// </summary>
+    public static string Root(string baseDir)
+    {
+        var latin = Path.Combine(baseDir, "Standards", "widgets");
+        var cyrillic = Path.Combine(baseDir, "Стандарт", "widgets");
+
+        static bool HasWidgetFiles(string dir)
+        {
+            try
+            {
+                return Directory.Exists(dir)
+                    && Directory.EnumerateDirectories(dir).Any(sub => File.Exists(Path.Combine(sub, "widget.json")));
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        if (HasWidgetFiles(latin)) return latin;
+        if (HasWidgetFiles(cyrillic)) return cyrillic;
+        return Directory.Exists(cyrillic) && !Directory.Exists(latin) ? cyrillic : latin;
+    }
 
     /// <summary>
     /// Список виджетов стандарта. Папка недоступна или записей нет — пустой список:

@@ -1,0 +1,39 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; overflow: hidden; }
+#wb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+:root{--mono:'Consolas','Courier New',monospace}
+.pgw{box-sizing:border-box;width:100%;height:100%;max-width:320px;max-height:340px;margin:0 auto;padding:10px 10px 8px;border-radius:18px;text-align:center;
+  background:radial-gradient(circle at 50% 8%,#1b2537,#0b1220 74%);border:1px solid #243247}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:1.2px;color:#93a3c0;margin-bottom:4px;gap:6px}
+.mhead span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vdial{width:100%;height:auto;max-height:calc(100% - 86px);display:block;margin:0 auto}
+.vbezel{fill:url(#vgBez);stroke:#070b12;stroke-width:2}
+.vface{fill:url(#vgFace);stroke:#3b4a63;stroke-width:1.5}
+.vzone{fill:none;stroke-width:5}
+.vz-b{stroke:#38bdf8}.vz-r{stroke:#ef4444}
+.vtickM{stroke:#dbe4f2;stroke-width:2.2;stroke-linecap:round}
+.vtickm{stroke:#8fa0bd;stroke-width:1;opacity:.75}
+.vticki{stroke:#54688c;stroke-width:1}
+.vnum{fill:#e8eefc;font-family:var(--mono);font-size:10.5px;font-weight:700}
+.vnum2{fill:#8ea3c8;font-family:var(--mono);font-size:8.5px;font-weight:700}
+.vlab{fill:#9fb0d0;font-family:var(--mono);font-size:10px;letter-spacing:2px;font-weight:700}
+.vlab2{fill:#64748b;font-family:var(--mono);font-size:8px;letter-spacing:1.5px}
+.vbrand2{fill:#46587a;font-family:var(--mono);font-size:6.5px;letter-spacing:1.6px}
+.vzonetxt{font-family:var(--mono);font-size:8px;font-weight:800;letter-spacing:1.2px}
+.vzonetxt.b{fill:#7dd3fc}.vzonetxt.r{fill:#fca5a5}
+.vscrew{fill:#5a677d;stroke:#0c1220;stroke-width:1}
+.vslot{stroke:#1b2334;stroke-width:1.2;stroke-linecap:round}
+.vneedle{fill:#f97316}
+.vneedle polygon{filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.vhub{fill:url(#vgHub);stroke:#0d1320;stroke-width:1.5}
+.vglare{fill:url(#vgGlare);opacity:.4;pointer-events:none}
+.vval{font-family:var(--mono);margin-top:0}
+.vval .dv{font-size:24px;font-weight:900;color:#e2e8f0}
+.vval .u{font-size:12px;color:#94a3b8;margin-left:4px;font-weight:700}
+.vsub{font-family:var(--mono);font-size:11px;color:#8ea3c8;font-weight:700;margin-top:0}
+.vchips{display:flex;gap:6px;justify-content:center;margin-top:4px;flex-wrap:wrap}
+.vchip{font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:6px;border:1px solid}
+.vchip.vac{color:#7dd3fc;border-color:#155e75;background:#0a2530}
+.vchip.alm{color:#fca5a5;border-color:#7f1d1d;background:#2a0d0d}
+.dlab{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:#64748b;margin-top:4px}

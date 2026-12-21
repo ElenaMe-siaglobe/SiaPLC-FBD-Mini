@@ -1,0 +1,79 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #e8f0ff;
+  overflow: hidden;
+}
+
+.lamp-card {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #101a2b;
+  border: 1px solid #1e2f4d;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.lamp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lamp-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #334155;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.06);
+  border: 2px solid rgba(148, 163, 184, 0.55);
+  flex: 0 0 auto;
+  transition: background 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.lamp-card.on .lamp-dot {
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18), 0 0 14px rgba(52, 211, 153, 0.65);
+}
+
+.lamp-title {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lamp-state {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8fa3c8;
+}
+
+.lamp-card.on .lamp-state {
+  color: #e8f0ff;
+}
+
+/* Светлая тема страницы: карточка остаётся читаемой, светодиод — контрастным. */
+@media (prefers-color-scheme: light) {
+  body { color: #0f172a; }
+  .lamp-card { background: #ffffff; border-color: #cbd5e1; }
+  .lamp-title { color: #0f172a; }
+  .lamp-state { color: #475569; }
+  .lamp-card.on .lamp-state { color: #0f172a; }
+  .lamp-dot { border-color: #64748b; }
+  .lamp-card.on .lamp-dot { border-color: #059669; }
+}

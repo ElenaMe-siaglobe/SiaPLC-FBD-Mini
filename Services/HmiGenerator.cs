@@ -72,6 +72,10 @@ public static class HmiGenerator
             Copy(Path.Combine(pageDir, "index.html"), Path.Combine(dataDir, "index.html"));
             Copy(Path.Combine(pageDir, "hmi.css"), Path.Combine(dataDir, "hmi.css"));
             Copy(Path.Combine(pageDir, "hmi.js"), Path.Combine(dataDir, "hmi.js"));
+            // Аудиторные палитры: необязательный слой поверх hmi.css. Старые проекты
+            // без data-hmi-audience видят прежний вид; страница без файла тоже работает.
+            var audienceCss = Path.Combine(pageDir, "hmi-audience.css");
+            if (File.Exists(audienceCss)) Copy(audienceCss, Path.Combine(dataDir, "hmi-audience.css"));
             Copy(panelFile, Path.Combine(dataDir, "panel.json"));
             // Имя фиксированное: страница запрашивает screen-presets.json рядом с собой.
             Copy(presetsFile, Path.Combine(dataDir, "screen-presets.json"));
@@ -106,7 +110,7 @@ public static class HmiGenerator
 
             var used = UsedWidgetTypes(panelFile);
             WarnUnnamedWebCubes(projectDir);
-            var widgetsRoot = Path.Combine(root, "Standards", "widgets");
+            var widgetsRoot = WidgetCatalog.Root(root);
             var copied = new List<string>();
 
             foreach (var type in used)
@@ -115,20 +119,23 @@ public static class HmiGenerator
                 if (!Directory.Exists(source))
                 {
                     // Виджет пропал из набора — панель соберётся без него, но причину пишем.
-                    SessionLog.Build("панель: нет виджета " + type + " в Standards\\widgets");
+                    SessionLog.Build("панель: нет виджета " + type + " в " + widgetsRoot);
                     continue;
                 }
 
+                var copiedFiles = 0;
                 foreach (var name in new[] { "widget.html", "widget.css", "widget.js", "widget.json" })
                 {
                     var file = Path.Combine(source, name);
                     if (File.Exists(file))
                     {
                         Copy(file, Path.Combine(dataDir, "widgets", type, name));
+                        copiedFiles++;
                     }
                 }
 
-                copied.Add(type);
+                if (copiedFiles > 0) copied.Add(type);
+                else SessionLog.Build("панель: виджет " + type + " пуст — нет widget.html/css/js/json в " + source);
             }
 
             SessionLog.Build("панель: собрана в firmware\\data — " + copied.Count + " виджет(ов), " +

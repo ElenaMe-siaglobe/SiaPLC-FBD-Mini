@@ -1,0 +1,19 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "segclock_small",
+  "name": "7 сег Часы",
+  "category": "Индикаторы",
+  "purpose": "показывает время: демонстрационное или настоящее с платы",
+  "params": {
+    "format": "HH:MM:SS",
+    "seconds": "auto",
+    "seconds_small": true,
+    "demo": false,
+    "blink": true,
+    "size": 150,
+    "color": "#ffd166",
+    "bind": ""
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

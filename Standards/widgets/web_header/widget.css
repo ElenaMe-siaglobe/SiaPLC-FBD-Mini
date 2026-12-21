@@ -1,0 +1,83 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", system-ui, sans-serif; color: #e8eefb; overflow: hidden; }
+
+.hdr {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 10px;
+  background: #0a1322;
+  border: 1px solid #16233a;
+  border-radius: 12px;
+}
+
+.hdr-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.hdr-top { flex: 1 1 auto; }
+.hdr-bottom { flex: 1 1 auto; border-top: 1px solid rgba(34, 49, 77, .55); padding-top: 3px; }
+
+.hdr.alarm { border-color: #b91c1c; background: #2a0f14; }
+.hdr-dot { width: 9px; height: 9px; border-radius: 50%; background: #8fa1c2; flex: 0 0 auto; }
+.hdr-dot.on { background: #22d3a6; }
+.hdr-dot.off { background: #ff8fa3; }
+.hdr-title { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr-status { flex: 0 1 auto; max-width: 38%; font-size: 12px; color: #8fa1c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr-clock { margin-left: auto; flex: 0 0 auto; font-size: 12px; color: #8fa1c2; font-variant-numeric: tabular-nums; }
+
+.hdr-modes { flex: 0 0 auto; display: flex; gap: 4px; }
+.hdr-modes button {
+  font: inherit;
+  font-size: 10.5px;
+  color: #8fa1c2;
+  background: #0f1a2c;
+  border: 1px solid #16233a;
+  border-radius: 7px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+.hdr-modes button:hover { color: #e8eefb; background: #16253d; }
+.hdr-modes button.on { color: #22d3a6; border-color: #1f6f5c; background: #123a34; }
+
+.hdr-sim {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #cfe0ff;
+  background: #10203a;
+  border: 1px solid #2b4a7a;
+  border-radius: 8px;
+  padding: 3px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hdr-sim:hover { border-color: #5fa8ff; color: #fff; }
+.hdr-sim.on { color: #1b1200; background: #f59e0b; border-color: #f59e0b; }
+
+@media (max-width: 560px) {
+  .hdr { gap: 1px; padding: 3px 6px; }
+  .hdr-row { gap: 5px; }
+  .hdr-status { display: none; }
+  .hdr-bottom { padding-top: 2px; }
+  /* Две строки видны всегда: сверху название и симуляция, снизу вид и часы. */
+  .hdr-modes { gap: 3px; }
+  .hdr-modes button { padding: 1px 5px; font-size: 9.5px; }
+  .hdr-sim { padding: 2px 6px; font-size: 10px; }
+  .hdr-title { font-size: 13px; min-width: 0; }
+  .hdr-clock { font-size: 11px; }
+}
+
+/* Низкая шапка — панель устройства, а не пульт: одна строка состояния.
+   Кнопки вида и симуляции здесь не нужны, вторая строка всё равно не влезает,
+   зато справа видно, что в доме происходит. */
+@media (max-height: 44px) {
+  .hdr { gap: 0; padding: 2px 9px; }
+  .hdr-bottom { display: none; }
+  .hdr-sim { display: none; }
+  .hdr-status { display: block; flex: 0 0 auto; max-width: 58%; margin-left: auto; font-size: 12px; }
+  .hdr-title { flex: 0 0 auto; max-width: 46%; }
+}

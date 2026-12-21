@@ -1,0 +1,31 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #e8f0ff; overflow: hidden; }
+.info-card {
+  box-sizing: border-box; width: 100%; height: 100%;
+  padding: 6px; border-radius: 14px;
+  background: #101a2b; border: 1px solid #1e2f4d;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  overflow: visible;
+}
+.info-label {
+  font-size: 10px; line-height: 1.1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #8fa3c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.info-main { font-family: Consolas, "Courier New", ui-monospace, monospace; line-height: 1.1; padding-top: 1px; min-width: 0; }
+#value {
+  font-size: 24px; line-height: 1.1; font-weight: 700; color: #e8f0ff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom;
+}
+.info-unit { font-size: 13px; line-height: 1.1; font-weight: 600; color: #38bdf8; margin-left: 3px; }
+.info-hint { font-size: 10px; line-height: 1.1; color: #6f84a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -1px; }
+.info-card[data-tone="ok"] #value { color: #34d399; }
+.info-card[data-tone="warn"] #value { color: #fbbf24; }
+.info-card[data-tone="bad"] #value { color: #fb7185; }
+.info-card[data-tone="accent"] #value { color: #38bdf8; }
+
+/* Крупный текст для названий: программы, режимы, имена зон.
+   size=l — 30px, size=xl — 34px; всё остальное поведение виджета не меняется. */
+.info-card[data-size="l"] #value { font-size: 30px; }
+.info-card[data-size="xl"] #value { font-size: 34px; letter-spacing: -0.01em; }
+.info-card[data-size="xl"] .info-label { font-size: 11px; }

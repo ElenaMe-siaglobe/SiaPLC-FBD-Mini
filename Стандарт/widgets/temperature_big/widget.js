@@ -86,11 +86,20 @@ function siaWidgetJsonFetch() {
     var root = document.querySelector(".temperature-big");
     if (root) {
       root.style.visibility = "";
+      // Пороги приходят из props панели (warnHigh/alarmHigh), а демо и живой
+      // режим могут прислать короткие warn/alarm. Понимаем оба имени.
+      var warnRaw = demo.warn != null && demo.warn !== "" ? demo.warn : demo.warnHigh;
+      var alarmRaw = demo.alarm != null && demo.alarm !== "" ? demo.alarm : demo.alarmHigh;
       var alarm = demo.sensorValid === false || number == null
-        || (demo.alarm != null && demo.alarm !== "" && number >= Number(demo.alarm));
-      var warn = !alarm && demo.warn != null && demo.warn !== "" && number >= Number(demo.warn);
+        || (alarmRaw != null && alarmRaw !== "" && number >= Number(alarmRaw));
+      var warn = !alarm && warnRaw != null && warnRaw !== "" && number >= Number(warnRaw);
       root.classList.toggle("alarm", !!alarm);
       root.classList.toggle("warn", !!warn);
+      // Тепло — цветом: рамка и единицы измерения становятся тёплыми, пока
+      // нагреватель включён. Без сигнала heating класс просто отсутствует.
+      var heating = demo.heating === true || demo.heating === 1
+        || demo.heating === "1" || demo.heating === "true";
+      root.classList.toggle("heating", heating);
     }
 
     applyChrome(demo, query);

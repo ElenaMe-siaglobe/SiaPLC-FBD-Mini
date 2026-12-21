@@ -6,24 +6,58 @@ namespace SiaPLC.FbdMini.Services;
 
 /// <summary>
 /// Зарезервированная системная библиотека учебных примеров Атласа:
-/// <c>Projects\USER-STANDART-Projects\examples\&lt;slug&gt;\project</c>.
+/// <c>Projects\SiaPlc-STANDART-Projects\examples\&lt;slug&gt;\project</c>.
 /// Она лежит внутри Projects, но не является пользователем. Все пути записи
 /// проверяют принадлежность к ней; обычный пользователь получает только копию.
 /// </summary>
 public static class SystemExamples
 {
-    public const string FolderName = "USER-STANDART-Projects";
+    public const string FolderName = "SiaPlc-STANDART-Projects";
+    private const string LegacyFolderName = "USER-STANDART-Projects";
 
     public const string ReadOnlyMessage =
         "Это системный учебный пример Атласа. Он открыт только для чтения — создайте свою копию.";
 
     public static string Root(string projectsDir) => Path.Combine(projectsDir, FolderName);
 
+    /// <summary>
+    /// В прежних архивах библиотека лежала под именем USER-…; после обновления
+    /// переносим её в нашу папку SiaPlc-…. Если новая уже пришла в архиве, старую
+    /// всё равно считаем зарезервированной и не показываем как пользователя.
+    /// </summary>
+    public static void MigrateLegacy(string projectsDir)
+    {
+        try
+        {
+            string legacy = Path.Combine(projectsDir, LegacyFolderName);
+            string current = Root(projectsDir);
+            if (!Directory.Exists(legacy))
+            {
+                return;
+            }
+
+            if (!Directory.Exists(current))
+            {
+                Directory.Move(legacy, current);
+                Log.Write("системные примеры: библиотека перенесена в " + FolderName);
+            }
+            else
+            {
+                Log.Write("системные примеры: прежняя папка " + LegacyFolderName + " оставлена зарезервированной");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write("системные примеры: не удалось перенести прежнюю папку — " + ex.Message);
+        }
+    }
+
     /// <summary>Имя головной папки зарезервировано, даже если регистр или хвостовые точки другие.</summary>
     public static bool IsReservedName(string? name)
     {
         var clean = (name ?? string.Empty).Trim().TrimEnd('.', ' ');
-        return clean.Equals(FolderName, StringComparison.OrdinalIgnoreCase);
+        return clean.Equals(FolderName, StringComparison.OrdinalIgnoreCase)
+               || clean.Equals(LegacyFolderName, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -39,16 +73,23 @@ public static class SystemExamples
 
         try
         {
-            var logicalRoot = Normalize(Root(projectsDir));
             var logicalPath = Normalize(path);
-            if (IsSameOrInside(logicalRoot, logicalPath))
+            foreach (string folder in new[] { FolderName, LegacyFolderName })
             {
-                return true;
-            }
+                var logicalRoot = Normalize(Path.Combine(projectsDir, folder));
+                if (IsSameOrInside(logicalRoot, logicalPath))
+                {
+                    return true;
+                }
 
-            var resolvedRoot = ResolveLinks(logicalRoot);
-            var resolvedPath = ResolveLinks(logicalPath);
-            return IsSameOrInside(resolvedRoot, resolvedPath);
+                var resolvedRoot = ResolveLinks(logicalRoot);
+                var resolvedPath = ResolveLinks(logicalPath);
+                if (IsSameOrInside(resolvedRoot, resolvedPath))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
         catch
         {
@@ -57,7 +98,7 @@ public static class SystemExamples
     }
 
     /// <summary>
-    /// Путь сам содержит зарезервированную цепочку Projects\USER-STANDART-Projects.
+    /// Путь сам содержит зарезервированную цепочку Projects\SiaPlc-STANDART-Projects.
     /// Нужен упаковщику: он получает только root и путь схемы и обязан отказать,
     /// даже если root передан от другой копии запуска.
     /// </summary>
