@@ -21,6 +21,34 @@ public static class SystemExamples
     public static string Root(string projectsDir) => Path.Combine(projectsDir, FolderName);
 
     /// <summary>
+    /// Стандартная библиотека Атласа живёт рядом с FBD: SiaPLC-Atlas\Projects\SiaPlc-STANDART-Projects.
+    /// Это внешний системный каталог, но для FBD он такой же read-only, как своя папка примеров.
+    /// </summary>
+    public static string? AtlasRoot(string projectsDir)
+    {
+        try
+        {
+            var projects = Normalize(projectsDir);
+            var fbdRoot = Directory.GetParent(projects)?.FullName;
+            var releaseRoot = fbdRoot is null ? null : Directory.GetParent(fbdRoot)?.FullName;
+            if (releaseRoot is null)
+            {
+                return null;
+            }
+
+            var atlasRoot = Normalize(Path.Combine(releaseRoot, "SiaPLC-Atlas", "Projects", FolderName));
+            return Directory.Exists(Path.Combine(atlasRoot, "examples")) ? atlasRoot : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public static string? AtlasExamplesDir(string projectsDir) =>
+        AtlasRoot(projectsDir) is { } root ? Path.Combine(root, "examples") : null;
+
+    /// <summary>
     /// В прежних архивах библиотека лежала под именем USER-…; после обновления
     /// переносим её в нашу папку SiaPlc-…. Если новая уже пришла в архиве, старую
     /// всё равно считаем зарезервированной и не показываем как пользователя.
@@ -89,6 +117,17 @@ public static class SystemExamples
                     return true;
                 }
             }
+
+            var atlasRoot = AtlasRoot(projectsDir);
+            if (atlasRoot is not null)
+            {
+                var logicalAtlas = Normalize(atlasRoot);
+                if (IsSameOrInside(logicalAtlas, logicalPath)
+                    || IsSameOrInside(ResolveLinks(logicalAtlas), ResolveLinks(logicalPath)))
+                {
+                    return true;
+                }
+            }
             return false;
         }
         catch
@@ -130,21 +169,31 @@ public static class SystemExamples
 
         try
         {
-            var root = Normalize(Root(projectsDir));
             var full = Normalize(projectDir);
-            if (!IsSameOrInside(root, full))
+            foreach (var candidate in new[] { Root(projectsDir), AtlasRoot(projectsDir) })
             {
-                return null;
-            }
+                if (string.IsNullOrWhiteSpace(candidate))
+                {
+                    continue;
+                }
 
-            var relative = Path.GetRelativePath(root, full);
-            var parts = relative.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar },
-                StringSplitOptions.RemoveEmptyEntries);
-            return parts.Length == 3
-                   && parts[0].Equals("examples", StringComparison.OrdinalIgnoreCase)
-                   && parts[2].Equals("project", StringComparison.OrdinalIgnoreCase)
-                ? parts[1]
-                : null;
+                var root = Normalize(candidate);
+                if (!IsSameOrInside(root, full))
+                {
+                    continue;
+                }
+
+                var relative = Path.GetRelativePath(root, full);
+                var parts = relative.Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar },
+                    StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length == 3
+                    && parts[0].Equals("examples", StringComparison.OrdinalIgnoreCase)
+                    && parts[2].Equals("project", StringComparison.OrdinalIgnoreCase))
+                {
+                    return parts[1];
+                }
+            }
+            return null;
         }
         catch
         {

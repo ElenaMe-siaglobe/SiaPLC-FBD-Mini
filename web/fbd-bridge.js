@@ -623,6 +623,7 @@
       case 'projects': {
         try {
           state.projects = Array.isArray(message.projects) ? message.projects : [];
+          state.atlasProjects = Array.isArray(message.atlasProjects) ? message.atlasProjects : [];
           state.keepProjectsOpen = true;
           FBD.resetProjectsTreeForOpen?.();
           FBD.renderProjects();

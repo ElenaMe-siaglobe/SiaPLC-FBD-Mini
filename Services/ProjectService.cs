@@ -27,6 +27,7 @@ public sealed class ProjectService
         ProjectsDir = string.IsNullOrWhiteSpace(projectsDir)
             ? Path.Combine(_root, "Projects")
             : Path.GetFullPath(projectsDir);
+        AtlasExamplesDir = SystemExamples.AtlasExamplesDir(ProjectsDir);
         SystemExamples.MigrateLegacy(ProjectsDir);
     }
 
@@ -49,6 +50,9 @@ public sealed class ProjectService
 
     /// <summary>Папка проектов рядом с программой.</summary>
     public string ProjectsDir { get; }
+
+    /// <summary>Стандартные примеры Атласа рядом с FBD (null — Атлас ещё не установлен).</summary>
+    public string? AtlasExamplesDir { get; }
 
     /// <summary>Путь принадлежит системной библиотеке примеров Атласа.</summary>
     public bool IsReadOnlyPath(string? path) => SystemExamples.IsSystemPath(ProjectsDir, path);
@@ -701,20 +705,29 @@ public sealed class ProjectService
     /// Миниатюру рисует страница редактора (renderProjects), поэтому preview обязателен:
     /// без него карточка показывает «Нет блоков», даже когда схема не пустая.
     /// </summary>
-    public List<object> ListProjects()
+    public List<object> ListProjects() => ListProjectsCore(ProjectsDir, ProjectsDir, false);
+
+    /// <summary>Стандартные примеры Атласа для режима «Атлас» в диспетчере проектов.</summary>
+    public List<object> ListAtlasProjects() =>
+        AtlasExamplesDir is null ? new List<object>() : ListProjectsCore(AtlasExamplesDir, AtlasExamplesDir, true);
+
+    private List<object> ListProjectsCore(string scanRoot, string relRoot, bool atlas)
     {
         var passportNames = LoadPassportNames();
         var result = new List<(string SortName, object Item)>();
         try
         {
-            Directory.CreateDirectory(ProjectsDir);
+            if (!atlas)
+            {
+                Directory.CreateDirectory(ProjectsDir);
+            }
             var scanOptions = new EnumerationOptions
             {
                 RecurseSubdirectories = true,
                 IgnoreInaccessible = true,
                 AttributesToSkip = FileAttributes.ReparsePoint,
             };
-            foreach (var dir in Directory.EnumerateDirectories(ProjectsDir, "*", scanOptions))
+            foreach (var dir in Directory.EnumerateDirectories(scanRoot, "*", scanOptions))
             {
                 var scheme = Path.Combine(dir, "scheme.json");
                 if (!File.Exists(scheme))
@@ -722,7 +735,7 @@ public sealed class ProjectService
                     continue;
                 }
 
-                var isSystemExample = IsReadOnlyPath(scheme);
+                var isSystemExample = atlas || IsReadOnlyPath(scheme);
                 var exampleSlug = isSystemExample ? SystemExamples.ExampleSlugForProject(ProjectsDir, dir) : null;
                 var name = exampleSlug ?? Path.GetFileName(dir);
                 var title = name;
@@ -856,6 +869,32 @@ public sealed class ProjectService
                     Log.Write("settings.json " + dir + ": " + ex.Message);
                 }
 
+                if (atlas)
+                {
+                    try
+                    {
+                        var examplePath = Path.Combine(Path.GetDirectoryName(dir) ?? string.Empty, "example.json");
+                        if (File.Exists(examplePath)
+                            && JsonNode.Parse(File.ReadAllText(examplePath)) is JsonObject example)
+                        {
+                            var exampleTitle = example["title"]?["ru"]?.GetValue<string>();
+                            if (!string.IsNullOrWhiteSpace(exampleTitle))
+                            {
+                                title = exampleTitle;
+                            }
+                            var exampleSummary = example["summary"]?["ru"]?.GetValue<string>();
+                            if (!string.IsNullOrWhiteSpace(exampleSummary))
+                            {
+                                description = exampleSummary;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Write("example.json " + dir + ": " + ex.Message);
+                    }
+                }
+
                 try
                 {
                     var programsPath = Path.Combine(dir, "programs.json");
@@ -893,7 +932,7 @@ public sealed class ProjectService
                 }
 
                 var files = DescribeFiles(dir);
-                var relPath = Path.GetRelativePath(ProjectsDir, dir).Replace('\\', '/');
+                var relPath = Path.GetRelativePath(relRoot, dir).Replace('\\', '/');
                 var folderPath = Path.GetDirectoryName(relPath)?.Replace('\\', '/') ?? string.Empty;
                 var depth = folderPath.Length == 0 ? 0 : folderPath.Split('/').Length;
                 // Головная папка — пользователь: Projects\<Имя>\<проект>.
@@ -911,9 +950,12 @@ public sealed class ProjectService
                     folderPath,
                     depth,
                     user,
-                    userLabel = isSystemExample ? "Учебные примеры Атласа" : user.Length > 0 ? user : "без пользователя",
+                    userLabel = atlas ? "Стандартные примеры Атласа" : isSystemExample ? "Учебные примеры Атласа" : user.Length > 0 ? user : "без пользователя",
                     systemExample = isSystemExample,
                     readOnly = isSystemExample,
+                    atlasExample = atlas,
+                    source = atlas ? "atlas" : "fbd",
+                    displayPath = atlas ? "Атлас · Стандартные примеры · " + name : scheme,
                     board = boardLabel,
                     boardRaw = board,
                     target = target?.Name ?? string.Empty,
@@ -949,7 +991,7 @@ public sealed class ProjectService
             Log.Write("список проектов: " + ex.Message);
         }
 
-        Log.Write("каталог: проектов " + result.Count);
+        Log.Write("каталог: проектов " + result.Count + (atlas ? " (Атлас)" : string.Empty));
         return result
             .OrderBy(item => item.SortName, StringComparer.CurrentCultureIgnoreCase)
             .Select(item => item.Item)

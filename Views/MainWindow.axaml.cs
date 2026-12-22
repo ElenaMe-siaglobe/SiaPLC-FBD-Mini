@@ -610,15 +610,10 @@ public partial class MainWindow : ChromeWindow
             // Список проектов открыли — значит папки могли измениться: обновляем
             // каталог для сайта, чтобы он показывал то же, что видит программа.
             RefreshUserCatalog();
-            var projects = _projects.ListProjects();
-            PostJson(JsonSerializer.Serialize(new Dictionary<string, object?>
-            {
-                ["type"] = "projects",
-                ["projects"] = projects
-            }));
+            PostProjectsMessage();
             _projectsOpen = true;
             ApplyOverlayButtons();
-            SessionLog.System("проекты: отдано в редактор " + projects.Count);
+            SessionLog.System("проекты: отдано в редактор");
         }
         catch (Exception ex)
         {
@@ -5016,6 +5011,12 @@ public partial class MainWindow : ChromeWindow
 
     private void Reply(string type, object payload)
     {
+        if (type == "projects")
+        {
+            PostProjectsMessage();
+            return;
+        }
+
         var json = JsonSerializer.Serialize(new Dictionary<string, object?> { ["type"] = type, ["data"] = payload });
         // Страница ждёт поле по имени: palette → blocks, ports → ports, projects → projects.
         var field = type switch
@@ -5029,6 +5030,17 @@ public partial class MainWindow : ChromeWindow
         {
             ["type"] = type,
             [field] = payload
+        }));
+    }
+
+    /// <summary>Диспетчер проектов: локальные папки FBD и стандартные примеры Атласа.</summary>
+    private void PostProjectsMessage()
+    {
+        PostJson(JsonSerializer.Serialize(new Dictionary<string, object?>
+        {
+            ["type"] = "projects",
+            ["projects"] = _projects.ListProjects(),
+            ["atlasProjects"] = _projects.ListAtlasProjects()
         }));
     }
 

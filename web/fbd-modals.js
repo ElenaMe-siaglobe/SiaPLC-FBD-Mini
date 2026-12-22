@@ -96,6 +96,27 @@
   // ── диспетчер проектов: дерево, три превью, файлы, удаление ползунком ───
   let selectedProjectPath = '';
   const expandedProjectFolders = new Set();
+  const atlasCollapsedGroups = new Set();
+  let projectsSource = 'fbd';
+
+  // Стандартные примеры Атласа приходят одним списком; в дереве диспетчера
+  // раскладываем их по смысловым полкам (slug-префикс — устойчивая ось).
+  const ATLAS_GROUP_BY_PREFIX = {
+    and: 'Основы',
+    blink: 'Основы',
+    logic: 'Логика',
+    meter: 'Измерения и приборы',
+    drive: 'Приводы и механизмы',
+    home: 'Дом и автоматизация',
+    net: 'Сеть и CAN',
+    can: 'Сеть и CAN'
+  };
+
+  function atlasGroupFor(project) {
+    const slug = String(project.folder || project.name || project.title || '');
+    const prefix = slug.split('-')[0].toLowerCase();
+    return ATLAS_GROUP_BY_PREFIX[prefix] || 'Прочие';
+  }
 
   function formatSize(bytes) {
     const value = Number(bytes) || 0;
@@ -310,10 +331,12 @@
     const isCurrent = String(project.path || '').replace(/\\/g, '/').toLowerCase() ===
       String(state.currentProjectPath || '').replace(/\\/g, '/').toLowerCase();
     const isExample = project.systemExample === true || project.readOnly === true;
-    document.getElementById('pdTitle').textContent = project.folder || project.name || project.title || 'Проект';
-    document.getElementById('pdPath').textContent = project.path || '';
+    document.getElementById('pdTitle').textContent = project.atlasExample === true
+      ? (project.title || project.folder || project.name || 'Проект')
+      : (project.folder || project.name || project.title || 'Проект');
+    document.getElementById('pdPath').textContent = project.displayPath || project.path || '';
     document.getElementById('pdBadges').innerHTML =
-      (isExample ? '<span class="pc-badge example">Учебный пример · только чтение</span>' : '') +
+      (isExample ? '<span class="pc-badge example">' + (project.atlasExample === true ? 'Стандартный пример Атласа · только чтение' : 'Учебный пример · только чтение') + '</span>' : '') +
       (isCurrent ? '<span class="pc-badge active">Открыт сейчас</span>' : '') +
       '<span class="pc-badge">' + FBD.html(project.board || 'контроллер не задан') + '</span>' +
       '<span class="pc-badge">' + FBD.html(project.statusLabel || 'Черновик') + '</span>' +
@@ -325,7 +348,9 @@
       const label = headerOpen.querySelector('.ps-open-label');
       if (label) label.textContent = isExample ? 'Открыть для просмотра' : 'Открыть в FBD';
       headerOpen.classList.toggle('is-readonly', isExample);
-      headerOpen.title = isExample ? 'Открыть учебный пример для просмотра в FBD' : 'Открыть выбранный проект в FBD';
+      headerOpen.title = isExample
+        ? (project.atlasExample === true ? 'Открыть стандартный пример Атласа для просмотра в FBD' : 'Открыть учебный пример для просмотра в FBD')
+        : 'Открыть выбранный проект в FBD';
     }
     const detailActions = document.querySelector('#projectDetail .ps-actions');
     if (detailActions) {
@@ -363,7 +388,7 @@
     document.getElementById('pdFiles').innerHTML = fileHtml || shotNote('Файлов нет');
 
     const summary = [
-      [isExample ? 'Источник' : 'Пользователь', isExample ? 'Учебные примеры Атласа' : (project.user || 'без папки')],
+      [isExample ? 'Источник' : 'Пользователь', project.atlasExample === true ? 'Стандартные примеры Атласа' : (isExample ? 'Учебные примеры Атласа' : (project.user || 'без папки'))],
       ['Плата проекта', project.board || 'не задана'],
       ['Цель сборки', project.target || 'не найдена'],
       ['Блоков схемы', String(Number(project.blocks || 0))],
@@ -381,13 +406,32 @@
   /// Каждый новый вход в диспетчер начинается со свёрнутого дерева.
   function resetProjectsTreeForOpen() {
     expandedProjectFolders.clear();
+    atlasCollapsedGroups.clear();
+    projectsSource = 'fbd';
     const search = document.getElementById('projectsSearch');
     if (search) search.value = '';
   }
 
   function renderProjects() {
-    const projects = Array.isArray(state.projects) ? state.projects : [];
+    const atlasProjects = Array.isArray(state.atlasProjects) ? state.atlasProjects : [];
+    const projects = projectsSource === 'atlas'
+      ? atlasProjects
+      : (Array.isArray(state.projects) ? state.projects : []);
+    const sourceSwitch = document.getElementById('psSourceSwitch');
+    if (sourceSwitch) {
+      sourceSwitch.setAttribute('data-source', projectsSource);
+      sourceSwitch.querySelectorAll('.ps-source-btn').forEach((button) => {
+        const active = button.getAttribute('data-source') === projectsSource;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+    const atlasCount = document.getElementById('psAtlasCount');
+    if (atlasCount) atlasCount.textContent = String(atlasProjects.length);
     const search = (document.getElementById('projectsSearch').value || '').trim().toLowerCase();
+    document.getElementById('projectsSearch').placeholder = projectsSource === 'atlas'
+      ? 'Поиск по Стандартам Атласа…'
+      : 'Поиск: название, описание, компонент…';
     const board = document.getElementById('projectsBoard').value || '';
     const status = document.getElementById('projectsStatus').value || '';
     const sort = document.getElementById('projectsSort').value || 'updated';
@@ -408,7 +452,12 @@
     });
 
     filtered.sort((left, right) => {
-      if (sort === 'name') return String(left.folder || left.name || left.title).localeCompare(String(right.folder || right.name || right.title), 'ru');
+      if (sort === 'name') {
+        const label = (project) => String(projectsSource === 'atlas'
+          ? (project.title || project.folder || project.name || '')
+          : (project.folder || project.name || project.title || ''));
+        return label(left).localeCompare(label(right), 'ru');
+      }
       if (sort === 'blocks') return Number(right.blocks || 0) - Number(left.blocks || 0);
       return updatedValue(right) - updatedValue(left);
     });
@@ -418,17 +467,23 @@
     const users = new Set(projects.map((project) => String(project.user || '')).filter(Boolean));
     const exampleCount = projects.filter((project) => project.systemExample === true).length;
     const ownCount = projects.length - exampleCount;
-    document.getElementById('projectsStatusText').textContent = projects.length
-      ? 'Пользователей: ' + users.size + ' · проектов: ' + ownCount
-        + (exampleCount ? ' · учебных примеров: ' + exampleCount : '')
-      : 'В папке Projects пока нет проектов.';
+    document.getElementById('projectsStatusText').textContent = projectsSource === 'atlas'
+      ? (projects.length
+          ? 'Стандартные примеры Атласа: ' + projects.length
+          : 'Стандартные примеры Атласа не найдены — проверьте папку SiaPLC-Atlas.')
+      : (projects.length
+          ? 'Пользователей: ' + users.size + ' · проектов: ' + ownCount
+            + (exampleCount ? ' · учебных примеров: ' + exampleCount : '')
+          : 'В папке Projects пока нет проектов.');
     document.getElementById('projectsEmpty').classList.toggle('hidden', filtered.length !== 0);
 
     // Дерево папок: уровни вложенности видны, проекты — листья.
     const root = { name: '', children: new Map(), projects: [] };
     filtered.forEach((project) => {
       const parts = String(project.relPath || project.name || '').split(/[\\/]/).filter(Boolean);
-      const folders = project.systemExample === true ? ['Учебные примеры Атласа'] : parts.slice(0, -1);
+      const folders = projectsSource === 'atlas'
+        ? [atlasGroupFor(project)]
+        : (project.systemExample === true ? ['Учебные примеры Атласа'] : parts.slice(0, -1));
       let node = root;
       folders.forEach((part) => {
         if (!node.children.has(part)) node.children.set(part, { name: part, children: new Map(), projects: [] });
@@ -445,9 +500,9 @@
       const open = current && String(project.path).replace(/\\/g, '/').toLowerCase() === current;
       return '<button class="ps-tree-item' + active + '" type="button" style="--depth:' + depth + '" data-path="' + FBD.html(project.path) + '">' +
         '<span class="ps-tree-icon">' + (project.hasPanel ? '▦' : '▤') + '</span>' +
-        '<span class="ps-tree-name"><b>' + FBD.html(project.folder || project.name || project.title) + '</b>' +
+        '<span class="ps-tree-name"><b>' + FBD.html(projectsSource === 'atlas' ? (project.title || project.folder || project.name) : (project.folder || project.name || project.title)) + '</b>' +
         '<span>' + FBD.html(project.systemExample === true
-          ? 'Атлас · только чтение'
+          ? (project.atlasExample === true ? 'Стандарты Атласа · только чтение' : 'Атлас · только чтение')
           : project.user ? project.user + ' · ' + project.folder : (project.folderPath || project.name)) +
         (project.hasPanel ? ' · панель' : '') + '</span></span>' +
         '<span class="ps-tree-meta">' + (open ? '● ' : '') + FBD.html(project.updated || '') + '</span></button>';
@@ -459,8 +514,11 @@
       [...node.children.keys()].sort((a, b) => a.localeCompare(b, 'ru')).forEach((name) => {
         const child = node.children.get(name);
         const key = prefix ? prefix + '/' + name : name;
-        // Поиск временно раскрывает ветки с найденными проектами; обычный вход — всё свёрнуто.
-        const open = searching || expandedProjectFolders.has(key);
+        // Поиск временно раскрывает ветки с найденными проектами. В Атласе
+        // полки по умолчанию раскрыты — это библиотека, её удобно листать сразу.
+        const open = searching || (projectsSource === 'atlas'
+          ? !atlasCollapsedGroups.has(key)
+          : expandedProjectFolders.has(key));
         html += '<button class="ps-folder" type="button" data-folder-key="' + FBD.html(key) + '" aria-expanded="' +
           (open ? 'true' : 'false') + '" style="--depth:' + depth + '">' +
           '<span class="ps-folder-icon" aria-hidden="true">▸</span>' +
@@ -498,7 +556,7 @@
     document.getElementById('projectsSearch').value = '';
     document.getElementById('projectsBoard').value = '';
     document.getElementById('projectsStatus').value = '';
-    document.getElementById('projectsSort').value = 'updated';
+    document.getElementById('projectsSort').value = nextSource === 'atlas' ? 'name' : 'updated';
     renderProjects();
   });
 
@@ -509,8 +567,14 @@
       if ((document.getElementById('projectsSearch').value || '').trim()) return;
       const key = folder.getAttribute('data-folder-key') || '';
       if (!key) return;
-      if (expandedProjectFolders.has(key)) expandedProjectFolders.delete(key);
-      else expandedProjectFolders.add(key);
+      if (projectsSource === 'atlas') {
+        if (atlasCollapsedGroups.has(key)) atlasCollapsedGroups.delete(key);
+        else atlasCollapsedGroups.add(key);
+      } else if (expandedProjectFolders.has(key)) {
+        expandedProjectFolders.delete(key);
+      } else {
+        expandedProjectFolders.add(key);
+      }
       renderProjects();
       return;
     }
@@ -526,6 +590,20 @@
     const path = item.getAttribute('data-path');
     document.getElementById('projectsModal').classList.add('hidden');
     FBD.post({ type: 'open-path', path });
+  });
+
+  document.getElementById('psSourceSwitch').addEventListener('click', (event) => {
+    const button = event.target.closest('.ps-source-btn');
+    if (!button) return;
+    const nextSource = button.getAttribute('data-source');
+    if (!nextSource || nextSource === projectsSource) return;
+    projectsSource = nextSource;
+    selectedProjectPath = '';
+    document.getElementById('projectsSearch').value = '';
+    document.getElementById('projectsBoard').value = '';
+    document.getElementById('projectsStatus').value = '';
+    document.getElementById('projectsSort').value = 'updated';
+    renderProjects();
   });
 
   document.getElementById('projectsModal').addEventListener('click', (event) => {

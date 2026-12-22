@@ -222,7 +222,18 @@
     </div>
     <div class="ps-split">
       <aside class="ps-tree" aria-label="Дерево проектов">
-        <div class="ps-tree-head"><span>Иерархия папок</span><span id="psTreeCount" class="ps-count">0</span></div>
+        <div class="ps-tree-head">
+          <div class="ps-source-switch" id="psSourceSwitch" data-source="fbd" role="tablist" aria-label="Источник проектов">
+            <span class="ps-source-thumb" aria-hidden="true"></span>
+            <button class="ps-source-btn is-active" type="button" role="tab" aria-selected="true" data-source="fbd" title="Папки проектов на этом ПК">
+              <span class="ps-source-ico" aria-hidden="true">▤</span><span class="ps-source-text">Папки FBD</span>
+            </button>
+            <button class="ps-source-btn" type="button" role="tab" aria-selected="false" data-source="atlas" title="Стандартные примеры из Атласа">
+              <span class="ps-source-ico" aria-hidden="true">◈</span><span class="ps-source-text">Атлас</span><span class="ps-source-count" id="psAtlasCount">0</span>
+            </button>
+          </div>
+          <span id="psTreeCount" class="ps-count">0</span>
+        </div>
         <div id="projectsList" class="ps-tree-list"></div>
         <div id="projectsEmpty" class="ps-empty hidden">Ничего не найдено — измените поиск или фильтры.</div>
       </aside>
