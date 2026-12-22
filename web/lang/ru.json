@@ -85,6 +85,11 @@
     "palette.search.clear": "Очистить поиск",
     "palette.search.results": "Найдено: {found} из {total}",
     "palette.search.empty": "Ничего не найдено",
-    "palette.search.emptyHint": "Измените запрос или очистите поиск."
+    "palette.search.emptyHint": "Измените запрос или очистите поиск.",
+    "portType.bool": "Да/Нет",
+    "portType.int": "Целое",
+    "portType.real": "Дробное",
+    "portType.string": "Строка",
+    "portType.any": "Любой"
   }
 }

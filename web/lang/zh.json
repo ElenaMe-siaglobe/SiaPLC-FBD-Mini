@@ -1189,6 +1189,11 @@
     "palette.search.clear": "清除搜索",
     "palette.search.results": "找到：{found} / {total}",
     "palette.search.empty": "未找到结果",
-    "palette.search.emptyHint": "请更改查询或清除搜索。"
+    "palette.search.emptyHint": "请更改查询或清除搜索。",
+    "portType.bool": "是 / 否",
+    "portType.int": "整数",
+    "portType.real": "小数",
+    "portType.string": "字符串",
+    "portType.any": "任意"
   }
 }

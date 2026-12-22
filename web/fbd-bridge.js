@@ -562,6 +562,11 @@
           FBD.setCanvasTheme(message.id);
         }
         break;
+      case 'cmd:port-type-mode':
+        if (typeof FBD.setPortTypeMode === 'function') {
+          FBD.setPortTypeMode(message.mode);
+        }
+        break;
       case 'palette':
         state.palette = Array.isArray(message.blocks) ? message.blocks : [];
         if (!state.palette.some((item) => item.id === 'ui.note')) {

@@ -33,6 +33,16 @@ public static class AppConfig
     /// <summary>Порт локального SiaPLC-Atlas: из config.json, иначе <see cref="DefaultAtlasPort"/>.</summary>
     public static int AtlasPort { get; private set; } = DefaultAtlasPort;
 
+    /// <summary>
+    /// Как показывать типы контактов на карточках блоков: "plain" — понятные
+    /// подписи (Да/Нет, Целое, Дробное, Строка), "code" — машинные имена
+    /// (bool, int, real, string). На паспорта и .tpl-кодогенерацию не влияет.
+    /// </summary>
+    public static string PortTypeMode { get; private set; } = "plain";
+
+    public static string NormalizePortTypeMode(string? mode) =>
+        string.Equals(mode, "code", StringComparison.OrdinalIgnoreCase) ? "code" : "plain";
+
     /// <summary>Виртуальный хост страницы редактора.</summary>
     public const string WebHostName = "fbd.local";
 
@@ -88,6 +98,12 @@ public static class AppConfig
                 {
                     AtlasPort = atlasPort;
                 }
+
+                if (config["port_type_mode"] is JsonValue modeValue
+                    && modeValue.TryGetValue<string>(out var mode))
+                {
+                    PortTypeMode = NormalizePortTypeMode(mode);
+                }
             }
         }
         catch
@@ -134,6 +150,26 @@ public static class AppConfig
         catch (Exception error)
         {
             Log.Write("тема не сохранена в config.json: " + error.Message);
+        }
+    }
+
+    /// <summary>Запомнить режим подписей типов контактов в config.json рядом с exe.</summary>
+    public static void SavePortTypeMode(string mode)
+    {
+        try
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "config.json");
+            JsonObject obj = File.Exists(path)
+                ? JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? new JsonObject()
+                : new JsonObject();
+            obj["port_type_mode"] = NormalizePortTypeMode(mode);
+            File.WriteAllText(path, obj.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
+                new UTF8Encoding(false));
+            PortTypeMode = NormalizePortTypeMode(mode);
+        }
+        catch (Exception error)
+        {
+            Log.Write("режим подписей типов не сохранён в config.json: " + error.Message);
         }
     }
 }

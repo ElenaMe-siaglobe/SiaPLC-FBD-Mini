@@ -1191,6 +1191,11 @@
     "palette.search.clear": "Clear search",
     "palette.search.results": "Found: {found} of {total}",
     "palette.search.empty": "Nothing found",
-    "palette.search.emptyHint": "Try a different query or clear the search."
+    "palette.search.emptyHint": "Try a different query or clear the search.",
+    "portType.bool": "Yes / No",
+    "portType.int": "Integer",
+    "portType.real": "Decimal",
+    "portType.string": "String",
+    "portType.any": "Any"
   }
 }

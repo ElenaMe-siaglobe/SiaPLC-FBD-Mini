@@ -543,7 +543,9 @@
     const listWidth = (list) => list.reduce((max, p) => {
       const label = String(p.label || p.id);
       const type = String(p.type || 'any');
-      const typeLabel = type === 'integer' ? 'int' : type;
+      const typeLabel = typeof FBD.portTypeLabel === 'function'
+        ? FBD.portTypeLabel(type)
+        : (type === 'integer' ? 'int' : type);
       // padding 9+9, точка 12, два промежутка по 6, имя 11 px, тип 9 px.
       const row = 42 + monoTextWidth(label, 11) + monoTextWidth(typeLabel, 9);
       return Math.max(max, row);

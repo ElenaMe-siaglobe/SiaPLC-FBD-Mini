@@ -364,11 +364,51 @@
   }
 
 
+  // Типы контактов на карточках блоков. В режиме «Понятно» это словарные
+  // подписи из языкового пакета, в режиме «Код» — машинные типы паспорта.
+  // Меняется только отображение; port.type в модели и .tpl-кодогенерации не трогаем.
+  let portTypeMode = 'plain';
+  const PORT_TYPE_FALLBACK = {
+    bool: 'Да/Нет', int: 'Целое', integer: 'Целое',
+    real: 'Дробное', float: 'Дробное', number: 'Дробное',
+    string: 'Строка', any: 'Любой'
+  };
+  const PORT_TYPE_KEYS = {
+    bool: 'portType.bool', int: 'portType.int', integer: 'portType.int',
+    real: 'portType.real', float: 'portType.real', number: 'portType.real',
+    string: 'portType.string', any: 'portType.any'
+  };
+
+  function normalizePortTypeMode(mode) {
+    return String(mode || '').toLowerCase() === 'code' ? 'code' : 'plain';
+  }
+
+  function portTypeLabel(type) {
+    const raw = String(type || 'any').toLowerCase();
+    if (portTypeMode === 'code') {
+      return raw === 'integer' ? 'int' : String(type || 'any');
+    }
+    const key = PORT_TYPE_KEYS[raw];
+    if (key && window.SiaI18n && typeof window.SiaI18n.text === 'function') {
+      const translated = window.SiaI18n.text(key);
+      if (translated) return translated;
+    }
+    return PORT_TYPE_FALLBACK[raw] || String(type || 'any');
+  }
+
+  function setPortTypeMode(mode) {
+    const next = normalizePortTypeMode(mode);
+    if (next === portTypeMode) return false;
+    portTypeMode = next;
+    if (typeof FBD.renderAll === 'function' && state.scheme) FBD.renderAll();
+    return true;
+  }
+
   function portRow(block, port, dir, connected) {
     const type = port.type || 'any';
-    // В карточке тип — подпись для человека: полное «integer» съедает ширину
-    // колонки и выталкивает длинные имена портов за край блока.
-    const typeLabel = type === 'integer' ? 'int' : type;
+    // В карточке тип — подпись для человека: в режиме «Понятно» словарная
+    // (Целое / Дробное / Да/Нет), в режиме «Код» — короткая машинная.
+    const typeLabel = portTypeLabel(type);
     const label = port.label || port.id;
     return '<div class="port-row">' +
       '<span class="fbd-port t-' + FBD.html(type) + (connected ? ' connected' : '') + '" data-block="' + FBD.html(block.id) + '" data-port="' + FBD.html(port.id) + '" data-dir="' + dir + '" data-type="' + FBD.html(type) + '"></span>' +
@@ -813,6 +853,7 @@
     updateSearchTexts();
     buildSearchTargets();
     applyPaletteFilter();
+    if (typeof FBD.renderAll === 'function' && state.scheme) FBD.renderAll();
   });
 
 
@@ -863,7 +904,7 @@
   applyPaletteFilter();
 
 
-  Object.assign(FBD, {
-    groupOrder, freeSpotFor, addBlock, renderPalette, portRow, visualGlyph, migrateVisualChannels, renderProps
-  });
+Object.assign(FBD, {
+groupOrder, freeSpotFor, addBlock, renderPalette, portRow, portTypeLabel, setPortTypeMode, visualGlyph, migrateVisualChannels, renderProps
+});
 })(window.FBD = window.FBD || {});

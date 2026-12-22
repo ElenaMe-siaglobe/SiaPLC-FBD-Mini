@@ -85,6 +85,9 @@ public partial class MainWindow : ChromeWindow
     private bool _panelsNoText;
     private ToggleButton? _serialToggle;
     private ToggleButton? _monitorToggle;
+    private ToggleButton? _plainTypeModeToggle;
+    private ToggleButton? _codeTypeModeToggle;
+    private bool _suppressTypeModeEvent;
     private TextBlock? _monitorStatus;
     private Button? _undoButton;
     private Button? _redoButton;
@@ -1204,6 +1207,11 @@ public partial class MainWindow : ChromeWindow
         AutomationProperties.SetName(shotFbdQuick, "Скриншот FBD");
         host.Children.Add(shotFbdQuick);
 
+        if (ToolBarCenterHost is not null)
+        {
+            ToolBarCenterHost.Children.Add(BuildPortTypeModeSwitch());
+        }
+
         // С «Вписать» и до «Симуляции» — правая группа: прижата к правому краю панели.
         var right = ToolBarHostRight ?? host;
 
@@ -1326,6 +1334,109 @@ public partial class MainWindow : ChromeWindow
         AutomationProperties.SetAutomationId(TargetBadge, "TargetBadge");
         SecondaryBar.SizeChanged += (_, _) => LayoutTargetBadge();
         UpdateTargetBadge();
+    }
+
+    /// <summary>
+    /// Переключатель «Понятно / Код» для типов контактов на карточках блоков.
+    /// Меняет только подписи в web-редакторе; типы в паспортах и .tpl-кодогенерации
+    /// остаются машинными. Выбор хранится в config.json → port_type_mode.
+    /// </summary>
+    private Control BuildPortTypeModeSwitch()
+    {
+        _plainTypeModeToggle = TypeModeOption("Понятно", "plain", "PortTypePlain",
+            "Понятные подписи типов: Да/Нет, Целое, Дробное, Строка",
+            "Понятно");
+        _codeTypeModeToggle = TypeModeOption("Код", "code", "PortTypeCode",
+            "Машинные типы как в паспортах: bool, int, real, string",
+            "Код");
+
+        var current = AppConfig.NormalizePortTypeMode(AppConfig.PortTypeMode);
+        _suppressTypeModeEvent = true;
+        _plainTypeModeToggle.IsChecked = current == "plain";
+        _codeTypeModeToggle.IsChecked = current == "code";
+        _suppressTypeModeEvent = false;
+
+        var stack = new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = 1,
+            Children = { _plainTypeModeToggle, _codeTypeModeToggle }
+        };
+        var box = new Border
+        {
+            Classes = { "ptype-switch" },
+            Child = stack
+        };
+        ToolTip.SetTip(box, "Типы контактов на карточках: Понятно — человеческие подписи, Код — машинные типы");
+        AutomationProperties.SetAutomationId(box, "PortTypeSwitch");
+        return box;
+    }
+
+    private ToggleButton TypeModeOption(string text, string mode, string automationId, string tip, string name)
+    {
+        var toggle = new ToggleButton
+        {
+            Content = text,
+            Classes = { "ptype-option" }
+        };
+        AutomationProperties.SetAutomationId(toggle, automationId);
+        AutomationProperties.SetName(toggle, name);
+        ToolTip.SetTip(toggle, tip);
+        toggle.IsCheckedChanged += (_, _) =>
+        {
+            if (_suppressTypeModeEvent)
+            {
+                return;
+            }
+
+            if (toggle.IsChecked == true)
+            {
+                SetPortTypeMode(mode, persist: true);
+            }
+            else
+            {
+                // Второй щелчок по уже выбранной половине не оставляет переключатель
+                // без выбора: возвращаем галочку на место.
+                _suppressTypeModeEvent = true;
+                toggle.IsChecked = true;
+                _suppressTypeModeEvent = false;
+            }
+        };
+        return toggle;
+    }
+
+    private void SetPortTypeMode(string mode, bool persist)
+    {
+        var normalized = AppConfig.NormalizePortTypeMode(mode);
+        _suppressTypeModeEvent = true;
+        if (_plainTypeModeToggle is not null)
+        {
+            _plainTypeModeToggle.IsChecked = normalized == "plain";
+        }
+
+        if (_codeTypeModeToggle is not null)
+        {
+            _codeTypeModeToggle.IsChecked = normalized == "code";
+        }
+
+        _suppressTypeModeEvent = false;
+        if (persist)
+        {
+            AppConfig.SavePortTypeMode(normalized);
+        }
+
+        SendPortTypeModeToWeb();
+    }
+
+    private void SendPortTypeModeToWeb()
+    {
+        if (!_pageReady)
+        {
+            return;
+        }
+
+        PostJson("{\"type\":\"cmd:port-type-mode\",\"mode\":\"" +
+                 AppConfig.NormalizePortTypeMode(AppConfig.PortTypeMode) + "\"}");
     }
 
 
@@ -3699,6 +3810,7 @@ public partial class MainWindow : ChromeWindow
                     _ideasOpen = false;
                     ApplyOverlayButtons();
                     SendThemeToWeb();
+                    SendPortTypeModeToWeb();
                     ApplyMonitorAfterReady();
                     // Новая/перезагруженная страница ещё не знает выбранный порт,
                     // скорость и состояние монитора — отдаём их даже без изменений.
