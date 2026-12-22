@@ -1,5 +1,0 @@
-{
-  "format": "siaplc/fbd-mini/settings/1",
-  "project": "net-can-string-split-tx",
-  "title": "CAN: длинная строка двумя фрагментами — typed-кадр и сырые байты"
-}

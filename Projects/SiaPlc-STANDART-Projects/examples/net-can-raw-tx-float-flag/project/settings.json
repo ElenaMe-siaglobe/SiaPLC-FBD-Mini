@@ -1,5 +1,0 @@
-{
-  "format": "siaplc/fbd-mini/settings/1",
-  "project": "net-can-raw-tx-float-flag",
-  "title": "CAN: сырой кадр 5 байт — float32 и bool вручную"
-}

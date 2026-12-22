@@ -1,5 +1,0 @@
-{
-  "format": "siaplc/fbd-mini/settings/1",
-  "project": "meter-light-archive-peak-hold",
-  "title": "Архив освещённости: BH1750, фильтр, SD-логгер, максимум за сеанс и OLED"
-}
