@@ -58,10 +58,14 @@
   }
 
 
-  function addBlock(passportId, x, y) {
+  function addBlock(passportId, x, y, exact) {
     const passport = FBD.passportById(passportId);
     if (!passport) return;
-    const spot = freeSpotFor(passportId, x, y);
+    // При переносе из палитры блок становится верхним левым углом точно в точке
+    // отпускания мыши: без сдвига на полразмера и без переезда в «свободное место».
+    const spot = exact === true
+      ? { x: Math.round(x), y: Math.round(y) }
+      : freeSpotFor(passportId, x, y);
     const block = {
       id: FBD.newBlockId(passportId),
       passport: passportId,
@@ -752,7 +756,7 @@
     const point = FBD.canvasPoint(event.clientX, event.clientY);
     const passportId = event.dataTransfer.getData('text/plain');
     if (!passportId) return;
-    addBlock(passportId, point.x - 110, point.y - 20);
+    addBlock(passportId, point.x, point.y, true);
   });
 
 
