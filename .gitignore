@@ -64,6 +64,9 @@ Projects/**/generated/
 Projects/**/.pio/
 .pio/
 
+# Дубль ресурсов, который самообновление SiaUpdater создаёт из архива, — не исходники FBD.
+/SiaUpdater/
+
 # Документация не отдаётся в GitHub — папка docs остаётся только локально.
 docs/
 **/docs/
