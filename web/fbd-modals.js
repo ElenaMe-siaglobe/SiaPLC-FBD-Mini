@@ -98,6 +98,9 @@
   const expandedProjectFolders = new Set();
   const atlasCollapsedGroups = new Set();
   let projectsSource = 'fbd';
+  let projectEditorMode = 'create';
+  let projectEditorPath = '';
+  let projectEditorBusy = false;
 
   // Стандартные примеры Атласа приходят одним списком; в дереве диспетчера
   // раскладываем их по смысловым полкам (slug-префикс — устойчивая ось).
@@ -361,6 +364,8 @@
         if (button) button.classList.toggle('hidden', isExample);
       });
     }
+    const editButton = document.getElementById('pdEdit');
+    if (editButton) editButton.classList.toggle('hidden', isExample);
 
     document.getElementById('pdFbdCount').textContent = Number(project.blocks || 0) + ' блоков · ' +
       Number(project.wires || 0) + ' связей';
@@ -403,11 +408,158 @@
       '<div class="pd-summary-row"><span>' + FBD.html(row[0]) + '</span><span>' + FBD.html(row[1]) + '</span></div>').join('');
   }
 
+  // ── маленькое окно «Новый проект» / «Редактировать проект» ─────────────
+  function projectFolderPart(value) {
+    const trimmed = String(value || '').trim();
+    if (!trimmed) return '…';
+    return trimmed.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/[. ]+$/g, '') || '…';
+  }
+
+  function updateProjectEditorPreview() {
+    const user = projectFolderPart(document.getElementById('pmUser').value);
+    const folder = projectFolderPart(document.getElementById('pmFolder').value);
+    document.getElementById('pmPathPreview').textContent = 'Projects\\' + user + '\\' + folder;
+  }
+
+  function setProjectEditorStatus(message, ok) {
+    const status = document.getElementById('pmStatus');
+    if (!status) return;
+    status.textContent = message || '';
+    status.classList.toggle('ok', ok === true);
+  }
+
+  function closeProjectEditor() {
+    const modal = document.getElementById('projectMetaModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    projectEditorBusy = false;
+    const submit = document.getElementById('pmSubmit');
+    if (submit) submit.disabled = false;
+    setProjectEditorStatus('', false);
+  }
+
+  function openProjectEditor(mode, project) {
+    const modal = document.getElementById('projectMetaModal');
+    if (!modal) return;
+    projectEditorMode = mode === 'edit' ? 'edit' : 'create';
+    projectEditorPath = projectEditorMode === 'edit' && project ? String(project.path || '') : '';
+    projectEditorBusy = false;
+    const userInput = document.getElementById('pmUser');
+    const folderInput = document.getElementById('pmFolder');
+    const descriptionInput = document.getElementById('pmDescription');
+    const user = projectEditorMode === 'edit'
+      ? String(project && project.user || '')
+      : String(project && project.user || state.defaultProjectUser || '');
+    const folder = projectEditorMode === 'edit'
+      ? String(project && (project.folder || project.name) || '')
+      : '';
+    const description = projectEditorMode === 'edit'
+      ? String(project && project.settingsDescription || '')
+      : '';
+    userInput.value = user;
+    folderInput.value = folder;
+    descriptionInput.value = description;
+
+    const users = new Set();
+    (Array.isArray(state.projectUsers) ? state.projectUsers : []).forEach((name) => users.add(String(name)));
+    (Array.isArray(state.projects) ? state.projects : []).forEach((item) => {
+      if (item && item.user) users.add(String(item.user));
+    });
+    if (user) users.add(user);
+    if (state.defaultProjectUser) users.add(String(state.defaultProjectUser));
+    document.getElementById('pmUsers').innerHTML = [...users]
+      .filter(Boolean)
+      .sort((left, right) => left.localeCompare(right, 'ru'))
+      .map((name) => '<option value="' + FBD.html(name) + '"></option>')
+      .join('');
+
+    document.getElementById('pmTitle').textContent = projectEditorMode === 'edit'
+      ? 'Редактировать проект'
+      : 'Новый проект';
+    document.getElementById('pmSubtitle').textContent = projectEditorMode === 'edit'
+      ? 'Папка, пользователь и описание проекта'
+      : 'Папка проекта в Projects';
+    document.getElementById('pmHint').textContent = projectEditorMode === 'edit'
+      ? 'Описание хранится в settings.json. Смена папки пользователя или названия папки перенесёт проект со всеми файлами.'
+      : 'Папка пользователя — верхняя в Projects, папка проекта — вложенная. Описание сохранится в settings.json.';
+    const submit = document.getElementById('pmSubmit');
+    submit.textContent = projectEditorMode === 'edit' ? 'Сохранить' : 'Создать проект';
+    submit.disabled = false;
+    setProjectEditorStatus('', false);
+    updateProjectEditorPreview();
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+      folderInput.focus();
+      if (projectEditorMode === 'edit') folderInput.select();
+    }, 30);
+  }
+
+  function failProjectEditor(message) {
+    if (!projectEditorBusy) return;
+    projectEditorBusy = false;
+    const submit = document.getElementById('pmSubmit');
+    if (submit) submit.disabled = false;
+    setProjectEditorStatus(message || 'Не удалось сохранить проект.', false);
+  }
+
+  function submitProjectEditor() {
+    if (projectEditorBusy) return;
+    const user = document.getElementById('pmUser').value.trim();
+    const folder = document.getElementById('pmFolder').value.trim();
+    const description = document.getElementById('pmDescription').value.trim();
+    if (!user) {
+      setProjectEditorStatus('Укажите имя папки пользователя.', false);
+      document.getElementById('pmUser').focus();
+      return;
+    }
+    if (!folder) {
+      setProjectEditorStatus('Укажите название папки проекта.', false);
+      document.getElementById('pmFolder').focus();
+      return;
+    }
+    const invalid = /[<>:"/\\|?*\u0000-\u001f]/;
+    if (invalid.test(user) || invalid.test(folder) || /[. ]$/.test(user) || /[. ]$/.test(folder)) {
+      setProjectEditorStatus('Название папки не должно содержать символы < > : " / \\ | ? * и заканчиваться точкой или пробелом.', false);
+      return;
+    }
+    projectEditorBusy = true;
+    const submit = document.getElementById('pmSubmit');
+    submit.disabled = true;
+    setProjectEditorStatus('Сохраняю…', false);
+    if (projectEditorMode === 'edit') {
+      FBD.post({
+        type: 'edit-project',
+        path: projectEditorPath,
+        name: folder,
+        user,
+        description
+      });
+    } else {
+      FBD.post({ type: 'new-project', name: folder, user, description });
+    }
+  }
+
+  function selectProjectPathInTree(path) {
+    selectedProjectPath = String(path || '');
+    const project = (Array.isArray(state.projects) ? state.projects : [])
+      .find((item) => item.path === selectedProjectPath);
+    if (!project) return;
+    const parts = String(project.relPath || project.name || '').replace(/\\/g, '/')
+      .split('/').filter(Boolean);
+    let prefix = '';
+    for (let i = 0; i < parts.length - 1; i += 1) {
+      prefix = prefix ? prefix + '/' + parts[i] : parts[i];
+      expandedProjectFolders.add(prefix);
+    }
+  }
+
   /// Каждый новый вход в диспетчер начинается со свёрнутого дерева.
   function resetProjectsTreeForOpen() {
     expandedProjectFolders.clear();
     atlasCollapsedGroups.clear();
     projectsSource = 'fbd';
+    selectedProjectPath = String(state.currentProjectPath || '');
+    if (selectedProjectPath) selectProjectPathInTree(selectedProjectPath);
     const search = document.getElementById('projectsSearch');
     if (search) search.value = '';
   }
@@ -635,6 +787,12 @@
       }
       document.getElementById('projectsModal').classList.add('hidden');
       FBD.post(copyRequest);
+    } else if (action === 'edit') {
+      const project = (Array.isArray(state.projects) ? state.projects : [])
+        .find((item) => item.path === selectedProjectPath);
+      if (project && project.systemExample !== true && project.readOnly !== true) {
+        openProjectEditor('edit', project);
+      }
     } else if (action === 'open') {
       document.getElementById('projectsModal').classList.add('hidden');
       FBD.post({ type: 'open-path', path: selectedProjectPath });
@@ -683,28 +841,37 @@
   });
 
   document.getElementById('projectsNew').addEventListener('click', () => {
-    const input = document.getElementById('projectsNewName');
-    input.classList.toggle('hidden');
-    if (!input.classList.contains('hidden')) {
-      input.value = '';
-      input.focus();
-    }
+    const selected = (Array.isArray(state.projects) ? state.projects : [])
+      .find((item) => item.path === selectedProjectPath);
+    openProjectEditor('create', selected || null);
   });
 
-  document.getElementById('projectsNewName').addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.target.classList.add('hidden');
-      return;
-    }
-    if (event.key !== 'Enter') return;
-    const name = event.target.value.trim();
-    if (name) {
-      event.target.classList.add('hidden');
-      // Новый проект кладём в папку пользователя выбранного проекта,
-      // а если ничего не выбрано — программе решать (папка открытого).
-      const selected = (Array.isArray(state.projects) ? state.projects : [])
-        .find((item) => item.path === selectedProjectPath);
-      FBD.post({ type: 'new-project', name, user: selected ? String(selected.user || '') : '' });
+  document.getElementById('pmSubmit').addEventListener('click', submitProjectEditor);
+  document.getElementById('pmCancel').addEventListener('click', closeProjectEditor);
+  document.getElementById('pmClose').addEventListener('click', closeProjectEditor);
+  document.getElementById('projectMetaModal').addEventListener('click', (event) => {
+    if (event.target === event.currentTarget) closeProjectEditor();
+  });
+  ['pmUser', 'pmFolder'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', () => {
+      updateProjectEditorPreview();
+      if (!projectEditorBusy) setProjectEditorStatus('', false);
+    });
+    document.getElementById(id).addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        submitProjectEditor();
+      }
+    });
+  });
+  document.getElementById('pmDescription').addEventListener('input', () => {
+    if (!projectEditorBusy) setProjectEditorStatus('', false);
+  });
+  document.addEventListener('keydown', (event) => {
+    const modal = document.getElementById('projectMetaModal');
+    if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+      event.preventDefault();
+      closeProjectEditor();
     }
   });
 
@@ -1048,6 +1215,6 @@
 
   Object.assign(FBD, {
     applyProjectShots, openShotZoom, closeShotZoom,
-    fitStudioBlock, enterStudio, openStudioGallery, renderProjects, resetProjectsTreeForOpen, ideaLabels, ideaStatusLabels, reloadIdeaFeed, switchIdeaTab, loadIdeaFeed, renderIdeaFeed, openIdeaModal, closeIdeaModal, sendIdea, showLayerEl, showCaption, showTag, applyShowState, animateView, showFocus, showOff, runShowAction, runShowActions
+    fitStudioBlock, enterStudio, openStudioGallery, renderProjects, resetProjectsTreeForOpen, selectProjectPathInTree, closeProjectEditor, failProjectEditor, ideaLabels, ideaStatusLabels, reloadIdeaFeed, switchIdeaTab, loadIdeaFeed, renderIdeaFeed, openIdeaModal, closeIdeaModal, sendIdea, showLayerEl, showCaption, showTag, applyShowState, animateView, showFocus, showOff, runShowAction, runShowActions
   });
 })(window.FBD = window.FBD || {});

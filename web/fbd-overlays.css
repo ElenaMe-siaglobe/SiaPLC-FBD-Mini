@@ -38,7 +38,7 @@
   border: 1px solid #58a6ff;
   border-radius: var(--radius-button, 10px);
   background: linear-gradient(135deg, #2566db, #1d55bc);
-  color: #ffffff;
+  color: var(--acc-text, #ffffff);
   box-shadow: 0 3px 10px rgba(47, 123, 255, .30), inset 0 1px 0 rgba(255, 255, 255, .20);
   font: 800 13px/1.1 var(--font, 'Segoe UI', system-ui, Arial, sans-serif);
   letter-spacing: .012em;
@@ -55,9 +55,12 @@
   height: 18px;
   border-radius: 50%;
   background: rgba(255, 255, 255, .18);
+  color: inherit;
   font-size: 8px;
   line-height: 1;
 }
+
+.ps-open-icon svg { display: block; width: 10px; height: 10px; }
 
 .ps-open-primary:hover {
   border-color: #8cc1ff;
@@ -75,9 +78,8 @@
 html[data-canvas-theme="kiber-7"] .ps-open-primary { border-color: #174a93; background: linear-gradient(135deg, #2469c9, #1f63c4); box-shadow: 0 4px 16px rgba(47, 128, 237, .28), inset 0 1px 0 rgba(255, 255, 255, .22); }
 html[data-canvas-theme="kiber-7"] .ps-open-primary:hover { border-color: #2469c9; background: linear-gradient(135deg, #2f80ed, #2469c9); box-shadow: 0 6px 20px rgba(47, 128, 237, .38), inset 0 1px 0 rgba(255, 255, 255, .24); }
 
-/* LUMA-1: тёплый оранжевый CTA с тёмной надписью — белая на этом фоне терялась. */
-html[data-canvas-theme="luma-1"] .ps-open-primary { border-color: #b95712; background: linear-gradient(135deg, #ff8a3d, #e67628); color: #2a1505; box-shadow: 0 5px 18px rgba(230, 118, 40, .34), inset 0 1px 0 rgba(255, 255, 255, .32); }
-html[data-canvas-theme="luma-1"] .ps-open-icon { background: rgba(42, 21, 5, .14); }
+/* LUMA-1: тёплый оранжевый CTA; текст и SVG-иконка берут контрастный accent-foreground темы. */
+html[data-canvas-theme="luma-1"] .ps-open-primary { border-color: #b95712; background: linear-gradient(135deg, #ff8a3d, #e67628); box-shadow: 0 5px 18px rgba(230, 118, 40, .34), inset 0 1px 0 rgba(255, 255, 255, .32); }
 html[data-canvas-theme="luma-1"] .ps-open-primary:hover { border-color: #9a4509; background: linear-gradient(135deg, #ff9c57, #ef7c2e); box-shadow: 0 7px 24px rgba(230, 118, 40, .46), inset 0 1px 0 rgba(255, 255, 255, .36); }
 
 /* VECTRA-9: неоновая плашка в тактильном стиле темы, высокий контраст тёмного текста. */
@@ -236,6 +238,21 @@ html[data-canvas-theme="vectra-9"] .ps-open-primary:focus-visible { outline-colo
 
 .pd-path { margin-top: 3px; color: var(--muted); font: 11px var(--mono); overflow-wrap: anywhere; }
 
+.ps-edit-top {
+  margin-top: 7px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ps-edit-top:hover { border-color: var(--acc); }
+.ps-edit-top.hidden { display: none; }
+
 .ps-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex: 0 0 auto; align-items: start; }
 
 .ps-preview { display: flex; flex-direction: column; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); flex: 0 0 auto; }
@@ -339,6 +356,100 @@ html[data-canvas-theme="vectra-9"] .ps-open-primary:focus-visible { outline-colo
 .project-choice .pc-name { font-weight: 800; }
 
 .project-choice .pc-path { margin-left: auto; color: var(--muted); font: 10px var(--mono); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Маленькое окно проекта: создать / редактировать ─────────────────── */
+.pm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(3, 8, 18, .72);
+  backdrop-filter: blur(4px);
+}
+
+.pm-modal.hidden { display: none; }
+
+.pm-card {
+  box-sizing: border-box;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--acc);
+  border-radius: 16px;
+  background: var(--panel2);
+  color: var(--text);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+}
+
+.pm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.pm-head b { display: block; font-size: 18px; line-height: 1.2; }
+.pm-subtitle { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+
+.pm-close {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pm-close:hover { border-color: var(--acc); color: var(--text); }
+.pm-body { display: flex; flex-direction: column; gap: 8px; }
+.pm-row { display: flex; flex-direction: column; gap: 3px; }
+.pm-row label { color: var(--muted); font-size: 11px; font-weight: 700; }
+
+.pm-row input,
+.pm-row textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+  font: 12.5px/1.35 'Segoe UI', system-ui, Arial, sans-serif;
+}
+
+.pm-row textarea { resize: vertical; min-height: 64px; }
+.pm-row input:focus, .pm-row textarea:focus { outline: 2px solid var(--acc); outline-offset: 0; border-color: var(--acc); }
+.pm-path-preview { color: var(--muted); font: 10px/1.3 var(--mono, Consolas, monospace); word-break: break-all; }
+.pm-hint { color: var(--muted); font-size: 11px; line-height: 1.35; }
+.pm-status { min-height: 0; color: var(--err); font-size: 11px; line-height: 1.3; }
+.pm-status.ok { color: var(--green, #6ee7a8); }
+.pm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+.pm-actions button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pm-actions button.ghost:hover { border-color: var(--acc); }
+.pm-actions button.primary { border-color: var(--acc); background: var(--acc); color: #fff; font-weight: 800; }
+.pm-actions button.primary:hover { filter: brightness(1.08); }
+.pm-actions button:disabled { opacity: .55; cursor: default; }
+.pm-actions button:focus-visible, .pm-close:focus-visible { outline: 2px solid var(--acc2, #9cc2ff); outline-offset: 2px; }
+
+@media (max-width: 560px) {
+  .pm-modal { padding: 10px; }
+  .pm-card { padding: 16px; }
+  .pm-actions button { flex: 1 1 auto; }
+}
 
 .modal {
   position: fixed;

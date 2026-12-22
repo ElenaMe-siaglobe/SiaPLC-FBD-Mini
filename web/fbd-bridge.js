@@ -624,8 +624,22 @@
         try {
           state.projects = Array.isArray(message.projects) ? message.projects : [];
           state.atlasProjects = Array.isArray(message.atlasProjects) ? message.atlasProjects : [];
+          state.projectUsers = Array.isArray(message.users) ? message.users : [];
+          state.defaultProjectUser = String(message.defaultUser || '');
+          const createdPath = String(message.createdPath || '');
+          const editedPath = String(message.editedPath || '');
+          if (createdPath) {
+            // Новый проект уже открыт сообщением «project»: закрываем оба окна.
+            FBD.closeProjectEditor?.();
+            state.keepProjectsOpen = false;
+            document.getElementById('projectsModal')?.classList.add('hidden');
+            return;
+          }
           state.keepProjectsOpen = true;
           FBD.resetProjectsTreeForOpen?.();
+          if (editedPath) FBD.selectProjectPathInTree?.(editedPath);
+          else if (message.selectedPath) FBD.selectProjectPathInTree?.(String(message.selectedPath));
+          if (editedPath) FBD.closeProjectEditor?.();
           FBD.renderProjects();
           document.getElementById('projectsModal').classList.remove('hidden');
         } catch (error) {
@@ -649,8 +663,6 @@
         } else {
           document.getElementById('projectsModal')?.classList.add('hidden');
         }
-        const newName = document.getElementById('projectsNewName');
-        if (newName) newName.classList.add('hidden');
         const projectFile = String(message.path || '');
         document.title = 'SiaPLC-FBD-Mini — мини-редактор FBD' + (projectFile ? ' — ' + projectFile : ' — новый проект');
         // В тонкой полосе сверху — полный путь scheme.json: там больше всего места.
@@ -823,6 +835,7 @@
         FBD.runShowActions(message.actions || message.action);
         break;
       case 'error':
+        FBD.failProjectEditor?.(message.message || 'ошибка');
         FBD.setStatus(message.message || 'ошибка', true);
         FBD.toast(message.message || 'ошибка', 'err');
         break;

@@ -373,9 +373,10 @@ body.serial-collapsed .serial { display: none; }
   margin-top: 10px;
   padding-right: 2px;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -418,16 +419,18 @@ body.serial-collapsed .serial { display: none; }
 
 .palette-search-empty button:hover { border-color: var(--acc); color: var(--text); }
 
-/* Группа палитры — «папка»: шапка с треугольником, счётчиком и списком внутри. */
+/* Группа палитры — «папка»: плоский разделитель секции, а не карточка.
+   Дочерние карточки блоков отделены отступом и вертикальной линией вложенности. */
 .group-head {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 7px 9px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--panel2);
+  padding: 9px 2px 7px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
@@ -436,21 +439,32 @@ body.serial-collapsed .serial { display: none; }
   text-align: left;
 }
 
-.group-head:hover { border-color: var(--acc); color: var(--text); }
+.group:first-child .group-head { border-top-color: transparent; padding-top: 2px; }
+.group-head:hover { border-top-color: var(--line); color: var(--text); }
+.group-head:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 .group-tw { width: 11px; color: var(--acc); font-size: 11px; line-height: 1; }
 
 .group-name { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: break-word; line-height: 1.25; }
 
 .group-count {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--panel2);
+  padding: 0 2px;
+  border-radius: 0;
+  background: transparent;
   color: var(--muted);
   font: 11px var(--mono);
 }
 
-.group-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 7px;
+  margin-left: 12px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+}
 
 .group:not(.open) .group-list { display: none; }
 
@@ -458,27 +472,27 @@ body.serial-collapsed .serial { display: none; }
 
 .icon-btn.small { width: 24px; min-width: 24px; height: 24px; font-size: 14px; border-radius: 7px; }
 
-.palette-item.active { border-color: var(--acc); background: var(--panel2); }
-
 .palette-item {
   display: flex;
   align-items: center;
   gap: 9px;
+  min-width: 0;
   padding: 8px 9px;
   border-radius: 9px;
-  border: 1px solid transparent;
-  background: var(--panel2);
+  border: 1px solid var(--palette-card-border, var(--line-strong));
+  background: var(--palette-card-bg, var(--panel2));
   cursor: grab;
   user-select: none;
 }
 
-.palette-item:hover { border-color: var(--acc); background: var(--panel2); }
+.palette-item.active { border-color: var(--acc); background: var(--palette-card-hover-bg, var(--panel2)); }
+.palette-item:hover { border-color: var(--acc); background: var(--palette-card-hover-bg, var(--panel2)); }
 
 .palette-item .ic { width: 22px; text-align: center; }
 
-.palette-item .nm { font-weight: 700; font-size: 13px; }
+.palette-item .nm { min-width: 0; overflow-wrap: normal; word-break: normal; font-weight: 700; font-size: 13px; }
 
-.palette-item .pid { margin-left: auto; color: var(--muted); font: 10px var(--mono); }
+.palette-item .pid { flex-shrink: 0; margin-left: auto; color: var(--muted); font: 10px var(--mono); }
 
 .palette { grid-column: 1; min-width: 0; }
 

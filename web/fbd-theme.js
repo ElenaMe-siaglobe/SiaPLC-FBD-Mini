@@ -125,6 +125,14 @@
     root.style.setProperty('--primary-hover', colors.primary_hover_bg || accentHover);
     root.style.setProperty('--theme-grid-line', grid);
     root.style.setProperty('--shadow', theme.hud ? 'none' : '0 10px 24px rgba(0, 0, 0, .28)');
+    // Палитра блоков: карточки — отдельные поверхности с явной рамкой 1 px,
+    // а не продолжение фона панели. Оттенок считается из цветов темы, поэтому
+    // контраст сохраняется во всех четырёх темах (тёмных и светлых).
+    const paletteCardBg = mix(panel2, text, 0.08);
+    const paletteCardBorder = mix(strongLine, text, 0.18);
+    root.style.setProperty('--palette-card-bg', paletteCardBg);
+    root.style.setProperty('--palette-card-border', paletteCardBorder);
+    root.style.setProperty('--palette-card-hover-bg', mix(paletteCardBg, accent, 0.14));
     root.style.setProperty('--font', fonts.ui || "'Segoe UI', system-ui, Arial, sans-serif");
     root.style.setProperty('--mono', fonts.monospace || "Consolas, 'Courier New', monospace");
 

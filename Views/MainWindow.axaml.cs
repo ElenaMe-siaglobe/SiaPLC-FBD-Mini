@@ -3918,7 +3918,42 @@ public partial class MainWindow : ChromeWindow
                 {
                     var name = Text(root, "name");
                     var user = Text(root, "user");
-                    _ = GuardThen(() => _projects.CreateProject(name, user), "Создать новый проект?");
+                    var description = Text(root, "description");
+                    _ = GuardThen(() =>
+                    {
+                        var created = _projects.CreateProject(name, user, description);
+                        if (!string.IsNullOrWhiteSpace(created))
+                        {
+                            PostProjectsMessage(created, created: true);
+                        }
+                    }, "Создать новый проект?");
+                    break;
+                }
+
+                case "edit-project":
+                {
+                    var path = Text(root, "path");
+                    var name = Text(root, "name");
+                    var user = Text(root, "user");
+                    var description = Text(root, "description");
+                    var currentAtStart = _projects.CurrentProjectPath ?? string.Empty;
+                    _ = GuardThen(() =>
+                    {
+                        var edited = _projects.EditProject(path, name, user, description);
+                        if (string.IsNullOrWhiteSpace(edited))
+                        {
+                            return;
+                        }
+
+                        var currentWasEdited = currentAtStart.Length > 0
+                            && string.Equals(Path.GetFullPath(currentAtStart), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase);
+                        var pathChanged = !string.Equals(Path.GetFullPath(edited), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase);
+                        if (currentWasEdited && pathChanged)
+                        {
+                            _projects.LoadProject(edited);
+                        }
+                        PostProjectsMessage(edited, edited: true);
+                    }, "Редактировать проект?");
                     break;
                 }
 
@@ -5034,14 +5069,29 @@ public partial class MainWindow : ChromeWindow
     }
 
     /// <summary>Диспетчер проектов: локальные папки FBD и стандартные примеры Атласа.</summary>
-    private void PostProjectsMessage()
+    private void PostProjectsMessage(string? selectedPath = null, bool created = false, bool edited = false)
     {
-        PostJson(JsonSerializer.Serialize(new Dictionary<string, object?>
+        var payload = new Dictionary<string, object?>
         {
             ["type"] = "projects",
             ["projects"] = _projects.ListProjects(),
-            ["atlasProjects"] = _projects.ListAtlasProjects()
-        }));
+            ["atlasProjects"] = _projects.ListAtlasProjects(),
+            ["users"] = _projects.ListUsers(),
+            ["defaultUser"] = _projects.SuggestedUserFolder
+        };
+        if (!string.IsNullOrWhiteSpace(selectedPath))
+        {
+            payload["selectedPath"] = selectedPath;
+        }
+        if (created)
+        {
+            payload["createdPath"] = selectedPath ?? string.Empty;
+        }
+        if (edited)
+        {
+            payload["editedPath"] = selectedPath ?? string.Empty;
+        }
+        PostJson(JsonSerializer.Serialize(payload));
     }
 
     /// <summary>

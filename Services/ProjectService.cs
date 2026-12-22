@@ -1,6 +1,7 @@
 /* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Encodings.Web;
 
 namespace SiaPLC.FbdMini.Services;
 
@@ -18,7 +19,11 @@ public sealed class ProjectService
     private readonly string _stateDir;
 
     /// <summary>Файлы проекта пишем с отступами: их читает человек.</summary>
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
 
     public ProjectService(string? root = null, string? projectsDir = null, string? stateDir = null)
     {
@@ -105,6 +110,22 @@ public sealed class ProjectService
 
     /// <summary>Пользователь открытого проекта — для панели программы.</summary>
     public string CurrentUser => UserOf(CurrentProjectPath);
+
+    /// <summary>Папка пользователя, которую «Новый проект» получит по умолчанию.</summary>
+    public string SuggestedUserFolder
+    {
+        get
+        {
+            try
+            {
+                return NormalizeUser(string.Empty);
+            }
+            catch
+            {
+                return UserProfile.DefaultName;
+            }
+        }
+    }
 
     /// <summary>Все папки пользователей в корне проектов, по алфавиту.</summary>
     public List<string> ListUsers()
@@ -741,6 +762,7 @@ public sealed class ProjectService
                 var title = name;
                 var board = string.Empty;
                 var description = string.Empty;
+                var settingsDescription = string.Empty;
                 var components = new List<string>();
                 var preview = new List<object>();
                 var previewPoints = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
@@ -856,9 +878,16 @@ public sealed class ProjectService
                     if (File.Exists(settings) && JsonNode.Parse(File.ReadAllText(settings)) is JsonObject node)
                     {
                         title = node["title"]?.GetValue<string>() is { Length: > 0 } configured ? configured : title;
-                        if (description.Length == 0)
+                        settingsDescription = node["description"]?.GetValue<string>() ?? string.Empty;
+                        // Явное описание из settings.json — главное для карточки проекта.
+                        // Текст заметки ui.note остаётся запасным вариантом для старых проектов.
+                        if (!atlas && settingsDescription.Length > 0)
                         {
-                            description = node["description"]?.GetValue<string>() ?? string.Empty;
+                            description = settingsDescription;
+                        }
+                        else if (!atlas && description.Length == 0)
+                        {
+                            description = settingsDescription;
                         }
 
                         updated = MaxTime(updated, File.GetLastWriteTime(settings));
@@ -963,6 +992,7 @@ public sealed class ProjectService
                     targetMcu = target?.Mcu ?? string.Empty,
                     targetBoard = target?.Board ?? string.Empty,
                     description = Truncate(description, 260),
+                    settingsDescription = Truncate(settingsDescription, 4000),
                     components = components.Take(12).ToArray(),
                     blocks,
                     wires,
@@ -1123,7 +1153,7 @@ public sealed class ProjectService
     /// Новый проект. Пользователь — головная папка: не указан явно, берём
     /// пользователя открытого проекта, иначе папку по умолчанию.
     /// </summary>
-    public void CreateProject(string requestedName, string requestedUser = "")
+    public string? CreateProject(string requestedName, string requestedUser = "", string requestedDescription = "")
     {
         try
         {
@@ -1137,11 +1167,135 @@ public sealed class ProjectService
             Directory.CreateDirectory(folder);
             var scheme = Path.Combine(folder, "scheme.json");
             File.WriteAllText(scheme, EmptyScheme());
+            var settings = new JsonObject
+            {
+                ["format"] = "siaplc/fbd-mini/settings/1",
+                ["project"] = Path.GetFileName(folder),
+                ["title"] = Path.GetFileName(folder),
+                ["description"] = (requestedDescription ?? string.Empty).Trim()
+            };
+            File.WriteAllText(Path.Combine(folder, "settings.json"),
+                settings.ToJsonString(JsonOptions), new System.Text.UTF8Encoding(false));
             LoadProject(scheme);
+            return scheme;
         }
         catch (Exception ex)
         {
             Error("Новый проект: " + ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Редактировать папку проекта: пользователь, имя папки и описание.
+    /// При смене пользователя или имени папка переносится/переименовывается
+    /// вместе со всем содержимым; открытый проект получает новый путь.
+    /// </summary>
+    public string? EditProject(string path, string requestedName, string requestedUser, string requestedDescription)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                Error("Проект не найден: " + path);
+                return null;
+            }
+
+            var source = Path.GetFullPath(path);
+            if (IsReadOnlyPath(source))
+            {
+                Error(SystemExamples.ReadOnlyMessage);
+                return null;
+            }
+
+            var sourceDir = Path.GetDirectoryName(source);
+            if (string.IsNullOrWhiteSpace(sourceDir) || !Directory.Exists(sourceDir))
+            {
+                Error("Не найдена папка проекта.");
+                return null;
+            }
+
+            var oldFolder = Path.GetFileName(sourceDir);
+            var newFolder = Sanitize((requestedName ?? string.Empty).Trim()).TrimEnd('.', ' ');
+            if (newFolder is "." or ".." || newFolder.Length == 0)
+            {
+                Error("Имя папки проекта не может быть пустым.");
+                return null;
+            }
+
+            var oldUser = UserOf(source);
+            var newUser = NormalizeUser(requestedUser);
+            var userChanged = !string.Equals(newUser, oldUser, StringComparison.OrdinalIgnoreCase);
+            var folderChanged = !string.Equals(newFolder, oldFolder, StringComparison.OrdinalIgnoreCase);
+            var targetDir = sourceDir;
+            if (userChanged || folderChanged)
+            {
+                var targetParent = userChanged
+                    ? Path.Combine(ProjectsDir, newUser)
+                    : Path.GetDirectoryName(sourceDir) ?? ProjectsDir;
+                targetDir = Path.Combine(targetParent, newFolder);
+                var targetFull = Path.GetFullPath(targetDir);
+                var sameExact = string.Equals(targetFull, sourceDir, StringComparison.Ordinal);
+                var sameIgnoreCase = string.Equals(targetFull, sourceDir, StringComparison.OrdinalIgnoreCase);
+                Directory.CreateDirectory(targetParent);
+                if (!sameIgnoreCase && Directory.Exists(targetDir))
+                {
+                    Error("Папка уже существует: " + targetDir);
+                    return null;
+                }
+
+                if (!sameExact)
+                {
+                    if (sameIgnoreCase)
+                    {
+                        var temporary = Path.Combine(targetParent, ".fbd-rename-" + Guid.NewGuid().ToString("N"));
+                        Directory.Move(sourceDir, temporary);
+                        Directory.Move(temporary, targetDir);
+                    }
+                    else
+                    {
+                        Directory.Move(sourceDir, targetDir);
+                    }
+                }
+            }
+
+            var settingsPath = Path.Combine(targetDir, "settings.json");
+            JsonObject node;
+            if (File.Exists(settingsPath) && JsonNode.Parse(File.ReadAllText(settingsPath)) is JsonObject existing)
+            {
+                node = existing;
+            }
+            else
+            {
+                node = new JsonObject { ["format"] = "siaplc/fbd-mini/settings/1" };
+            }
+
+            if (!node.ContainsKey("format"))
+            {
+                node["format"] = "siaplc/fbd-mini/settings/1";
+            }
+            var oldTitle = node["title"]?.GetValue<string>() ?? string.Empty;
+            if (oldTitle.Length == 0 || string.Equals(oldTitle, oldFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                node["title"] = newFolder;
+            }
+            node["project"] = newFolder;
+            node["description"] = (requestedDescription ?? string.Empty).Trim();
+            File.WriteAllText(settingsPath, node.ToJsonString(JsonOptions), new System.Text.UTF8Encoding(false));
+
+            var newScheme = Path.Combine(targetDir, "scheme.json");
+            if (!string.IsNullOrWhiteSpace(CurrentProjectPath)
+                && string.Equals(Path.GetFullPath(CurrentProjectPath), source, StringComparison.OrdinalIgnoreCase))
+            {
+                RememberProject(newScheme);
+            }
+
+            return newScheme;
+        }
+        catch (Exception ex)
+        {
+            Error("Редактирование проекта: " + ex.Message);
+            return null;
         }
     }
 

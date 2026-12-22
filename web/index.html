@@ -195,11 +195,10 @@
       </div>
       <div class="ps-head-center">
         <button id="pdOpenFbd" class="ps-open-primary hidden" type="button" data-action="open" title="Открыть выбранный проект в FBD">
-          <span class="ps-open-icon" aria-hidden="true">▶</span><span class="ps-open-label">Открыть в FBD</span>
+          <span class="ps-open-icon" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10" focusable="false"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg></span><span class="ps-open-label">Открыть в FBD</span>
         </button>
       </div>
       <div class="ps-head-actions">
-        <input id="projectsNewName" class="ps-new-name hidden" type="text" maxlength="60" placeholder="Имя проекта" autocomplete="off">
         <button id="projectsShortcut" class="ghost" type="button" title="Создать ярлык на рабочем столе: сразу диспетчер проектов">Создать ярлык</button>
         <button id="projectsNew" class="primary" type="button">+ Создать проект</button>
         <button id="projectsClose" class="ps-close" type="button" aria-label="Закрыть"><span class="ps-close-icon" aria-hidden="true">×</span><span>Закрыть</span></button>
@@ -248,6 +247,7 @@
             <div>
               <h2 id="pdTitle">Проект</h2>
               <div id="pdPath" class="pd-path"></div>
+              <button id="pdEdit" class="ps-edit-top" type="button" data-action="edit" title="Изменить папку пользователя, папку проекта и описание">Редактировать</button>
             </div>
             <div id="pdBadges" class="pc-badges"></div>
           </header>
@@ -297,6 +297,40 @@
       </section>
     </div>
     <div class="ps-foot"><span id="projectsStatusText" class="muted"></span></div>
+  </div>
+
+  <div id="projectMetaModal" class="pm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="pm-card">
+      <div class="pm-head">
+        <div>
+          <b id="pmTitle">Новый проект</b>
+          <span id="pmSubtitle" class="pm-subtitle">Папка проекта в Projects</span>
+        </div>
+        <button id="pmClose" class="pm-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="pm-body">
+        <div class="pm-row">
+          <label for="pmUser">Папка пользователя</label>
+          <input id="pmUser" type="text" maxlength="60" list="pmUsers" placeholder="Например: ElenaMe" autocomplete="off">
+          <datalist id="pmUsers"></datalist>
+        </div>
+        <div class="pm-row">
+          <label for="pmFolder">Папка проекта</label>
+          <input id="pmFolder" type="text" maxlength="80" placeholder="Например: Мой первый проект" autocomplete="off">
+          <div id="pmPathPreview" class="pm-path-preview"></div>
+        </div>
+        <div class="pm-row">
+          <label for="pmDescription">Описание</label>
+          <textarea id="pmDescription" rows="3" maxlength="2000" placeholder="Коротко: что делает проект, для кого и что уже готово…"></textarea>
+        </div>
+        <div id="pmHint" class="pm-hint"></div>
+        <div id="pmStatus" class="pm-status" role="alert"></div>
+      </div>
+      <div class="pm-actions">
+        <button id="pmCancel" class="ghost" type="button">Отмена</button>
+        <button id="pmSubmit" class="primary" type="button">Создать проект</button>
+      </div>
+    </div>
   </div>
 
   <div id="ideaModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ideaTitle">
