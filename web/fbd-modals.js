@@ -538,7 +538,23 @@
     if (!selected) {
       selected = filtered.find((p) => String(p.path).replace(/\\/g, '/').toLowerCase() === current);
     }
-    if (!selected) selected = filtered[0];
+    if (!selected) {
+      if (projectsSource === 'atlas') {
+        // В Атласе группы идут по алфавиту, а элементы — по выбранной сортировке.
+        // Первый видимый в дереве пример и должен открыться в карточке справа.
+        const firstInTree = (node) => {
+          const names = [...node.children.keys()].sort((a, b) => a.localeCompare(b, 'ru'));
+          for (const name of names) {
+            const found = firstInTree(node.children.get(name));
+            if (found) return found;
+          }
+          return node.projects[0] || null;
+        };
+        selected = firstInTree(root) || filtered[0];
+      } else {
+        selected = filtered[0];
+      }
+    }
     selectedProjectPath = selected ? selected.path : '';
     renderProjectDetail(selected || null);
   }
