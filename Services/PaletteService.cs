@@ -96,6 +96,9 @@ public static class PaletteService
                 // Список экранов — данные, а не паспорт: поле с source=screen-presets
                 // наполняется здесь из Standards\screen_presets.json.
                 parameters = FillScreenPresets(parameters, root);
+                // Подписи полей и вариантов выбора тоже показываем на языке
+                // интерфейса, а не только имя блока и его справку.
+                parameters = LocalizeParameters(parameters);
 
                 // Языковой пакет может переопределить подписи блока по его id.
                 name = Loc.BlockText(id, "name", name ?? id ?? string.Empty);
@@ -152,6 +155,70 @@ public static class PaletteService
             .ThenBy(item => item["name"] as string)
             .Cast<object>()
             .ToList();
+    }
+
+    /// <summary>
+    /// Переводит подписи параметров и вариантов выбора из phrases языкового
+    /// пакета. Значения options не меняются — только их человеческие label.
+    /// </summary>
+    private static JsonElement LocalizeParameters(JsonElement parameters)
+    {
+        if (parameters.ValueKind != JsonValueKind.Object)
+        {
+            return parameters;
+        }
+
+        try
+        {
+            if (JsonNode.Parse(parameters.GetRawText()) is not JsonObject obj)
+            {
+                return parameters;
+            }
+
+            foreach (var pair in obj)
+            {
+                if (pair.Value is not JsonObject def)
+                {
+                    continue;
+                }
+
+                if (def["title"] is JsonValue titleValue
+                    && titleValue.TryGetValue<string>(out var title)
+                    && !string.IsNullOrWhiteSpace(title))
+                {
+                    def["title"] = Loc.T(title);
+                }
+
+                if (def["unit"] is JsonValue unitValue
+                    && unitValue.TryGetValue<string>(out var unit)
+                    && !string.IsNullOrWhiteSpace(unit))
+                {
+                    def["unit"] = Loc.T(unit);
+                }
+
+                if (def["options"] is not JsonArray opts)
+                {
+                    continue;
+                }
+
+                foreach (var option in opts)
+                {
+                    if (option is JsonObject optionNode
+                        && optionNode["label"] is JsonValue labelValue
+                        && labelValue.TryGetValue<string>(out var label)
+                        && !string.IsNullOrWhiteSpace(label))
+                    {
+                        optionNode["label"] = Loc.T(label);
+                    }
+                }
+            }
+
+            return JsonSerializer.SerializeToElement(obj);
+        }
+        catch
+        {
+            return parameters;
+        }
     }
 
     /// <summary>

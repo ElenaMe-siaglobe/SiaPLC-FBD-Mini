@@ -22,6 +22,23 @@ public class ChromeWindow : Window
 
     private readonly System.Collections.Generic.List<(ChromeSpinner Spinner, TextBlock Label)> _spinnerLabels = new();
     private Border? _panel;
+    private bool _squareWindowFrame;
+
+    /// <summary>
+    /// Прямоугольная рамка основной формы: без скругления, с заметной акцентной
+    /// обводкой. Нужна вместе с нативной рамкой окна, чтобы форму можно было
+    /// тянуть за край, как стандартное окно Windows (как в SiaAI-Status).
+    /// </summary>
+    public bool SquareWindowFrame
+    {
+        get => _squareWindowFrame;
+        set
+        {
+            if (_squareWindowFrame == value) return;
+            _squareWindowFrame = value;
+            UpdateFrameVisuals();
+        }
+    }
 
     /// <summary>Левый слот шапки: свой блок вместо стандартного «S + название». Пусто — стандартный.</summary>
     public static readonly StyledProperty<Control?> HeaderLeftProperty =
@@ -196,11 +213,16 @@ public class ChromeWindow : Window
     private void UpdateFrameVisuals()
     {
         Models.ThemeSpec t = ThemeManager.Current;
-        _frame.Background = ThemeManager.Br("ThBorderBrush");
-        _frame.CornerRadius = new CornerRadius(t.CardRadius);
-        _frame.Padding = new Thickness(t.WindowBorderThickness);
+        bool square = _squareWindowFrame;
+        _frame.Background = ThemeManager.Br(square ? "ThAccentBrush" : "ThBorderBrush");
+        _frame.CornerRadius = new CornerRadius(square ? 0 : t.CardRadius);
+        _frame.Padding = new Thickness(square
+            ? Math.Max(1.5, t.WindowBorderThickness)
+            : t.WindowBorderThickness);
         _innerFrame.Background = ThemeManager.Br("ThBgBrush");
-        _innerFrame.CornerRadius = new CornerRadius(Math.Max(0, t.CardRadius - t.WindowBorderThickness));
+        _innerFrame.CornerRadius = new CornerRadius(square
+            ? 0
+            : Math.Max(0, t.CardRadius - t.WindowBorderThickness));
     }
 
     /// Настройки изменились (шрифт, масштаб, цвета) — программа обновляет свою форму.
@@ -642,7 +664,9 @@ public class ChromeWindow : Window
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalContentAlignment = HorizontalAlignment.Left,
-            VerticalContentAlignment = VerticalAlignment.Center
+            VerticalContentAlignment = VerticalAlignment.Center,
+            // На уменьшенном окне длинное название не заезжает под правые кнопки.
+            ClipToBounds = true
         };
         header.Children.Add(leftHost);
 

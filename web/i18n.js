@@ -127,7 +127,11 @@
     clearTimeout(timer);
     timer = setTimeout(function () {
       if (applying) return;
-      apply(root || document.body);
+      // innerHTML добавляет в DOM сразу много узлов; observer присылает их
+      // отдельными записями. Раньше таймер с одним root перезаписывался и
+      // переводился только последний добавленный узел — панель «Свойства»
+      // оставалась русской. Переводим весь документ одним проходом.
+      apply(document.body);
     }, 40);
   }
 

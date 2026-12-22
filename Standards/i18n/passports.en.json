@@ -1,182 +1,1275 @@
 {
- "format": "siaplc/passport-i18n/1",
- "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
- "language": "en",
- "title": "English",
- "version": "1.0.0",
- "updated": "2026-12-14",
- "note": "English texts of block passports. Keys are passport ids and their fields (name, purpose, human.problem, human.how, human.tip); params maps Russian parameter titles.",
- "params": {
-  "Название в схеме": "Name in scheme",
-  "Ключ поля": "Field key",
-  "Ключ табло": "Display key",
-  "Ключ индикатора": "Indicator key",
-  "Ключ шкалы": "Gauge key",
-  "Ключ мощности": "Power key",
-  "Значение по умолчанию": "Default value",
-  "Единица": "Unit",
-  "Порт страницы": "Page port",
-  "Имя хоста": "Host name",
-  "Период обновления, мс": "Refresh period, ms",
-  "ПИН-код запуска симуляции": "Simulation start PIN",
-  "Смещение часового пояса": "Time zone offset",
-  "NTP-сервер": "NTP server",
-  "Скорость шины, кбит/с": "Bus bitrate, kbit/s",
-  "Период, мс (0 — по фронту send)": "Period, ms (0 — on send edge)",
-  "ID фильтра (-1 — все кадры)": "Filter ID (-1 — all frames)",
-  "Фильтр по расширенному ID (29 бит)": "Filter by extended ID (29-bit)",
-  "Раскладка полезных данных": "Payload layout",
-  "Число частей строки": "Number of string parts"
- },
- "passports": {
-  "hmi.web_button": {
-   "name": "Web button",
-   "purpose": "gives one press from the screen",
-   "human.problem": "You need a button on the web panel.",
-   "human.how": "A short pulse through WebControl: a press on screen gives true for 250 ms, then false. The \"event\" output sets code 2 — \"opened by button\" — for the event log.",
-   "human.tip": "For a steady state use the Web switch. The pulse is caught by the R_TRIG rising-edge detector."
+  "format": "siaplc/passport-i18n/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "language": "en",
+  "title": "English",
+  "version": "1.1.0",
+  "updated": "2026-12-23",
+  "note": "English texts of block passports. Keys are passport ids and their fields (name, purpose, human.problem, human.how, human.tip); params maps Russian parameter titles.",
+  "params": {
+    "Название в схеме": "Name in the diagram",
+    "Ключ поля": "Field key",
+    "Ключ табло": "Scoreboard key",
+    "Ключ индикатора": "Indicator key",
+    "Ключ шкалы": "Scale key",
+    "Ключ мощности": "Power key",
+    "Значение по умолчанию": "Default value",
+    "Единица": "Unit",
+    "Порт страницы": "Page port",
+    "Имя хоста": "Hostname",
+    "Период обновления, мс": "Update period, ms",
+    "ПИН-код запуска симуляции": "Simulation start PIN",
+    "Смещение часового пояса": "Time zone offset",
+    "NTP-сервер": "NTP server",
+    "Скорость шины, кбит/с": "Bus speed, kbit/s",
+    "Период, мс (0 — по фронту send)": "Period, ms (0 - on the edge of send)",
+    "ID фильтра (-1 — все кадры)": "Filter ID (-1 - all frames)",
+    "Фильтр по расширенному ID (29 бит)": "Filter by extended ID (29 bits)",
+    "Раскладка полезных данных": "Payload Layout",
+    "Число частей строки": "Number of parts of a string",
+    "CLK (GPIO)": "CLK (GPIO)",
+    "CS (GPIO)": "CS (GPIO)",
+    "DIN (GPIO)": "DIN (GPIO)",
+    "GPIO встроенного RGB": "Built-in RGB GPIO",
+    "GPIO данных WS2812B": "WS2812B Data GPIO",
+    "GPIO кнопки": "GPIO buttons",
+    "GPIO реле": "GPIO relay",
+    "RX GPIO": "RX GPIO",
+    "TX GPIO": "TX GPIO",
+    "Активный низкий": "Active low",
+    "Внутренняя подтяжка": "Internal lift",
+    "Время нарастания, мс": "Rise time, ms",
+    "Время разговора, мс": "Talk time, ms",
+    "Высота матрицы, px": "Matrix height, px",
+    "Длина звонка, мс": "Call length, ms",
+    "Дребезг, мс": "Blink, ms",
+    "Зеркало столбцов модуля": "Module Column Mirror",
+    "Зеркало строк": "Mirror strings",
+    "Зеркальные столбцы модуля": "Module Mirror Columns",
+    "Зеркальные строки": "Mirror lines",
+    "Имя резервной точки доступа": "Backup access point name",
+    "Каналов": "Channels",
+    "Квартир на десяток": "Apartments for a dozen",
+    "Ключ Wi-Fi": "Wi-Fi key",
+    "Ключ настроек": "Settings key",
+    "Ключ настроек теста": "Test settings key",
+    "Ключ шапки": "Cap key",
+    "Ключей десятков": "Tens of keys",
+    "Ключей единиц": "Unit keys",
+    "Кнопка нажата, мВ": "Button pressed, mV",
+    "Обратный порядок модулей": "Reverse module order",
+    "Обрыв линии, мВ": "Line break, mV",
+    "Ориентация": "Orientation",
+    "Пароль резервной точки доступа": "Backup access point password",
+    "Пауза между звонками, мс": "Pause between calls, ms",
+    "Пин данных (DS)": "Data pin (DS)",
+    "Пин защёлки (STCP)": "Latch Pin (STCP)",
+    "Пин такта (SHCP)": "Tact pin (SHCP)",
+    "Порог «кнопка/КЗ», мВ": "Threshold “button/short circuit”, mV",
+    "Порог «обрыв», мВ": "Break threshold, mV",
+    "Порог «трубка снята», мВ": "Off-hook threshold, mV",
+    "Раскладка регистров": "Register layout",
+    "Сколько звонков": "How many calls",
+    "Тестовый узор": "Test pattern",
+    "Тип модуля": "Module type",
+    "Трубка лежит, мВ": "The tube is on, mV",
+    "Трубка снята, мВ": "Hook off, mV",
+    "Успокоение линии, мс": "Line calming, ms",
+    "Часовой пояс, часов от UTC": "Time zone, hours from UTC",
+    "Через сколько секунд менять время и дату": "After how many seconds do I change the time and date?",
+    "Ширина матрицы, px": "Matrix width, px",
+    "Экран": "Screen",
+    "Яркость 0–15": "Brightness 0–15",
+    "Яркость 0…255 (как FastLED)": "Brightness 0…255 (like FastLED)",
+    "Яркость, %": "Brightness, %"
   },
-  "hmi.web_switch": {
-   "name": "Web switch",
-   "purpose": "switches on and off from the screen",
-   "human.problem": "You need a switch on the web panel.",
-   "human.how": "WebControl state with persistence: a toggle on screen, a bool output in the scheme.",
-   "human.tip": "On the panel it is a toggle or mode switch; the block key links it to the screen."
-  },
-  "hmi.web_slider": {
-   "name": "Web slider",
-   "purpose": "sets a number with a slider from the screen",
-   "human.problem": "You need a numeric value from the web panel.",
-   "human.how": "Number WebControl with NVS.",
-   "human.tip": "Action webslider_setNumber."
-  },
-  "hmi.web_number": {
-   "name": "Web number input",
-   "purpose": "enters an exact number from the keyboard",
-   "human.problem": "The setpoint must be typed on the screen keyboard, not picked with a slider.",
-   "human.how": "One numeric field on the page: the operator types the exact value, the block sends it to the output.",
-   "human.tip": "For coarse tuning the Web slider is handier; for exact values use this block."
-  },
-  "hmi.web_display": {
-   "name": "Web display",
-   "purpose": "shows a number or text from the board on the panel",
-   "human.problem": "The operator must see a number or text from the board on screen.",
-   "human.how": "Takes a value from the wire and shows it on the page. Decides nothing by itself.",
-   "human.tip": "Number and text are different pins: connect the one the widget shows."
-  },
-  "hmi.web_indicator": {
-   "name": "Web indicator",
-   "purpose": "lights a status lamp on the panel",
-   "human.problem": "The screen needs a lamp or status badge: running, alarm, ready.",
-   "human.how": "It lights when the active input is on. Does nothing else and does not affect the scheme.",
-   "human.tip": "Tone and caption are set by the widget on the panel, not in the block."
-  },
-  "hmi.web_gauge": {
-   "name": "Web gauge",
-   "purpose": "draws a gauge or level on the panel",
-   "human.problem": "The operator needs a level: pressure gauge, progress bar, fill gauge.",
-   "human.how": "Takes a number from the wire and draws a level from it on the page.",
-   "human.tip": "Pressure gauge or progress bar is chosen by the widget; the block is the same."
-  },
-  "hmi.web_power": {
-   "name": "Web power",
-   "purpose": "shows power in percent",
-   "human.problem": "The operator needs a power bar: how much the heater gives now.",
-   "human.how": "Heater on — publishes 100 %, off — 0 %. One action, one input.",
-   "human.tip": "Bind the bar on the panel to the same key (for example progress)."
-  },
-  "web.server": {
-   "name": "Web server",
-   "purpose": "the page itself: port, host name and refresh period",
-   "human.problem": "The page needs one system block: port, host name and how often to refresh.",
-   "human.how": "Raises the page at the board address and serves it to the browser. There are no sensors or buttons inside: separate blocks handle values. If the scheme has an event log, the server gives its records to the page under the key log.",
-   "human.tip": "One server per project. Port 80 — the page opens at the board address without a colon."
-  },
-  "net.ntp": {
-   "name": "NTP clock",
-   "purpose": "gets exact time from an NTP server and outputs UTC epoch",
-   "human.problem": "The panel and the log need exact time that does not depend on the browser clock or the time zone.",
-   "human.how": "The board syncs time with an NTP server and gives UTC epoch, a sync flag and the actually active server address. The calendar and time zone are calculated by the separate Time split block.",
-   "human.tip": "The time zone is not part of this block: connect epoch to Time split (time.split). An empty or unconnected server input keeps the address from the parameter."
-  },
-  "time.split": {
-   "name": "Time split",
-   "purpose": "turns UTC epoch into local date, time and weekday",
-   "human.problem": "You need the date, time and weekday for a chosen time zone, not just UTC epoch.",
-   "human.how": "Adds the gmtOffset shift to epoch, then splits the value into hours, minutes, seconds, date and weekday with gmtime_r. No network is used.",
-   "human.tip": "Offset is in seconds: Vladivostok +10 = 36000. Connect epoch from the NTP clock; gmtOffset can also be changed from the panel. For epoch <= 0 the outputs are zeros and 00:00:00."
-  },
-  "io.can_tx": {
-   "name": "CAN send frame (8 bytes)",
-   "human.problem": "You need to send a CAN frame of up to 8 bytes with your own ID: standard (11-bit) or extended (29-bit).",
-   "human.how": "Builds a frame from id, extended, length (0..8) and data0..data7 and hands it to the shared ESP32-S3 TWAI driver. intervalMs = 0 sends on the rising edge of send; intervalMs > 0 repeats the frame every intervalMs while send is on (the first one goes on the rising edge). sent — the driver accepted the frame (ESP_OK), valid — the TWAI driver is up.",
-   "human.tip": "One TWAI driver per firmware: io.can, io.can_tx, io.can_rx and the typed blocks share it. Pins and bitrate come from the first CAN block in setup. A CAN transceiver (SN65HVD230) and 120 Ohm terminators at both bus ends are required."
-  },
-  "io.can_rx": {
-   "name": "CAN receive frame (8 bytes)",
-   "human.problem": "You need to receive CAN frames of up to 8 bytes: several IDs, standard and extended, with the real length.",
-   "human.how": "Listens to the shared ESP32-S3 TWAI bus and, on a new matching frame, sets id, extended, length (0..8), data0..data7 and a received pulse for one scan. Previous data stays until the next frame. filterId = -1 accepts every frame; otherwise only the frame with that ID and the filterExtended flag. valid — the TWAI driver is up.",
-   "human.tip": "One TWAI driver per firmware; every RX block reads the shared ring with its own cursor, so blocks do not steal frames from each other. For decoding connect data0..data3 to io.can_bytes_to_float, data4 to io.can_byte_to_bool, data0..data7 and length to io.can_bytes_to_string."
-  },
-  "io.can_tx_data": {
-   "name": "CAN send data (float+bool / text)",
-   "human.problem": "You need to send not raw bytes over CAN, but a sensor value: float32, bool or a string fragment.",
-   "human.how": "The payload parameter selects the layout. value: bytes 0..3 are float32 little-endian, byte 4 is bool (0/1), frame length 5. text: up to 8 bytes of the string (UTF-8), length is the byte count. intervalMs = 0 sends on the rising edge of send; intervalMs > 0 repeats while send is on. sent and valid work as in io.can_tx.",
-   "human.tip": "For numbered string fragments build the text with io.can_text_part (number 1..8 + up to 7 bytes) and pass it to text. Receive with io.can_rx_data using the same payload and the filterId of that frame."
-  },
-  "io.can_rx_data": {
-   "name": "CAN receive data (float+bool / text)",
-   "human.problem": "You need to receive a sensor value (float32 + bool) or a string fragment over CAN and get it in a usable form.",
-   "human.how": "The payload parameter selects the layout. value: bytes 0..3 are float32 little-endian, byte 4 is bool (0/1); a frame shorter than 5 bytes gives floatValue = 0 and flag = false. text: a string from the first up to 8 bytes of the frame (until a zero byte). filterId < 0 accepts every frame; otherwise only the frame with that ID and filterExtended. received is a one-scan pulse; id/extended/length come from the received frame.",
-   "human.tip": "To join string fragments connect text to io.can_text_collector.part and received to collector.newPart. Use the fragment frame's filterId for strings and another filterId for float+bool."
-  },
-  "io.can_float_to_bytes": {
-   "name": "CAN float32 → 4 bytes",
-   "human.problem": "You need to split a float32 into 4 bytes for a CAN frame.",
-   "human.how": "IEEE-754 float32 is stored little-endian: data0 is the least significant byte, data3 the most significant (as a float in ESP32/Arduino memory).",
-   "human.tip": "Send data0..data3 in io.can_tx with length = 4. The reverse conversion is io.can_bytes_to_float."
-  },
-  "io.can_bytes_to_float": {
-   "name": "CAN 4 bytes → float32",
-   "human.problem": "You need to assemble a float32 from 4 bytes received over CAN.",
-   "human.how": "Combines the little-endian bytes data0..data3 into an IEEE-754 float32: data0 is least significant, data3 most significant.",
-   "human.tip": "Connect io.can_rx data0..data3. The value follows the last received frame on every scan."
-  },
-  "io.can_bool_to_byte": {
-   "name": "CAN bool → byte",
-   "human.problem": "You need to put a bool into a CAN frame byte.",
-   "human.how": "True → 1, false → 0.",
-   "human.tip": "Connect byte to data4 of the raw io.can_tx frame. In the typed io.can_tx_data (payload value) the bool is already part of the layout, so no separate byte is needed."
-  },
-  "io.can_byte_to_bool": {
-   "name": "CAN byte → bool",
-   "human.problem": "You need to turn a CAN frame byte into a bool.",
-   "human.how": "Any non-zero byte → true, zero → false.",
-   "human.tip": "Connect it to data4 of a received io.can_rx frame. For typed float+bool reception use io.can_rx_data.flag."
-  },
-  "io.can_string_to_bytes": {
-   "name": "CAN string → 8 bytes",
-   "human.problem": "You need to lay out a short string into CAN frame bytes.",
-   "human.how": "The first up to 8 bytes of the string (UTF-8) go to data0..data7, their count to length; the tail of the frame is zero.",
-   "human.tip": "Length is in bytes, not characters: Cyrillic letters take 2 bytes each. Split long strings into fragments with io.can_text_part and collect them with io.can_text_collector."
-  },
-  "io.can_bytes_to_string": {
-   "name": "CAN 8 bytes → string",
-   "human.problem": "You need to build a string from CAN bytes and their length.",
-   "human.how": "Takes length (clamped to 0..8) bytes from data0..data7 and builds a string; stops at the first zero byte.",
-   "human.tip": "Connect data0..data7 and length from io.can_rx. The resulting text can go to io.can_text_collector.part."
-  },
-  "io.can_text_part": {
-   "name": "CAN text fragment (number + text)",
-   "human.problem": "You need to pack a part number and text into one CAN frame of up to 8 bytes for later string assembly.",
-   "human.how": "Builds the part string: the digit of number 1..8 plus up to 7 bytes of text — 8 bytes at most. A number outside 1..8 gives an empty string.",
-   "human.tip": "Pass part to io.can_tx_data (payload text) or io.can_string_to_bytes → io.can_tx. On reception io.can_text_collector separates the number digit from the text."
-  },
-  "io.can_text_collector": {
-   "name": "CAN string collector",
-   "human.problem": "You need to assemble a long string from several short fragments received over CAN (up to 8 bytes each).",
-   "human.how": "The first character of part is the part number '1'..'8'; the remainder (up to 8 bytes) is its text. When all partsCount parts are filled, text = parts 1..partsCount concatenated, complete = true for one scan, and the buffer is cleared. A fragment is accepted on the rising edge of newPart (connect rx.received) or, when newPart is not connected, when the part string changes. clear resets the buffer.",
-   "human.tip": "partsCount defaults to 8. After complete the previous text stays until the next full set; filled shows how many parts are already buffered."
+  "passports": {
+    "hmi.web_button": {
+      "name": "Web button",
+      "purpose": "gives one press from the screen",
+      "human.problem": "You need a button from the web panel.",
+      "human.how": "Short pulse via WebControl: pressing on the screen gives true for 250 ms, then false. The “event” output sets code 2—“opened by button”—for the event log.",
+      "human.tip": "For a permanent state, use the Web switch. The pulse is caught by the rising edge detector R_TRIG."
+    },
+    "hmi.web_switch": {
+      "name": "Web switch",
+      "purpose": "switches on and off from the screen",
+      "human.problem": "Need a switch on the web panel.",
+      "human.how": "Stores the state in NVS and exposes it as a boolean.",
+      "human.tip": "On the panel this is a toggle/mode switch; The block key links it to the screen."
+    },
+    "hmi.web_slider": {
+      "name": "Web slider",
+      "purpose": "sets a number with a slider from the screen",
+      "human.problem": "You need a numeric value from the web panel.",
+      "human.how": "Number WebControl with NVS.",
+      "human.tip": "Action webslider_setNumber."
+    },
+    "hmi.web_number": {
+      "name": "Web number input",
+      "purpose": "enters an exact number from the keyboard",
+      "human.problem": "The setting must be entered numerically from the screen keyboard, and not selected with a slider.",
+      "human.how": "One numeric field on the page: the operator enters the exact value, the block sends it to the output.",
+      "human.tip": "For rough adjustments, the Web Slider is more convenient; for the exact one - this cube."
+    },
+    "hmi.web_display": {
+      "name": "Web display",
+      "purpose": "shows a number or text from the board on the panel",
+      "human.problem": "The operator needs to see a number or text from the board on the screen.",
+      "human.how": "Takes the value from the wire and displays it on the page. It doesn't solve anything on its own.",
+      "human.tip": "Number and text are different pins: connect the one that shows the widget."
+    },
+    "hmi.web_indicator": {
+      "name": "Web indicator",
+      "purpose": "lights a status lamp on the panel",
+      "human.problem": "You need a light bulb or status badge on the screen: working, emergency, ready.",
+      "human.how": "Lights up when the input is active. Doesn't do anything else and doesn't affect the circuit.",
+      "human.tip": "The tone and signature are set by the widget on the panel, not in the block."
+    },
+    "hmi.web_gauge": {
+      "name": "Web gauge",
+      "purpose": "draws a gauge or level on the panel",
+      "human.problem": "The operator needs a level: pressure gauge, progress bar, filling scale.",
+      "human.how": "Takes a number from a wire and draws a level from it on the page.",
+      "human.tip": "The pressure gauge or progress bar is selected by widget; the block is the same."
+    },
+    "hmi.web_power": {
+      "name": "Web power",
+      "purpose": "shows power in percent",
+      "human.problem": "The operator needs a power bar: how much heating is currently being generated.",
+      "human.how": "Heating is on - publishes 100%, off - 0%. One action, one input.",
+      "human.tip": "Link the strip on the panel to the same key (for example, progress)."
+    },
+    "web.server": {
+      "name": "Web server",
+      "purpose": "the page itself: port, host name and refresh period",
+      "human.problem": "The page needs one system block: port, hostname and how often to update.",
+      "human.how": "It picks up the page at the board address and gives it to the browser. There are no sensors or buttons inside: separate cubes handle the values. If the schema has an event log, the server sends its entries to the page under the log key.",
+      "human.tip": "One server per project. Port 80 - the page opens at the board address without a colon."
+    },
+    "net.ntp": {
+      "name": "NTP clock",
+      "purpose": "gets exact time from an NTP server and outputs UTC epoch",
+      "human.problem": "The panel and the log need exact time that does not depend on the browser clock or the time zone.",
+      "human.how": "The board syncs time with an NTP server and gives UTC epoch, a sync flag and the actually active server address. The calendar and time zone are calculated by the separate Time split block.",
+      "human.tip": "The time zone is not part of this block: connect epoch to Time split (time.split). An empty or unconnected server input keeps the address from the parameter."
+    },
+    "time.split": {
+      "name": "Time split",
+      "purpose": "turns UTC epoch into local date, time and weekday",
+      "human.problem": "You need the date, time and weekday for a chosen time zone, not just UTC epoch.",
+      "human.how": "Adds the gmtOffset shift to epoch, then splits the value into hours, minutes, seconds, date and weekday with gmtime_r. No network is used.",
+      "human.tip": "Offset is in seconds: Vladivostok +10 = 36000. Connect epoch from the NTP clock; gmtOffset can also be changed from the panel. For epoch <= 0 the outputs are zeros and 00:00:00."
+    },
+    "io.can_tx": {
+      "name": "CAN send frame (8 bytes)",
+      "human.problem": "You need to send a CAN frame of up to 8 bytes with your own ID: standard (11-bit) or extended (29-bit).",
+      "human.how": "Builds a frame from id, extended, length (0..8) and data0..data7 and hands it to the shared ESP32-S3 TWAI driver. intervalMs = 0 sends on the rising edge of send; intervalMs > 0 repeats the frame every intervalMs while send is on (the first one goes on the rising edge). sent — the driver accepted the frame (ESP_OK), valid — the TWAI driver is up.",
+      "human.tip": "One TWAI driver per firmware: io.can, io.can_tx, io.can_rx and the typed blocks share it. Pins and bitrate come from the first CAN block in setup. A CAN transceiver (SN65HVD230) and 120 Ohm terminators at both bus ends are required."
+    },
+    "io.can_rx": {
+      "name": "CAN receive frame (8 bytes)",
+      "human.problem": "You need to receive CAN frames of up to 8 bytes: several IDs, standard and extended, with the real length.",
+      "human.how": "Listens to the shared ESP32-S3 TWAI bus and, on a new matching frame, sets id, extended, length (0..8), data0..data7 and a received pulse for one scan. Previous data stays until the next frame. filterId = -1 accepts every frame; otherwise only the frame with that ID and the filterExtended flag. valid — the TWAI driver is up.",
+      "human.tip": "One TWAI driver per firmware; every RX block reads the shared ring with its own cursor, so blocks do not steal frames from each other. For decoding connect data0..data3 to io.can_bytes_to_float, data4 to io.can_byte_to_bool, data0..data7 and length to io.can_bytes_to_string."
+    },
+    "io.can_tx_data": {
+      "name": "CAN send data (float+bool / text)",
+      "human.problem": "You need to send not raw bytes over CAN, but a sensor value: float32, bool or a string fragment.",
+      "human.how": "The payload parameter selects the layout. value: bytes 0..3 are float32 little-endian, byte 4 is bool (0/1), frame length 5. text: up to 8 bytes of the string (UTF-8), length is the byte count. intervalMs = 0 sends on the rising edge of send; intervalMs > 0 repeats while send is on. sent and valid work as in io.can_tx.",
+      "human.tip": "For numbered string fragments build the text with io.can_text_part (number 1..8 + up to 7 bytes) and pass it to text. Receive with io.can_rx_data using the same payload and the filterId of that frame."
+    },
+    "io.can_rx_data": {
+      "name": "CAN receive data (float+bool / text)",
+      "human.problem": "You need to receive a sensor value (float32 + bool) or a string fragment over CAN and get it in a usable form.",
+      "human.how": "The payload parameter selects the layout. value: bytes 0..3 are float32 little-endian, byte 4 is bool (0/1); a frame shorter than 5 bytes gives floatValue = 0 and flag = false. text: a string from the first up to 8 bytes of the frame (until a zero byte). filterId < 0 accepts every frame; otherwise only the frame with that ID and filterExtended. received is a one-scan pulse; id/extended/length come from the received frame.",
+      "human.tip": "To join string fragments connect text to io.can_text_collector.part and received to collector.newPart. Use the fragment frame's filterId for strings and another filterId for float+bool."
+    },
+    "io.can_float_to_bytes": {
+      "name": "CAN float32 → 4 bytes",
+      "human.problem": "You need to split a float32 into 4 bytes for a CAN frame.",
+      "human.how": "IEEE-754 float32 is stored little-endian: data0 is the least significant byte, data3 the most significant (as a float in ESP32/Arduino memory).",
+      "human.tip": "Send data0..data3 in io.can_tx with length = 4. The reverse conversion is io.can_bytes_to_float."
+    },
+    "io.can_bytes_to_float": {
+      "name": "CAN 4 bytes → float32",
+      "human.problem": "You need to assemble a float32 from 4 bytes received over CAN.",
+      "human.how": "Combines the little-endian bytes data0..data3 into an IEEE-754 float32: data0 is least significant, data3 most significant.",
+      "human.tip": "Connect io.can_rx data0..data3. The value follows the last received frame on every scan."
+    },
+    "io.can_bool_to_byte": {
+      "name": "CAN bool → byte",
+      "human.problem": "You need to put a bool into a CAN frame byte.",
+      "human.how": "True → 1, false → 0.",
+      "human.tip": "Connect byte to data4 of the raw io.can_tx frame. In the typed io.can_tx_data (payload value) the bool is already part of the layout, so no separate byte is needed."
+    },
+    "io.can_byte_to_bool": {
+      "name": "CAN byte → bool",
+      "human.problem": "You need to turn a CAN frame byte into a bool.",
+      "human.how": "Any non-zero byte → true, zero → false.",
+      "human.tip": "Connect it to data4 of a received io.can_rx frame. For typed float+bool reception use io.can_rx_data.flag."
+    },
+    "io.can_string_to_bytes": {
+      "name": "CAN string → 8 bytes",
+      "human.problem": "You need to lay out a short string into CAN frame bytes.",
+      "human.how": "The first up to 8 bytes of the string (UTF-8) go to data0..data7, their count to length; the tail of the frame is zero.",
+      "human.tip": "Length is in bytes, not characters: Cyrillic letters take 2 bytes each. Split long strings into fragments with io.can_text_part and collect them with io.can_text_collector."
+    },
+    "io.can_bytes_to_string": {
+      "name": "CAN 8 bytes → string",
+      "human.problem": "You need to build a string from CAN bytes and their length.",
+      "human.how": "Takes length (clamped to 0..8) bytes from data0..data7 and builds a string; stops at the first zero byte.",
+      "human.tip": "Connect data0..data7 and length from io.can_rx. The resulting text can go to io.can_text_collector.part."
+    },
+    "io.can_text_part": {
+      "name": "CAN text fragment (number + text)",
+      "human.problem": "You need to pack a part number and text into one CAN frame of up to 8 bytes for later string assembly.",
+      "human.how": "Builds the part string: the digit of number 1..8 plus up to 7 bytes of text — 8 bytes at most. A number outside 1..8 gives an empty string.",
+      "human.tip": "Pass part to io.can_tx_data (payload text) or io.can_string_to_bytes → io.can_tx. On reception io.can_text_collector separates the number digit from the text."
+    },
+    "io.can_text_collector": {
+      "name": "CAN string collector",
+      "human.problem": "You need to assemble a long string from several short fragments received over CAN (up to 8 bytes each).",
+      "human.how": "The first character of part is the part number '1'..'8'; the remainder (up to 8 bytes) is its text. When all partsCount parts are filled, text = parts 1..partsCount concatenated, complete = true for one scan, and the buffer is cleared. A fragment is accepted on the rising edge of newPart (connect rx.received) or, when newPart is not connected, when the part string changes. clear resets the buffer.",
+      "human.tip": "partsCount defaults to 8. After complete the previous text stays until the next full set; filled shows how many parts are already buffered."
+    },
+    "actuator.relay": {
+      "name": "Relay",
+      "human.problem": "The relay does not have the ability to “half-brightness”, but without it the heating element cannot be connected to the board.",
+      "human.how": "A weak signal from the board turns on the coil - the contacts close the power circuit.",
+      "human.tip": "Take a relay with a current reserve and install an RC snubber; NC contacts - emergency shutdown."
+    },
+    "actuator.ssr": {
+      "name": "Solid-state relay SSR 25 A",
+      "human.problem": "A powerful heating element cannot be switched directly with a weak transistor.",
+      "human.how": "PWM 0..1 from the PLC transistor output controls the SSR; SSR includes heating element.",
+      "human.tip": "SSR 25 A is placed on the radiator; for 2 kW at 230 V the current is about 9 A."
+    },
+    "dac.mcp4725": {
+      "name": "MCP4725 DAC (I2C)",
+      "human.problem": "An analog output of 0..Vcc is required (0–10 V via cascade).",
+      "human.how": "I2C 12-bit; input value 0..1.",
+      "human.tip": "For 0–10 V - operational amplifier with gain ×3."
+    },
+    "display.lcd1602_i2c": {
+      "name": "LCD 16x2 I2C",
+      "human.problem": "Manually pulling 20 wires means mistakes and a lot of space; The I2C module leaves 4.",
+      "human.how": "LCD 16×2 via PCF8574 adapter: SDA/SCL, 5 V power supply, address 0x27.",
+      "human.tip": "If the screen glows blankly, turn up the contrast; to 5 V you need a level shifter from 3.3 V."
+    },
+    "display.max7219": {
+      "name": "MAX7219 · 4/8 digits",
+      "human.problem": "You need a bright 8-digit indicator with brightness adjustment.",
+      "human.how": "MAX7219 by SPI (bit-bang): din/clk/cs, brightness 0–15.",
+      "human.tip": "You can install several modules in a chain; For a clock, 4–8 digits are enough."
+    },
+    "display.max7219_matrix": {
+      "name": "MAX7219 Matrix 64x8",
+      "human.problem": "You need to show the time or short text on a long dot matrix.",
+      "human.how": "Eight 8x8 modules combine to form a 64x8 screen; the text input draws round LEDs, fragment [45] - in small font.",
+      "human.tip": "For the clock, connect the “Clock Digits”: the brightness and format of the seconds come via the wire and from the web panel."
+    },
+    "display.max7219_matrix_probe": {
+      "name": "MAX7219 64x8 matrix diagnostics",
+      "human.problem": "You need to choose the correct layout of eight MAX7219 modules without rebuilding the firmware.",
+      "human.how": "Outputs a string or test pattern onto a 64x8 matrix. Layout (rows or columns in registers), mirrors, module order, pattern and brightness are switchable from the web panel.",
+      "human.tip": "Start with the Dot pattern, then Modules. If the picture is incorrect, go through the option on the “Test Matrix” tab."
+    },
+    "display.oled_ssd1306": {
+      "name": "OLED SSD1306 (I2C)",
+      "human.problem": "Need a local 128x64 screen without a phone.",
+      "human.how": "I2C SSD1306: 4 lines of text, update on change.",
+      "human.tip": "Address 0x3C; power supply 3.3 V; The SPI version is different."
+    },
+    "display.seg_595": {
+      "name": "74HC595 · 4 digits",
+      "human.problem": "We need the cheapest 4-bit indicator with two shift registers.",
+      "human.how": "74HC595: data/clock/latch, segments + bit selection, multiplexing in update.",
+      "human.tip": "Check the common anode/cathode and byte order of the module."
+    },
+    "display.seg_gpio": {
+      "name": "7-segment · direct GPIO",
+      "human.problem": "We need an indicator without shift registers: segments and bits directly on the GPIO.",
+      "human.how": "4 digits are multiplexed directly; 7 segments + dp + 4 common.",
+      "human.tip": "Check the common anode/cathode; resistor current per segment 220–330 Ohm."
+    },
+    "display.tm1637": {
+      "name": "TM1637 · 4 digits",
+      "human.problem": "You need a simple clock/indicator with 4 digits, 2 wires.",
+      "human.how": "TM1637: clk/dio, brightness 0–7; The driver outputs a number and a colon.",
+      "human.tip": "Power supply 3.3–5 V; cheap option for clocks and timers."
+    },
+    "display.ws2812b-clock-matrix": {
+      "name": "Scrolling clock WS2812B 48×8",
+      "human.problem": "We need a spectacular clock on a 48×8 WS2812B LED matrix with accurate NTP time and time from DS3231.",
+      "human.how": "Reads the DS3231 via I2C, synchronizes it with time from the NTP block and outputs three pairs of 6x8 digits to the 48x8 WS2812B (GPIO 14). Every 8 seconds the time HH:MM:SS is replaced by the date DD:MM:YY; the changed number moves smoothly from bottom to top.",
+      "human.tip": "The matrix is ​​powered separately 5 V with a common GND; data signal 3.3→5 V through a coupler. DS3231 - I2C 0x68 with CR2032 battery. For bright 384 LEDs, the brightness in the source is 100 out of 255."
+    },
+    "input.button": {
+      "name": "Button",
+      "human.problem": "A physical button must give a clean signal.",
+      "human.how": "Reads a GPIO with pull-up and debounce.",
+      "human.tip": "Set RC to 100 nF/10 kOhm and anti-bounce to 30–50 ms; do not hang the button on the strapping pin."
+    },
+    "input.encoder": {
+      "name": "Encoder (A/B + button)",
+      "human.problem": "You need manual input without a phone: menus, settings.",
+      "human.how": "Quad A/B + button; position/delta/button.",
+      "human.tip": "KY-040: A/B pulled up to 3.3 V; step - one “latch”."
+    },
+    "input.keypad": {
+      "name": "Matrix keypad 4×4",
+      "human.problem": "Requires keyboard input without phone.",
+      "human.how": "4 rows × 4 columns: key 0..15 or -1, pressed.",
+      "human.tip": "Rows are outputs, columns are inputs with a pull-up; anti-bounce inside."
+    },
+    "input.touch": {
+      "name": "Capacitive button (ESP32)",
+      "human.problem": "You need a button without mechanical wear and without external pins.",
+      "human.how": "touchRead(pin) < threshold = pressed; poll times in pollMs.",
+      "human.tip": "For ESP32-S3 touch pins GPIO1–14; the threshold is selected on the spot."
+    },
+    "io.adc": {
+      "name": "Analog ADC input",
+      "human.problem": "Need to read pressure/level/light.",
+      "human.how": "ADC 12 bit with linear scaling.",
+      "human.tip": "Check the board's ADC range."
+    },
+    "io.can": {
+      "name": "CAN (TWAI ESP32-S3)",
+      "human.problem": "An industrial bus without an external controller is needed.",
+      "human.how": "Built-in TWAI: receive/send 4 bytes, standard ID.",
+      "human.tip": "You need a CAN transceiver (SN65HVD230); 120 Ohm terminators at the ends of the bus."
+    },
+    "io.digital_input": {
+      "name": "Digital input",
+      "human.problem": "You need to read the limit switch/reed switch/float.",
+      "human.how": "GPIO with tightening and anti-bounce.",
+      "human.tip": "Do not hang on strapping pins."
+    },
+    "io.digital_output": {
+      "name": "Digital output",
+      "human.problem": "You need to turn on the relay/lamp/valve.",
+      "human.how": "GPIO output with active level.",
+      "human.tip": "For an inductive load, install a diode."
+    },
+    "io.expander_74hc595": {
+      "name": "74HC595 expander",
+      "human.problem": "There are not enough GPIO outputs; cheap shift register.",
+      "human.how": "8/16 bits for data/clock/latch; input value is a mask.",
+      "human.tip": "Can be cascaded; outputs are active at mask level."
+    },
+    "io.expander_mcp23017": {
+      "name": "MCP23017 expander",
+      "human.problem": "You need a lot of I2C inputs/outputs.",
+      "human.how": "16 lines: directionMask 1=output; outputs and reading inputs.",
+      "human.tip": "Address 0x20–0x27 by jumpers A0–A2."
+    },
+    "io.pwm": {
+      "name": "PWM output",
+      "human.problem": "You need to control RPM/brightness/SSR.",
+      "human.how": "LEDC PWM 0–100%.",
+      "human.tip": "For SSR, use a period of 10–20 ms."
+    },
+    "io.servo": {
+      "name": "Servo",
+      "human.problem": "The flap/tray needs to be controlled.",
+      "human.how": "Angle 0–180° via ESP32Servo.",
+      "human.tip": "Servo power supply is a separate 5 V."
+    },
+    "level.3v3-5v": {
+      "name": "Level shifter 3.3–5 V",
+      "human.problem": "The board is 3.3 V, and the screen and some of the sensors are 5 V - the levels “will not converge”, the port will burn out.",
+      "human.how": "Bidirectional level shifter matches I2C lines and digital pins.",
+      "human.tip": "Don't stretch I2C longer than 30cm without braces; Check if the module is supplying 5V to the GPIO."
+    },
+    "load.alarm": {
+      "name": "“Alarm” lamp / siren",
+      "human.problem": "The accident must be seen and heard from a distance.",
+      "human.how": "The PLC relay output turns on the 24V siren lamp.",
+      "human.tip": "Install the siren with an acknowledgment button; do not silence the emergency automatically."
+    },
+    "load.dc_motor": {
+      "name": "DC motor (PWM + direction)",
+      "human.problem": "You need to control the commutator motor: speed and direction.",
+      "human.how": "PWM on the driver, dir-pin directions; speed -1..1.",
+      "human.tip": "Driver L298N/TB6612; Do not power the motor from the 3.3V board."
+    },
+    "load.fan": {
+      "name": "Cooling fan",
+      "human.problem": "Cooling must switch on when needed.",
+      "human.how": "Drives a relay or MOSFET output for the fan.",
+      "human.tip": "Install protection and a separate circuit breaker for the engine."
+    },
+    "load.heater": {
+      "name": "Heater",
+      "human.problem": "Need to control a real heater.",
+      "human.how": "Drives a relay or SSR output; the power section is external.",
+      "human.tip": "Read current I = P / 230; fuse 1.5×; for 2 kW - automatic 16 A."
+    },
+    "load.lamp": {
+      "name": "“Heat / Run” lamp",
+      "human.problem": "The operator needs to see that the oven is working.",
+      "human.how": "The PLC relay output switches on the 24V lamp.",
+      "human.tip": "For a 24 V LED lamp, 3 W is enough."
+    },
+    "load.stepper": {
+      "name": "Stepper motor (STEP/DIR)",
+      "human.problem": "It is necessary to precisely position: dispenser, damper, curtains.",
+      "human.how": "STEP/DIR driver (A4988/DRV8825): target in steps, speed, position.",
+      "human.tip": "The motor power supply is separate; steps per revolution depends on the driver and microstep."
+    },
+    "output.buzzer": {
+      "name": "Buzzer",
+      "human.problem": "The accident is not visible from another room - sound is required.",
+      "human.how": "Piezo buzzer on GPIO; The firmware gives short signals for events.",
+      "human.tip": "A passive buzzer needs a PWM frequency; tweeter with current >30 mA - through a transistor."
+    },
+    "output.gpio": {
+      "name": "Digital GPIO output",
+      "human.problem": "You need to turn on the load via GPIO.",
+      "human.how": "Same DigitalOutput as the relay.",
+      "human.tip": "For an inductive load - a diode."
+    },
+    "output.piezo": {
+      "name": "Piezo tone",
+      "human.problem": "Passive piezo needs frequency, not just on/off.",
+      "human.how": "tone(pin, freq, durationMs); melodies - via logic.tone.",
+      "human.tip": "Piezo without built-in generator; for an active buzzer - output.buzzer."
+    },
+    "output.rgb_led": {
+      "name": "RGB LED",
+      "human.problem": "We need a color music/indicator RGB.",
+      "human.how": "Three PWM channels; inputs r/g/b 0..1, brightness through values.",
+      "human.tip": "You can put three separate io.pwm, but the RGB block holds the channels together."
+    },
+    "output.ws2812b-strip": {
+      "name": "WS2812B LED strip",
+      "human.problem": "An ordinary tape shines all in one color and does not have the ability to “running wave”.",
+      "human.how": "Each diode contains a microcircuit: along one data wire, the tape receives the color of each diode in order.",
+      "human.tip": "Supply 5 V power from both ends of the tape and install a 1000 µF capacitor; data 3.3 V pull up through the level matcher."
+    },
+    "plc.siaplc_16mr_hmi": {
+      "name": "SiaPLC-16MR-HMI · STM32F407",
+      "human.problem": "We need to show manufacturers that the environment works not only with ESP32, but also with a classic industrial PLC with a built-in screen.",
+      "human.how": "Ready unit: field inputs AD0–AD3, X0–X7, “Stand” button; outputs Y0–Y7, AO0–AO1; 128x64 screen, RTC and two RS-485. The heating/protection algorithm is already inside.",
+      "human.tip": "Thermostat inside PLC: targetC and hysteresisC. benchMode enables virtual AD/X for sensorless cabinet inspection."
+    },
+    "power.5v": {
+      "name": "5 V power supply",
+      "human.problem": "The ESP32 logic needs 3.3 V, and the modules (LCD, relay) need 5 V.",
+      "human.how": "A DC-DC buck or regulator provides 5V from 12-24V.",
+      "human.tip": "Capacitor 470 µF at the input and 100 nF at the output; check the heating of the stabilizer."
+    },
+    "power.mains": {
+      "name": "230 V mains",
+      "human.problem": "230 V on the table is not a toy; the board does not work directly with them.",
+      "human.how": "Power is supplied through the power supply, the power part is supplied through a circuit breaker and a fuse.",
+      "human.tip": "Installation by a qualified electrician; earth and RCD are required, power compartment is separate."
+    },
+    "pwm.pca9685": {
+      "name": "PCA9685 · 16 PWM/servo (I2C)",
+      "human.problem": "You need a lot of PWM/server channels, but there are not enough GPIOs.",
+      "human.how": "I2C 16 channels; there are 4 inputs 0..1 and frequency (50 Hz for serv).",
+      "human.tip": "Servo: 20 ms period, duty cycle 1–2 ms; Serving food is separate."
+    },
+    "safety.pressure-relief": {
+      "name": "Pressure relief valve",
+      "human.problem": "The valve prevents the autoclave from rupturing if the protection does not have time.",
+      "human.how": "The mechanical safety valve opens when the pressure is exceeded; status is monitored.",
+      "human.tip": "Set 10–15% higher than operating pressure; check manually before the season."
+    },
+    "safety.thermal-cutoff": {
+      "name": "Thermal fuse",
+      "human.problem": "One stuck relay contact and the camera melts.",
+      "human.how": "The 145°C thermal fuse permanently breaks the circuit when overheated.",
+      "human.tip": "Place in series with the heating element on the body; It's disposable - keep a spare."
+    },
+    "sensor.ads1115": {
+      "name": "ADS1115 ADC (I2C)",
+      "human.problem": "Accurate analog inputs (pH, pressure, 4-20 mA) are required.",
+      "human.how": "4 channels 16 bits, ±4.096 V; alternate reading.",
+      "human.tip": "For 4–20 mA - a 250 Ohm resistor and conversion in logic."
+    },
+    "sensor.bh1750": {
+      "name": "BH1750 light sensor",
+      "human.problem": "You need to measure the illumination.",
+      "human.how": "BH1750 via I2C.",
+      "human.tip": "Address 0x23."
+    },
+    "sensor.bme280": {
+      "name": "BME280 sensor",
+      "human.problem": "Temperature, humidity and pressure are needed.",
+      "human.how": "BME280 over I2C.",
+      "human.tip": "Address 0x76/0x77."
+    },
+    "sensor.dht22": {
+      "name": "DHT22 sensor",
+      "human.problem": "Temperature and humidity are needed.",
+      "human.how": "DHT22 on one wire.",
+      "human.tip": "Survey no more than once every 2 seconds."
+    },
+    "sensor.ds18b20": {
+      "name": "DS18B20 temperature sensor",
+      "human.problem": "You need accurate temperature via 1-Wire.",
+      "human.how": "One or more DS18B20 on a common bus.",
+      "human.tip": "You need a 4.7 kOhm resistor to 3.3 V."
+    },
+    "sensor.hcsr04": {
+      "name": "HC-SR04 ultrasonic distance",
+      "human.problem": "You need to measure the level in the tank.",
+      "human.how": "HC-SR04: trig pulse, echo duration.",
+      "human.tip": "Consider the speed of sound and temperature."
+    },
+    "sensor.ntc": {
+      "name": "NTC thermistor",
+      "human.problem": "Need a cheap temperature reading.",
+      "human.how": "NTC resistance drops with heat; firmware converts it to °C by R25/B.",
+      "human.tip": "Do not place the sensor far from the heater - inertia; a 100 nF capacitor at the output removes interference."
+    },
+    "sensor.rfid_rc522": {
+      "name": "RFID RC522",
+      "human.problem": "Requires card access and registration.",
+      "human.how": "SPI module RC522: card UID (32 bits), present flag.",
+      "human.tip": "Power supply 3.3 V; SPI common, CS/RST separate."
+    },
+    "sensor.rtc_ds3231": {
+      "name": "DS3231 real-time clock",
+      "human.problem": "You need exact time without Wi-Fi: watering schedule, lights, clock.",
+      "human.how": "I2C clock DS3231 (0x68), poll once in pollMs, BCD → fields and epoch.",
+      "human.tip": "The CR2032 battery keeps time when the power is turned off."
+    },
+    "status.rgb_led": {
+      "name": "Built-in RGB LED",
+      "human.problem": "We need a simple board status indicator without external parts.",
+      "human.how": "The ESP32-S3-DevKitC-1 has a WS2812 addressable RGB LED on GPIO48.",
+      "human.tip": "Do not occupy GPIO48 with another output: the built-in LED is connected to it."
+    },
+    "storage.eeprom": {
+      "name": "EEPROM (flash emulation)",
+      "human.problem": "It is necessary to save the setpoint/counter without the NVS scheme.",
+      "human.how": "EEPROM.begin + get/put/commit; the write input stores value.",
+      "human.tip": "ESP32 emulates EEPROM in the flash sector; do not write every cycle - only by event."
+    },
+    "storage.nvs": {
+      "name": "NVS",
+      "human.problem": "After turning off the light, all settings will otherwise be lost.",
+      "human.how": "The board's flash memory stores programs, presets and WiFi passwords.",
+      "human.tip": "Write to NVS only when saving; When resetting the settings, warn the person."
+    },
+    "storage.sd": {
+      "name": "SD card (logging)",
+      "human.problem": "You need to save the history of readings to the card.",
+      "human.how": "On the front, log writes the line \"ms;value\" to the file (append).",
+      "human.tip": "CS-pin cards - separate; SPI is common with RFID/displays."
+    },
+    "hmi.web_control": {
+      "name": "Web button/switch",
+      "human.problem": "You need to manage the scheme from the web panel.",
+      "human.how": "Virtual switch with saving to NVS via debounce.",
+      "human.tip": "Use action web1_toggle from the panel."
+    },
+    "hmi.web_header": {
+      "name": "Web header",
+      "human.problem": "We need a system header for the page: title, link, clock, view and simulation.",
+      "human.how": "Publishes the title, status and alarm flag under its key; The standard header widget shows them in the browser.",
+      "human.tip": "Without this link, the project cannot be assembled with the Web server: the header must be on the panel."
+    },
+    "logic.abs": {
+      "name": "ABS",
+      "human.problem": "We need an unsigned deviation.",
+      "human.how": "Output = |input|.",
+      "human.tip": "Tolerance, temperature difference."
+    },
+    "logic.add": {
+      "name": "ADD",
+      "human.problem": "Add two values.",
+      "human.how": "Arithmetic operation.",
+      "human.tip": "For calculations."
+    },
+    "logic.and": {
+      "name": "AND",
+      "human.problem": "Both conditions must be true at once.",
+      "human.how": "Output is on only when both inputs are on.",
+      "human.tip": "Use for “button AND permission”: trigger only under two conditions at once."
+    },
+    "logic.array_find": {
+      "name": "Array: find",
+      "human.problem": "You need to find the setting/ID/alarm in an array of numbers.",
+      "human.how": "index of first match or -1; found.",
+      "human.tip": "Faster than chain of comparisons; for lines - a separate block."
+    },
+    "logic.array_get": {
+      "name": "Array: get",
+      "human.problem": "You need to select a value by index (menu, step).",
+      "human.how": "index → ​​value; valid — index within.",
+      "human.tip": "Index from scratch; invalid index - valid=false."
+    },
+    "logic.array_push": {
+      "name": "Array: push",
+      "human.problem": "It is necessary to accumulate values ​​(log, queue, history).",
+      "human.how": "On the front, push adds value to the end (up to 16).",
+      "human.tip": "Full array - new values ​​are ignored until cleared."
+    },
+    "logic.array_sum": {
+      "name": "Array: sum",
+      "human.problem": "We need a sum/total from a list of values.",
+      "human.how": "The sum of all elements and quantity.",
+      "human.tip": "For the average, divide the sum by count (DIV block)."
+    },
+    "logic.array_values": {
+      "name": "Array values",
+      "human.problem": "You need an initial list of numbers (menu, steps, table).",
+      "human.how": "Parameters v0..v7 → array of count values.",
+      "human.tip": "Not yet the HMI list: array source - block parameters."
+    },
+    "logic.blink": {
+      "name": "Blink",
+      "human.problem": "You need to flash an LED or lamp without timers in the main code.",
+      "human.how": "The block switches the output every periodMs by time now from update(); duty cycle 50%.",
+      "human.tip": "For an LED, 300–1000 ms is enough; For the power lamp, install an external relay."
+    },
+    "logic.bounce": {
+      "name": "Debounce",
+      "human.problem": "The limit switch rattles - the counter clicks unnecessary impulses.",
+      "human.how": "The output changes only after a stable level of debounceMs.",
+      "human.tip": "Buttons, reed switches, limit switches where there is no ready-made input.button."
+    },
+    "logic.button": {
+      "name": "Button",
+      "human.problem": "The physical button itself does not turn on anything - you need a block with anti-bounce.",
+      "human.how": "Reads GPIO, dampens bounce, gives a short pressing pulse.",
+      "human.tip": "Apply the pulse to the “start/stop”, and not to the relay directly; anti-bounce 30–50 ms."
+    },
+    "logic.buzzer": {
+      "name": "Alarm sound",
+      "human.problem": "The sound should be controlled by events, and not “turned on forever.”",
+      "human.how": "The block gives the required number of beeps and duration: accident, start, readiness.",
+      "human.tip": "One short - press, three - accident; Do not muffle the sound during an accident."
+    },
+    "logic.calibration": {
+      "name": "Calibration",
+      "human.problem": "The sensor always has an offset - without it, the program lies by a degree or two.",
+      "human.how": "Simple offset: reading = measured + offset.",
+      "human.tip": "Calibrate at two points (ice/boiling water) and record the value in the project passport."
+    },
+    "logic.call": {
+      "name": "Apartment call",
+      "human.problem": "You need to call the apartment in the same way as the Metacom panel does: an address of “tens” and “units” and several ring pulses.",
+      "human.how": "Takes the apartment number and arranges it according to the coordinate matrix: “tens” 0–5, “units” 1–6 (36 apartments). On the input front, the “call” first closes the keys of this line and waits for the “line to calm down” - only then looks at what is on it: an off-hook means “the line is busy”, a break means “the call did not go through”, otherwise calls are made: an impulse, a pause, an impulse again. Filmed during calls - the calls stop and a conversation begins. The conversation lasts no longer than “Talk time”, then the line is released (as in the Metacom passport); hang up earlier - the line is free immediately.",
+      "human.tip": "The apartment lines are connected at the final stage. The “ring” output is a signal to the switch, “tens” and “ones” are the address. There is no point in measuring the line before the switches are closed: the switch bus is hanging in the air."
+    },
+    "logic.change_bool": {
+      "name": "Bit-change detector",
+      "human.problem": "We need to catch the change in the discrete state.",
+      "human.how": "Pulse per pass when input changes.",
+      "human.tip": "Sensors, doors, buttons."
+    },
+    "logic.change_number": {
+      "name": "Number-change detector",
+      "human.problem": "You need to know that the numerical value has changed.",
+      "human.how": "The impulse per pass when changing is greater than epsilon.",
+      "human.tip": "Settings, counters, sensor control."
+    },
+    "logic.clock_display": {
+      "name": "Clock for display",
+      "human.problem": "You need to make the number HHMM and a blinking colon from hours/minutes/seconds.",
+      "human.how": "value = hour*100+minute, colon blinks every second.",
+      "human.tip": "Connects to TM1637/MAX7219/595/GPIO displays."
+    },
+    "logic.clock_face": {
+      "name": "Clock digits",
+      "human.problem": "You need to show the time, date or day of the week on the matrix according to the settings from the web panel.",
+      "human.how": "Takes the time fields from the “NTP Clock” and assembles a string for the MAX7219: the seconds can be made small, and the time and date can be alternated.",
+      "human.tip": "Clock settings are stored in settings.json → clock; on the board they can be changed on the “Clock Settings” tab."
+    },
+    "logic.constant": {
+      "name": "Setpoint (number)",
+      "human.problem": "You need to set a number: key code, threshold, time, setting.",
+      "human.how": "The block outputs the number that is written in its properties.",
+      "human.tip": "The number changes in the block properties - without wires and unnecessary blocks."
+    },
+    "logic.cos": {
+      "name": "COS",
+      "human.problem": "A cosine is needed for smooth effects and periodic processes.",
+      "human.how": "out = cos(angle); default is radians.",
+      "human.tip": "Effects, dispensers, periodicals."
+    },
+    "logic.ctd": {
+      "name": "CTD down counter",
+      "human.problem": "We need a countdown.",
+      "human.how": "Load loads the PV, CD decreases the counter.",
+      "human.tip": "Q is true when CV=0."
+    },
+    "logic.ctu": {
+      "name": "CTU up counter",
+      "human.problem": "You need to count the impulses.",
+      "human.how": "Counts rising edges, reset resets.",
+      "human.tip": "PV sets the readiness threshold."
+    },
+    "logic.ctud": {
+      "name": "CTUD up/down counter",
+      "human.problem": "You need to count up and down.",
+      "human.how": "CU increases, CD decreases; reset/load sets the state.",
+      "human.tip": "QU at CV>=PV, QD at CV<=0."
+    },
+    "logic.decode": {
+      "name": "Line switching",
+      "human.problem": "You need to select one apartment line from the tens/units matrix with your own keys, and not with the Metacom switch.",
+      "human.how": "Takes the “tens/ones” address and produces 16 bits for shift registers (74HC595): the low byte is tens, the high byte is ones. One key is open in each group.",
+      "human.tip": "Data pins, clock pins and latches - parameters: on the stand you can hang it on your free legs and watch the set in the monitor."
+    },
+    "logic.delay_bool": {
+      "name": "One-cycle delay",
+      "human.problem": "A pulse must last one control cycle.",
+      "human.how": "Delays a boolean by one scan.",
+      "human.tip": "Place it on the wire that goes back (feedback). Cycle breaking is declared in the passport: codegen.breaksCycle."
+    },
+    "logic.delay_float": {
+      "name": "Number delay",
+      "human.problem": "Numerical feedback (panel command → heat simulator) also closes the loop: the composer does not collect cycles.",
+      "human.how": "The output is equal to the input from the previous scan. The composer reads the delay input at the end of the scan, so the delay is exactly one clock cycle and does not depend on the order of the blocks in the circuit.",
+      "human.tip": "Place on the number wire that goes back: panel → delay → object."
+    },
+    "logic.demux": {
+      "name": "Demultiplexer DMS",
+      "human.problem": "One signal needs to be distributed over four outputs.",
+      "human.how": "sel selects which output in will go to; others = 0.",
+      "human.tip": "Irrigation zones, channels, step processes."
+    },
+    "logic.div": {
+      "name": "DIV divide",
+      "human.problem": "Separate two values.",
+      "human.how": "Arithmetic operation.",
+      "human.tip": "For calculations."
+    },
+    "logic.effects": {
+      "name": "Light effects engine",
+      "human.problem": "Eight effects, smooth transitions and memory settings - there are dozens of conditions that are easy to get confused.",
+      "human.how": "The engine keeps the effect number, brightness and speed, counts the frame and transfers the colors to the tape; saves settings in NVS.",
+      "human.tip": "The effect changes through a smooth fade-out of 0.5 s - do not blink the tape at full brightness."
+    },
+    "logic.eq": {
+      "name": "EQ comparator (=)",
+      "human.problem": "We need to check a = b.",
+      "human.how": "The output is true when equal.",
+      "human.tip": "Comparison of settings."
+    },
+    "logic.event_log": {
+      "name": "Event Log",
+      "human.problem": "You need to remember who opened it and when, who was rejected, and what was added to the database.",
+      "human.how": "Each new number in the \"event\" input becomes a log entry along with a key code. An event lasts one scan, there is a zero between events - so two identical events in a row do not stick together. “Event 2” - button at the door, “event 3” - calling the apartment, “event 4” - line status (handset, button, open); the third and fourth have their own keys.",
+      "human.tip": "Event codes: 1 opened by card, 2 opened by button, 3 refused, 4 key added, 5 key removed."
+    },
+    "logic.filter": {
+      "name": "Digital filter",
+      "human.problem": "The raw sensor readings are shaking - the relay clicks unnecessarily.",
+      "human.how": "Exponential filter: new = α raw + (1−α) old.",
+      "human.tip": "α = 0.1–0.3 for temperature; too small α gives a delay."
+    },
+    "logic.f_trig": {
+      "name": "Falling-edge detector",
+      "human.problem": "One pulse is needed to turn off.",
+      "human.how": "The output is true one cycle during the 1→0 transition.",
+      "human.tip": "For counters and triggers."
+    },
+    "logic.ge": {
+      "name": "GE comparator (≥)",
+      "human.problem": "We need to check a ≥ b.",
+      "human.how": "The output is true when a≥b.",
+      "human.tip": "For lower thresholds and protections."
+    },
+    "logic.gt": {
+      "name": "GT comparator (>)",
+      "human.problem": "We need to check a > b.",
+      "human.how": "The output is true when a>b.",
+      "human.tip": "For thresholds."
+    },
+    "logic.hysteresis": {
+      "name": "Hysteresis",
+      "human.problem": "The heater chatters around the setpoint.",
+      "human.how": "Turns on below target − offset, off above target + offset.",
+      "human.tip": "For water 1–2 °C, for air in the incubator 0.2–0.5 °C."
+    },
+    "logic.in_range": {
+      "name": "IN_RANGE",
+      "human.problem": "You need to check if it is within the range.",
+      "human.how": "The output is true when min<=x<=max.",
+      "human.tip": "For protection."
+    },
+    "logic.keybase": {
+      "name": "Comparison with key database",
+      "human.problem": "You need to let your own people in using the map and not let strangers in - without a computer.",
+      "human.how": "The card code is checked against the database in the board's memory. The master card includes training: the next card is added, the familiar one is removed. For each action, the block sets an event code: 1 opened by card, 2 by button, 3 refused, 4 key added, 5 key removed.",
+      "human.tip": "The base lives in the board's memory and undergoes flashing. The master card cannot be deleted. The “event” output lasts for one scan - it is read by the event log."
+    },
+    "logic.lcd": {
+      "name": "LCD screen driver",
+      "human.problem": "The data is there, but people don’t see it.",
+      "human.how": "The block collects two 16x2 lines: temperature/heating and status/timer.",
+      "human.tip": "Cyrillic alphabet is not displayed on LCD 16×2 - Russian statuses are replaced with “?”."
+    },
+    "logic.le": {
+      "name": "LE comparator (≤)",
+      "human.problem": "We need to check a ≤ b.",
+      "human.how": "The output is true for a≤b.",
+      "human.tip": "For upper thresholds and protections."
+    },
+    "logic.limit": {
+      "name": "LIMIT",
+      "human.problem": "You need to limit the value.",
+      "human.how": "The output is clamped to min..max.",
+      "human.tip": "For safety."
+    },
+    "logic.line": {
+      "name": "Apartment line",
+      "human.problem": "The panel must understand that the handset is in the apartment: lying down, removed, a button is pressed, or there is no line at all.",
+      "human.how": "Based on the voltage of the selected line (millivolts from the divider or ADC), it distinguishes thresholds: below the “button” - the line is closed, up to “off-hook” - conversation, below the “break” - the handset is on, above - there is no line. Only a short when the handset is off-hook is considered a button: while the handset is on, 0 mV is a line fault, and not “open the door.” The block begins to count events only after the line has been selected and established: the first read state is a reference point, not an event, otherwise checking a busy line would write “On-hook.” The chatter is extinguished by time, events are written at the transition: picked up (7), button (8), break (9), put down (13), short circuit (14).",
+      "human.tip": "The thresholds are from Metacom’s document on the comparator, but the scheme is its own: a divider and keys on our parts. Without a real line, turn on the “Stand Line” nearby, and keep the “permission” input from an active call - you can measure the line only at the selected apartment."
+    },
+    "logic.lt": {
+      "name": "LT comparator (<)",
+      "human.problem": "We need to check a < b.",
+      "human.how": "The output is true for a<b.",
+      "human.tip": "For thresholds."
+    },
+    "logic.max": {
+      "name": "MAX",
+      "human.problem": "The larger of the two values ​​is needed.",
+      "human.how": "Output = max(a, b).",
+      "human.tip": "High setting, emergency priority."
+    },
+    "logic.menu": {
+      "name": "Menu (steps)",
+      "human.problem": "We need a local menu without a phone: items and selection.",
+      "human.how": "up/down changes index, enter fixes the choice; changed/selected — impulses.",
+      "human.tip": "Connects to encoder/buttons; texts of items - in HMI/passport later."
+    },
+    "logic.min": {
+      "name": "MIN",
+      "human.problem": "The smaller of the two values ​​is needed.",
+      "human.how": "Output = min(a, b).",
+      "human.tip": "Low setting, sensor priority."
+    },
+    "logic.mod": {
+      "name": "Modulo",
+      "human.problem": "We need the remainder of the division.",
+      "human.how": "out = a mod b; when b=0 output 0.",
+      "human.tip": "Loops, address layout, step processes."
+    },
+    "logic.modbus_master": {
+      "name": "Modbus RTU master",
+      "human.problem": "It is necessary to poll sensors/PLC via RS-485.",
+      "human.how": "Once in pollMs reads input registers 0..3 (0x04, /10); on the write front it writes holding 0 (0x06).",
+      "human.tip": "One master per bus; slaveId must match."
+    },
+    "logic.modbus_slave": {
+      "name": "Modbus RTU slave",
+      "human.problem": "You need to connect to an existing PLC/SCADA/frequency driver via RS-485.",
+      "human.how": "Slave: input registers in0..in3 (×10), coils, holding out0..out3; functions 03/04/06/16/01/05.",
+      "human.tip": "RS-485: DE/RE control of external transceiver; slaveId 1–247."
+    },
+    "logic.mul": {
+      "name": "MUL",
+      "human.problem": "Multiply two values.",
+      "human.how": "Arithmetic operation.",
+      "human.tip": "For calculations."
+    },
+    "logic.mux": {
+      "name": "MUX multiplexer",
+      "human.problem": "You need to choose one of two signals.",
+      "human.how": "Sel=false - A, Sel=true - B.",
+      "human.tip": "For modes."
+    },
+    "logic.mux_bool": {
+      "name": "Boolean multiplexer",
+      "human.problem": "You need to select a bool channel.",
+      "human.how": "Sel=false - A, Sel=true - B.",
+      "human.tip": "Strong typing without guessing."
+    },
+    "logic.mux_float": {
+      "name": "Float multiplexer",
+      "human.problem": "You need to select a float channel.",
+      "human.how": "Sel=false - A, Sel=true - B.",
+      "human.tip": "Strong typing without guessing."
+    },
+    "logic.ne": {
+      "name": "NE comparator (≠)",
+      "human.problem": "We need to check a ≠ b.",
+      "human.how": "The output is true when a≠b.",
+      "human.tip": "Tolerance, desynchronization."
+    },
+    "logic.not": {
+      "name": "NOT",
+      "human.problem": "You need to invert the logic signal.",
+      "human.how": "The output is opposite to the input.",
+      "human.tip": "Use for protection and blocking."
+    },
+    "logic.ntc": {
+      "name": "NTC read",
+      "human.problem": "The ADC gives “raw” values, not degrees.",
+      "human.how": "Reads ADC and converts R25/B to °C; If there is a break, it reports a sensor error.",
+      "human.tip": "Average of 8–16 measurements; If there is a break, give an error, not 0 °C."
+    },
+    "logic.number_to_string": {
+      "name": "Number → string",
+      "human.problem": "You need to display the number in LCD/OLED/UART without a ready-made formatter.",
+      "human.how": "String(value, decimals); input number.",
+      "human.tip": "decimals=0 — integer; for settings 1–2 digits."
+    },
+    "logic.nvs": {
+      "name": "Save settings",
+      "human.problem": "The settings only last until you turn them off.",
+      "human.how": "Saves and reads parameters from NVS: programs, presets, WiFi.",
+      "human.tip": "Write while saving, not in a loop; After recording, check by reading."
+    },
+    "logic.or": {
+      "name": "OR",
+      "human.problem": "Any of the conditions is enough.",
+      "human.how": "Output is on when at least one input is on.",
+      "human.tip": "Through OR, combine the alarm sensors, but do not provide heating without permission."
+    },
+    "logic.pid": {
+      "name": "PID controller",
+      "human.problem": "Automatic regulation is required.",
+      "human.how": "Positional PID with output limitation.",
+      "human.tip": "Kp/Ki/Kd are adjustable."
+    },
+    "logic.program": {
+      "name": "Recipe program",
+      "human.problem": "The parameters of the steps depend on the product and mode, not just on the device.",
+      "human.how": "Program - a set of presets (temperature, time, purging). Startup: purging → heating → holding → done. A sensor or supervisor failure stops the cycle.",
+      "human.tip": "The purge threshold is always below the operating temperature; the test run can have its own 35 °C / 20 s."
+    },
+    "logic.pulse": {
+      "name": "Pulse output",
+      "human.problem": "Some valves and pumps operate in pulses rather than continuously.",
+      "human.how": "The block gives the specified onMs / offMs to the output.",
+      "human.tip": "The pause should be longer than the start; Watch the coil heat up."
+    },
+    "logic.purge": {
+      "name": "Purge",
+      "human.problem": "Before heating, the air must be expelled from the chamber, otherwise the pressure and sterilization will not work properly.",
+      "human.how": "We wait for the temperature threshold, hold it for the specified time, and say “ready.” There is a timeout.",
+      "human.tip": "The purge threshold is 15–20 °C below the operating temperature."
+    },
+    "logic.random": {
+      "name": "RANDOM",
+      "human.problem": "We need random values.",
+      "human.how": "Along the front, next returns an integer from min to max inclusive.",
+      "human.tip": "Garlands, games, demo simulation; seed=0 - from micros()."
+    },
+    "logic.record_make": {
+      "name": "Build record",
+      "human.problem": "It is necessary to transmit a different type of set (setpoint+number+flag+text) with one connection.",
+      "human.how": "Fields valueA/valueB/count/flag/label → record structure.",
+      "human.tip": "Base for named structures: for now a common set of fields."
+    },
+    "logic.record_split": {
+      "name": "Parse record",
+      "human.problem": "We need to extract fields from the structure for individual blocks/HMIs.",
+      "human.how": "record → valueA/valueB/count/flag/label.",
+      "human.tip": "Reverse operation to “Collect record”."
+    },
+    "logic.relay": {
+      "name": "Relay control",
+      "human.problem": "High voltage cannot be enabled directly from the GPIO.",
+      "human.how": "The block controls the relay using a logical input and takes into account the active level.",
+      "human.tip": "Check your board's active_low; add a “turn off in case of emergency” rule."
+    },
+    "logic.ring_buffer": {
+      "name": "Ring buffer",
+      "human.problem": "It is necessary to transfer values ​​between parts of the circuit/via UART without loss.",
+      "human.how": "push puts, pop takes away; hasData - whether there are elements.",
+      "human.tip": "Capacity limited to 32; for a string stream, use a UART block."
+    },
+    "logic.rs": {
+      "name": "RS flip-flop (reset priority)",
+      "human.problem": "Need a status memory with safe reset.",
+      "human.how": "Reset has priority over Set.",
+      "human.tip": "For emergency lockouts."
+    },
+    "logic.r_trig": {
+      "name": "Rising-edge detector",
+      "human.problem": "One pulse is needed to turn on.",
+      "human.how": "The output is true one cycle during the 0→1 transition.",
+      "human.tip": "For counters and triggers."
+    },
+    "logic.safety": {
+      "name": "Safety supervisor",
+      "human.problem": "One mistake in the program and the heating element heats up endlessly.",
+      "human.how": "Supervisor: the temperature is above the maximum - the heating is turned off, an alarm is raised.",
+      "human.tip": "Keep the setpoint below the fuse by 5–10 °C; Resetting the accident only by a person."
+    },
+    "logic.scale": {
+      "name": "SCALE",
+      "human.problem": "You need to convert the ADC to percentages/bars.",
+      "human.how": "Line card inMin..inMax → outMin..outMax.",
+      "human.tip": "For level sensors."
+    },
+    "logic.select": {
+      "name": "SWITCH selector",
+      "human.problem": "You need to select a value based on the condition.",
+      "human.how": "cond=true - take a, otherwise b.",
+      "human.tip": "Day/night, winter/summer, manual/automatic."
+    },
+    "logic.seven_seg": {
+      "name": "7-segment decoder",
+      "human.problem": "You need to turn the number into segments a–g for your diagram.",
+      "human.how": "value 0–15 → a..g and dp; low 4 bits.",
+      "human.tip": "For 74HC595/GPIO and non-standard indicators."
+    },
+    "logic.sim_line": {
+      "name": "Stand line",
+      "human.problem": "There is no real tube and divider on the table, but you need to check the behavior of the panel.",
+      "human.how": "It produces the same millivolts that the line would give: the handset is on, the handset is off, the button is pressed, there is a break. Switched by stand buttons on the panel.",
+      "human.tip": "At the facility, this block is replaced with an ADC with a divider: then the “Apartment Line” works the same way."
+    },
+    "logic.sim_thermal": {
+      "name": "Thermal simulator",
+      "human.problem": "Checking the autoclave cycle on a boiler is long and dangerous: water, steam, 40 minutes.",
+      "human.how": "Model of a thermal object: heating from power (°C/s) and cooling to the room according to Newton. Closes the circuit without iron.",
+      "human.tip": "timeScale 60 — a minute of real time is equal to a model hour. Output via mux switches with live NTC; Gate the power supply of the heating element with the same sel - the socket on the table is de-energized."
+    },
+    "logic.sin": {
+      "name": "SIN",
+      "human.problem": "A sine is needed for smooth effects and periodic processes.",
+      "human.how": "out = sin(angle); default is radians.",
+      "human.tip": "Effects, dispensers, periodicals."
+    },
+    "logic.soft_start": {
+      "name": "Soft start (PWM ramp)",
+      "human.problem": "A sudden start of a pump or heating element hits the pipes and network.",
+      "human.how": "By enable, the output 0..target gradually increases beyond rampMs; progress and running - for control.",
+      "human.tip": "For a pump 2–5 s, for a heating element 5–10 s; target — 0..1 (PWM)."
+    },
+    "logic.speed_counter": {
+      "name": "Speed counter",
+      "human.problem": "You need frequency, revolutions and pulse period (tachometer, flow meter).",
+      "human.how": "Counts fronts as windowMs; gives Hz, rpm and period.",
+      "human.tip": "ppr—pulses per revolution; for a flow meter ppr = pulses per liter and read hz."
+    },
+    "logic.sr": {
+      "name": "SR flip-flop (set priority)",
+      "human.problem": "A state memory with turn-on priority is required.",
+      "human.how": "Set takes precedence over Reset.",
+      "human.tip": "For start buttons."
+    },
+    "logic.string_array_find": {
+      "name": "String list: find",
+      "human.problem": "You need to find a menu item/recipe in the text.",
+      "human.how": "index of first match or -1; found.",
+      "human.tip": "Case sensitive; for commands use string_trim/case."
+    },
+    "logic.string_at": {
+      "name": "String by index",
+      "human.problem": "You need the text of the menu item/line by number.",
+      "human.how": "index → ​​text(string); valid — index within.",
+      "human.tip": "Connect text to LCD/OLED; empty if the index is invalid."
+    },
+    "logic.string_case": {
+      "name": "String case",
+      "human.problem": "You need to convert the command to upper/lower case.",
+      "human.how": "upper=true — upper, otherwise lower; output result.",
+      "human.tip": "Useful before comparing UART commands."
+    },
+    "logic.string_char_at": {
+      "name": "Character at",
+      "human.problem": "One symbol is needed (protocol parsing, menu).",
+      "human.how": "index → ​​ch (1 character string), valid.",
+      "human.tip": "Index from scratch; outside the line valid=false."
+    },
+    "logic.string_compare": {
+      "name": "Compare strings",
+      "human.problem": "You need to check the string for equality (commands, menus).",
+      "human.how": "eq = (a == b).",
+      "human.tip": "Case sensitive."
+    },
+    "logic.string_concat": {
+      "name": "Concatenate",
+      "human.problem": "You need to collect a string for the LCD/OLED/log.",
+      "human.how": "out = a + b.",
+      "human.tip": "The lines are short (up to 64 characters); not for large files."
+    },
+    "logic.string_find": {
+      "name": "Find substring",
+      "human.problem": "You need to find a fragment in the line (UART commands, settings).",
+      "human.how": "position — index from zero, -1 if not found; found.",
+      "human.tip": "Case sensitive; an empty needle is considered to be found at 0."
+    },
+    "logic.string_length": {
+      "name": "String length",
+      "human.problem": "You need to know the length of the line (trimming, checking).",
+      "human.how": "out = number of characters.",
+      "human.tip": "For a 16x2 LCD it is useful to keep the lines shorter than 17."
+    },
+    "logic.string_list": {
+      "name": "String list",
+      "human.problem": "Need text menu items on LCD/OLED.",
+      "human.how": "Parameters item0..item3 → array of strings count.",
+      "human.tip": "For long texts, keep lines short (LCD 16 characters)."
+    },
+    "logic.string_substring": {
+      "name": "Substring",
+      "human.problem": "You need to cut out part of the line (code, number).",
+      "human.how": "start from scratch, length characters; exit part.",
+      "human.tip": "Border crossings are cut off."
+    },
+    "logic.string_to_number": {
+      "name": "String → number",
+      "human.problem": "You need to parse the number from the UART/settings line.",
+      "human.how": "value = atoi(input); valid - if there was at least one number.",
+      "human.tip": "For fractional ones there will be a separate block in the future."
+    },
+    "logic.string_trim": {
+      "name": "Trim spaces",
+      "human.problem": "The string from UART/man comes with spaces/CR.",
+      "human.how": "Removes spaces and line breaks at the edges.",
+      "human.tip": "Place before searching/comparing."
+    },
+    "logic.sub": {
+      "name": "SUB subtract",
+      "human.problem": "Subtract two values.",
+      "human.how": "Arithmetic operation.",
+      "human.tip": "For calculations."
+    },
+    "logic.switch_case": {
+      "name": "SWITCH-CASE select",
+      "human.problem": "You need to select one of four inputs by number (modes, steps).",
+      "human.how": "sel 0..3 selects in0..in3; out of range - 0.",
+      "human.tip": "Replacement of stairs from SWITCH; for A/B/C/D modes."
+    },
+    "logic.tof": {
+      "name": "TOF off-delay timer",
+      "human.problem": "You need to turn off the delayed output.",
+      "human.how": "The output remains switched on even PT after the input is removed.",
+      "human.tip": "For hood."
+    },
+    "logic.ton": {
+      "name": "TON on-delay timer",
+      "human.problem": "Turn on only after the input stays on.",
+      "human.how": "Starts timing on a rising edge and switches after the preset time.",
+      "human.tip": "For fans and pumps."
+    },
+    "logic.tone": {
+      "name": "Tone / signal",
+      "human.problem": "You need to control the tone by event (squeak, melody, alarm).",
+      "human.how": "enable + frequency → on/freq/duration for output.piezo.",
+      "human.tip": "Frequencies: 440 A, 880 octave above; durationMs=0 - continuous."
+    },
+    "logic.tp": {
+      "name": "TP pulse timer",
+      "human.problem": "We need a pulse of a given length along the front.",
+      "human.how": "On a rising edge, Q is switched to PT.",
+      "human.tip": "For dispensers."
+    },
+    "logic.uart": {
+      "name": "UART: receive/transmit",
+      "human.problem": "You need to exchange data with an external board/device via UART.",
+      "human.how": "On the front, send sends the number as a string; takes a string and parses a number.",
+      "human.tip": "Port 1/2 - hardware UART ESP32; do not occupy port 0 (USB log)."
+    },
+    "logic.wifi-fallback": {
+      "name": "Fallback STA → AP",
+      "human.problem": "The router is gone - the board should remain manageable.",
+      "human.how": "If the STA does not rise beyond fallbackMs, the access point is turned on.",
+      "human.tip": "Turn on AP with a password; Make the network name clear (Autoclave-XXXX)."
+    },
+    "logic.wifi": {
+      "name": "WiFi",
+      "human.problem": "Without WiFi there is no web panel and no remote control.",
+      "human.how": "Connects to the network, waits for DHCP, gives an IP address.",
+      "human.tip": "The network password is in secrets and NVS, not in the code; length up to 32 characters."
+    },
+    "logic.xor": {
+      "name": "XOR",
+      "human.problem": "A difference in signals is needed.",
+      "human.how": "The output is true when the inputs are different.",
+      "human.tip": "XOR is convenient for switches."
+    },
+    "net.web_client": {
+      "name": "WebClient (HTTP GET)",
+      "human.problem": "You need to send the readings to the server or pick up the setting via HTTP.",
+      "human.how": "On the front trigger: GET url; status/ok/body (up to 256 characters).",
+      "human.tip": "The call is blocking until timeoutMs - do not put it in a fast loop; Need Wi-Fi."
+    },
+    "net.wifi": {
+      "name": "WiFi STA/AP",
+      "human.problem": "The board needs to connect to your home network, and if it doesn’t exist, raise your access point.",
+      "human.how": "First STA to the secret network, after 15 seconds - AP SiaPLC-Mini.",
+      "human.tip": "The SSID and password are taken from the program secrets, not from the scheme."
+    },
+    "system.ntp_schedule": {
+      "name": "NTP schedule",
+      "human.problem": "You need to turn on the device on the clock.",
+      "human.how": "Compares local time with the on/off window.",
+      "human.tip": "Until NTP synchronization, the output is safely disabled."
+    },
+    "system.nvs_value": {
+      "name": "NVS setpoint",
+      "human.problem": "The setpoint must survive a reboot.",
+      "human.how": "Recording in Preferences with debounce 1.5s.",
+      "human.tip": "nvs1_set command."
+    },
+    "ui.analog_front": {
+      "name": "AI scaling stage",
+      "human.problem": "NTC, 0-10V and 4-20mA cannot be applied to the ADC directly.",
+      "human.how": "The divider, filter, and buffer drive the signal to 0–3.3 V for a 12-bit ADC; the signal passes through the block.",
+      "human.tip": "Visual layer: NTC / 0–10V / 4–20mA → 12-bit STM32 ADC."
+    },
+    "ui.hmi_panel": {
+      "name": "HMI front panel",
+      "human.problem": "The operator needs a screen and buttons directly on the PLC housing.",
+      "human.how": "128x64 screen and Up / Down / Ok / Back buttons; visual layer, does not generate code.",
+      "human.tip": "Shows statuses, temperature and mode without phone and Wi-Fi."
+    },
+    "ui.mcu_esp32s3": {
+      "name": "ESP32-S3 compute core",
+      "human.problem": "It is necessary to show what controls all the logic and peripherals of the PLC.",
+      "human.how": "Dual-Core 240 MHz, Wi-Fi/BLE, NVS, ADC 12-bit, PWM, UART; visual layer, does not generate code.",
+      "human.tip": "The field inputs converge here, PWM, relays, AO, RS-485 and HMI come out from here."
+    },
+    "ui.optocoupler": {
+      "name": "DI optocoupler",
+      "human.problem": "Field 24 V should not go to 3.3 V logic.",
+      "human.how": "LED → phototransistor, RC filter and input protection; the signal passes through the block.",
+      "human.tip": "Visual layer: LTV-847 / PC817, 5 kV, 24 V → 3.3 V."
+    },
+    "ui.power_rtc": {
+      "name": "Power & RTC (CR1220)",
+      "human.problem": "The PLC must operate from industrial 24 V and remember the time without a network.",
+      "human.how": "DC-DC 24V → 3.3V with galvanic isolation and RTC on CR1220 battery; visual layer.",
+      "human.tip": "Input 24 V DC · output 3.3 V · backup time CR1220."
+    },
+    "ui.relay_out": {
+      "name": "Relay output (dry contact)",
+      "human.problem": "The relay output must be isolated and protected.",
+      "human.how": "Coil, contact and snubber; galvanic isolation 5 A / 250 V AC; the signal passes through the block.",
+      "human.tip": "Visual layer: electromagnetic relay · 5 A / 250 V AC."
+    },
+    "ui.rs485": {
+      "name": "RS-485 interface (Modbus RTU)",
+      "human.problem": "An industrial PLC without RS-485 is not an industrial PLC.",
+      "human.how": "A/B differential lines, galvanic isolation and 120 Ohm terminator; the signal passes through the block.",
+      "human.tip": "Visual layer: RS-485 A/B · Modbus RTU · 120 Ohm terminator."
+    },
+    "ui.screen_panel": {
+      "name": "Board screen",
+      "human.problem": "The board has its own screen, and the operator should see the panel directly on the case, without a phone or Wi-Fi.",
+      "human.how": "Announces the built-in screen of the device: what it is according to the screen directory, how it is rotated and how bright it is. The widgets themselves on it are the same panel from the interface editor, only assembled for this screen.",
+      "human.tip": "Preset “Square 480×480” - board screen (ST7701, touchscreen GT911). There is no scrolling on it: only what you need to see right away is put on the screen."
+    },
+    "ui.terminal": {
+      "name": "Terminal block",
+      "human.problem": "The circuit without terminals looks like “processor legs in the air.”",
+      "human.how": "Shows field terminal markings, cross-section and TVS/varistor protection; the signal passes through the block.",
+      "human.tip": "Visual Layer: The composer passes the signal directly and does not generate code."
+    },
+    "ui.transistor_out": {
+      "name": "Transistor output (PWM)",
+      "human.problem": "The SSR needs fast PWM, and the relay is too slow for that.",
+      "human.how": "Optocoupler PC817 and MOSFET switch 24 V DC; the signal passes through the block.",
+      "human.tip": "Visual layer: PC817 + MOSFET · fast PWM output for SSR."
+    }
   }
- }
 }

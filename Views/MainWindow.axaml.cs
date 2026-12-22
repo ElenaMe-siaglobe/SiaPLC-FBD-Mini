@@ -196,6 +196,16 @@ public partial class MainWindow : ChromeWindow
 
         InitializeComponent();
 
+        // Основная форма — прямоугольная и с заметной акцентной рамкой.
+        // Нативная рамка BorderOnly + ExtendClientArea даёт виндовое изменение
+        // размера за любой край/угол, как у SiaAI-Status; прозрачность отключаем,
+        // чтобы системная рамка не превращалась в popup без зоны ресайза.
+        WindowDecorations = Avalonia.Controls.WindowDecorations.BorderOnly;
+        ExtendClientAreaToDecorationsHint = true;
+        ExtendClientAreaTitleBarHeightHint = 46;
+        TransparencyLevelHint = new[] { WindowTransparencyLevel.None };
+        SquareWindowFrame = true;
+
         // Язык — до сборки окна: подписи кнопок сразу берутся из пакета.
         Loc.Init(AppContext.BaseDirectory);
 
@@ -813,9 +823,9 @@ public partial class MainWindow : ChromeWindow
             // а не рвём слово на середине.
             TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis
         };
-        // Название растёт по содержимому: многоточие включается только китом на совсем
-        // узком окне, а по умолчанию поле «Авто» — слово не рвётся на середине.
-        programName.TextTrimming = Avalonia.Media.TextTrimming.None;
+        // На уменьшенном окне длинное название аккуратно заканчивается многоточием,
+        // чтобы не заезжать под правую группу кнопок (теперь окно можно ресайзить).
+        programName.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
         _chromeTitleBlock = programName;
         Grid.SetColumn(programName, 1);
         leftBar.Children.Add(programName);
