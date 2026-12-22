@@ -99,7 +99,11 @@
     "init": "begin",
     "update": "update",
     "constructor": "(@presets, @count, @toleranceC, @purgeTimeoutSeconds)",
-    "libraries": [],
+    "libraries": ["ArduinoJson@^7.4.3"],
+    "programs": {
+      "read": "apiProgramsJson",
+      "command": "apiProgramsCommand"
+    },
     "inputs": {
       "start": {
         "type": "bool",

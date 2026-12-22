@@ -26,6 +26,7 @@ class Purge {
   bool atTemp() const { return atTemp_; }
  private:
   float target_;
+  float temperature_ = NAN;
   uint32_t holdMs_;
   uint32_t timeoutMs_;
   bool in_ = false;

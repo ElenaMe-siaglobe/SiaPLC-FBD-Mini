@@ -1,0 +1,1451 @@
+{
+ "format": "sia-panel/2",
+ "name": "Автоклав · Панель управления",
+ "mode": "tablet",
+ "settings": {
+  "grid": true,
+  "snap": true,
+  "gridSize": 10,
+  "editMode": false,
+  "autoSave": true,
+  "header": {
+   "show": true,
+   "showClock": true,
+   "showStatus": true
+  }
+ },
+ "activePageId": "cycle",
+ "pageOrder": [
+  "cycle",
+  "recipes",
+  "queue",
+  "settings",
+  "wifi",
+  "help"
+ ],
+ "pages": {
+  "cycle": {
+   "id": "cycle",
+   "name": "Цикл рецептов",
+   "widgets": [
+    {
+     "id": "c_temp",
+     "type": "temperature_big",
+     "props": {
+      "title": "ТЕМПЕРАТУРА В КАМЕРЕ",
+      "value": 24.5,
+      "unit": "°C",
+      "decimals": 1,
+      "warnHigh": 125,
+      "alarmHigh": 140,
+      "card": true,
+      "min": 0,
+      "max": 150,
+      "bind": "temperature"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 140,
+       "w": 300,
+       "h": 220
+      },
+      "phone": {
+       "x": 10,
+       "y": 118,
+       "w": 370,
+       "h": 190
+      }
+     }
+    },
+    {
+     "id": "c_trend",
+     "type": "trend_chart",
+     "props": {
+      "title": "ТЕМПЕРАТУРА И ЦЕЛЬ",
+      "unit": "°C",
+      "min": 0,
+      "max": 150,
+      "decimals": 1,
+      "value": 24.5,
+      "reference": 121,
+      "bind": "temperature",
+      "referenceKey": "target",
+      "heatingKey": "heating",
+      "windowSec": 60
+     },
+     "layout": {
+      "tablet": {
+       "x": 332,
+       "y": 140,
+       "w": 672,
+       "h": 220
+      },
+      "phone": {
+       "x": 10,
+       "y": 318,
+       "w": 370,
+       "h": 230
+      }
+     }
+    },
+    {
+     "id": "c_lamp",
+     "type": "status_lamp",
+     "props": {
+      "title": "НАГРЕВ",
+      "on": false,
+      "colorOn": "#EE8622",
+      "colorOff": "#8AA5B7",
+      "onLabel": "ГРЕЕТ",
+      "offLabel": "ОЖИДАЕТ",
+      "bind": "heating"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 372,
+       "w": 190,
+       "h": 108
+      },
+      "phone": {
+       "x": 10,
+       "y": 558,
+       "w": 180,
+       "h": 100
+      }
+     }
+    },
+    {
+     "id": "c_start",
+     "type": "action_button",
+     "props": {
+      "label": "СТАРТ ЦИКЛА",
+      "kind": "primary",
+      "disabled": false,
+      "action": "pulse",
+      "targetKey": "start"
+     },
+     "layout": {
+      "tablet": {
+       "x": 222,
+       "y": 372,
+       "w": 270,
+       "h": 108
+      },
+      "phone": {
+       "x": 200,
+       "y": 558,
+       "w": 180,
+       "h": 100
+      }
+     }
+    },
+    {
+     "id": "c_stop",
+     "type": "action_button",
+     "props": {
+      "label": "СТОП",
+      "kind": "danger",
+      "disabled": false,
+      "action": "pulse",
+      "targetKey": "stop"
+     },
+     "layout": {
+      "tablet": {
+       "x": 504,
+       "y": 372,
+       "w": 190,
+       "h": 108
+      },
+      "phone": {
+       "x": 10,
+       "y": 668,
+       "w": 180,
+       "h": 100
+      }
+     }
+    },
+    {
+     "id": "c_reset",
+     "type": "action_button",
+     "props": {
+      "label": "СБРОС",
+      "kind": "ghost",
+      "disabled": false,
+      "action": "pulse",
+      "targetKey": "reset"
+     },
+     "layout": {
+      "tablet": {
+       "x": 706,
+       "y": 372,
+       "w": 298,
+       "h": 108
+      },
+      "phone": {
+       "x": 200,
+       "y": 668,
+       "w": 180,
+       "h": 100
+      }
+     }
+    },
+    {
+     "id": "c_progress",
+     "type": "progress_bar",
+     "props": {
+      "title": "ПРОГРЕСС ЦИКЛА",
+      "value": 0,
+      "max": 100,
+      "unit": "%",
+      "hint": "этап программы · 0…100%",
+      "bind": "progress"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 492,
+       "w": 300,
+       "h": 110
+      },
+      "phone": {
+       "x": 10,
+       "y": 778,
+       "w": 370,
+       "h": 92
+      }
+     }
+    },
+    {
+     "id": "c_target",
+     "type": "info_value",
+     "props": {
+      "label": "ЦЕЛЬ ПРОГРАММЫ",
+      "value": "121",
+      "unit": "°C",
+      "hint": "инструменты · 121 °C / 20 мин",
+      "tone": "accent",
+      "size": "l",
+      "bind": "target",
+      "format": "num"
+     },
+     "layout": {
+      "tablet": {
+       "x": 332,
+       "y": 492,
+       "w": 230,
+       "h": 110
+      },
+      "phone": {
+       "x": 10,
+       "y": 880,
+       "w": 180,
+       "h": 120
+      }
+     }
+    },
+    {
+     "id": "c_remaining",
+     "type": "info_value",
+     "props": {
+      "label": "ОСТАЛОСЬ",
+      "value": "00:00",
+      "unit": "",
+      "hint": "время этапа",
+      "tone": "normal",
+      "size": "l",
+      "bind": "remaining",
+      "format": "time"
+     },
+     "layout": {
+      "tablet": {
+       "x": 574,
+       "y": 492,
+       "w": 190,
+       "h": 110
+      },
+      "phone": {
+       "x": 200,
+       "y": 880,
+       "w": 180,
+       "h": 120
+      }
+     }
+    },
+    {
+     "id": "c_guard",
+     "type": "info_value",
+     "props": {
+      "label": "ЗАЩИТА",
+      "value": "норма",
+      "hint": "предел 140 °C · предохранитель 145 °C",
+      "tone": "ok",
+      "size": "l"
+     },
+     "layout": {
+      "tablet": {
+       "x": 776,
+       "y": 492,
+       "w": 228,
+       "h": 110
+      },
+      "phone": {
+       "x": 10,
+       "y": 1010,
+       "w": 370,
+       "h": 120
+      }
+     }
+    },
+    {
+     "id": "c_steps",
+     "type": "step_timeline",
+     "props": {
+      "steps": "ожидание|продувка|нагрев|выдержка|готово",
+      "active": "ожидание",
+      "fault": false,
+      "bind": "stageText",
+      "faultKey": "fault"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 614,
+       "w": 984,
+       "h": 72
+      },
+      "phone": {
+       "x": 10,
+       "y": 1140,
+       "w": 370,
+       "h": 100
+      }
+     }
+    }
+   ]
+  },
+  "recipes": {
+   "id": "recipes",
+   "name": "Список рецептов",
+   "widgets": [
+    {
+     "id": "recipes_title",
+     "type": "text",
+     "props": {
+      "text": "Список рецептов",
+      "bind": "",
+      "size": "xl",
+      "tone": "accent",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 140,
+       "w": 700,
+       "h": 48
+      },
+      "phone": {
+       "x": 10,
+       "y": 118,
+       "w": 370,
+       "h": 48
+      }
+     }
+    },
+    {
+     "id": "recipes_subtitle",
+     "type": "text",
+     "props": {
+      "text": "Нажмите «Изменить», чтобы настроить температуру, время и продувку.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 192,
+       "w": 960,
+       "h": 30
+      },
+      "phone": {
+       "x": 10,
+       "y": 166,
+       "w": 370,
+       "h": 44
+      }
+     }
+    },
+    {
+     "id": "recipes_board",
+     "type": "programs_board",
+     "props": {
+      "title": "Рецепты автоклава",
+      "view": "recipes"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 228,
+       "w": 984,
+       "h": 790
+      },
+      "phone": {
+       "x": 10,
+       "y": 216,
+       "w": 370,
+       "h": 900
+      }
+     }
+    }
+   ]
+  },
+  "queue": {
+   "id": "queue",
+   "name": "Очередь рецептов",
+   "widgets": [
+    {
+     "id": "queue_title",
+     "type": "text",
+     "props": {
+      "text": "Очередь рецептов",
+      "bind": "",
+      "size": "xl",
+      "tone": "accent",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 140,
+       "w": 700,
+       "h": 48
+      },
+      "phone": {
+       "x": 10,
+       "y": 118,
+       "w": 370,
+       "h": 48
+      }
+     }
+    },
+    {
+     "id": "queue_subtitle",
+     "type": "text",
+     "props": {
+      "text": "Рецепты из очереди выполняются по порядку: один закончился — сразу начинается следующий.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 192,
+       "w": 970,
+       "h": 30
+      },
+      "phone": {
+       "x": 10,
+       "y": 166,
+       "w": 370,
+       "h": 44
+      }
+     }
+    },
+    {
+     "id": "queue_board",
+     "type": "programs_board",
+     "props": {
+      "title": "Очередь запуска",
+      "view": "queue"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 228,
+       "w": 984,
+       "h": 540
+      },
+      "phone": {
+       "x": 10,
+       "y": 216,
+       "w": 370,
+       "h": 620
+      }
+     }
+    }
+   ]
+  },
+  "settings": {
+   "id": "settings",
+   "name": "Настройки общие",
+   "widgets": [
+    {
+     "id": "settings_title",
+     "type": "text",
+     "props": {
+      "text": "Настройки общие",
+      "bind": "",
+      "size": "xl",
+      "tone": "accent",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 140,
+       "w": 700,
+       "h": 48
+      },
+      "phone": {
+       "x": 10,
+       "y": 118,
+       "w": 370,
+       "h": 48
+      }
+     }
+    },
+    {
+     "id": "settings_subtitle",
+     "type": "text",
+     "props": {
+      "text": "Эти настройки относятся к измерению температуры, нагреву и защите. Применяются сразу и сохраняются в памяти платы.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 192,
+       "w": 970,
+       "h": 54
+      },
+      "phone": {
+       "x": 10,
+       "y": 166,
+       "w": 370,
+       "h": 76
+      }
+     }
+    },
+    {
+     "id": "settings_fields",
+     "type": "hmi_settings",
+     "props": {
+      "title": "Параметры автоклава",
+      "note": "сохраняются в памяти платы",
+      "card": true,
+      "background": false,
+      "bind": "settings",
+      "groups": [
+       {
+        "title": "Точность измерения температуры",
+        "fields": [
+         {
+          "id": "filter.alpha",
+          "label": "Сглаживание показаний датчика",
+          "unit": "",
+          "type": "number",
+          "value": 0.2,
+          "min": 0.01,
+          "max": 1,
+          "step": 0.01,
+          "hint": "Чем больше значение, тем быстрее показания следуют за датчиком. Обычно ставят 0,2."
+         },
+         {
+          "id": "calibration.offset",
+          "label": "Поправка датчика температуры",
+          "unit": "°C",
+          "type": "number",
+          "value": 0,
+          "min": -10,
+          "max": 10,
+          "step": 0.1,
+          "hint": "Прибавляется к измеренной температуре. Если эталон показывает 100 °C, а пульт 99 °C — поставьте +1."
+         }
+        ]
+       },
+       {
+        "title": "Поддержание температуры и защита",
+        "fields": [
+         {
+          "id": "hysteresis.upper",
+          "label": "Верхний порог гистерезиса",
+          "unit": "°C",
+          "type": "number",
+          "value": 1,
+          "min": 0,
+          "max": 140,
+          "step": 1,
+          "hint": "Нагреватель выключится, когда температура превысит цель на эту величину."
+         },
+         {
+          "id": "hysteresis.lower",
+          "label": "Нижний порог гистерезиса",
+          "unit": "°C",
+          "type": "number",
+          "value": 1,
+          "min": 0,
+          "max": 140,
+          "step": 1,
+          "hint": "Нагреватель снова включится, когда температура опустится ниже цели на эту величину."
+         },
+         {
+          "id": "purge.target",
+          "label": "Температура продувки",
+          "unit": "°C",
+          "type": "number",
+          "value": 125,
+          "min": 0,
+          "max": 125,
+          "step": 1,
+          "hint": "Уставка блока контроля продувки. У каждого рецепта может быть своя температура продувки."
+         },
+         {
+          "id": "safety.maxTemperature",
+          "label": "Аварийный предел температуры",
+          "unit": "°C",
+          "type": "number",
+          "value": 140,
+          "min": 0,
+          "max": 140,
+          "step": 1,
+          "hint": "Если датчик покажет выше этого значения, нагрев отключится. Не поднимайте выше 140 °C."
+         }
+        ]
+       },
+       {
+        "title": "Импульсный режим реле",
+        "fields": [
+         {
+          "id": "relay.pulseOnMs",
+          "label": "Реле включено",
+          "unit": "мс",
+          "type": "number",
+          "value": 2000,
+          "min": 100,
+          "max": 10000,
+          "step": 1,
+          "hint": "Длительность импульса включения в миллисекундах."
+         },
+         {
+          "id": "relay.pulseOffMs",
+          "label": "Пауза между импульсами",
+          "unit": "мс",
+          "type": "number",
+          "value": 5000,
+          "min": 100,
+          "max": 10000,
+          "step": 1,
+          "hint": "Сколько миллисекунд реле выключено перед следующим включением."
+         }
+        ]
+       }
+      ]
+     },
+     "layout": {
+      "tablet": {
+       "x": 182,
+       "y": 256,
+       "w": 660,
+       "h": 720
+      },
+      "phone": {
+       "x": 10,
+       "y": 250,
+       "w": 370,
+       "h": 900
+      }
+     }
+    },
+    {
+     "id": "settings_firmware",
+     "type": "firmware_version",
+     "props": {
+      "title": "Версия прошивки"
+     },
+     "layout": {
+      "tablet": {
+       "x": 182,
+       "y": 992,
+       "w": 660,
+       "h": 78
+      },
+      "phone": {
+       "x": 10,
+       "y": 1166,
+       "w": 370,
+       "h": 92
+      }
+     }
+    }
+   ]
+  },
+  "wifi": {
+   "id": "wifi",
+   "name": "Настройки Wi‑Fi",
+   "widgets": [
+    {
+     "id": "wifi_title",
+     "type": "text",
+     "props": {
+      "text": "Настройки Wi‑Fi",
+      "bind": "",
+      "size": "xl",
+      "tone": "accent",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 140,
+       "w": 700,
+       "h": 48
+      },
+      "phone": {
+       "x": 10,
+       "y": 118,
+       "w": 370,
+       "h": 48
+      }
+     }
+    },
+    {
+     "id": "wifi_subtitle",
+     "type": "text",
+     "props": {
+      "text": "Подключите автоклав к домашней или цеховой сети Wi‑Fi.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 192,
+       "w": 970,
+       "h": 30
+      },
+      "phone": {
+       "x": 10,
+       "y": 166,
+       "w": 370,
+       "h": 44
+      }
+     }
+    },
+    {
+     "id": "wifi_card",
+     "type": "wifi_setup",
+     "props": {
+      "title": "Домашняя сеть Wi‑Fi",
+      "apName": "Autoclave-Mini",
+      "buttonSave": "Сохранить",
+      "buttonForget": "Забыть сеть",
+      "sensitive": true,
+      "bind": "wifi"
+     },
+     "layout": {
+      "tablet": {
+       "x": 252,
+       "y": 232,
+       "w": 520,
+       "h": 360
+      },
+      "phone": {
+       "x": 10,
+       "y": 222,
+       "w": 370,
+       "h": 370
+      }
+     }
+    },
+    {
+     "id": "wifi_hint",
+     "type": "text",
+     "props": {
+      "text": "После сохранения плата перезагрузится и подключится к новой сети. Пароль никуда не отправляется, кроме вашей платы.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 252,
+       "y": 604,
+       "w": 520,
+       "h": 72
+      },
+      "phone": {
+       "x": 10,
+       "y": 604,
+       "w": 370,
+       "h": 84
+      }
+     }
+    }
+   ]
+  },
+  "help": {
+   "id": "help",
+   "name": "Как пользоваться",
+   "widgets": [
+    {
+     "id": "help_title",
+     "type": "text",
+     "props": {
+      "text": "Как пользоваться панелью",
+      "bind": "",
+      "size": "xl",
+      "tone": "accent",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 140,
+       "w": 800,
+       "h": 48
+      },
+      "phone": {
+       "x": 10,
+       "y": 118,
+       "w": 370,
+       "h": 48
+      }
+     }
+    },
+    {
+     "id": "help_intro",
+     "type": "text",
+     "props": {
+      "text": "Короткий порядок действий для оператора автоклава.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 192,
+       "w": 970,
+       "h": 30
+      },
+      "phone": {
+       "x": 10,
+       "y": 166,
+       "w": 370,
+       "h": 30
+      }
+     }
+    },
+    {
+     "id": "help_step_1",
+     "type": "text",
+     "props": {
+      "text": "1. Цикл рецептов — температура, состояние и кнопки запуска, остановки и сброса.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 238,
+       "w": 970,
+       "h": 40
+      },
+      "phone": {
+       "x": 10,
+       "y": 210,
+       "w": 370,
+       "h": 54
+      }
+     }
+    },
+    {
+     "id": "help_step_2",
+     "type": "text",
+     "props": {
+      "text": "2. Список рецептов — выберите рецепт, измените параметры или нажмите «+ Новая программа».",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 286,
+       "w": 970,
+       "h": 40
+      },
+      "phone": {
+       "x": 10,
+       "y": 268,
+       "w": 370,
+       "h": 54
+      }
+     }
+    },
+    {
+     "id": "help_step_3",
+     "type": "text",
+     "props": {
+      "text": "3. Очередь рецептов — добавьте рецепты по порядку; после одного начнётся следующий.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 334,
+       "w": 970,
+       "h": 40
+      },
+      "phone": {
+       "x": 10,
+       "y": 326,
+       "w": 370,
+       "h": 54
+      }
+     }
+    },
+    {
+     "id": "help_step_4",
+     "type": "text",
+     "props": {
+      "text": "4. Настройки общие — сглаживание и поправка датчика, пороги нагрева, импульс реле, защита.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 382,
+       "w": 970,
+       "h": 40
+      },
+      "phone": {
+       "x": 10,
+       "y": 384,
+       "w": 370,
+       "h": 54
+      }
+     }
+    },
+    {
+     "id": "help_step_5",
+     "type": "text",
+     "props": {
+      "text": "5. Настройки Wi‑Fi — подключите плату к домашней сети и сохраните пароль.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 430,
+       "w": 970,
+       "h": 40
+      },
+      "phone": {
+       "x": 10,
+       "y": 442,
+       "w": 370,
+       "h": 54
+      }
+     }
+    },
+    {
+     "id": "help_safety_title",
+     "type": "text",
+     "props": {
+      "text": "Самое важное",
+      "bind": "",
+      "size": "lg",
+      "tone": "accent",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 492,
+       "w": 970,
+       "h": 38
+      },
+      "phone": {
+       "x": 10,
+       "y": 512,
+       "w": 370,
+       "h": 36
+      }
+     }
+    },
+    {
+     "id": "help_rule_1",
+     "type": "text",
+     "props": {
+      "text": "• Сначала проверьте состояние: греет ли автоклав и нет ли аварии.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 538,
+       "w": 970,
+       "h": 44
+      },
+      "phone": {
+       "x": 10,
+       "y": 556,
+       "w": 370,
+       "h": 62
+      }
+     }
+    },
+    {
+     "id": "help_rule_2",
+     "type": "text",
+     "props": {
+      "text": "• Стенд ВКЛ — безопасная проверка: силовое реле заблокировано, настоящий нагрев не идёт.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 588,
+       "w": 970,
+       "h": 44
+      },
+      "phone": {
+       "x": 10,
+       "y": 624,
+       "w": 370,
+       "h": 62
+      }
+     }
+    },
+    {
+     "id": "help_rule_3",
+     "type": "text",
+     "props": {
+      "text": "• Во время цикла рецепт менять нельзя: сначала нажмите «Стоп» или дождитесь окончания и нажмите «Сброс».",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 638,
+       "w": 970,
+       "h": 44
+      },
+      "phone": {
+       "x": 10,
+       "y": 692,
+       "w": 370,
+       "h": 62
+      }
+     }
+    },
+    {
+     "id": "help_rule_4",
+     "type": "text",
+     "props": {
+      "text": "• Предел защиты 140 °C не поднимайте. Термопредохранитель и предохранительный клапан должны быть исправны.",
+      "bind": "",
+      "size": "18",
+      "tone": "muted",
+      "align": "left"
+     },
+     "layout": {
+      "tablet": {
+       "x": 20,
+       "y": 688,
+       "w": 970,
+       "h": 44
+      },
+      "phone": {
+       "x": 10,
+       "y": 760,
+       "w": 370,
+       "h": 62
+      }
+     }
+    }
+   ]
+  }
+ },
+ "selectedId": "c_temp",
+ "sharedWidgets": [
+  {
+   "id": "hdr",
+   "type": "web_header",
+   "props": {
+    "title": "Автоклав · Панель управления",
+    "status": "",
+    "alarm": false,
+    "showClock": true,
+    "showModes": false,
+    "showSim": false,
+    "bind": "header"
+   },
+   "layout": {
+    "tablet": {
+     "x": 20,
+     "y": 16,
+     "w": 984,
+     "h": 56
+    },
+    "phone": {
+     "x": 10,
+     "y": 10,
+     "w": 370,
+     "h": 54
+    }
+   }
+  },
+  {
+   "id": "tabs",
+   "type": "tab_menu",
+   "props": {},
+   "layout": {
+    "tablet": {
+     "x": 20,
+     "y": 82,
+     "w": 984,
+     "h": 44
+    },
+    "phone": {
+     "x": 10,
+     "y": 70,
+     "w": 370,
+     "h": 40
+    }
+   }
+  }
+ ],
+ "widgets": [
+  {
+   "id": "c_temp",
+   "type": "temperature_big",
+   "props": {
+    "title": "ТЕМПЕРАТУРА В КАМЕРЕ",
+    "value": 24.5,
+    "unit": "°C",
+    "decimals": 1,
+    "warnHigh": 125,
+    "alarmHigh": 140,
+    "card": true,
+    "min": 0,
+    "max": 150,
+    "bind": "temperature"
+   },
+   "layout": {
+    "tablet": {
+     "x": 20,
+     "y": 140,
+     "w": 300,
+     "h": 220
+    },
+    "phone": {
+     "x": 10,
+     "y": 118,
+     "w": 370,
+     "h": 190
+    }
+   }
+  },
+  {
+   "id": "c_trend",
+   "type": "trend_chart",
+   "props": {
+    "title": "ТЕМПЕРАТУРА И ЦЕЛЬ",
+    "unit": "°C",
+    "min": 0,
+    "max": 150,
+    "decimals": 1,
+    "value": 24.5,
+    "reference": 121,
+    "bind": "temperature",
+    "referenceKey": "target",
+    "heatingKey": "heating",
+    "windowSec": 60
+   },
+   "layout": {
+    "tablet": {
+     "x": 332,
+     "y": 140,
+     "w": 672,
+     "h": 220
+    },
+    "phone": {
+     "x": 10,
+     "y": 318,
+     "w": 370,
+     "h": 230
+    }
+   }
+  },
+  {
+   "id": "c_lamp",
+   "type": "status_lamp",
+   "props": {
+    "title": "НАГРЕВ",
+    "on": false,
+    "colorOn": "#EE8622",
+    "colorOff": "#8AA5B7",
+    "onLabel": "ГРЕЕТ",
+    "offLabel": "ОЖИДАЕТ",
+    "bind": "heating"
+   },
+   "layout": {
+    "tablet": {
+     "x": 20,
+     "y": 372,
+     "w": 190,
+     "h": 108
+    },
+    "phone": {
+     "x": 10,
+     "y": 558,
+     "w": 180,
+     "h": 100
+    }
+   }
+  },
+  {
+   "id": "c_start",
+   "type": "action_button",
+   "props": {
+    "label": "СТАРТ ЦИКЛА",
+    "kind": "primary",
+    "disabled": false,
+    "action": "pulse",
+    "targetKey": "start"
+   },
+   "layout": {
+    "tablet": {
+     "x": 222,
+     "y": 372,
+     "w": 270,
+     "h": 108
+    },
+    "phone": {
+     "x": 200,
+     "y": 558,
+     "w": 180,
+     "h": 100
+    }
+   }
+  },
+  {
+   "id": "c_stop",
+   "type": "action_button",
+   "props": {
+    "label": "СТОП",
+    "kind": "danger",
+    "disabled": false,
+    "action": "pulse",
+    "targetKey": "stop"
+   },
+   "layout": {
+    "tablet": {
+     "x": 504,
+     "y": 372,
+     "w": 190,
+     "h": 108
+    },
+    "phone": {
+     "x": 10,
+     "y": 668,
+     "w": 180,
+     "h": 100
+    }
+   }
+  },
+  {
+   "id": "c_reset",
+   "type": "action_button",
+   "props": {
+    "label": "СБРОС",
+    "kind": "ghost",
+    "disabled": false,
+    "action": "pulse",
+    "targetKey": "reset"
+   },
+   "layout": {
+    "tablet": {
+     "x": 706,
+     "y": 372,
+     "w": 298,
+     "h": 108
+    },
+    "phone": {
+     "x": 200,
+     "y": 668,
+     "w": 180,
+     "h": 100
+    }
+   }
+  },
+  {
+   "id": "c_progress",
+   "type": "progress_bar",
+   "props": {
+    "title": "ПРОГРЕСС ЦИКЛА",
+    "value": 0,
+    "max": 100,
+    "unit": "%",
+    "hint": "этап программы · 0…100%",
+    "bind": "progress"
+   },
+   "layout": {
+    "tablet": {
+     "x": 20,
+     "y": 492,
+     "w": 300,
+     "h": 110
+    },
+    "phone": {
+     "x": 10,
+     "y": 778,
+     "w": 370,
+     "h": 92
+    }
+   }
+  },
+  {
+   "id": "c_target",
+   "type": "info_value",
+   "props": {
+    "label": "ЦЕЛЬ ПРОГРАММЫ",
+    "value": "121",
+    "unit": "°C",
+    "hint": "инструменты · 121 °C / 20 мин",
+    "tone": "accent",
+    "size": "l",
+    "bind": "target",
+    "format": "num"
+   },
+   "layout": {
+    "tablet": {
+     "x": 332,
+     "y": 492,
+     "w": 230,
+     "h": 110
+    },
+    "phone": {
+     "x": 10,
+     "y": 880,
+     "w": 180,
+     "h": 120
+    }
+   }
+  },
+  {
+   "id": "c_remaining",
+   "type": "info_value",
+   "props": {
+    "label": "ОСТАЛОСЬ",
+    "value": "00:00",
+    "unit": "",
+    "hint": "время этапа",
+    "tone": "normal",
+    "size": "l",
+    "bind": "remaining",
+    "format": "time"
+   },
+   "layout": {
+    "tablet": {
+     "x": 574,
+     "y": 492,
+     "w": 190,
+     "h": 110
+    },
+    "phone": {
+     "x": 200,
+     "y": 880,
+     "w": 180,
+     "h": 120
+    }
+   }
+  },
+  {
+   "id": "c_guard",
+   "type": "info_value",
+   "props": {
+    "label": "ЗАЩИТА",
+    "value": "норма",
+    "hint": "предел 140 °C · предохранитель 145 °C",
+    "tone": "ok",
+    "size": "l"
+   },
+   "layout": {
+    "tablet": {
+     "x": 776,
+     "y": 492,
+     "w": 228,
+     "h": 110
+    },
+    "phone": {
+     "x": 10,
+     "y": 1010,
+     "w": 370,
+     "h": 120
+    }
+   }
+  },
+  {
+   "id": "c_steps",
+   "type": "step_timeline",
+   "props": {
+    "steps": "ожидание|продувка|нагрев|выдержка|готово",
+    "active": "ожидание",
+    "fault": false,
+    "bind": "stageText",
+    "faultKey": "fault"
+   },
+   "layout": {
+    "tablet": {
+     "x": 20,
+     "y": 614,
+     "w": 984,
+     "h": 72
+    },
+    "phone": {
+     "x": 10,
+     "y": 1140,
+     "w": 370,
+     "h": 100
+    }
+   }
+  }
+ ]
+}

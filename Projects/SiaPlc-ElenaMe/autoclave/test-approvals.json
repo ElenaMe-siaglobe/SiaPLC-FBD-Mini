@@ -1,0 +1,455 @@
+{
+  "Format": "siaplc-aistudio/test-approvals/1",
+  "Approvals": [
+    {
+      "QuestionId": "Q-01",
+      "Answer": "ESP32-S3-DevKitC-1 N16R8. Arduino-имена заменить на GPIO.",
+      "DelegationId": "dlg_20261124_200932_6e04",
+      "Subject": "AI-test",
+      "ApprovedAt": "2026-11-24T20:11:54.9300078+10:00",
+      "ExpiresAt": "2026-11-24T22:09:32.0518978+10:00",
+      "IrHash": "551a37beaf0c6074bf017226a6e260843817ed7c7350689c78637ec523876f2a",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-02",
+      "Answer": "NTC 10 кОм, B3950, делитель 10 кОм на GND, питание 3.3 В, ADC 12 бит.",
+      "DelegationId": "dlg_20261124_200932_6e04",
+      "Subject": "AI-test",
+      "ApprovedAt": "2026-11-24T20:11:54.9377455+10:00",
+      "ExpiresAt": "2026-11-24T22:09:32.0518978+10:00",
+      "IrHash": "551a37beaf0c6074bf017226a6e260843817ed7c7350689c78637ec523876f2a",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-03",
+      "Answer": "LCD 16x2 через I²C-модуль PCF8574, адрес 0x27, питание 5 В, линии SDA/SCL через level shifter.",
+      "DelegationId": "dlg_20261124_200932_6e04",
+      "Subject": "AI-test",
+      "ApprovedAt": "2026-11-24T20:11:54.9439695+10:00",
+      "ExpiresAt": "2026-11-24T22:09:32.0518978+10:00",
+      "IrHash": "551a37beaf0c6074bf017226a6e260843817ed7c7350689c78637ec523876f2a",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-04",
+      "Answer": "Заменить EEPROM на NVS (Preferences), namespace autoclave.",
+      "DelegationId": "dlg_20261124_200932_6e04",
+      "Subject": "AI-test",
+      "ApprovedAt": "2026-11-24T20:11:54.9485501+10:00",
+      "ExpiresAt": "2026-11-24T22:09:32.0518978+10:00",
+      "IrHash": "551a37beaf0c6074bf017226a6e260843817ed7c7350689c78637ec523876f2a",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-05",
+      "Answer": "10 программ — это 10 выбираемых пресетов. Запускается одна выбранная программа; внутри неё этапы: продувка (если включена) → нагрев → стерилизация → завершение.",
+      "DelegationId": "dlg_20261124_200932_6e04",
+      "Subject": "AI-test",
+      "ApprovedAt": "2026-11-24T20:11:54.9535078+10:00",
+      "ExpiresAt": "2026-11-24T22:09:32.0518978+10:00",
+      "IrHash": "551a37beaf0c6074bf017226a6e260843817ed7c7350689c78637ec523876f2a",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-06",
+      "Answer": "Продувка — предварительный прогрев камеры до 125 °C с выдержкой 60 с для вытеснения воздуха. При достижении 125 °C — два коротких сигнала; таймаут 10 мин — авария.",
+      "DelegationId": "dlg_20261124_200932_6e04",
+      "Subject": "AI-test",
+      "ApprovedAt": "2026-11-24T20:11:54.9580166+10:00",
+      "ExpiresAt": "2026-11-24T22:09:32.0518978+10:00",
+      "IrHash": "551a37beaf0c6074bf017226a6e260843817ed7c7350689c78637ec523876f2a",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-08",
+      "Answer": "Реле 5 В, оптоизолированное, активный низкий уровень, COM/NO, 10 А, нормально разомкнутое. При старте, сбросе и ошибке — обесточено.",
+      "DelegationId": "dlg_20261124_200932_6e04",
+      "Subject": "AI-test",
+      "ApprovedAt": "2026-11-24T20:11:54.962281+10:00",
+      "ExpiresAt": "2026-11-24T22:09:32.0518978+10:00",
+      "IrHash": "551a37beaf0c6074bf017226a6e260843817ed7c7350689c78637ec523876f2a",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-11",
+      "Answer": "STA-параметры хранятся в NVS; AP включается через 120 с без STA. AP: SSID Autoclave-<chipid>, пароль задаётся при первом запуске. Веб-интерфейс — Basic Auth.",
+      "DelegationId": "dlg_20261124_200932_6e04",
+      "Subject": "AI-test",
+      "ApprovedAt": "2026-11-24T20:11:54.969317+10:00",
+      "ExpiresAt": "2026-11-24T22:09:32.0518978+10:00",
+      "IrHash": "551a37beaf0c6074bf017226a6e260843817ed7c7350689c78637ec523876f2a",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-13",
+      "Answer": "Обязательны: независимый термопредохранитель 145 °C в цепи нагревателя, предохранительный клапан, аппаратный watchdog, отключение реле при обрыве/замыкании NTC, максимальная температура 140 °C. Программная защита не заменяет аппаратную.",
+      "DelegationId": "dlg_20261124_200932_6e04",
+      "Subject": "AI-test",
+      "ApprovedAt": "2026-11-24T20:11:54.975251+10:00",
+      "ExpiresAt": "2026-11-24T22:09:32.0518978+10:00",
+      "IrHash": "551a37beaf0c6074bf017226a6e260843817ed7c7350689c78637ec523876f2a",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-01",
+      "Answer": "ESP32-S3-DevKitC-1 N16R8. Arduino-имена заменить на GPIO.",
+      "DelegationId": "dlg_20261124_222947_0ee5",
+      "Subject": "AI-purge-test",
+      "ApprovedAt": "2026-11-24T23:13:06.4007924+10:00",
+      "ExpiresAt": "2026-11-25T00:29:47.1087483+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-02",
+      "Answer": "NTC 10 кОм, B3950, делитель 10 кОм на GND, питание 3.3 В, ADC 12 бит.",
+      "DelegationId": "dlg_20261124_222947_0ee5",
+      "Subject": "AI-purge-test",
+      "ApprovedAt": "2026-11-24T23:13:06.4158894+10:00",
+      "ExpiresAt": "2026-11-25T00:29:47.1087483+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-03",
+      "Answer": "LCD 16x2 через I²C-модуль PCF8574, адрес 0x27, питание 5 В, линии SDA/SCL через level shifter.",
+      "DelegationId": "dlg_20261124_222947_0ee5",
+      "Subject": "AI-purge-test",
+      "ApprovedAt": "2026-11-24T23:13:06.4212485+10:00",
+      "ExpiresAt": "2026-11-25T00:29:47.1087483+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-04",
+      "Answer": "Заменить EEPROM на NVS (Preferences), namespace autoclave.",
+      "DelegationId": "dlg_20261124_222947_0ee5",
+      "Subject": "AI-purge-test",
+      "ApprovedAt": "2026-11-24T23:13:06.4260996+10:00",
+      "ExpiresAt": "2026-11-25T00:29:47.1087483+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-05",
+      "Answer": "10 программ — это 10 выбираемых пресетов. Запускается одна выбранная программа; внутри неё этапы: продувка (если включена) → нагрев → стерилизация → завершение.",
+      "DelegationId": "dlg_20261124_222947_0ee5",
+      "Subject": "AI-purge-test",
+      "ApprovedAt": "2026-11-24T23:13:06.4314427+10:00",
+      "ExpiresAt": "2026-11-25T00:29:47.1087483+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-06",
+      "Answer": "Продувка — предварительный прогрев камеры до 125 °C с выдержкой 60 с для вытеснения воздуха. При достижении 125 °C — два коротких сигнала; таймаут 10 мин — авария.",
+      "DelegationId": "dlg_20261124_222947_0ee5",
+      "Subject": "AI-purge-test",
+      "ApprovedAt": "2026-11-24T23:13:06.4366785+10:00",
+      "ExpiresAt": "2026-11-25T00:29:47.1087483+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-08",
+      "Answer": "Реле 5 В, оптоизолированное, активный низкий уровень, COM/NO, 10 А, нормально разомкнутое. При старте, сбросе и ошибке — обесточено.",
+      "DelegationId": "dlg_20261124_222947_0ee5",
+      "Subject": "AI-purge-test",
+      "ApprovedAt": "2026-11-24T23:13:06.4419831+10:00",
+      "ExpiresAt": "2026-11-25T00:29:47.1087483+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-11",
+      "Answer": "STA-параметры хранятся в NVS; AP включается через 120 с без STA. AP: SSID Autoclave-<chipid>, пароль задаётся при первом запуске. Веб-интерфейс — Basic Auth.",
+      "DelegationId": "dlg_20261124_222947_0ee5",
+      "Subject": "AI-purge-test",
+      "ApprovedAt": "2026-11-24T23:13:06.4478496+10:00",
+      "ExpiresAt": "2026-11-25T00:29:47.1087483+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-13",
+      "Answer": "Обязательны: независимый термопредохранитель 145 °C в цепи нагревателя, предохранительный клапан, аппаратный watchdog, отключение реле при обрыве/замыкании NTC, максимальная температура 140 °C. Программная защита не заменяет аппаратную.",
+      "DelegationId": "dlg_20261124_222947_0ee5",
+      "Subject": "AI-purge-test",
+      "ApprovedAt": "2026-11-24T23:13:06.4540006+10:00",
+      "ExpiresAt": "2026-11-25T00:29:47.1087483+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-01",
+      "Answer": "ESP32-S3-DevKitC-1 N16R8. Arduino-имена заменить на GPIO.",
+      "DelegationId": "dlg_20261125_013618_0cd9",
+      "Subject": "AI-protocol-test",
+      "ApprovedAt": "2026-11-25T01:36:32.079528+10:00",
+      "ExpiresAt": "2026-11-25T03:36:18.8178125+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-02",
+      "Answer": "NTC 10 кОм, B3950, делитель 10 кОм на GND, питание 3.3 В, ADC 12 бит.",
+      "DelegationId": "dlg_20261125_013618_0cd9",
+      "Subject": "AI-protocol-test",
+      "ApprovedAt": "2026-11-25T01:36:32.0875712+10:00",
+      "ExpiresAt": "2026-11-25T03:36:18.8178125+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-03",
+      "Answer": "LCD 16x2 через I²C-модуль PCF8574, адрес 0x27, питание 5 В, линии SDA/SCL через level shifter.",
+      "DelegationId": "dlg_20261125_013618_0cd9",
+      "Subject": "AI-protocol-test",
+      "ApprovedAt": "2026-11-25T01:36:32.0920571+10:00",
+      "ExpiresAt": "2026-11-25T03:36:18.8178125+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-04",
+      "Answer": "Заменить EEPROM на NVS (Preferences), namespace autoclave.",
+      "DelegationId": "dlg_20261125_013618_0cd9",
+      "Subject": "AI-protocol-test",
+      "ApprovedAt": "2026-11-25T01:36:32.097101+10:00",
+      "ExpiresAt": "2026-11-25T03:36:18.8178125+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-05",
+      "Answer": "10 программ — это 10 выбираемых пресетов. Запускается одна выбранная программа; внутри неё этапы: продувка (если включена) → нагрев → стерилизация → завершение.",
+      "DelegationId": "dlg_20261125_013618_0cd9",
+      "Subject": "AI-protocol-test",
+      "ApprovedAt": "2026-11-25T01:36:32.1021165+10:00",
+      "ExpiresAt": "2026-11-25T03:36:18.8178125+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-06",
+      "Answer": "Продувка — предварительный прогрев камеры до 125 °C с выдержкой 60 с для вытеснения воздуха. При достижении 125 °C — два коротких сигнала; таймаут 10 мин — авария.",
+      "DelegationId": "dlg_20261125_013618_0cd9",
+      "Subject": "AI-protocol-test",
+      "ApprovedAt": "2026-11-25T01:36:32.1081787+10:00",
+      "ExpiresAt": "2026-11-25T03:36:18.8178125+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-08",
+      "Answer": "Реле 5 В, оптоизолированное, активный низкий уровень, COM/NO, 10 А, нормально разомкнутое. При старте, сбросе и ошибке — обесточено.",
+      "DelegationId": "dlg_20261125_013618_0cd9",
+      "Subject": "AI-protocol-test",
+      "ApprovedAt": "2026-11-25T01:36:32.113586+10:00",
+      "ExpiresAt": "2026-11-25T03:36:18.8178125+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-11",
+      "Answer": "STA-параметры хранятся в NVS; AP включается через 120 с без STA. AP: SSID Autoclave-<chipid>, пароль задаётся при первом запуске. Веб-интерфейс — Basic Auth.",
+      "DelegationId": "dlg_20261125_013618_0cd9",
+      "Subject": "AI-protocol-test",
+      "ApprovedAt": "2026-11-25T01:36:32.118391+10:00",
+      "ExpiresAt": "2026-11-25T03:36:18.8178125+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-13",
+      "Answer": "Обязательны: независимый термопредохранитель 145 °C в цепи нагревателя, предохранительный клапан, аппаратный watchdog, отключение реле при обрыве/замыкании NTC, максимальная температура 140 °C. Программная защита не заменяет аппаратную.",
+      "DelegationId": "dlg_20261125_013618_0cd9",
+      "Subject": "AI-protocol-test",
+      "ApprovedAt": "2026-11-25T01:36:32.1228646+10:00",
+      "ExpiresAt": "2026-11-25T03:36:18.8178125+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-01",
+      "Answer": "ESP32-S3-DevKitC-1 N16R8. Arduino-имена заменить на GPIO.",
+      "DelegationId": "dlg_20261125_062819_fd16",
+      "Subject": "AI-page-default-fix",
+      "ApprovedAt": "2026-11-25T06:28:19.6316255+10:00",
+      "ExpiresAt": "2026-11-25T08:28:19.3939877+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-02",
+      "Answer": "NTC 10 кОм, B3950, делитель 10 кОм на GND, питание 3.3 В, ADC 12 бит.",
+      "DelegationId": "dlg_20261125_062819_fd16",
+      "Subject": "AI-page-default-fix",
+      "ApprovedAt": "2026-11-25T06:28:19.6424656+10:00",
+      "ExpiresAt": "2026-11-25T08:28:19.3939877+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-03",
+      "Answer": "LCD 16x2 через I²C-модуль PCF8574, адрес 0x27, питание 5 В, линии SDA/SCL через level shifter.",
+      "DelegationId": "dlg_20261125_062819_fd16",
+      "Subject": "AI-page-default-fix",
+      "ApprovedAt": "2026-11-25T06:28:19.6483564+10:00",
+      "ExpiresAt": "2026-11-25T08:28:19.3939877+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-04",
+      "Answer": "Заменить EEPROM на NVS (Preferences), namespace autoclave.",
+      "DelegationId": "dlg_20261125_062819_fd16",
+      "Subject": "AI-page-default-fix",
+      "ApprovedAt": "2026-11-25T06:28:19.6533206+10:00",
+      "ExpiresAt": "2026-11-25T08:28:19.3939877+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-05",
+      "Answer": "10 программ — это 10 выбираемых пресетов. Запускается одна выбранная программа; внутри неё этапы: продувка (если включена) → нагрев → стерилизация → завершение.",
+      "DelegationId": "dlg_20261125_062819_fd16",
+      "Subject": "AI-page-default-fix",
+      "ApprovedAt": "2026-11-25T06:28:19.6588952+10:00",
+      "ExpiresAt": "2026-11-25T08:28:19.3939877+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-06",
+      "Answer": "Продувка — предварительный прогрев камеры до 125 °C с выдержкой 60 с для вытеснения воздуха. При достижении 125 °C — два коротких сигнала; таймаут 10 мин — авария.",
+      "DelegationId": "dlg_20261125_062819_fd16",
+      "Subject": "AI-page-default-fix",
+      "ApprovedAt": "2026-11-25T06:28:19.6642895+10:00",
+      "ExpiresAt": "2026-11-25T08:28:19.3939877+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-08",
+      "Answer": "Реле 5 В, оптоизолированное, активный низкий уровень, COM/NO, 10 А, нормально разомкнутое. При старте, сбросе и ошибке — обесточено.",
+      "DelegationId": "dlg_20261125_062819_fd16",
+      "Subject": "AI-page-default-fix",
+      "ApprovedAt": "2026-11-25T06:28:19.6691858+10:00",
+      "ExpiresAt": "2026-11-25T08:28:19.3939877+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-11",
+      "Answer": "STA-параметры хранятся в NVS; AP включается через 120 с без STA. AP: SSID Autoclave-<chipid>, пароль задаётся при первом запуске. Веб-интерфейс — Basic Auth.",
+      "DelegationId": "dlg_20261125_062819_fd16",
+      "Subject": "AI-page-default-fix",
+      "ApprovedAt": "2026-11-25T06:28:19.674508+10:00",
+      "ExpiresAt": "2026-11-25T08:28:19.3939877+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-13",
+      "Answer": "Обязательны: независимый термопредохранитель 145 °C в цепи нагревателя, предохранительный клапан, аппаратный watchdog, отключение реле при обрыве/замыкании NTC, максимальная температура 140 °C. Программная защита не заменяет аппаратную.",
+      "DelegationId": "dlg_20261125_062819_fd16",
+      "Subject": "AI-page-default-fix",
+      "ApprovedAt": "2026-11-25T06:28:19.6804403+10:00",
+      "ExpiresAt": "2026-11-25T08:28:19.3939877+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-01",
+      "Answer": "ESP32-S3-DevKitC-1 N16R8. Arduino-имена заменить на GPIO.",
+      "DelegationId": "dlg_20261125_084847_3bf2",
+      "Subject": "AI-purge-hysteresis-fix",
+      "ApprovedAt": "2026-11-25T08:48:47.7000522+10:00",
+      "ExpiresAt": "2026-11-25T10:48:47.5083635+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-02",
+      "Answer": "NTC 10 кОм, B3950, делитель 10 кОм на GND, питание 3.3 В, ADC 12 бит.",
+      "DelegationId": "dlg_20261125_084847_3bf2",
+      "Subject": "AI-purge-hysteresis-fix",
+      "ApprovedAt": "2026-11-25T08:48:47.7104633+10:00",
+      "ExpiresAt": "2026-11-25T10:48:47.5083635+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-03",
+      "Answer": "LCD 16x2 через I²C-модуль PCF8574, адрес 0x27, питание 5 В, линии SDA/SCL через level shifter.",
+      "DelegationId": "dlg_20261125_084847_3bf2",
+      "Subject": "AI-purge-hysteresis-fix",
+      "ApprovedAt": "2026-11-25T08:48:47.7172047+10:00",
+      "ExpiresAt": "2026-11-25T10:48:47.5083635+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-04",
+      "Answer": "Заменить EEPROM на NVS (Preferences), namespace autoclave.",
+      "DelegationId": "dlg_20261125_084847_3bf2",
+      "Subject": "AI-purge-hysteresis-fix",
+      "ApprovedAt": "2026-11-25T08:48:47.7234688+10:00",
+      "ExpiresAt": "2026-11-25T10:48:47.5083635+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-05",
+      "Answer": "10 программ — это 10 выбираемых пресетов. Запускается одна выбранная программа; внутри неё этапы: продувка (если включена) → нагрев → стерилизация → завершение.",
+      "DelegationId": "dlg_20261125_084847_3bf2",
+      "Subject": "AI-purge-hysteresis-fix",
+      "ApprovedAt": "2026-11-25T08:48:47.730721+10:00",
+      "ExpiresAt": "2026-11-25T10:48:47.5083635+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-06",
+      "Answer": "Продувка — предварительный прогрев камеры до 125 °C с выдержкой 60 с для вытеснения воздуха. При достижении 125 °C — два коротких сигнала; таймаут 10 мин — авария.",
+      "DelegationId": "dlg_20261125_084847_3bf2",
+      "Subject": "AI-purge-hysteresis-fix",
+      "ApprovedAt": "2026-11-25T08:48:47.7379202+10:00",
+      "ExpiresAt": "2026-11-25T10:48:47.5083635+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-08",
+      "Answer": "Реле 5 В, оптоизолированное, активный низкий уровень, COM/NO, 10 А, нормально разомкнутое. При старте, сбросе и ошибке — обесточено.",
+      "DelegationId": "dlg_20261125_084847_3bf2",
+      "Subject": "AI-purge-hysteresis-fix",
+      "ApprovedAt": "2026-11-25T08:48:47.7449315+10:00",
+      "ExpiresAt": "2026-11-25T10:48:47.5083635+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-11",
+      "Answer": "STA-параметры хранятся в NVS; AP включается через 120 с без STA. AP: SSID Autoclave-<chipid>, пароль задаётся при первом запуске. Веб-интерфейс — Basic Auth.",
+      "DelegationId": "dlg_20261125_084847_3bf2",
+      "Subject": "AI-purge-hysteresis-fix",
+      "ApprovedAt": "2026-11-25T08:48:47.7519066+10:00",
+      "ExpiresAt": "2026-11-25T10:48:47.5083635+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    },
+    {
+      "QuestionId": "Q-13",
+      "Answer": "Обязательны: независимый термопредохранитель 145 °C в цепи нагревателя, предохранительный клапан, аппаратный watchdog, отключение реле при обрыве/замыкании NTC, максимальная температура 140 °C. Программная защита не заменяет аппаратную.",
+      "DelegationId": "dlg_20261125_084847_3bf2",
+      "Subject": "AI-purge-hysteresis-fix",
+      "ApprovedAt": "2026-11-25T08:48:47.7582195+10:00",
+      "ExpiresAt": "2026-11-25T10:48:47.5083635+10:00",
+      "IrHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "PassportsHash": "missing"
+    }
+  ]
+}

@@ -59,6 +59,11 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
+# Сгенерированные файлы проектов и промежуточная сборка PlatformIO — не исходники.
+Projects/**/generated/
+Projects/**/.pio/
+.pio/
+
 # Документация не отдаётся в GitHub — папка docs остаётся только локально.
 docs/
 **/docs/

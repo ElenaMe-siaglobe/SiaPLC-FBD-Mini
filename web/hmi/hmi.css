@@ -135,4 +135,3 @@ body.show-sensitive .box.sensitive .widget { filter: none; }
   /* Телефонный пресет объявляет свою ширину сам; здесь только подписи. */
   .name { font-size: 14px; }
 }
-

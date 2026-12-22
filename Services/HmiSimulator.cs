@@ -438,8 +438,9 @@ public sealed class HmiSimulator : IDisposable
         }
         else if (relative.StartsWith("widgets/", StringComparison.OrdinalIgnoreCase))
         {
-            file = Path.Combine(WidgetCatalog.Root(_root),
-                relative["widgets/".Length..].Replace('/', Path.DirectorySeparatorChar));
+            var tail = relative["widgets/".Length..].Replace('/', Path.DirectorySeparatorChar);
+            var cut = tail.IndexOf(Path.DirectorySeparatorChar);
+            file = cut <= 0 ? string.Empty : (WidgetCatalog.FindFile(_root, tail[..cut], tail[(cut + 1)..]) ?? string.Empty);
         }
         else if (relative.Equals("i18n.js", StringComparison.OrdinalIgnoreCase)
             || relative.StartsWith("lang/", StringComparison.OrdinalIgnoreCase)

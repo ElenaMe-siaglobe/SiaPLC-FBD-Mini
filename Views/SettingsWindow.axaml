@@ -247,11 +247,11 @@
                 </StackPanel>
               </controls:ThemeCard>
 
-              <!-- Отображение: одна широкая карточка, два слайдера Slider.aged в ряд -->
+              <!-- Отображение: одна широкая карточка, три слайдера Slider.aged в ряд -->
               <controls:ThemeCard Grid.Row="1" Classes="card" Padding="18,14,18,16">
                 <StackPanel Spacing="8">
                   <TextBlock Classes="cardTitle" Text="Отображение"/>
-                  <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+                  <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
                     <StackPanel Grid.Column="0" Spacing="6">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Classes="caption" Text="Размер шрифта"/>
@@ -265,6 +265,14 @@
                         <TextBlock x:Name="ZoomValueText" Grid.Column="1" Foreground="{DynamicResource ThAccentBrush}" FontWeight="Bold"/>
                       </Grid>
                       <Slider x:Name="ZoomSlider" Classes="aged" Minimum="0.8" Maximum="1.4" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="6">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="caption" Text="Время показа окна сообщения"/>
+                        <TextBlock x:Name="NoticeValueText" Grid.Column="1" Foreground="{DynamicResource ThAccentBrush}" FontWeight="Bold"/>
+                      </Grid>
+                      <Slider x:Name="NoticeSlider" Classes="aged" AutomationProperties.AutomationId="SettingsNoticeSlider"
+                              Minimum="1" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True"/>
                     </StackPanel>
                   </Grid>
                 </StackPanel>

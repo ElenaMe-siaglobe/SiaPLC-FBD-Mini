@@ -75,6 +75,7 @@ public partial class SettingsWindow : Window
         var cfg = UiSettingsStore.Current;
         FontSlider.Value = Math.Clamp(cfg.FontSize, 14, 32);
         ZoomSlider.Value = Math.Clamp(cfg.Zoom, 0.8, 1.4);
+        NoticeSlider.Value = Math.Clamp(cfg.NoticeSeconds, UiSettings.NoticeSecondsMin, UiSettings.NoticeSecondsMax);
         StartInTrayCheck.IsChecked = cfg.StartInTray;
         OpenMaximizedCheck.IsChecked = cfg.OpenMaximized;
         LocalAtlasToggle.IsChecked = cfg.UseLocalAtlas;
@@ -83,6 +84,7 @@ public partial class SettingsWindow : Window
         ThemePicker.SelectionChanged += (_, _) => OnThemeSelected();
         FontSlider.ValueChanged += (_, _) => OnScaleChanged();
         ZoomSlider.ValueChanged += (_, _) => OnScaleChanged();
+        NoticeSlider.ValueChanged += (_, _) => OnNoticeSecondsChanged();
         StartInTrayCheck.PropertyChanged += (_, e) => { if (e.Property == ToggleButton.IsCheckedProperty && !_loading) OnOptionChanged(); };
         OpenMaximizedCheck.PropertyChanged += (_, e) => { if (e.Property == ToggleButton.IsCheckedProperty && !_loading) OnOptionChanged(); };
         LocalAtlasToggle.PropertyChanged += (_, e) => { if (e.Property == ToggleButton.IsCheckedProperty && !_loading) OnOptionChanged(); };
@@ -164,6 +166,7 @@ public partial class SettingsWindow : Window
         {
             if (Math.Abs(FontSlider.Value - cfg.FontSize) > 0.01) FontSlider.Value = cfg.FontSize;
             if (Math.Abs(ZoomSlider.Value - cfg.Zoom) > 0.001) ZoomSlider.Value = cfg.Zoom;
+            if (Math.Abs(NoticeSlider.Value - cfg.NoticeSeconds) > 0.01) NoticeSlider.Value = cfg.NoticeSeconds;
             if (StartInTrayCheck.IsChecked != cfg.StartInTray) StartInTrayCheck.IsChecked = cfg.StartInTray;
             if (OpenMaximizedCheck.IsChecked != cfg.OpenMaximized) OpenMaximizedCheck.IsChecked = cfg.OpenMaximized;
             if (LocalAtlasToggle.IsChecked != cfg.UseLocalAtlas) LocalAtlasToggle.IsChecked = cfg.UseLocalAtlas;
@@ -200,6 +203,8 @@ public partial class SettingsWindow : Window
         var cfg = UiSettingsStore.Current;
         FontValueText.Text = $"{Math.Round(cfg.FontSize):0} px";
         ZoomValueText.Text = $"{Math.Round(cfg.Zoom * 100):0}%";
+        string secondsUnit = Loc.Language == "en" ? "s" : Loc.Language == "zh" ? "秒" : "с";
+        NoticeValueText.Text = $"{cfg.NoticeSeconds} {secondsUnit}";
         UpdateAtlasModeText();
     }
 
@@ -224,6 +229,17 @@ public partial class SettingsWindow : Window
         });
         UpdateLabels();
         ApplyScale();
+    }
+
+    private void OnNoticeSecondsChanged()
+    {
+        if (_loading) return;
+        int seconds = Math.Clamp((int)Math.Round(NoticeSlider.Value), UiSettings.NoticeSecondsMin, UiSettings.NoticeSecondsMax);
+        if (seconds != UiSettingsStore.Current.NoticeSeconds)
+        {
+            UiSettingsStore.Update(state => state.NoticeSeconds = seconds);
+        }
+        UpdateLabels();
     }
 
     private void OnOptionChanged()

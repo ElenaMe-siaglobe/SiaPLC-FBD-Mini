@@ -284,7 +284,12 @@ class MiniWeb {
     }
     json += "]";
     json += ",\"threshold\":" + String(threshold_, 1);
-    json += ",\"period\":" + String(period_) + "}";
+    json += ",\"period\":" + String(period_);
+    // Версия и момент компиляции доступны и упрощённой веб-панели.
+    json += ",\"firmwareVersion\":\"" + String(FBD_FIRMWARE_VERSION) + "\"";
+    json += ",\"firmwareBuildDate\":\"" + String(FBD_FIRMWARE_BUILD_DATE) + "\"";
+    json += ",\"firmwareBuildTime\":\"" + String(FBD_FIRMWARE_BUILD_TIME) + "\"";
+    json += "}";
     server_.send(200, "application/json", json);
   }
 

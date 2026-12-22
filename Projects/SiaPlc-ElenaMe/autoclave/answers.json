@@ -1,0 +1,326 @@
+{
+  "format": "siaplc-aistudio/answers/1",
+  "caseId": "autoclave",
+  "status": "approved",
+  "note": "Утверждено человеком в рабочем окне проекта «Автоклав». Аппаратная проверка безопасности остаётся отдельным этапом.",
+  "approvals": {
+    "answersApproved": true,
+    "approvedBy": "human",
+    "approvedCount": 14,
+    "lastApprovedAt": "2026-11-16T15:50:42.1019115Z",
+    "safetyCheckboxConfirmed": true,
+    "hardwareSafetyReview": false
+  },
+  "answers": [
+    {
+      "questionId": "Q-01",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "ESP32-S3-DevKitC-1 N16R8. Arduino-имена заменить на GPIO.",
+      "values": {
+        "board": "esp32-s3-devkitc-1-n16r8",
+        "ntcAdc": 1,
+        "relay": 4,
+        "buzzer": 5,
+        "buttonStart": 6,
+        "buttonReset": 7,
+        "i2cSda": 8,
+        "i2cScl": 9
+      },
+      "rationale": "GPIO 1 — ADC1_CH0, остальные выводы не пересекаются с flash/PSRAM, USB, UART и strapping.",
+      "approvedAt": "2026-11-27T20:44:22.7653730+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "fc489490c5ee1b22be4fe7576d9af5216464c63fbb7297fcedf73a42ac4c5e85"
+    },
+    {
+      "questionId": "Q-02",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "NTC 10 кОм, B3950, делитель 10 кОм на GND, питание 3.3 В, ADC 12 бит.",
+      "values": {
+        "r25": 10000,
+        "beta": 3950,
+        "dividerOhms": 10000,
+        "adcBits": 12,
+        "attenuationDb": 11,
+        "minC": -20,
+        "maxC": 140
+      },
+      "rationale": "Распространённый датчик; при 25 °C даёт половину опорного напряжения.",
+      "approvedAt": "2026-11-27T20:44:24.2543684+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "12e49e7c3bbe09c702e364c42ccd905b66429a0d146cb60df8c3ed461a4d164a"
+    },
+    {
+      "questionId": "Q-03",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "LCD 16x2 через I²C-модуль PCF8574, адрес 0x27, питание 5 В, линии SDA/SCL через level shifter.",
+      "values": {
+        "interface": "i2c",
+        "address": "0x27",
+        "columns": 16,
+        "rows": 2,
+        "logicVoltage": 5
+      },
+      "rationale": "Меньше проводов; 5-вольтовый LCD требует согласования I²C.",
+      "approvedAt": "2026-11-27T20:44:25.5113202+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "abca81578e1286c6749ff13f1d956db517c3c9fb993c3d04f2155145efc5b3ed"
+    },
+    {
+      "questionId": "Q-04",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Заменить EEPROM на NVS (Preferences), namespace autoclave.",
+      "values": {
+        "storage": "nvs",
+        "namespace": "autoclave",
+        "saveOnChange": true,
+        "defaultOnCorrupt": true
+      },
+      "rationale": "У ESP32-S3 нет EEPROM; NVS штатно поддерживает износ и проверку.",
+      "approvedAt": "2026-11-27T20:44:27.0073185+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "6eb19a1c5db8b315f90fe67f489aa861d4353e7b2bb2208bd60dcd73d8cd6d38"
+    },
+    {
+      "questionId": "Q-05",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "10 программ — это 10 выбираемых пресетов. Запускается одна выбранная программа; внутри неё этапы: продувка (если включена) → нагрев → стерилизация → завершение.",
+      "values": {
+        "presetCount": 10,
+        "selection": "one_of_presets",
+        "sequence": [
+          "purge",
+          "heat",
+          "sterilize",
+          "done"
+        ]
+      },
+      "rationale": "Устраняет противоречие «одна из 10» и «последовательно»; последовательность остаётся внутри программы.",
+      "approvedAt": "2026-11-27T20:44:28.7433091+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "c295c5e1b91bed8a421014c9696895afc33c05ba199d7dd90fa4c5715d94c82d"
+    },
+    {
+      "questionId": "Q-06",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "safetyConfirmed": true,
+      "answer": "Продувка — предварительный прогрев камеры до 125 °C с выдержкой 60 с для вытеснения воздуха. При достижении 125 °C — два коротких сигнала; таймаут 10 мин — авария.",
+      "values": {
+        "targetC": 125,
+        "holdSeconds": 60,
+        "timeoutSeconds": 600,
+        "enabledByDefault": true
+      },
+      "rationale": "Практическая трактовка; требует подтверждения технолога.",
+      "approvedAt": "2026-11-27T20:44:31.8182263+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "a15f54b44db6f2f6ebcf42b001a2ffef96d21f5c14bfa7da6221e8b29452e2f7"
+    },
+    {
+      "questionId": "Q-07",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Гистерезис: нижний порог = цель − 1 °C, верхний = цель + 1 °C. Глобальные пределы 0…140 °C, верхний всегда выше нижнего.",
+      "values": {
+        "lowerOffsetC": -1,
+        "upperOffsetC": 1,
+        "minC": 0,
+        "maxC": 140
+      },
+      "rationale": "Простая и предсказуемая схема; конкретные значения уточняются технологом.",
+      "approvedAt": "2026-11-27T20:44:34.6837690+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "62529b71332f3d36dea60de05a41ac4594a63d92f1194f22748379cc57bff2f1"
+    },
+    {
+      "questionId": "Q-08",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "safetyConfirmed": true,
+      "answer": "Реле 5 В, оптоизолированное, активный низкий уровень, COM/NO, 10 А, нормально разомкнутое. При старте, сбросе и ошибке — обесточено.",
+      "values": {
+        "coilVoltage": 5,
+        "activeLow": true,
+        "maxCurrentA": 10,
+        "safeState": "off",
+        "levelShifter": true
+      },
+      "rationale": "Типовой модуль; для управления с 3.3 В добавляется канал level shifter.",
+      "approvedAt": "2026-11-27T20:44:37.2330579+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "b16ed8ad863c77d5a06c97d801658a7ae6489c009cc45b76ae9998f87e77c4e2"
+    },
+    {
+      "questionId": "Q-09",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Кнопки к GND, внутренняя подтяжка вверх, активный низкий уровень, антидребезг 30 мс.",
+      "values": {
+        "activeLow": true,
+        "pullup": true,
+        "debounceMs": 30
+      },
+      "rationale": "Стандартная схема; не требует внешних резисторов.",
+      "approvedAt": "2026-11-27T20:44:38.9003737+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "46bb77d3beba226db6dcfc350e57333546d39a3fe25c2b4a76d3c871922962ca"
+    },
+    {
+      "questionId": "Q-10",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Активный зуммер 3.3 В на GPIO5. Продувка — 2 коротких сигнала, завершение — 3 сигнала по 300 мс.",
+      "values": {
+        "type": "active",
+        "activeHigh": true,
+        "durationMs": 300,
+        "purgeBeeps": 2,
+        "doneBeeps": 3
+      },
+      "rationale": "Проще и предсказуемее пассивного зуммера; не требует LEDC.",
+      "approvedAt": "2026-11-27T20:44:40.7083566+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "18859419b2b3c002cefde8b97f5d3f6765420c14548dcf2fe7e496f98ca2b341"
+    },
+    {
+      "questionId": "Q-11",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "safetyConfirmed": true,
+      "answer": "STA-параметры хранятся в NVS; AP включается через 120 с без STA. AP: SSID Autoclave-<chipid>, пароль задаётся при первом запуске. Веб-интерфейс — Basic Auth.",
+      "values": {
+        "mode": "sta_ap",
+        "fallbackMs": 120000,
+        "apSsidTemplate": "Autoclave-{chipid}",
+        "apPassword": "set_on_first_boot",
+        "webAuth": "basic"
+      },
+      "rationale": "Автономная настройка без облака; требует утверждения политики паролей.",
+      "approvedAt": "2026-11-27T20:44:42.8330682+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "7a9c2c011d723628277e8539bc95595b7d30f6d8f18402a348015f374977a4e4"
+    },
+    {
+      "questionId": "Q-12",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Одногочечная калибровка смещением ±10 °C, ввод вручную через веб, сохранение в NVS.",
+      "values": {
+        "type": "one_point_offset",
+        "minC": -10,
+        "maxC": 10
+      },
+      "rationale": "Достаточно для бытового автоклава; двухточечная калибровка сложнее.",
+      "approvedAt": "2026-11-27T20:44:44.3231710+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "686174712a73fdc8d6eac2e75845935b2be2c3d1bbbd2714a3ab7c696d3e4c31"
+    },
+    {
+      "questionId": "Q-13",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "safetyConfirmed": true,
+      "answer": "Обязательны: независимый термопредохранитель 145 °C в цепи нагревателя, предохранительный клапан, аппаратный watchdog, отключение реле при обрыве/замыкании NTC, максимальная температура 140 °C. Программная защита не заменяет аппаратную.",
+      "values": {
+        "maxTemperatureC": 140,
+        "thermalFuseC": 145,
+        "pressureRelief": true,
+        "watchdog": true,
+        "relaySafeState": "off",
+        "sensorFaultAction": "heater_off_alarm"
+      },
+      "rationale": "Автоклав — сосуд под давлением; без аппаратных защит проект нельзя допускать к нагреву.",
+      "approvedAt": "2026-11-27T20:44:46.7870064+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "b2295900e78a25630db96e1756c3c1ad6c5eb99b60ae7c329b8bfead86ab42ae"
+    },
+    {
+      "questionId": "Q-14",
+      "status": "approved",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Время программ — в секундах, прогресс — в процентах, таймер показывает оставшееся время стерилизации.",
+      "values": {
+        "timeUnit": "seconds",
+        "progressUnit": "percent",
+        "timer": "remaining_sterilization"
+      },
+      "rationale": "Однозначные единицы; исключает ошибки «минуты/секунды».",
+      "approvedAt": "2026-11-27T20:44:49.7911124+10:00",
+      "approvedBy": "SiaPLC-AiStudio.UI",
+      "signatureVersion": 2,
+      "irHash": "78c2d21cd16b1d4f548f45f03355322bcf1a22e73e2750021441715607b99e55",
+      "passportsHash": "missing",
+      "uiSignature": "28c47c322d47de706864d822dc93175450c5d0a1651d25435f28b278a633446a"
+    }
+  ],
+  "summary": {
+    "total": 14,
+    "needsApproval": 0,
+    "approved": 14,
+    "safetyCritical": [
+      "Q-06",
+      "Q-08",
+      "Q-11",
+      "Q-13"
+    ],
+    "hardwareSafetyReview": "pending"
+  }
+}

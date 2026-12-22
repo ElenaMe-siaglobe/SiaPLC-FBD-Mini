@@ -1,0 +1,37 @@
+{
+  "format": "siaplc-aistudio/hmi-manifest/1",
+  "caseId": "autoclave",
+  "project": "Автоклав",
+  "device": "ESP32-S3-DevKitC-1 N16R8",
+  "board": "esp32-s3-devkitc-1-n16r8",
+  "source": "project.ir.json",
+  "generatedBy": "SiaPLC-AiStudio",
+  "generatedAt": "2026-12-22T06:58:24.5124887+10:00",
+  "files": [
+    {
+      "name": "panel.html",
+      "bytes": 2178,
+      "sha256": "3c319fb8f3079bc614dff03869ad15855b094caf7261b4d2d97aa11790634bd4"
+    },
+    {
+      "name": "operator.css",
+      "bytes": 26246,
+      "sha256": "f12b251f09fbc616f9e00550219da11fc4a2d78b90d74f2c0263c394038b9071"
+    },
+    {
+      "name": "operator.js",
+      "bytes": 37279,
+      "sha256": "d9a2dfc61841a44a97bb2cc332755419275444b21676832ec294474c5c79a0c2"
+    },
+    {
+      "name": "operator.json",
+      "bytes": 18214,
+      "sha256": "69a056ccb4490b970c87933879392cb090db682da3d67e3e13b75ce83e7062e0"
+    },
+    {
+      "name": "README.md",
+      "bytes": 1429,
+      "sha256": "1d4d84b765b1350e3cf3af832b057df530b61589329cacdb06255ddde50bc384"
+    }
+  ]
+}

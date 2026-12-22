@@ -72,6 +72,10 @@ public static class HmiGenerator
             Copy(Path.Combine(pageDir, "index.html"), Path.Combine(dataDir, "index.html"));
             Copy(Path.Combine(pageDir, "hmi.css"), Path.Combine(dataDir, "hmi.css"));
             Copy(Path.Combine(pageDir, "hmi.js"), Path.Combine(dataDir, "hmi.js"));
+            // Панель собирается только из штатных виджетов HMI-Mini по
+            // panel.json: атомарные приборы, кнопки, lamps, programs_board,
+            // hmi_settings, wifi_setup и текстовые подписи. Рукописных
+            // страниц-обёрток в прошивке нет.
             // Аудиторные палитры: необязательный слой поверх hmi.css. Старые проекты
             // без data-hmi-audience видят прежний вид; страница без файла тоже работает.
             var audienceCss = Path.Combine(pageDir, "hmi-audience.css");
@@ -99,7 +103,7 @@ public static class HmiGenerator
 
             // Конфиги проекта — обычными статическими файлами: их разбирает браузер планшета
             // (GET /programs.json, /settings.json), микроконтроллер JSON не парсит вовсе.
-            foreach (var name in new[] { "programs.json", "settings.json" })
+            foreach (var name in new[] { "programs.json", "settings.json", "device-settings.json" })
             {
                 var file = Path.Combine(projectDir, name);
                 if (File.Exists(file))
@@ -110,16 +114,15 @@ public static class HmiGenerator
 
             var used = UsedWidgetTypes(panelFile);
             WarnUnnamedWebCubes(projectDir);
-            var widgetsRoot = WidgetCatalog.Root(root);
             var copied = new List<string>();
 
             foreach (var type in used)
             {
-                var source = Path.Combine(widgetsRoot, type);
-                if (!Directory.Exists(source))
+                var source = WidgetCatalog.FindDir(root, type);
+                if (source is null)
                 {
                     // Виджет пропал из набора — панель соберётся без него, но причину пишем.
-                    SessionLog.Build("панель: нет виджета " + type + " в " + widgetsRoot);
+                    SessionLog.Build("панель: нет виджета " + type + " в " + WidgetCatalog.Root(root));
                     continue;
                 }
 

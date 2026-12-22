@@ -1,0 +1,687 @@
+{
+  "format": "siaaistudio/requirements/1",
+  "caseId": "autoclave",
+  "title": "Автоклав",
+  "status": "answers-approved",
+  "authorship": {
+    "brief": "customer",
+    "requirementsDraft": "ai",
+    "irDraft": "ai",
+    "humanApproved": false,
+    "answersApproved": true,
+    "notes": "Человек не двигает блоки и не соединяет порты; он утверждает ТЗ, допущения и приёмку"
+  },
+  "sourceAnswers": "answers.json",
+  "brief": {
+    "source": "brief.md",
+    "sha256": "8240fda975b895ac8ed75c327a847f93a4576e701d6f0142a9e6c0cda43d4450",
+    "capturedAt": "2026-11-17",
+    "language": "ru",
+    "verbatim": true
+  },
+  "buildGate": {
+    "allowed": false,
+    "reason": "Ответы на вопросы утверждены. Остаются IR, паспорта и проверка аппаратной безопасности.",
+    "blockingQuestions": [],
+    "resolvedQuestions": 14,
+    "answersApproved": true,
+    "remainingGates": [
+      "IR не утверждён",
+      "паспорта не реализованы",
+      "аппаратная безопасность не проверена специалистом",
+      "значения пресетов не утверждены"
+    ],
+    "requiredApprovals": [
+      "passports",
+      "ir",
+      "hardware-safety"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "text": "Измерять температуру NTC-термистором на аналоговом входе A0",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "Температура отображается с разрешением 0.1 °C в заданном диапазоне; обрыв и замыкание датчика обнаруживаются",
+      "implements": [
+        "sensor.ntc",
+        "logic.temperature-scale"
+      ],
+      "tests": [
+        "T-01"
+      ]
+    },
+    {
+      "id": "REQ-02",
+      "text": "Применять цифровой фильтр с коэффициентом 0.01–1.0 для сглаживания показаний",
+      "kind": "functional",
+      "priority": "must",
+      "status": "draft",
+      "acceptance": "Коэффициент задаётся в веб-интерфейсе, сохраняется и влияет на отфильтрованное значение",
+      "implements": [
+        "logic.filter"
+      ],
+      "tests": [
+        "T-02"
+      ]
+    },
+    {
+      "id": "REQ-03",
+      "text": "Поддерживать заданную температуру по гистерезису с верхним и нижним порогом",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "Нагрев включается при температуре ниже нижнего порога и выключается при превышении верхнего",
+      "implements": [
+        "logic.hysteresis",
+        "actuator.relay"
+      ],
+      "tests": [
+        "T-03"
+      ]
+    },
+    {
+      "id": "REQ-04",
+      "text": "Управлять реле в импульсном режиме с длительностью импульса и паузы 100–10000 мс",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "Импульс и пауза задаются в допустимом диапазоне, сохраняются и соблюдаются при нагреве",
+      "implements": [
+        "logic.pulse-output",
+        "actuator.relay"
+      ],
+      "tests": [
+        "T-04"
+      ]
+    },
+    {
+      "id": "REQ-05",
+      "text": "Поддерживать 10 программ стерилизации: название, температура, время",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "Программы редактируются через веб-интерфейс, сохраняются и могут быть запущены",
+      "implements": [
+        "logic.program-sequence",
+        "storage.nvs",
+        "web.settings"
+      ],
+      "tests": [
+        "T-05"
+      ]
+    },
+    {
+      "id": "REQ-06",
+      "text": "Управлять через веб-интерфейс по WiFi STA/AP+STA с переходом в AP при потере соединения на 2 минуты",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "При недоступности STA в течение 120 с поднимается AP; настройки и состояние доступны в браузере",
+      "implements": [
+        "net.wifi",
+        "web.server",
+        "logic.wifi-fallback"
+      ],
+      "tests": [
+        "T-06"
+      ]
+    },
+    {
+      "id": "REQ-07",
+      "text": "Обрабатывать кнопки «Пуск» (D5) и «Сброс» (D6)",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "Пуск запускает выбранную программу, сброс останавливает нагрев и возвращает проект в безопасное состояние",
+      "implements": [
+        "input.button",
+        "logic.commands"
+      ],
+      "tests": [
+        "T-07"
+      ]
+    },
+    {
+      "id": "REQ-08",
+      "text": "Выводить на LCD 16x2 температуру, таймер, прогресс и статус нагрева",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "Все четыре показателя видны на экране и обновляются без мерцания",
+      "implements": [
+        "display.lcd1602",
+        "ui.lcd-layout"
+      ],
+      "tests": [
+        "T-08"
+      ]
+    },
+    {
+      "id": "REQ-09",
+      "text": "Включать зуммер при достижении температуры продувки и завершении программы",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "Сигнал слышен в двух событиях, не повторяется бесконечно и может быть отключён",
+      "implements": [
+        "output.buzzer",
+        "logic.events"
+      ],
+      "tests": [
+        "T-09"
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "text": "Сохранять настройки в энергонезависимой памяти: WiFi, программы, фильтр, калибровка, продувка, импульсный режим",
+      "kind": "functional",
+      "priority": "must",
+      "status": "blocked",
+      "acceptance": "Настройки переживают перезагрузку; значения по умолчанию восстанавливаются при повреждении хранилища",
+      "implements": [
+        "storage.nvs",
+        "settings.schema"
+      ],
+      "tests": [
+        "T-10"
+      ]
+    },
+    {
+      "id": "REQ-11",
+      "text": "Поддерживать калибровку температуры в пределах ±10 °C",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "Смещение задаётся, сохраняется и применяется к измерению; выход за пределы блокируется",
+      "implements": [
+        "settings.calibration",
+        "logic.temperature-scale"
+      ],
+      "tests": [
+        "T-11"
+      ]
+    },
+    {
+      "id": "REQ-12",
+      "text": "Обеспечить продувку до 125 °C и сигнализацию при достижении температуры продувки",
+      "kind": "functional",
+      "priority": "must",
+      "status": "needs_clarification",
+      "acceptance": "Требуется определить, является ли продувка отдельным этапом, временной задержкой или порогом",
+      "implements": [
+        "logic.purge",
+        "output.buzzer"
+      ],
+      "tests": [
+        "T-12"
+      ]
+    },
+    {
+      "id": "REQ-13",
+      "text": "Обеспечить безопасное поведение при неисправностях и перегреве",
+      "kind": "safety",
+      "priority": "must",
+      "status": "blocked",
+      "acceptance": "При обрыве/замыкании датчика, зависании контроллера или превышении максимальной температуры нагрев отключается независимо от веб-интерфейса",
+      "implements": [
+        "safety.supervisor",
+        "actuator.relay",
+        "safety.watchdog"
+      ],
+      "tests": [
+        "T-13"
+      ]
+    },
+    {
+      "id": "REQ-14",
+      "text": "Защитить веб-интерфейс и точку доступа AP от несанкционированного изменения настроек",
+      "kind": "security",
+      "priority": "should",
+      "status": "needs_clarification",
+      "acceptance": "Изменение настроек требует аутентификации; пароль AP не является заводским по умолчанию",
+      "implements": [
+        "web.auth",
+        "net.wifi"
+      ],
+      "tests": [
+        "T-14"
+      ]
+    },
+    {
+      "id": "REQ-BENCH",
+      "text": "Стендовая проверка: виртуальные датчики и имитация аварий при активном стенде, силовой выход заблокирован",
+      "kind": "system",
+      "priority": "must",
+      "status": "approved",
+      "acceptance": "На вкладке «Стенд» включается режим, задаются показания датчиков, имитируется обрыв/КЗ; при активном стенде нагрев не включается",
+      "implements": [
+        "logic.sim_thermal",
+        "logic.mux_float",
+        "logic.mux_bool"
+      ],
+      "tests": [
+        "T-BENCH"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "Q-01",
+      "requirementId": "REQ-01",
+      "blocking": true,
+      "text": "Какая плата используется? В ТЗ указаны Arduino-имена A0, D5, D6, D0, но ранее выбрана ESP32-S3 N16R8. Нужно утвердить плату и карту GPIO."
+    },
+    {
+      "id": "Q-02",
+      "requirementId": "REQ-01",
+      "blocking": true,
+      "text": "Какие параметры NTC: номинальное сопротивление, B-коэффициент, резистор делителя, опорное напряжение и диапазон температур?"
+    },
+    {
+      "id": "Q-03",
+      "requirementId": "REQ-08",
+      "blocking": true,
+      "text": "LCD 16x2 подключён по I²C или параллельно? Для I²C нужен адрес и пины SDA/SCL."
+    },
+    {
+      "id": "Q-04",
+      "requirementId": "REQ-10",
+      "blocking": true,
+      "text": "ESP32-S3 не имеет EEPROM. Подтвердить замену на NVS (Preferences) и правила хранения."
+    },
+    {
+      "id": "Q-05",
+      "requirementId": "REQ-05",
+      "blocking": true,
+      "text": "«Одна из 10 программ» и «программы запускаются последовательно» противоречат друг другу. Нужно определить: выбор одного пресета или последовательность 10 этапов."
+    },
+    {
+      "id": "Q-06",
+      "requirementId": "REQ-12",
+      "blocking": true,
+      "text": "Что такое «продувка»? Отдельный этап, продувка камеры паром, выдержка при 125 °C или просто порог сигнализации?"
+    },
+    {
+      "id": "Q-07",
+      "requirementId": "REQ-03",
+      "blocking": false,
+      "text": "Какие значения и диапазоны верхнего/нижнего порогов гистерезиса? Что происходит при равенстве?"
+    },
+    {
+      "id": "Q-08",
+      "requirementId": "REQ-04",
+      "blocking": true,
+      "text": "Параметры реле: активный уровень, тип модуля, питание, максимальная коммутируемая нагрузка и безопасное состояние при сбое."
+    },
+    {
+      "id": "Q-09",
+      "requirementId": "REQ-07",
+      "blocking": false,
+      "text": "Кнопки подключены к GND с подтяжкой вверх? Нужен антидребезг и защита от удержания?"
+    },
+    {
+      "id": "Q-10",
+      "requirementId": "REQ-09",
+      "blocking": false,
+      "text": "Зуммер активный или пассивный? Требуемая громкость и длительность сигнала?"
+    },
+    {
+      "id": "Q-11",
+      "requirementId": "REQ-06",
+      "blocking": true,
+      "text": "Нужны SSID/пароль STA, имя и пароль AP, политика безопасности веб-интерфейса и частота обновления данных."
+    },
+    {
+      "id": "Q-12",
+      "requirementId": "REQ-11",
+      "blocking": false,
+      "text": "Как выполняется калибровка: ввод смещения вручную или по эталонному термометру в одной/двух точках?"
+    },
+    {
+      "id": "Q-13",
+      "requirementId": "REQ-13",
+      "blocking": true,
+      "text": "Автоклав — vessel под давлением. Какие независимые аппаратные защиты есть: предохранительный клапан, thermal fuse, аппаратный watchdog, аварийное отключение нагрева?"
+    },
+    {
+      "id": "Q-14",
+      "requirementId": "REQ-05",
+      "blocking": false,
+      "text": "Время программы задаётся в секундах или минутах? Нужно ли вычитать время выхода на температуру?"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-01",
+      "text": "Использовать ESP32-S3-DevKitC-1 N16R8",
+      "approved": false,
+      "reason": "Плата уже есть у заказчика; требует подтверждения и замены Arduino-имён на GPIO"
+    },
+    {
+      "id": "A-02",
+      "text": "Заменить EEPROM на NVS",
+      "approved": false,
+      "reason": "ESP32-S3 не имеет EEPROM"
+    },
+    {
+      "id": "A-03",
+      "text": "NTC 10 кОм, B3950, делитель 10 кОм",
+      "approved": false,
+      "reason": "Нужны реальные параметры датчика"
+    },
+    {
+      "id": "A-04",
+      "text": "LCD 16x2 по I²C, адрес 0x27",
+      "approved": false,
+      "reason": "Тип модуля не указан"
+    },
+    {
+      "id": "A-05",
+      "text": "Реле активного низкого уровня, нормально разомкнутое",
+      "approved": false,
+      "reason": "Зависит от аппаратного модуля"
+    },
+    {
+      "id": "A-06",
+      "text": "10 программ — это 10 выбираемых пресетов, а не последовательность",
+      "approved": false,
+      "reason": "Противоречие в ТЗ"
+    },
+    {
+      "id": "A-07",
+      "text": "Температура в °C, время в секундах",
+      "approved": false,
+      "reason": "Нужно подтвердить единицы и точность"
+    }
+  ],
+  "safety": [
+    {
+      "id": "SAF-01",
+      "text": "При включении, сбросе и любой ошибке реле должно быть обесточено",
+      "status": "must"
+    },
+    {
+      "id": "SAF-02",
+      "text": "Независимая аппаратная защита от перегрева и превышения давления; программная защита не заменяет предохранительный клапан",
+      "status": "must"
+    },
+    {
+      "id": "SAF-03",
+      "text": "Обрыв, замыкание или недостоверное значение NTC должны выключать нагрев и включать аварию",
+      "status": "must"
+    },
+    {
+      "id": "SAF-04",
+      "text": "Аппаратный watchdog; зависание контроллера не должно оставлять нагрев включённым",
+      "status": "must"
+    },
+    {
+      "id": "SAF-05",
+      "text": "Веб-интерфейс и кнопки не могут обойти аппаратные защиты",
+      "status": "must"
+    },
+    {
+      "id": "SAF-06",
+      "text": "Максимальная рабочая температура и пределы гистерезиса должны быть ограничены в схеме и коде",
+      "status": "must"
+    }
+  ],
+  "settingsSchema": [
+    {
+      "id": "filter.alpha",
+      "type": "number",
+      "min": 0.01,
+      "max": 1.0,
+      "default": 0.2,
+      "unit": "",
+      "persist": true
+    },
+    {
+      "id": "hysteresis.upper",
+      "type": "number",
+      "min": 0,
+      "max": 140,
+      "unit": "°C",
+      "persist": true
+    },
+    {
+      "id": "hysteresis.lower",
+      "type": "number",
+      "min": 0,
+      "max": 140,
+      "unit": "°C",
+      "persist": true
+    },
+    {
+      "id": "relay.pulseOnMs",
+      "type": "integer",
+      "min": 100,
+      "max": 10000,
+      "unit": "мс",
+      "persist": true
+    },
+    {
+      "id": "relay.pulseOffMs",
+      "type": "integer",
+      "min": 100,
+      "max": 10000,
+      "unit": "мс",
+      "persist": true
+    },
+    {
+      "id": "calibration.offset",
+      "type": "number",
+      "min": -10,
+      "max": 10,
+      "unit": "°C",
+      "persist": true
+    },
+    {
+      "id": "purge.target",
+      "type": "number",
+      "min": 0,
+      "max": 125,
+      "unit": "°C",
+      "persist": true
+    },
+    {
+      "id": "wifi.fallbackMs",
+      "type": "integer",
+      "min": 120000,
+      "max": 120000,
+      "unit": "мс",
+      "persist": true
+    },
+    {
+      "id": "safety.maxTemperature",
+      "type": "number",
+      "min": 0,
+      "max": 140,
+      "unit": "°C",
+      "persist": true
+    }
+  ],
+  "presets": {
+    "count": 11,
+    "fields": [
+      "name",
+      "temperatureC",
+      "durationSeconds"
+    ],
+    "items": [],
+    "status": "not_defined"
+  },
+  "traceability": [
+    {
+      "requirementId": "REQ-01",
+      "implementation": [
+        "sensor.ntc",
+        "logic.temperature-scale"
+      ],
+      "testIds": [
+        "T-01"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-02",
+      "implementation": [
+        "logic.filter"
+      ],
+      "testIds": [
+        "T-02"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-03",
+      "implementation": [
+        "logic.hysteresis",
+        "actuator.relay"
+      ],
+      "testIds": [
+        "T-03"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-04",
+      "implementation": [
+        "logic.pulse-output",
+        "actuator.relay"
+      ],
+      "testIds": [
+        "T-04"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-05",
+      "implementation": [
+        "logic.program-sequence",
+        "storage.nvs",
+        "web.settings"
+      ],
+      "testIds": [
+        "T-05"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-06",
+      "implementation": [
+        "net.wifi",
+        "web.server",
+        "logic.wifi-fallback"
+      ],
+      "testIds": [
+        "T-06"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-07",
+      "implementation": [
+        "input.button",
+        "logic.commands"
+      ],
+      "testIds": [
+        "T-07"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-08",
+      "implementation": [
+        "display.lcd1602",
+        "ui.lcd-layout"
+      ],
+      "testIds": [
+        "T-08"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-09",
+      "implementation": [
+        "output.buzzer",
+        "logic.events"
+      ],
+      "testIds": [
+        "T-09"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-10",
+      "implementation": [
+        "storage.nvs",
+        "settings.schema"
+      ],
+      "testIds": [
+        "T-10"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-11",
+      "implementation": [
+        "settings.calibration",
+        "logic.temperature-scale"
+      ],
+      "testIds": [
+        "T-11"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-12",
+      "implementation": [
+        "logic.purge",
+        "output.buzzer"
+      ],
+      "testIds": [
+        "T-12"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-13",
+      "implementation": [
+        "safety.supervisor",
+        "actuator.relay",
+        "safety.watchdog"
+      ],
+      "testIds": [
+        "T-13"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-14",
+      "implementation": [
+        "web.auth",
+        "net.wifi"
+      ],
+      "testIds": [
+        "T-14"
+      ],
+      "status": "planned"
+    },
+    {
+      "requirementId": "REQ-BENCH",
+      "implementation": [
+        "logic.sim_thermal",
+        "logic.mux_float",
+        "logic.mux_bool"
+      ],
+      "testIds": [
+        "T-BENCH"
+      ],
+      "status": "planned"
+    }
+  ]
+}

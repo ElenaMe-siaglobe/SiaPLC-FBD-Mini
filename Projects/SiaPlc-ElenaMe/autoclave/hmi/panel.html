@@ -1,0 +1,51 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>Панель оператора</title>
+<link rel="stylesheet" href="operator.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">T<span>°</span></div>
+      <div class="brand-text">
+        <div class="brand-title" id="projectName">Панель оператора</div>
+        <div class="brand-sub" id="deviceName">ESP32-S3</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="bench-badge" id="benchBadge" hidden title="Стендовый режим: датчики эмулируются, NVS не сохраняется">СТЕНД</div>
+      <div class="link-chip" id="linkChip"><i></i><span id="linkText">подключение…</span></div>
+      <div class="clock-wrap">
+        <div class="clock" id="clock">--:--</div>
+        <div class="date" id="clockDate">—</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы панели"></nav>
+
+  <main class="content" id="content">
+    <div class="booting" id="booting">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Загрузка интерфейса…</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span id="sourceNote">Источник: подключение…</span>
+    <span id="buildNote">SiaPLC-AiStudio · HMI</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<noscript><p style="padding:24px;color:#e6eefc">Для панели нужен JavaScript.</p></noscript>
+<script src="operator.js"></script>
+</body>
+</html>

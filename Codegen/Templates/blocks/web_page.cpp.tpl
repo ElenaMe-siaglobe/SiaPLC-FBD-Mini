@@ -2,6 +2,7 @@
 #include <WebServer.h>
 #include <LittleFS.h>
 #include <Preferences.h>
+#include <ArduinoJson.h>
 
 // Однозадачный Веб-сервер (кубик «Веб-сервер»): держит страницу и отдаёт
 // значения по ключам. Кубики «Веб-табло», «Веб-индикатор» и «Веб-шкала»
@@ -21,6 +22,10 @@ class WebPage {
   typedef String (*SettingsReadFn)(void*);
   typedef bool (*SettingsSetFn)(void*, const String& field, const String& value);
   typedef bool (*SettingsResetFn)(void*);
+  typedef String (*ProgramsReadFn)(void*);
+  typedef String (*ProgramsCommandFn)(void*, const String& action, const String& body);
+  typedef String (*RuntimeSettingsReadFn)();
+  typedef String (*RuntimeSettingsCommandFn)(const String& action, const String& body);
 
   struct Feed {
     String key;
@@ -51,6 +56,25 @@ class WebPage {
     server_.on("/hmi/api/simulation", HTTP_POST, [this]() { handleSimulation(); });
     server_.on("/api/simulation", HTTP_GET, [this]() { handleSimulationState(); });
     server_.on("/hmi/api/simulation", HTTP_GET, [this]() { handleSimulationState(); });
+    // Рецепты и очередь, затем общие настройки устройства. Чтение ничего не меняет;
+    // запись — только POST с JSON, который проверяет сам поставщик данных.
+    server_.on("/api/programs", HTTP_GET, [this]() { handleProgramsState(); });
+    server_.on("/api/programs/state", HTTP_GET, [this]() { handleProgramsState(); });
+    server_.on("/hmi/api/programs", HTTP_GET, [this]() { handleProgramsState(); });
+    server_.on("/api/programs/save", HTTP_POST, [this]() { handleProgramsCommand("save"); });
+    server_.on("/hmi/api/programs/save", HTTP_POST, [this]() { handleProgramsCommand("save"); });
+    server_.on("/api/programs/select", HTTP_POST, [this]() { handleProgramsCommand("select"); });
+    server_.on("/hmi/api/programs/select", HTTP_POST, [this]() { handleProgramsCommand("select"); });
+    server_.on("/api/programs/queue", HTTP_POST, [this]() { handleProgramsCommand("queue"); });
+    server_.on("/hmi/api/programs/queue", HTTP_POST, [this]() { handleProgramsCommand("queue"); });
+    server_.on("/api/programs/reset", HTTP_POST, [this]() { handleProgramsCommand("reset"); });
+    server_.on("/hmi/api/programs/reset", HTTP_POST, [this]() { handleProgramsCommand("reset"); });
+    server_.on("/api/settings", HTTP_GET, [this]() { handleRuntimeSettingsState(); });
+    server_.on("/hmi/api/settings", HTTP_GET, [this]() { handleRuntimeSettingsState(); });
+    server_.on("/api/settings/save", HTTP_POST, [this]() { handleRuntimeSettingsCommand("save"); });
+    server_.on("/hmi/api/settings/save", HTTP_POST, [this]() { handleRuntimeSettingsCommand("save"); });
+    server_.on("/api/settings/reset", HTTP_POST, [this]() { handleRuntimeSettingsCommand("reset"); });
+    server_.on("/hmi/api/settings/reset", HTTP_POST, [this]() { handleRuntimeSettingsCommand("reset"); });
     // Браузер всегда просит /favicon.ico: отвечаем 204 без обращения к LittleFS,
     // иначе ESP-IDF пишет в журнал ошибку vfs_api «favicon.ico does not exist».
     server_.on("/favicon.ico", HTTP_GET, [this]() { server_.send(204); });
@@ -145,6 +169,63 @@ class WebPage {
     settingsCount_++;
   }
 
+  // Рецепты и очередь: один поставщик на устройство. Он сам хранит данные в NVS.
+  void attachPrograms(void* ctx, ProgramsReadFn read, ProgramsCommandFn command) {
+    programsCtx_ = ctx;
+    programsRead_ = read;
+    programsCommand_ = command;
+  }
+
+  // Настройки устройства (α фильтра, калибровка, гистерезис, импульс, защита…):
+  // один поставщик, который читает/пишет плоские теги из device-settings.json.
+  void attachRuntimeSettings(RuntimeSettingsReadFn read, RuntimeSettingsCommandFn command) {
+    runtimeSettingsRead_ = read;
+    runtimeSettingsCommand_ = command;
+  }
+
+  void handleProgramsState() {
+    if (!programsRead_) {
+      server_.send(404, "application/json; charset=utf-8",
+                   "{\"ok\":false,\"error\":\"programs unavailable\"}");
+      return;
+    }
+    server_.send(200, "application/json; charset=utf-8", programsRead_(programsCtx_));
+  }
+
+  void handleProgramsCommand(const char* action) {
+    if (!programsCommand_) {
+      server_.send(404, "application/json; charset=utf-8",
+                   "{\"ok\":false,\"error\":\"programs unavailable\"}");
+      return;
+    }
+    String body = server_.hasArg("plain") ? server_.arg("plain") : String();
+    server_.send(200, "application/json; charset=utf-8",
+                 programsCommand_(programsCtx_, String(action), body));
+  }
+
+  void handleRuntimeSettingsState() {
+    if (!runtimeSettingsRead_) {
+      server_.send(404, "application/json; charset=utf-8",
+                   "{\"ok\":false,\"error\":\"settings unavailable\"}");
+      return;
+    }
+    String reply = "{\"ok\":true,\"settings\":";
+    reply += runtimeSettingsRead_();
+    reply += "}";
+    server_.send(200, "application/json; charset=utf-8", reply);
+  }
+
+  void handleRuntimeSettingsCommand(const char* action) {
+    if (!runtimeSettingsCommand_) {
+      server_.send(404, "application/json; charset=utf-8",
+                   "{\"ok\":false,\"error\":\"settings unavailable\"}");
+      return;
+    }
+    String body = server_.hasArg("plain") ? server_.arg("plain") : String();
+    server_.send(200, "application/json; charset=utf-8",
+                 runtimeSettingsCommand_(String(action), body));
+  }
+
   void handleSignals() {
     String json = signalsFn_ ? signalsFn_() : String("{}");
     // Флаг симуляции — часть сигналов: по нему холст и панель включают прозрачность.
@@ -235,6 +316,11 @@ class WebPage {
     json += "\"sim\":";
     json += sim_ ? "true" : "false";
     first = false;
+    // Версия и момент компиляции прошивки: их читает стандартный виджет
+    // «Версия прошивки» и любой внешний диагностический клиент /api/state.
+    json += ",\"firmwareVersion\":\"" + String(FBD_FIRMWARE_VERSION) + "\"";
+    json += ",\"firmwareBuildDate\":\"" + String(FBD_FIRMWARE_BUILD_DATE) + "\"";
+    json += ",\"firmwareBuildTime\":\"" + String(FBD_FIRMWARE_BUILD_TIME) + "\"";
     for (int i = 0; i < feedCount_; i++) {
       if (!first) json += ",";
       first = false;
@@ -268,6 +354,16 @@ class WebPage {
       if (!first) json += ",";
       first = false;
       json += "\"log\":" + logFn_();
+    }
+    if (programsRead_) {
+      if (!first) json += ",";
+      first = false;
+      json += "\"programsData\":" + programsRead_(programsCtx_);
+    }
+    if (runtimeSettingsRead_) {
+      if (!first) json += ",";
+      first = false;
+      json += "\"settings\":" + runtimeSettingsRead_();
     }
     json += "}";
     server_.send(200, "application/json; charset=utf-8", json);
@@ -455,6 +551,17 @@ class WebPage {
       } else {
         ok = false;
       }
+    } else if (action == "settings.save") {
+      // Штатный виджет HMI-Mini «Настройки (поля)» (hmi_settings) присылает
+      // action=settings.save и JSON изменённых значений в аргументе values.
+      // Это тот же контракт, что у POST /api/settings/save {values: {...}}.
+      String values = server_.arg("values");
+      if (!runtimeSettingsCommand_ || values.length() == 0) {
+        ok = false;
+      } else {
+        String result = runtimeSettingsCommand_(String("save"), values);
+        ok = result.indexOf("\"ok\":true") >= 0;
+      }
     } else {
       ok = false;
     }
@@ -475,6 +582,11 @@ class WebPage {
   uint32_t restartAt_ = 0;
   String (*signalsFn_)() = nullptr;
   String (*logFn_)() = nullptr;
+  void* programsCtx_ = nullptr;
+  ProgramsReadFn programsRead_ = nullptr;
+  ProgramsCommandFn programsCommand_ = nullptr;
+  RuntimeSettingsReadFn runtimeSettingsRead_ = nullptr;
+  RuntimeSettingsCommandFn runtimeSettingsCommand_ = nullptr;
 
   const char* switchKeys_[kMaxSwitches] = {};
   void* switchCtx_[kMaxSwitches] = {};

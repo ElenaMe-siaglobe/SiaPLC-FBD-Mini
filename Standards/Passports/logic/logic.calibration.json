@@ -42,6 +42,16 @@
     "update": "update",
     "constructor": "(@offsetC)",
     "libraries": [],
+    "runtimeSettings": [
+      {
+        "tag": "calibration.offset",
+        "get": "offset",
+        "set": "setOffset",
+        "type": "number",
+        "min": -10,
+        "max": 10
+      }
+    ],
     "inputs": {
       "in": {
         "type": "real",

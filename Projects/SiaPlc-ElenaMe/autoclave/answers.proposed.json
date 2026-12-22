@@ -1,0 +1,228 @@
+{
+  "format": "siaaistudio/answers/1",
+  "caseId": "autoclave",
+  "status": "proposed",
+  "note": "Это предложенные ответы, а не утверждённые. buildGate остаётся закрытым до подтверждения человеком.",
+  "answers": [
+    {
+      "questionId": "Q-01",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "ESP32-S3-DevKitC-1 N16R8. Arduino-имена заменить на GPIO.",
+      "values": {
+        "board": "esp32-s3-devkitc-1-n16r8",
+        "ntcAdc": 1,
+        "relay": 4,
+        "buzzer": 5,
+        "buttonStart": 6,
+        "buttonReset": 7,
+        "i2cSda": 8,
+        "i2cScl": 9
+      },
+      "rationale": "GPIO 1 — ADC1_CH0, остальные выводы не пересекаются с flash/PSRAM, USB, UART и strapping."
+    },
+    {
+      "questionId": "Q-02",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "NTC 10 кОм, B3950, делитель 10 кОм на GND, питание 3.3 В, ADC 12 бит.",
+      "values": {
+        "r25": 10000,
+        "beta": 3950,
+        "dividerOhms": 10000,
+        "adcBits": 12,
+        "attenuationDb": 11,
+        "minC": -20,
+        "maxC": 140
+      },
+      "rationale": "Распространённый датчик; при 25 °C даёт половину опорного напряжения."
+    },
+    {
+      "questionId": "Q-03",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "LCD 16x2 через I²C-модуль PCF8574, адрес 0x27, питание 5 В, линии SDA/SCL через level shifter.",
+      "values": {
+        "interface": "i2c",
+        "address": "0x27",
+        "columns": 16,
+        "rows": 2,
+        "logicVoltage": 5
+      },
+      "rationale": "Меньше проводов; 5-вольтовый LCD требует согласования I²C."
+    },
+    {
+      "questionId": "Q-04",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Заменить EEPROM на NVS (Preferences), namespace autoclave.",
+      "values": {
+        "storage": "nvs",
+        "namespace": "autoclave",
+        "saveOnChange": true,
+        "defaultOnCorrupt": true
+      },
+      "rationale": "У ESP32-S3 нет EEPROM; NVS штатно поддерживает износ и проверку."
+    },
+    {
+      "questionId": "Q-05",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "10 программ — это 10 выбираемых пресетов. Запускается одна выбранная программа; внутри неё этапы: продувка (если включена) → нагрев → стерилизация → завершение.",
+      "values": {
+        "presetCount": 10,
+        "selection": "one_of_presets",
+        "sequence": [
+          "purge",
+          "heat",
+          "sterilize",
+          "done"
+        ]
+      },
+      "rationale": "Устраняет противоречие «одна из 10» и «последовательно»; последовательность остаётся внутри программы."
+    },
+    {
+      "questionId": "Q-06",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "answer": "Продувка — предварительный прогрев камеры до 125 °C с выдержкой 60 с для вытеснения воздуха. При достижении 125 °C — два коротких сигнала; таймаут 10 мин — авария.",
+      "values": {
+        "targetC": 125,
+        "holdSeconds": 60,
+        "timeoutSeconds": 600,
+        "enabledByDefault": true
+      },
+      "rationale": "Практическая трактовка; требует подтверждения технолога."
+    },
+    {
+      "questionId": "Q-07",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Гистерезис: нижний порог = цель − 1 °C, верхний = цель + 1 °C. Глобальные пределы 0…140 °C, верхний всегда выше нижнего.",
+      "values": {
+        "lowerOffsetC": -1,
+        "upperOffsetC": 1,
+        "minC": 0,
+        "maxC": 140
+      },
+      "rationale": "Простая и предсказуемая схема; конкретные значения уточняются технологом."
+    },
+    {
+      "questionId": "Q-08",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "answer": "Реле 5 В, оптоизолированное, активный низкий уровень, COM/NO, 10 А, нормально разомкнутое. При старте, сбросе и ошибке — обесточено.",
+      "values": {
+        "coilVoltage": 5,
+        "activeLow": true,
+        "maxCurrentA": 10,
+        "safeState": "off",
+        "levelShifter": true
+      },
+      "rationale": "Типовой модуль; для управления с 3.3 В добавляется канал level shifter."
+    },
+    {
+      "questionId": "Q-09",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Кнопки к GND, внутренняя подтяжка вверх, активный низкий уровень, антидребезг 30 мс.",
+      "values": {
+        "activeLow": true,
+        "pullup": true,
+        "debounceMs": 30
+      },
+      "rationale": "Стандартная схема; не требует внешних резисторов."
+    },
+    {
+      "questionId": "Q-10",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Активный зуммер 3.3 В на GPIO5. Продувка — 2 коротких сигнала, завершение — 3 сигнала по 300 мс.",
+      "values": {
+        "type": "active",
+        "activeHigh": true,
+        "durationMs": 300,
+        "purgeBeeps": 2,
+        "doneBeeps": 3
+      },
+      "rationale": "Проще и предсказуемее пассивного зуммера; не требует LEDC."
+    },
+    {
+      "questionId": "Q-11",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "answer": "STA-параметры хранятся в NVS; AP включается через 120 с без STA. AP: SSID Autoclave-<chipid>, пароль задаётся при первом запуске. Веб-интерфейс — Basic Auth.",
+      "values": {
+        "mode": "sta_ap",
+        "fallbackMs": 120000,
+        "apSsidTemplate": "Autoclave-{chipid}",
+        "apPassword": "set_on_first_boot",
+        "webAuth": "basic"
+      },
+      "rationale": "Автономная настройка без облака; требует утверждения политики паролей."
+    },
+    {
+      "questionId": "Q-12",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Одногочечная калибровка смещением ±10 °C, ввод вручную через веб, сохранение в NVS.",
+      "values": {
+        "type": "one_point_offset",
+        "minC": -10,
+        "maxC": 10
+      },
+      "rationale": "Достаточно для бытового автоклава; двухточечная калибровка сложнее."
+    },
+    {
+      "questionId": "Q-13",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": true,
+      "answer": "Обязательны: независимый термопредохранитель 145 °C в цепи нагревателя, предохранительный клапан, аппаратный watchdog, отключение реле при обрыве/замыкании NTC, максимальная температура 140 °C. Программная защита не заменяет аппаратную.",
+      "values": {
+        "maxTemperatureC": 140,
+        "thermalFuseC": 145,
+        "pressureRelief": true,
+        "watchdog": true,
+        "relaySafeState": "off",
+        "sensorFaultAction": "heater_off_alarm"
+      },
+      "rationale": "Автоклав — сосуд под давлением; без аппаратных защит проект нельзя допускать к нагреву."
+    },
+    {
+      "questionId": "Q-14",
+      "status": "proposed",
+      "needsApproval": true,
+      "safetyCritical": false,
+      "answer": "Время программ — в секундах, прогресс — в процентах, таймер показывает оставшееся время стерилизации.",
+      "values": {
+        "timeUnit": "seconds",
+        "progressUnit": "percent",
+        "timer": "remaining_sterilization"
+      },
+      "rationale": "Однозначные единицы; исключает ошибки «минуты/секунды»."
+    }
+  ],
+  "summary": {
+    "total": 14,
+    "needsApproval": 14,
+    "safetyCritical": [
+      "Q-06",
+      "Q-08",
+      "Q-11",
+      "Q-13"
+    ]
+  }
+}

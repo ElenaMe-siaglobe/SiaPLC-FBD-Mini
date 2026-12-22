@@ -8,6 +8,7 @@
   const canvasWrap = FBD.el.canvasWrap;
   const blocksEl = FBD.el.blocksEl;
   const wiresSvg = FBD.el.wiresSvg;
+  const overlapZonesEl = document.getElementById('overlapZones');
   const emptyHint = FBD.el.emptyHint;
   const state = FBD.state;
   const ROUTE = FBD.ROUTE;
@@ -721,21 +722,51 @@
   // Считаем по фактическим размерам карточек (blockRects читает offsetWidth/Height),
   // поэтому заметки и блоки разной высоты учитываются как есть. Касание границ
   // наложением не считается: нужен положительный общий участок по обеим осям.
-  function overlapIdsFrom(rects) {
+  function overlapPairsFrom(rects) {
     const ids = new Set();
+    const zones = [];
     for (let i = 0; i < rects.length; i++) {
       for (let j = i + 1; j < rects.length; j++) {
         const a = rects[i];
         const b = rects[j];
-        const dx = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-        const dy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        const left = Math.max(a.x, b.x);
+        const top = Math.max(a.y, b.y);
+        const dx = Math.min(a.x + a.w, b.x + b.w) - left;
+        const dy = Math.min(a.y + a.h, b.y + b.h) - top;
         if (dx > 0 && dy > 0) {
           ids.add(a.id);
           ids.add(b.id);
+          // Точный прямоугольник пересечения пары карточек — его подсвечиваем
+          // поверх обоих блоков в светлых темах, чтобы был виден сам захлёст.
+          zones.push({ x: left, y: top, w: dx, h: dy, pair: [a.id, b.id] });
         }
       }
     }
-    return [...ids];
+    return { ids: [...ids], zones: zones };
+  }
+
+  function overlapIdsFrom(rects) {
+    return overlapPairsFrom(rects).ids;
+  }
+
+  let lastOverlapZoneKey = '';
+  function renderOverlapZones(zones) {
+    if (!overlapZonesEl) return;
+    const key = zones.map((z) => [z.x, z.y, z.w, z.h, z.pair.join('~')].join(':')).join('|');
+    if (key === lastOverlapZoneKey) return;
+    lastOverlapZoneKey = key;
+    const fragment = document.createDocumentFragment();
+    zones.forEach((z) => {
+      const area = document.createElement('div');
+      area.className = 'overlap-zone';
+      area.dataset.pair = z.pair.join('|');
+      area.style.left = z.x + 'px';
+      area.style.top = z.y + 'px';
+      area.style.width = z.w + 'px';
+      area.style.height = z.h + 'px';
+      fragment.appendChild(area);
+    });
+    overlapZonesEl.replaceChildren(fragment);
   }
 
 
@@ -757,7 +788,9 @@
       return null;
     }
 
-    const ids = overlapIdsFrom(rects);
+    const overlap = overlapPairsFrom(rects);
+    const ids = overlap.ids;
+    renderOverlapZones(overlap.zones);
     const marked = new Set(ids);
     blocksEl.querySelectorAll('.fbd-block.overlap').forEach((el) => {
       if (!marked.has(el.getAttribute('data-id'))) el.classList.remove('overlap');
@@ -779,7 +812,7 @@
       } else {
         chip.hidden = !ids.length;
         chip.textContent = ids.length
-          ? '⚠ Наложение блоков: ' + (ids.length <= 3 ? ids.join(', ') : ids.length + ' шт.')
+          ? '⚠ Есть наложения блоков: ' + (ids.length <= 3 ? ids.join(', ') : ids.length + ' шт.')
           : '';
         chip.title = ids.length
           ? 'Перекрываются карточки: ' + ids.join(', ') + '. Сдвиньте их, чтобы открыть контакты и провода.'

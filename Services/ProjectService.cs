@@ -1418,8 +1418,8 @@ public sealed class ProjectService
         var title = type;
         try
         {
-            var file = Path.Combine(WidgetCatalog.Root(AppContext.BaseDirectory), type, "widget.json");
-            if (File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonObject json)
+            var file = WidgetCatalog.FindFile(AppContext.BaseDirectory, type, "widget.json");
+            if (file is not null && JsonNode.Parse(File.ReadAllText(file)) is JsonObject json)
             {
                 title = json["name"]?.GetValue<string>() ?? type;
             }
@@ -1508,8 +1508,8 @@ public sealed class ProjectService
 
         try
         {
-            var file = Path.Combine(WidgetCatalog.Root(AppContext.BaseDirectory), id, "widget.json");
-            if (File.Exists(file))
+            var file = WidgetCatalog.FindFile(AppContext.BaseDirectory, id, "widget.json");
+            if (file is not null)
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(file));
                 if (doc.RootElement.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String)

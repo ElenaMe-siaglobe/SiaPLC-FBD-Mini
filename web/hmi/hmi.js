@@ -13,7 +13,9 @@
   var PANEL_URL = window.__HMI_PANEL || 'panel.json';
   var MODE_KEY = 'sia-hmi-mode';
   var MODE = 'auto';
-  var POLL_MS = 700;
+  // ESP32 однопоточный: два запроса состояния в секунду с вкладки достаточно
+  // для показаний, а медленный ответ не должен копить соединения.
+  var POLL_MS = 2000;
 
   var URL_MODE = '';
   var CASE_ID = '';
@@ -126,6 +128,7 @@
   var lastSent = {};
   var simActive = false;
   var activePageId = '';
+  var quietUntil = 0;
 
   function api(url, options) {
     return fetch(url, Object.assign({ cache: 'no-store' }, options || {}))
@@ -272,7 +275,9 @@
     frame.setAttribute('scrolling', 'no');
     frame.setAttribute('allowtransparency', 'true');
     frame.style.background = 'transparent';
-    frame.src = 'widgets/' + widget.type + '/widget.html';
+    // Версия в адресе кадра: после обновления прошивки браузер не должен
+    // подставить старые widget.html/widget.css/widget.js из своего кэша.
+    frame.src = 'widgets/' + widget.type + '/widget.html?v=20261222c';
     frame.addEventListener('load', function () {
       try {
         var doc = frame.contentDocument;
@@ -402,6 +407,15 @@
       case 'pressure_arc':
       case 'pressure_vacuum':
         values.value = read((widget.props || {}).value);
+        // Время этапа приходит с платы числом секунд. Для info_value с
+        // format:"time" показываем его как ММ:СС, а не сырые секунды.
+        if (widget.type === 'info_value' && (widget.props || {}).format === 'time'
+            && values.value != null && isFinite(Number(values.value))) {
+          var totalSec = Math.max(0, Math.floor(Number(values.value)));
+          var minPart = Math.floor(totalSec / 60);
+          var secPart = totalSec % 60;
+          values.value = (minPart < 10 ? '0' : '') + minPart + ':' + (secPart < 10 ? '0' : '') + secPart;
+        }
         if (values.unit == null) {
           values.unit = widget.type.indexOf('pressure') === 0 ? 'бар'
             : widget.type === 'info_value' ? '' : '°C';
@@ -519,6 +533,12 @@
         values.apName = wifi.apSsid || '';
         break;
       }
+      case 'firmware_version':
+        // Автоматически из /api/state контроллера, без привязки вручную.
+        values.firmwareVersion = st.firmwareVersion == null ? '' : String(st.firmwareVersion);
+        values.firmwareBuildDate = st.firmwareBuildDate == null ? '' : String(st.firmwareBuildDate);
+        values.firmwareBuildTime = st.firmwareBuildTime == null ? '' : String(st.firmwareBuildTime);
+        break;
     }
 
     if (key && Object.prototype.hasOwnProperty.call(st, key)) { values[key] = st[key]; }
@@ -562,8 +582,24 @@
     Object.keys(boxes).forEach(function (id) { pushValues(id, false); });
   }
 
+  var pollBusy = false;
   function poll() {
-    api(API + '/state').then(function (next) {
+    // Без наложения запросов: медленный ответ платы не должен копить
+    // соединения и приводить к ERR_CONNECTION_TIMED_OUT в консоли.
+    // Скрытая фоновая вкладка не опрашивает плату вовсе.
+    if (pollBusy || document.hidden || Date.now() < quietUntil) { return Promise.resolve(); }
+    pollBusy = true;
+    var options = {};
+    var controller = null;
+    var guard = 0;
+    if (typeof AbortController === 'function') {
+      controller = new AbortController();
+      options.signal = controller.signal;
+      guard = setTimeout(function () { try { controller.abort(); } catch (e) {} }, 8000);
+    }
+    return api(API + '/state', options).then(function (next) {
+      if (guard) { clearTimeout(guard); }
+      pollBusy = false;
       var dot = document.getElementById('dot');
       if (!next) {
         if (dot) { dot.className = 'dot off'; }
@@ -574,6 +610,9 @@
       if (dot) { dot.className = 'dot on'; }
       applySim(next.sim === true);
       pushAll();
+    }, function () {
+      if (guard) { clearTimeout(guard); }
+      pollBusy = false;
     });
   }
 
@@ -669,6 +708,9 @@
 
   function build() {
     if (!panel) { return; }
+    // Пока браузер загружает шапку и виджеты новой страницы, состояние не
+    // опрашиваем: ESP32 не должен одновременно отдавать файлы и JSON.
+    quietUntil = Date.now() + 1400;
     var stage = document.getElementById('stage');
     stage.innerHTML = '';
     boxes = {};
@@ -776,6 +818,10 @@
       build();
       poll();
       timer = setInterval(poll, POLL_MS);
+      setTimeout(poll, 1500);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) { poll(); }
+      });
     }).catch(function () {
       var stage = document.getElementById('stage');
       if (stage && !stage.children.length) { stage.textContent = 'panel.json не найден'; }

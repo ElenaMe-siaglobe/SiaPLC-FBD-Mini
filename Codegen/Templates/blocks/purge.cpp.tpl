@@ -6,6 +6,11 @@ class Purge {
   void begin() {}
   void setStart(bool value) { in_ = value; }
   void setTemperature(float value) { temperature_ = value; }
+  float target() const { return target_; }
+  void setTarget(float value) {
+    if (!isfinite(value)) return;
+    target_ = value < 0.0f ? 0.0f : (value > 125.0f ? 125.0f : value);
+  }
   void update(uint32_t now) {
     if (!in_) {
       phase_ = 0;
@@ -26,6 +31,7 @@ class Purge {
   bool atTemp() const { return atTemp_; }
  private:
   float target_;
+  float temperature_ = NAN;
   uint32_t holdMs_;
   uint32_t timeoutMs_;
   bool in_ = false;

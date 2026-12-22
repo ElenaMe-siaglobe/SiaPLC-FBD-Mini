@@ -53,7 +53,7 @@
       }
     },
     "outputs": {
-      "q": {
+      "output": {
         "type": "bool",
         "method": "q"
       }

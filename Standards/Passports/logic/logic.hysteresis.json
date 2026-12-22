@@ -96,6 +96,24 @@
       "heat": "bool"
     },
     "constructor": "(@targetC, @lowerOffsetC, @upperOffsetC, @minTemperatureC, @maxTemperatureC)",
-    "libraries": []
+    "libraries": [],
+    "runtimeSettings": [
+      {
+        "tag": "hysteresis.lower",
+        "get": "lowerBand",
+        "set": "setLowerBand",
+        "type": "number",
+        "min": 0,
+        "max": 140
+      },
+      {
+        "tag": "hysteresis.upper",
+        "get": "upperBand",
+        "set": "setUpperBand",
+        "type": "number",
+        "min": 0,
+        "max": 140
+      }
+    ]
   }
 }

@@ -1,0 +1,114 @@
+{
+  "format": "siaplc/device-settings/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaGlobe (SiaPLC) · Source: https://siaplc.ru",
+  "id": "device-settings",
+  "version": 1,
+  "name": "Автоклав",
+  "level": "A",
+  "description": "Настройки оператора из контракта Студии: фильтр, гистерезис, калибровка, импульс реле, продувка, сеть и защита",
+  "devices": [
+    "autoclave"
+  ],
+  "settings": [
+    {
+      "tag": "filter.alpha",
+      "type": "number",
+      "label": "Фильтр α",
+      "unit": "",
+      "value": 0.2,
+      "min": 0.01,
+      "max": 1.0,
+      "step": 0.01,
+      "hint": "из requirements.json → settingsSchema"
+    },
+    {
+      "tag": "hysteresis.upper",
+      "type": "number",
+      "label": "Гистерезис: верхний порог",
+      "unit": "°C",
+      "value": 1,
+      "min": 0,
+      "max": 140,
+      "step": 1,
+      "hint": "из requirements.json → settingsSchema"
+    },
+    {
+      "tag": "hysteresis.lower",
+      "type": "number",
+      "label": "Гистерезис: нижний порог",
+      "unit": "°C",
+      "value": 1,
+      "min": 0,
+      "max": 140,
+      "step": 1,
+      "hint": "из requirements.json → settingsSchema"
+    },
+    {
+      "tag": "relay.pulseOnMs",
+      "type": "number",
+      "label": "Импульс реле: включение",
+      "unit": "мс",
+      "value": 2000,
+      "min": 100,
+      "max": 10000,
+      "step": 1,
+      "hint": "из requirements.json → settingsSchema"
+    },
+    {
+      "tag": "relay.pulseOffMs",
+      "type": "number",
+      "label": "Импульс реле: пауза",
+      "unit": "мс",
+      "value": 5000,
+      "min": 100,
+      "max": 10000,
+      "step": 1,
+      "hint": "из requirements.json → settingsSchema"
+    },
+    {
+      "tag": "calibration.offset",
+      "type": "number",
+      "label": "Калибровка NTC",
+      "unit": "°C",
+      "value": 0,
+      "min": -10,
+      "max": 10,
+      "step": 0.1,
+      "hint": "из requirements.json → settingsSchema"
+    },
+    {
+      "tag": "purge.target",
+      "type": "number",
+      "label": "Температура продувки",
+      "unit": "°C",
+      "value": 125,
+      "min": 0,
+      "max": 125,
+      "step": 1,
+      "hint": "из requirements.json → settingsSchema"
+    },
+    {
+      "tag": "wifi.fallbackMs",
+      "type": "number",
+      "label": "Wi-Fi: ожидание STA до AP",
+      "unit": "мс",
+      "value": 120000,
+      "min": 120000,
+      "max": 120000,
+      "step": 1,
+      "hint": "из requirements.json → settingsSchema"
+    },
+    {
+      "tag": "safety.maxTemperature",
+      "type": "number",
+      "label": "Максимальная температура",
+      "unit": "°C",
+      "value": 140,
+      "min": 0,
+      "max": 140,
+      "step": 1,
+      "hint": "из requirements.json → settingsSchema"
+    }
+  ],
+  "fields": []
+}

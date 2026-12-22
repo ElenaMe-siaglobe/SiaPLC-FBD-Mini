@@ -52,6 +52,16 @@
     "update": "update",
     "constructor": "(@maxTemperatureC)",
     "libraries": [],
+    "runtimeSettings": [
+      {
+        "tag": "safety.maxTemperature",
+        "get": "maxTemperature",
+        "set": "setMaxTemperature",
+        "type": "number",
+        "min": 0,
+        "max": 140
+      }
+    ],
     "inputs": {
       "temperature": {
         "type": "real",

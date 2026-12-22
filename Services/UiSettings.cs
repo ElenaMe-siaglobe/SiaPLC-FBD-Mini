@@ -17,12 +17,18 @@ namespace SiaPLC.FbdMini.Services;
 /// </summary>
 public sealed class UiSettings
 {
+    public const int NoticeSecondsMin = 1;
+    public const int NoticeSecondsMax = 30;
+    public const int NoticeSecondsDefault = 10;
+
     public double FontSize { get; set; } = 20;
     public double Zoom { get; set; } = 1.0;
     public bool StartInTray { get; set; } = true;
     public bool OpenMaximized { get; set; } = true;
     /// <summary>Локальный SiaPLC-Atlas по кнопке «?». По умолчанию выключено — открывается онлайн-Атлас.</summary>
     public bool UseLocalAtlas { get; set; }
+    /// <summary>Сколько секунд показывается стартовое окно сообщения (бета: от 1 до 30, не отключается).</summary>
+    public int NoticeSeconds { get; set; } = NoticeSecondsDefault;
 }
 
 /// <summary>
@@ -65,6 +71,9 @@ public static class UiSettingsStore
                 if (root.TryGetProperty("use_local_atlas", out var localAtlas)
                     && (localAtlas.ValueKind == JsonValueKind.True || localAtlas.ValueKind == JsonValueKind.False))
                     settings.UseLocalAtlas = localAtlas.GetBoolean();
+                if (root.TryGetProperty("notice_seconds", out var notice) && notice.TryGetDouble(out double noticeSeconds)
+                    && double.IsFinite(noticeSeconds))
+                    settings.NoticeSeconds = Math.Clamp((int)Math.Round(noticeSeconds), UiSettings.NoticeSecondsMin, UiSettings.NoticeSecondsMax);
             }
         }
         catch (Exception error)
@@ -99,6 +108,7 @@ public static class UiSettingsStore
             window["open_maximized"] = _current.OpenMaximized;
             root["window"] = window;
             root["use_local_atlas"] = _current.UseLocalAtlas;
+            root["notice_seconds"] = Math.Clamp(_current.NoticeSeconds, UiSettings.NoticeSecondsMin, UiSettings.NoticeSecondsMax);
 
             if (File.Exists(path))
             {

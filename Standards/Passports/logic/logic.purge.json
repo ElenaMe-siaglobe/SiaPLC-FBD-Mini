@@ -81,6 +81,16 @@
     "state": {
       "done": "bool",
       "atTemp": "bool"
-    }
+    },
+    "runtimeSettings": [
+      {
+        "tag": "purge.target",
+        "get": "target",
+        "set": "setTarget",
+        "type": "number",
+        "min": 0,
+        "max": 125
+      }
+    ]
   }
 }

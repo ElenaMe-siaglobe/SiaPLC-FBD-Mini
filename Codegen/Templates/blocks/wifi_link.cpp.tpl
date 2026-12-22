@@ -108,7 +108,7 @@ class WifiLink {
       return;
     }
 
-    if (!ap_ && now - started_ > 15000) {
+    if (!ap_ && now - started_ > fallbackMs_) {
       WiFi.mode(WIFI_AP);
       WiFi.softAP(FBD_WIFI_AP_SSID, FBD_WIFI_AP_PASS);
       ap_ = true;
@@ -121,6 +121,10 @@ class WifiLink {
 
   bool staConnected() const { return connected_; }
   bool apActive() const { return ap_; }
+  uint32_t fallbackMs() const { return fallbackMs_; }
+  void setFallbackMs(uint32_t value) {
+    fallbackMs_ = value < 1000UL ? 1000UL : (value > 120000UL ? 120000UL : value);
+  }
   String ip() const { return ip_; }
   String apSsid() const { return String(FBD_WIFI_AP_SSID); }
 
@@ -154,6 +158,7 @@ class WifiLink {
   bool ap_ = false;
   bool configured_ = false;
   uint32_t started_ = 0;
+  uint32_t fallbackMs_ = 15000UL;
   String ip_;
   String ssid_;
   String key_;

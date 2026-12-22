@@ -54,7 +54,7 @@
       }
     },
     "outputs": {
-      "q": {
+      "output": {
         "type": "bool",
         "method": "q"
       }
@@ -63,6 +63,24 @@
       "q": "bool"
     },
     "constructor": "(@onMs, @offMs)",
-    "libraries": []
+    "libraries": [],
+    "runtimeSettings": [
+      {
+        "tag": "relay.pulseOnMs",
+        "get": "onMs",
+        "set": "setOnMs",
+        "type": "integer",
+        "min": 100,
+        "max": 10000
+      },
+      {
+        "tag": "relay.pulseOffMs",
+        "get": "offMs",
+        "set": "setOffMs",
+        "type": "integer",
+        "min": 100,
+        "max": 10000
+      }
+    ]
   }
 }

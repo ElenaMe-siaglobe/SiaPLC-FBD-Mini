@@ -25,6 +25,9 @@ internal sealed record ServiceInfo(string Attach, int Capacity);
 /// </summary>
 internal sealed record RegistryInfo(string Toggle, string Value, string KeyParam, string Pulse = "", string State = "");
 
+/// <summary>Один тег device-settings, который C++-блок умеет читать и менять во время работы.</summary>
+internal sealed record RuntimeSettingInfo(string Tag, string Get, string Set, string Kind, double Min, double Max);
+
 /// <summary>
 /// Блок отдаёт владельцу сервиса журнал записей (codegen.provider.log):
 /// сколько записей и как читать время, код события и ключ по номеру.
@@ -67,6 +70,13 @@ internal sealed class PassportInfo
     /// <summary>Журнал записей, который блок отдаёт владельцу сервиса «log»
     /// (codegen.provider.log): имена методов чтения кольца.</summary>
     public LogProviderInfo? LogProvider { get; init; }
+
+    /// <summary>Методы HTTP-контракта рецептов у блока-поставщика (codegen.programs).</summary>
+    public string ProgramsRead { get; set; } = string.Empty;
+    public string ProgramsCommand { get; set; } = string.Empty;
+
+    /// <summary>Поля device-settings, которые блок принимает на лету (codegen.runtimeSettings).</summary>
+    public List<RuntimeSettingInfo> RuntimeSettings { get; } = new();
 
     /// <summary>Зависимости PlatformIO из codegen.libraries паспорта.</summary>
     public List<string> Libraries { get; } = new();
@@ -361,7 +371,7 @@ internal static class FbdComposer
             var blocks = ReadBlocks(scheme, passports);
             var wires = BypassVisualBlocks(scheme, ReadWires(scheme));
             var order = OrderBlocks(blocks, wires);
-            var code = Compose(blocks, wires, order, passports, root);
+            var code = Compose(blocks, wires, order, passports, root, projectDir);
             code = ApplySecrets(code, root, scheme);
             _ = ApplyProjectData(code, projectDir);
 
@@ -405,7 +415,7 @@ internal static class FbdComposer
             var blocks = ReadBlocks(scheme, passports);
             var wires = BypassVisualBlocks(scheme, ReadWires(scheme));
             var order = OrderBlocks(blocks, wires);
-            var code = Compose(blocks, wires, order, passports, root);
+            var code = Compose(blocks, wires, order, passports, root, projectDir);
             code = ApplySecrets(code, root, scheme);
             code = ApplyProjectData(code, projectDir);
             var firmware = Path.Combine(root, "firmware");
@@ -902,6 +912,7 @@ internal static class FbdComposer
                 // Зависимости берутся из паспорта: codegen.libraries → lib_deps в platformio.ini.
                 ReadLibraries(codegen["libraries"], info.Libraries);
                 ReadServices(codegen, info);
+                ReadRuntimeSettings(codegen, info);
                 result[id] = info;
             }
             catch (Exception ex)
@@ -975,6 +986,39 @@ internal static class FbdComposer
                     role["keyParam"]?.GetValue<string>()?.Trim() ?? string.Empty,
                     role["pulse"]?.GetValue<string>()?.Trim() ?? string.Empty,
                     role["state"]?.GetValue<string>()?.Trim() ?? string.Empty);
+            }
+        }
+    }
+
+    /// <summary>Разбирает летучие настройки блока и его роль поставщика рецептов.</summary>
+    private static void ReadRuntimeSettings(JsonObject codegen, PassportInfo info)
+    {
+        if (codegen["runtimeSettings"] is JsonArray settings)
+        {
+            foreach (var node in settings.OfType<JsonObject>())
+            {
+                var tag = node["tag"]?.GetValue<string>()?.Trim() ?? string.Empty;
+                var get = node["get"]?.GetValue<string>()?.Trim() ?? string.Empty;
+                var set = node["set"]?.GetValue<string>()?.Trim() ?? string.Empty;
+                if (tag.Length == 0 || get.Length == 0 || set.Length == 0)
+                {
+                    throw new InvalidOperationException("runtimeSettings: нужны tag, get и set (" + info.Id + ")");
+                }
+
+                var kind = node["type"]?.GetValue<string>()?.Trim().ToLowerInvariant() ?? "number";
+                var min = node["min"]?.GetValue<double>() ?? 0;
+                var max = node["max"]?.GetValue<double>() ?? 0;
+                info.RuntimeSettings.Add(new RuntimeSettingInfo(tag, get, set, kind, min, max));
+            }
+        }
+
+        if (codegen["programs"] is JsonObject programs)
+        {
+            info.ProgramsRead = programs["read"]?.GetValue<string>()?.Trim() ?? string.Empty;
+            info.ProgramsCommand = programs["command"]?.GetValue<string>()?.Trim() ?? string.Empty;
+            if (info.ProgramsRead.Length == 0 || info.ProgramsCommand.Length == 0)
+            {
+                throw new InvalidOperationException("codegen.programs: нужны read и command (" + info.Id + ")");
             }
         }
     }
@@ -1500,7 +1544,8 @@ internal static class FbdComposer
         List<WireInfo> wires,
         List<BlockInfo> order,
         Dictionary<string, PassportInfo> passports,
-        string root)
+        string root,
+        string? projectDir)
     {
         var templateByClass = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var blocksByKey = blocks.ToDictionary(b => b.Id, StringComparer.OrdinalIgnoreCase);
@@ -1528,7 +1573,13 @@ internal static class FbdComposer
                     " (или в " + UserStandart.TemplatesFolder(root) + ")");
             }
 
-            templateByClass[passport.ClassName] = File.ReadAllText(snippetPath);
+            var snippetText = File.ReadAllText(snippetPath);
+            if (snippetText.Contains("@@PROGRAM_DEFAULTS@@", StringComparison.Ordinal))
+            {
+                snippetText = snippetText.Replace("@@PROGRAM_DEFAULTS@@", BuildProgramDefaultsCpp(projectDir));
+            }
+
+            templateByClass[passport.ClassName] = snippetText;
         }
 
         // Декларации взаимодействия блоков проверяем до генерации кода:
@@ -1541,6 +1592,13 @@ internal static class FbdComposer
         // Журналу нужны часы: после синхронизации NTP время берётся из системных,
         // до неё — честный счёт от запуска платы.
         sb.AppendLine("#include <time.h>");
+        sb.AppendLine();
+        sb.AppendLine("#define FBD_DEVICE_NS " + CppString(StorageNamespace(projectDir)));
+        // Версия прошивки — версия собранного FBD-Mini, время — реальный момент
+        // компиляции этого main.cpp компилятором (макросы C++), а не время старта.
+        sb.AppendLine("#define FBD_FIRMWARE_VERSION " + CppString(BuildInfo.Semver));
+        sb.AppendLine("#define FBD_FIRMWARE_BUILD_DATE __DATE__");
+        sb.AppendLine("#define FBD_FIRMWARE_BUILD_TIME __TIME__");
         sb.AppendLine();
         sb.AppendLine(HalCode());
 
@@ -1580,6 +1638,15 @@ internal static class FbdComposer
         sb.AppendLine();
         sb.AppendLine("static uint32_t g_now = 0;");
         sb.AppendLine();
+
+        // Настройки устройства: летучая запись в NVS + чтение для /api/settings.
+        // Код собирается из runtimeSettings паспортов блоков и текущего device-settings.json.
+        var runtimeSettingsCode = BuildRuntimeSettingsCpp(blocks, projectDir);
+        if (runtimeSettingsCode.Length > 0)
+        {
+            sb.AppendLine(runtimeSettingsCode);
+            sb.AppendLine();
+        }
 
         // Функция значений выходов блоков для живого монитора на холсте.
         if (services.SignalsHost is not null)
@@ -1729,6 +1796,11 @@ internal static class FbdComposer
             sb.AppendLine($"  {Var(block.Id)}->{block.Passport.BeginMethod}();");
         }
 
+        if (runtimeSettingsCode.Length > 0)
+        {
+            sb.AppendLine("  fbdRuntimeSettingsBegin();");
+        }
+
         // Сервисы: участники регистрируются у владельца и получают функцию монитора.
         // Кто здесь владелец и кто участник — решают только паспорта.
         if (services.SignalsHost is not null)
@@ -1796,6 +1868,23 @@ internal static class FbdComposer
                 sb.AppendLine($"      [](void* p) {{ return static_cast<{block.Passport.ClassName}*>(p)->{role.Value}(); }},");
                 sb.AppendLine($"      [](void* p, const String& field, const String& value) {{ return static_cast<{block.Passport.ClassName}*>(p)->{role.Toggle}(field, value); }},");
                 sb.AppendLine($"      [](void* p) {{ return static_cast<{block.Passport.ClassName}*>(p)->{role.Pulse}(); }});");
+            }
+
+            if (runtimeSettingsCode.Length > 0)
+            {
+                sb.AppendLine($"  {Var(services.SettingsHost.Id)}->attachRuntimeSettings(fbdRuntimeSettingsJson, fbdRuntimeSettingsCommand);");
+            }
+
+            var programsProvider = blocks.FirstOrDefault(block =>
+                block.Passport.ProgramsRead.Length > 0 && block.Passport.ProgramsCommand.Length > 0);
+            if (programsProvider is not null)
+            {
+                var providerClass = programsProvider.Passport.ClassName;
+                var providerVar = Var(programsProvider.Id);
+                var hostVar = Var(services.SettingsHost.Id);
+                sb.AppendLine($"  {hostVar}->attachPrograms({providerVar},");
+                sb.AppendLine($"      [](void* p) {{ return static_cast<{providerClass}*>(p)->{programsProvider.Passport.ProgramsRead}(); }},");
+                sb.AppendLine($"      [](void* p, const String& action, const String& body) {{ return static_cast<{providerClass}*>(p)->{programsProvider.Passport.ProgramsCommand}(action, body); }});");
             }
         }
 
@@ -1901,6 +1990,7 @@ internal static class FbdComposer
 
     private static string HalCode() => string.Join(Environment.NewLine, new[]
     {
+        "#include <Wire.h>",
         "class FbdHal {",
         " public:",
         "  void pinModeInput(int pin, bool pullup) { pinMode(pin, pullup ? INPUT_PULLUP : INPUT); }",
@@ -1909,6 +1999,7 @@ internal static class FbdComposer
         "  void digitalWrite(int pin, int value) { ::digitalWrite(pin, value); }",
         "  int analogRead(int pin) { return ::analogRead(pin); }",
         "  void analogReadResolution(int bits) { ::analogReadResolution(bits); }",
+        "  void i2cBegin() { Wire.begin(); }",
         "  uint32_t millis() { return ::millis(); }",
         "  void delayMicroseconds(uint32_t us) { ::delayMicroseconds(us); }",
         "  void uartBegin(int port, int rxPin, int txPin, uint32_t baud) {",
@@ -2313,6 +2404,434 @@ internal static class FbdComposer
             .Replace("\r", "")
             .Replace("\n", "\\n")
         + "\"";
+
+    private static string StorageNamespace(string? projectDir)
+    {
+        var name = string.Empty;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(projectDir))
+            {
+                var trimmed = projectDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                name = Path.GetFileName(trimmed);
+            }
+        }
+        catch
+        {
+            // ниже — безопасное имя по умолчанию
+        }
+
+        var clean = new string((name ?? string.Empty).ToLowerInvariant()
+            .Where(ch => (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_')
+            .ToArray());
+        if (clean.Length == 0) return "fbd-device";
+        if (char.IsDigit(clean[0])) clean = "p" + clean;
+        return clean.Length > 15 ? clean[..15] : clean;
+    }
+
+    private static uint Fnv1a32(string text)
+    {
+        var hash = 2166136261u;
+        foreach (var value in Encoding.UTF8.GetBytes(text))
+        {
+            hash ^= value;
+            hash *= 16777619u;
+        }
+
+        return hash;
+    }
+
+    private static string TruncateUtf8(string text, int maxBytes)
+    {
+        var bytes = Encoding.UTF8.GetBytes(text ?? string.Empty);
+        if (bytes.Length <= maxBytes) return text ?? string.Empty;
+        var length = maxBytes;
+        while (length > 0 && (bytes[length] & 0xC0) == 0x80) length--;
+        return Encoding.UTF8.GetString(bytes, 0, length);
+    }
+
+    private static string ProgramNumber(double value) =>
+        value.ToString("0.0###", System.Globalization.CultureInfo.InvariantCulture) + "f";
+
+    /// <summary>
+    /// C++-умолчания рецептов из programs.json формата siaplc/programs/2.
+    /// Другие файлы (например, расписания будильников) сюда не относятся.
+    /// </summary>
+    private static string BuildProgramDefaultsCpp(string? projectDir)
+    {
+        const string empty =
+            "static const ProgramRecipeDefault FBD_PROGRAM_DEFAULTS[1] = { { \"\", \"\", 0.0f, 0u, 0.0f, 0u } };\n" +
+            "static const int FBD_PROGRAM_DEFAULTS_COUNT = 0;\n" +
+            "static const int FBD_PROGRAM_DEFAULT_QUEUE[1] = { 0 };\n" +
+            "static const int FBD_PROGRAM_DEFAULT_QUEUE_COUNT = 0;\n" +
+            "static const bool FBD_PROGRAM_DEFAULT_QUEUE_ENABLED = false;\n" +
+            "static const ProgramPurgeProfileDefault FBD_PROGRAM_PURGE_PROFILES[1] = { { \"\", 0.0f, 0u } };\n" +
+            "static const int FBD_PROGRAM_PURGE_PROFILES_COUNT = 0;\n" +
+            "static const uint32_t FBD_PROGRAM_DEFAULTS_HASH = 0u;\n";
+        if (string.IsNullOrWhiteSpace(projectDir)) return empty;
+        var path = Path.Combine(projectDir, "programs.json");
+        if (!File.Exists(path)) return empty;
+
+        var root = JsonNode.Parse(File.ReadAllText(path, Encoding.UTF8)) as JsonObject
+                   ?? throw new InvalidOperationException("programs.json — не JSON-объект");
+        if (!string.Equals(root["format"]?.GetValue<string>(), "siaplc/programs/2", StringComparison.OrdinalIgnoreCase))
+        {
+            return empty;
+        }
+
+        static bool TryNumber(JsonNode? node, out double value)
+        {
+            value = 0;
+            if (node is null || node.GetValueKind() != JsonValueKind.Number) return false;
+            return double.TryParse(node.ToJsonString(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out value);
+        }
+
+        static string GetText(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<string>(out var text) ? text ?? string.Empty : string.Empty;
+
+        var profiles = new Dictionary<string, (double Temp, uint HoldSec)>(StringComparer.OrdinalIgnoreCase);
+        if (root["purgeProfiles"] is JsonArray profileList)
+        {
+            foreach (var profile in profileList.OfType<JsonObject>())
+            {
+                var id = GetText(profile["id"]).Trim();
+                if (id.Length == 0) continue;
+                var cutoff = TryNumber(profile["cutoff"], out var profileTemp) ? profileTemp : 0;
+                double profileHoldSec = 0;
+                if (TryNumber(profile["holdSec"], out var directSec)) profileHoldSec = directSec;
+                else if (TryNumber(profile["holdMin"], out var holdMin)) profileHoldSec = holdMin * 60;
+                profiles[id] = (cutoff, static_castUInt(Math.Round(profileHoldSec)));
+            }
+        }
+
+        var entries = new List<(string Id, string Name, double Temp, uint HoldSec, double PurgeTemp, uint PurgeSec)>();
+        if (root["programs"] is JsonArray programList)
+        {
+            foreach (var entry in programList.OfType<JsonObject>())
+            {
+                var id = GetText(entry["id"]).Trim();
+                var name = TruncateUtf8(GetText(entry["name"]).Trim(), 63);
+                if (id.Length == 0) throw new InvalidOperationException("programs.json: у программы нет id");
+                if (Encoding.UTF8.GetByteCount(id) > 11) throw new InvalidOperationException("programs.json: id «" + id + "» длиннее 11 байт");
+                if (name.Length == 0) throw new InvalidOperationException("programs.json: у программы " + id + " нет названия");
+                if (entries.Any(item => item.Id.Equals(id, StringComparison.Ordinal))) throw new InvalidOperationException("programs.json: повторяется id " + id);
+
+                double temp;
+                if (TryNumber(entry["tempC"], out var explicitTemp)) temp = explicitTemp;
+                else if (TryNumber(entry["temp"], out var recipeTemp)) temp = recipeTemp;
+                else throw new InvalidOperationException("programs.json: у программы " + id + " нет температуры");
+                if (temp < 0 || temp > 140) throw new InvalidOperationException("programs.json: " + id + ": температура 0…140 °C");
+
+                double holdSec;
+                if (TryNumber(entry["holdSec"], out var explicitHold)) holdSec = explicitHold;
+                else if (TryNumber(entry["holdMin"], out var holdMin)) holdSec = holdMin * 60;
+                else throw new InvalidOperationException("programs.json: у программы " + id + " нет выдержки");
+                if (holdSec < 0 || holdSec > 86400) throw new InvalidOperationException("programs.json: " + id + ": выдержка 0…86400 с");
+                var holdRounded = static_castUInt(Math.Round(holdSec));
+
+                double purgeTemp = 0;
+                double purgeSec = 0;
+                var hasNumericPurgeTemp = TryNumber(entry["purgeTempC"], out var numericPurgeTemp);
+                var hasNumericPurgeSec = TryNumber(entry["purgeSec"], out var numericPurgeSec);
+                if (hasNumericPurgeTemp) purgeTemp = numericPurgeTemp;
+                if (hasNumericPurgeSec) purgeSec = numericPurgeSec;
+                if (!hasNumericPurgeTemp && !hasNumericPurgeSec)
+                {
+                    var profileId = GetText(entry["purge"]).Trim();
+                    if (profileId.Length > 0 && profiles.TryGetValue(profileId, out var profile))
+                    {
+                        purgeTemp = profile.Temp;
+                        purgeSec = profile.HoldSec;
+                    }
+                    else if (TryNumber(entry["purgeTemperatureC"], out var namedTemp) && TryNumber(entry["purgeSeconds"], out var namedSec))
+                    {
+                        purgeTemp = namedTemp;
+                        purgeSec = namedSec;
+                    }
+                }
+
+                var purgeRounded = static_castUInt(Math.Round(purgeSec));
+                if (purgeRounded == 0)
+                {
+                    purgeTemp = 0;
+                }
+                else if (!(purgeTemp > 0 && purgeTemp <= 140))
+                {
+                    throw new InvalidOperationException("programs.json: " + id + ": температура продувки 1…140 °C");
+                }
+                if (purgeRounded > 86400) throw new InvalidOperationException("programs.json: " + id + ": продувка длиннее 24 ч");
+                entries.Add((id, name, temp, holdRounded, purgeTemp, purgeRounded));
+            }
+        }
+
+        if (entries.Count == 0) throw new InvalidOperationException("programs.json: нет ни одной программы");
+        if (entries.Count > 16) throw new InvalidOperationException("programs.json: не больше 16 программ");
+
+        var queue = new List<int>();
+        if (root["queue"] is JsonArray queueList)
+        {
+            foreach (var step in queueList.OfType<JsonObject>())
+            {
+                var kind = GetText(step["kind"]).Trim().ToLowerInvariant();
+                if (kind != "program") continue;
+                var programId = GetText(step["programId"]).Trim();
+                var index = entries.FindIndex(item => item.Id.Equals(programId, StringComparison.OrdinalIgnoreCase));
+                if (index < 0) throw new InvalidOperationException("programs.json: в очереди нет программы " + programId);
+                queue.Add(index);
+            }
+        }
+        var queueEnabled = root["queueEnabled"] is JsonValue qe && qe.TryGetValue<bool>(out var enabled)
+            ? enabled
+            : false;
+        if (queue.Count == 0) queueEnabled = false;
+
+        var builder = new StringBuilder();
+        builder.AppendLine("static const ProgramRecipeDefault FBD_PROGRAM_DEFAULTS[] = {");
+        foreach (var entry in entries)
+        {
+            builder.AppendLine($"  {{ {CppString(entry.Id)}, {CppString(entry.Name)}, {ProgramNumber(entry.Temp)}, {entry.HoldSec}u, {ProgramNumber(entry.PurgeTemp)}, {entry.PurgeSec}u }},");
+        }
+        builder.AppendLine("};");
+        builder.AppendLine("static const int FBD_PROGRAM_DEFAULTS_COUNT = " + entries.Count + ";");
+        builder.AppendLine("static const int FBD_PROGRAM_DEFAULT_QUEUE[] = { " +
+                           (queue.Count > 0 ? string.Join(", ", queue) : "0") + " };");
+        builder.AppendLine("static const int FBD_PROGRAM_DEFAULT_QUEUE_COUNT = " + queue.Count + ";");
+        builder.AppendLine("static const bool FBD_PROGRAM_DEFAULT_QUEUE_ENABLED = " + (queueEnabled ? "true" : "false") + ";");
+        builder.AppendLine("static const ProgramPurgeProfileDefault FBD_PROGRAM_PURGE_PROFILES[] = {");
+        if (profiles.Count == 0)
+        {
+            builder.AppendLine("  { \"\", 0.0f, 0u },");
+        }
+        else
+        {
+            foreach (var pair in profiles)
+            {
+                builder.AppendLine($"  {{ {CppString(pair.Key)}, {ProgramNumber(pair.Value.Temp)}, {pair.Value.HoldSec}u }},");
+            }
+        }
+        builder.AppendLine("};");
+        builder.AppendLine("static const int FBD_PROGRAM_PURGE_PROFILES_COUNT = " + profiles.Count + ";");
+
+        var canonical = new StringBuilder();
+        foreach (var entry in entries)
+        {
+            canonical.Append(entry.Id).Append('\u001f').Append(entry.Name).Append('\u001f')
+                .Append(entry.Temp.ToString("R", System.Globalization.CultureInfo.InvariantCulture)).Append('\u001f')
+                .Append(entry.HoldSec).Append('\u001f')
+                .Append(entry.PurgeTemp.ToString("R", System.Globalization.CultureInfo.InvariantCulture)).Append('\u001f')
+                .Append(entry.PurgeSec).Append('\u001e');
+        }
+        canonical.Append('\u001d').Append(queueEnabled ? '1' : '0').Append('\u001f').Append(string.Join(",", queue));
+        foreach (var pair in profiles.OrderBy(item => item.Key, StringComparer.Ordinal))
+        {
+            canonical.Append('\u001e').Append(pair.Key).Append('\u001f')
+                .Append(pair.Value.Temp.ToString("R", System.Globalization.CultureInfo.InvariantCulture))
+                .Append('\u001f').Append(pair.Value.HoldSec);
+        }
+        builder.AppendLine("static const uint32_t FBD_PROGRAM_DEFAULTS_HASH = 0x" +
+                           Fnv1a32(canonical.ToString()).ToString("x8", System.Globalization.CultureInfo.InvariantCulture) + "u;");
+        return builder.ToString();
+    }
+
+    private static uint static_castUInt(double value) =>
+        value <= 0 ? 0u : value >= uint.MaxValue ? uint.MaxValue : (uint)Math.Round(value);
+
+    /// <summary>
+    /// C++-обвязка плоских настроек из device-settings.json: применяет умолчания,
+    /// отдаёт значения в /api/state → settings и сохраняет правки в NVS.
+    /// </summary>
+    private static string BuildRuntimeSettingsCpp(List<BlockInfo> blocks, string? projectDir)
+    {
+        if (string.IsNullOrWhiteSpace(projectDir)) return string.Empty;
+        var path = Path.Combine(projectDir, "device-settings.json");
+        if (!File.Exists(path)) return string.Empty;
+        var root = JsonNode.Parse(File.ReadAllText(path, Encoding.UTF8)) as JsonObject;
+        if (root?["settings"] is not JsonArray settings || settings.Count == 0) return string.Empty;
+
+        static bool TryNumber(JsonNode? node, out double value)
+        {
+            value = 0;
+            if (node is null || node.GetValueKind() != JsonValueKind.Number) return false;
+            return double.TryParse(node.ToJsonString(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out value);
+        }
+
+        static string GetText(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<string>(out var text) ? text ?? string.Empty : string.Empty;
+
+        var values = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        foreach (var setting in settings.OfType<JsonObject>())
+        {
+            var tag = GetText(setting["tag"]).Trim();
+            if (tag.Length == 0 || !TryNumber(setting["value"], out var value)) continue;
+            values[tag] = value;
+        }
+        if (values.Count == 0) return string.Empty;
+
+        var bindings = new List<(BlockInfo Block, RuntimeSettingInfo Setting, double Default)>();
+        foreach (var pair in values)
+        {
+            var matches = blocks
+                .SelectMany(block => block.Passport.RuntimeSettings
+                    .Where(setting => setting.Tag.Equals(pair.Key, StringComparison.OrdinalIgnoreCase))
+                    .Select(setting => (Block: block, Setting: setting)))
+                .ToList();
+            if (matches.Count == 0) continue;
+            if (matches.Count > 1)
+            {
+                throw new InvalidOperationException("device-settings: тег " + pair.Key + " объявлен у нескольких блоков");
+            }
+            var binding = matches[0];
+            if (pair.Value < binding.Setting.Min || pair.Value > binding.Setting.Max)
+            {
+                throw new InvalidOperationException("device-settings: " + pair.Key + "=" + pair.Value +
+                                                    " вне диапазона " + binding.Setting.Min + "…" + binding.Setting.Max);
+            }
+            if (binding.Setting.Kind.StartsWith("int", StringComparison.OrdinalIgnoreCase)
+                && Math.Abs(pair.Value - Math.Round(pair.Value)) > 0.000001)
+            {
+                throw new InvalidOperationException("device-settings: " + pair.Key + " должно быть целым");
+            }
+            bindings.Add((binding.Block, binding.Setting, pair.Value));
+        }
+        if (bindings.Count == 0) return string.Empty;
+
+        var count = bindings.Count;
+        var sb = new StringBuilder();
+        sb.AppendLine("static const int FBD_RUNTIME_SETTINGS_COUNT = " + count + ";");
+        sb.AppendLine("static const char* const FBD_RUNTIME_SETTINGS_TAGS[] = { " +
+                      string.Join(", ", bindings.Select(item => CppString(item.Setting.Tag))) + " };");
+        sb.AppendLine("static const float FBD_RUNTIME_SETTINGS_DEFAULTS[] = { " +
+                      string.Join(", ", bindings.Select(item => ProgramNumber(item.Default))) + " };");
+        sb.AppendLine("static const float FBD_RUNTIME_SETTINGS_MIN[] = { " +
+                      string.Join(", ", bindings.Select(item => ProgramNumber(item.Setting.Min))) + " };");
+        sb.AppendLine("static const float FBD_RUNTIME_SETTINGS_MAX[] = { " +
+                      string.Join(", ", bindings.Select(item => ProgramNumber(item.Setting.Max))) + " };");
+        sb.AppendLine("static const bool FBD_RUNTIME_SETTINGS_INTEGER[] = { " +
+                      string.Join(", ", bindings.Select(item => item.Setting.Kind.StartsWith("int", StringComparison.OrdinalIgnoreCase) ? "true" : "false")) + " };");
+        var hashText = string.Join(";", bindings.Select(item =>
+            item.Setting.Tag + "|" + item.Default.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "|" + item.Setting.Kind));
+        sb.AppendLine("static const uint32_t FBD_RUNTIME_SETTINGS_HASH = 0x" +
+                      Fnv1a32(hashText).ToString("x8", System.Globalization.CultureInfo.InvariantCulture) + "u;");
+        sb.AppendLine();
+
+        sb.AppendLine("static float fbdRuntimeSettingRead(int index) {");
+        sb.AppendLine("  switch (index) {");
+        for (var i = 0; i < count; i++)
+        {
+            var binding = bindings[i];
+            var read = Var(binding.Block.Id) + "->" + binding.Setting.Get + "()";
+            if (binding.Setting.Kind.StartsWith("int", StringComparison.OrdinalIgnoreCase)) read = "static_cast<float>(" + read + ")";
+            sb.AppendLine($"    case {i}: return {read};");
+        }
+        sb.AppendLine("    default: return NAN;");
+        sb.AppendLine("  }");
+        sb.AppendLine("}");
+        sb.AppendLine();
+
+        sb.AppendLine("static bool fbdRuntimeSettingApply(int index, float value) {");
+        sb.AppendLine("  switch (index) {");
+        for (var i = 0; i < count; i++)
+        {
+            var binding = bindings[i];
+            var target = Var(binding.Block.Id) + "->" + binding.Setting.Set;
+            var call = binding.Setting.Kind.StartsWith("int", StringComparison.OrdinalIgnoreCase)
+                ? target + "(static_cast<uint32_t>(lroundf(value)));"
+                : target + "(value);";
+            sb.AppendLine($"    case {i}: {call} return true;");
+        }
+        sb.AppendLine("    default: return false;");
+        sb.AppendLine("  }");
+        sb.AppendLine("}");
+        sb.AppendLine();
+
+        sb.AppendLine("static String fbdRuntimeSettingsJson() {");
+        sb.AppendLine("  String s = \"{\";");
+        for (var i = 0; i < count; i++)
+        {
+            var integer = bindings[i].Setting.Kind.StartsWith("int", StringComparison.OrdinalIgnoreCase);
+            var number = integer
+                ? "String(static_cast<unsigned long>(lroundf(fbdRuntimeSettingRead(" + i + "))))"
+                : "String(fbdRuntimeSettingRead(" + i + "), 4)";
+            sb.AppendLine("  s += " + CppString((i > 0 ? "," : string.Empty) + "\"" + bindings[i].Setting.Tag + "\":") + ";");
+            sb.AppendLine("  s += " + number + ";");
+        }
+        sb.AppendLine("  s += \"}\";");
+        sb.AppendLine("  return s;");
+        sb.AppendLine("}");
+        sb.AppendLine();
+
+        sb.AppendLine("static bool fbdRuntimeSettingPersist(int index, float value) {");
+        sb.AppendLine("  if (index < 0 || index >= FBD_RUNTIME_SETTINGS_COUNT) return false;");
+        sb.AppendLine("  Preferences prefs;");
+        sb.AppendLine("  if (!prefs.begin(FBD_DEVICE_NS, false)) return false;");
+        sb.AppendLine("  String key = \"st\" + String(index);");
+        sb.AppendLine("  bool ok = prefs.putFloat(key.c_str(), value) > 0;");
+        sb.AppendLine("  if (ok) prefs.putUInt(\"settingsVer\", FBD_RUNTIME_SETTINGS_HASH);");
+        sb.AppendLine("  prefs.end();");
+        sb.AppendLine("  return ok;");
+        sb.AppendLine("}");
+        sb.AppendLine();
+
+        sb.AppendLine("static void fbdRuntimeSettingsBegin() {");
+        sb.AppendLine("  Preferences prefs;");
+        sb.AppendLine("  bool ok = prefs.begin(FBD_DEVICE_NS, false);");
+        sb.AppendLine("  bool fresh = !ok || !prefs.isKey(\"settingsVer\") || prefs.getUInt(\"settingsVer\", 0) != FBD_RUNTIME_SETTINGS_HASH;");
+        sb.AppendLine("  for (int i = 0; i < FBD_RUNTIME_SETTINGS_COUNT; i++) {");
+        sb.AppendLine("    float value = FBD_RUNTIME_SETTINGS_DEFAULTS[i];");
+        sb.AppendLine("    String key = \"st\" + String(i);");
+        sb.AppendLine("    if (!fresh && prefs.isKey(key.c_str())) {");
+        sb.AppendLine("      float stored = prefs.getFloat(key.c_str(), value);");
+        sb.AppendLine("      bool valid = isfinite(stored) && stored >= FBD_RUNTIME_SETTINGS_MIN[i] && stored <= FBD_RUNTIME_SETTINGS_MAX[i];");
+        sb.AppendLine("      if (valid && FBD_RUNTIME_SETTINGS_INTEGER[i]) valid = fabs(stored - roundf(stored)) <= 0.0001f;");
+        sb.AppendLine("      if (valid) value = stored;");
+        sb.AppendLine("    }");
+        sb.AppendLine("    fbdRuntimeSettingApply(i, value);");
+        sb.AppendLine("    if (ok) prefs.putFloat(key.c_str(), value);");
+        sb.AppendLine("  }");
+        sb.AppendLine("  if (ok) prefs.putUInt(\"settingsVer\", FBD_RUNTIME_SETTINGS_HASH);");
+        sb.AppendLine("  if (ok) prefs.end();");
+        sb.AppendLine("}");
+        sb.AppendLine();
+
+        const string errorReply = "\"{\\\"ok\\\":false,\\\"error\\\":\\\"настройки не сохранены\\\"}\"";
+        sb.AppendLine("static String fbdRuntimeSettingsCommand(const String& action, const String& body) {");
+        sb.AppendLine("  if (action == \"reset\") {");
+        sb.AppendLine("    for (int i = 0; i < FBD_RUNTIME_SETTINGS_COUNT; i++) {");
+        sb.AppendLine("      fbdRuntimeSettingApply(i, FBD_RUNTIME_SETTINGS_DEFAULTS[i]);");
+        sb.AppendLine($"      if (!fbdRuntimeSettingPersist(i, FBD_RUNTIME_SETTINGS_DEFAULTS[i])) return {errorReply};");
+        sb.AppendLine("    }");
+        sb.AppendLine("    return String(\"{\\\"ok\\\":true,\\\"settings\\\":\") + fbdRuntimeSettingsJson() + \"}\";");
+        sb.AppendLine("  }");
+        sb.AppendLine("  if (action != \"save\") return \"{\\\"ok\\\":false,\\\"error\\\":\\\"неизвестное действие настроек\\\"}\";");
+        sb.AppendLine("  JsonDocument doc;");
+        sb.AppendLine("  if (deserializeJson(doc, body) != DeserializationError::Ok || !doc.is<JsonObjectConst>()) return \"{\\\"ok\\\":false,\\\"error\\\":\\\"нужен JSON-объект настроек\\\"}\";");
+        sb.AppendLine("  JsonObjectConst root = doc.as<JsonObjectConst>();");
+        sb.AppendLine("  JsonObjectConst values = root[\"values\"].is<JsonObjectConst>() ? root[\"values\"].as<JsonObjectConst>() : root;");
+        sb.AppendLine("  float next[FBD_RUNTIME_SETTINGS_COUNT];");
+        sb.AppendLine("  bool changed[FBD_RUNTIME_SETTINGS_COUNT] = {};");
+        sb.AppendLine("  for (int i = 0; i < FBD_RUNTIME_SETTINGS_COUNT; i++) next[i] = fbdRuntimeSettingRead(i);");
+        sb.AppendLine("  bool any = false;");
+        sb.AppendLine("  for (int i = 0; i < FBD_RUNTIME_SETTINGS_COUNT; i++) {");
+        sb.AppendLine("    JsonVariantConst node = values[FBD_RUNTIME_SETTINGS_TAGS[i]];");
+        sb.AppendLine("    if (node.isNull()) continue;");
+        sb.AppendLine("    if (!(node.is<float>() || node.is<double>() || node.is<int>() || node.is<long>())) return \"{\\\"ok\\\":false,\\\"error\\\":\\\"настройка должна быть числом\\\"}\";");
+        sb.AppendLine("    float value = node.as<float>();");
+        sb.AppendLine("    if (!isfinite(value) || value < FBD_RUNTIME_SETTINGS_MIN[i] || value > FBD_RUNTIME_SETTINGS_MAX[i]) return \"{\\\"ok\\\":false,\\\"error\\\":\\\"значение настройки вне диапазона\\\"}\";");
+        sb.AppendLine("    if (FBD_RUNTIME_SETTINGS_INTEGER[i] && fabs(value - roundf(value)) > 0.0001f) return \"{\\\"ok\\\":false,\\\"error\\\":\\\"настройка должна быть целой\\\"}\";");
+        sb.AppendLine("    next[i] = value; changed[i] = true; any = true;");
+        sb.AppendLine("  }");
+        sb.AppendLine("  if (!any) return \"{\\\"ok\\\":false,\\\"error\\\":\\\"нет известных настроек\\\"}\";");
+        sb.AppendLine("  for (int i = 0; i < FBD_RUNTIME_SETTINGS_COUNT; i++) {");
+        sb.AppendLine("    if (!changed[i]) continue;");
+        sb.AppendLine("    fbdRuntimeSettingApply(i, next[i]);");
+        sb.AppendLine($"    if (!fbdRuntimeSettingPersist(i, next[i])) return {errorReply};");
+        sb.AppendLine("  }");
+        sb.AppendLine("  return String(\"{\\\"ok\\\":true,\\\"settings\\\":\") + fbdRuntimeSettingsJson() + \"}\";");
+        sb.AppendLine("}");
+        return sb.ToString();
+    }
 
     private static string ApplySecrets(string code, string root, JsonObject scheme)
     {

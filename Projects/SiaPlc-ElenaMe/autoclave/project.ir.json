@@ -1,0 +1,1333 @@
+{
+  "format": "siaaistudio/project-ir/1",
+  "caseId": "autoclave",
+  "title": "Автоклав",
+  "status": "answers-approved",
+  "sourceRequirements": "requirements.json",
+  "sourceAnswers": "answers.json",
+  "sourcePassports": "passports.proposed.json",
+  "authorship": {
+    "brief": "customer",
+    "requirements": "ai-draft",
+    "ir": "ai-draft",
+    "humanApproved": false,
+    "answersApproved": true,
+    "irApproved": false,
+    "note": "Человек не двигает блоки и не соединяет провода. Он утверждает ответы, допущения и приёмку."
+  },
+  "approvals": {
+    "answers": {
+      "approved": true,
+      "count": 14,
+      "source": "answers.json",
+      "hardwareSafetyReview": false
+    },
+    "ir": {
+      "approved": false,
+      "note": "IR ещё не утверждён после ручной проверки"
+    }
+  },
+  "board": {
+    "id": "esp32-s3-devkitc-1-n16r8",
+    "name": "ESP32-S3-DevKitC-1 N16R8",
+    "status": "proposed",
+    "pins": {
+      "ntcAdc": 1,
+      "relay": 4,
+      "buzzer": 5,
+      "buttonStart": 6,
+      "buttonReset": 7,
+      "i2cSda": 8,
+      "i2cScl": 9
+    },
+    "sparePins": [
+      10,
+      11,
+      12
+    ],
+    "powerPins": {
+      "3v3": "3.3V",
+      "5v": "5V input",
+      "gnd": "GND"
+    },
+    "led": {
+      "pin": 48,
+      "type": "ws2812",
+      "purpose": "wifi-status",
+      "behavior": {
+        "connecting": "быстрое синее мигание",
+        "connected": "медленное зелёное мигание + короткий сигнал",
+        "apFallback": "медленное янтарное мигание",
+        "fault": "быстрое красное мигание"
+      }
+    },
+    "reservedPins": [
+      0,
+      3,
+      19,
+      20,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "hardware": [
+    {
+      "id": "ntc1",
+      "passport": "sensor.ntc",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "r25": 10000,
+        "beta": 3950,
+        "dividerOhms": 10000
+      },
+      "requirements": [
+        "REQ-01"
+      ]
+    },
+    {
+      "id": "relay1",
+      "passport": "actuator.relay",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "activeLow": true,
+        "maxCurrentA": 10,
+        "safeState": "off"
+      },
+      "requirements": [
+        "REQ-03",
+        "REQ-04",
+        "REQ-13"
+      ]
+    },
+    {
+      "id": "lcd1",
+      "passport": "display.lcd1602_i2c",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "address": "0x27",
+        "columns": 16,
+        "rows": 2
+      },
+      "requirements": [
+        "REQ-08"
+      ]
+    },
+    {
+      "id": "buzzer1",
+      "passport": "output.buzzer",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "type": "active",
+        "activeHigh": true
+      },
+      "requirements": [
+        "REQ-09",
+        "REQ-12"
+      ]
+    },
+    {
+      "id": "btnStart",
+      "passport": "input.button",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "activeLow": true,
+        "pullup": true,
+        "debounceMs": 30,
+        "function": "start"
+      },
+      "requirements": [
+        "REQ-07"
+      ]
+    },
+    {
+      "id": "btnReset",
+      "passport": "input.button",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "activeLow": true,
+        "pullup": true,
+        "debounceMs": 30,
+        "function": "reset"
+      },
+      "requirements": [
+        "REQ-07"
+      ]
+    },
+    {
+      "id": "wifi1",
+      "passport": "net.wifi",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "mode": "sta_ap",
+        "fallbackMs": 120000
+      },
+      "requirements": [
+        "REQ-06",
+        "REQ-14"
+      ]
+    },
+    {
+      "id": "nvs1",
+      "passport": "storage.nvs",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "namespace": "autoclave",
+        "defaultOnCorrupt": true
+      },
+      "requirements": [
+        "REQ-10"
+      ]
+    },
+    {
+      "id": "ls1",
+      "passport": "level.3v3-5v",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "channels": 3
+      },
+      "requirements": [
+        "REQ-03",
+        "REQ-08"
+      ]
+    },
+    {
+      "id": "psu1",
+      "passport": "power.5v",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "voltage": 5,
+        "currentA": 2
+      },
+      "requirements": [
+        "REQ-03",
+        "REQ-08"
+      ]
+    },
+    {
+      "id": "mains1",
+      "passport": "power.mains",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "voltage": 230
+      },
+      "requirements": [
+        "REQ-13"
+      ]
+    },
+    {
+      "id": "fuse1",
+      "passport": "safety.thermal-cutoff",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "tripC": 145
+      },
+      "requirements": [
+        "REQ-13"
+      ]
+    },
+    {
+      "id": "relief1",
+      "passport": "safety.pressure-relief",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "openAtBar": null,
+        "note": "Уточнить по паспорту сосуда"
+      },
+      "requirements": [
+        "REQ-13"
+      ]
+    },
+    {
+      "id": "heater1",
+      "passport": "load.heater",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "voltage": 230,
+        "powerW": null
+      },
+      "requirements": [
+        "REQ-03",
+        "REQ-04"
+      ]
+    }
+  ],
+  "assembly": {
+    "status": "proposed",
+    "connections": [
+      {
+        "from": "board.3v3",
+        "to": "ntc1.vcc",
+        "kind": "power"
+      },
+      {
+        "from": "ntc1.gnd",
+        "to": "board.gnd",
+        "kind": "ground"
+      },
+      {
+        "from": "ntc1.adc",
+        "to": "board.gpio1",
+        "kind": "analog"
+      },
+      {
+        "from": "board.gpio4",
+        "to": "ls1.a3",
+        "kind": "digital"
+      },
+      {
+        "from": "ls1.b3",
+        "to": "relay1.in",
+        "kind": "digital"
+      },
+      {
+        "from": "board.3v3",
+        "to": "ls1.vcca",
+        "kind": "power"
+      },
+      {
+        "from": "psu1.dc5",
+        "to": "ls1.vccb",
+        "kind": "power"
+      },
+      {
+        "from": "psu1.gnd",
+        "to": "ls1.gnd",
+        "kind": "ground"
+      },
+      {
+        "from": "board.gnd",
+        "to": "ls1.gnd",
+        "kind": "ground"
+      },
+      {
+        "from": "board.gpio8",
+        "to": "ls1.a1",
+        "kind": "i2c"
+      },
+      {
+        "from": "ls1.b1",
+        "to": "lcd1.sda",
+        "kind": "i2c"
+      },
+      {
+        "from": "board.gpio9",
+        "to": "ls1.a2",
+        "kind": "i2c"
+      },
+      {
+        "from": "ls1.b2",
+        "to": "lcd1.scl",
+        "kind": "i2c"
+      },
+      {
+        "from": "psu1.dc5",
+        "to": "lcd1.vcc",
+        "kind": "power"
+      },
+      {
+        "from": "psu1.gnd",
+        "to": "lcd1.gnd",
+        "kind": "ground"
+      },
+      {
+        "from": "psu1.dc5",
+        "to": "relay1.vcc",
+        "kind": "power"
+      },
+      {
+        "from": "psu1.gnd",
+        "to": "relay1.gnd",
+        "kind": "ground"
+      },
+      {
+        "from": "board.gpio5",
+        "to": "buzzer1.sig",
+        "kind": "digital"
+      },
+      {
+        "from": "board.3v3",
+        "to": "buzzer1.vcc",
+        "kind": "power"
+      },
+      {
+        "from": "board.gnd",
+        "to": "buzzer1.gnd",
+        "kind": "ground"
+      },
+      {
+        "from": "board.gpio6",
+        "to": "btnStart.a",
+        "kind": "digital"
+      },
+      {
+        "from": "btnStart.b",
+        "to": "board.gnd",
+        "kind": "ground"
+      },
+      {
+        "from": "board.gpio7",
+        "to": "btnReset.a",
+        "kind": "digital"
+      },
+      {
+        "from": "btnReset.b",
+        "to": "board.gnd",
+        "kind": "ground"
+      },
+      {
+        "from": "mains1.l",
+        "to": "psu1.acL",
+        "kind": "mains"
+      },
+      {
+        "from": "mains1.n",
+        "to": "psu1.acN",
+        "kind": "mains"
+      },
+      {
+        "from": "mains1.pe",
+        "to": "psu1.pe",
+        "kind": "earth"
+      },
+      {
+        "from": "psu1.dc5",
+        "to": "board.5v",
+        "kind": "power"
+      },
+      {
+        "from": "psu1.gnd",
+        "to": "board.gnd",
+        "kind": "ground"
+      },
+      {
+        "from": "mains1.l",
+        "to": "fuse1.in",
+        "kind": "mains"
+      },
+      {
+        "from": "fuse1.out",
+        "to": "relay1.com",
+        "kind": "mains"
+      },
+      {
+        "from": "relay1.no",
+        "to": "heater1.l",
+        "kind": "mains"
+      },
+      {
+        "from": "heater1.n",
+        "to": "mains1.n",
+        "kind": "mains"
+      },
+      {
+        "from": "heater1.pe",
+        "to": "mains1.pe",
+        "kind": "earth"
+      }
+    ],
+    "mechanical": [
+      {
+        "component": "relief1",
+        "note": "Установить на vessel; номинал уточнить"
+      }
+    ],
+    "notes": "Силовая часть 230 В должна монтироваться квалифицированным электриком."
+  },
+  "logic": [
+    {
+      "id": "ntcRead",
+      "passport": "logic.ntc",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "componentId": "ntc1"
+      }
+    },
+    {
+      "id": "filter1",
+      "passport": "logic.filter",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "alpha": 0.2
+      }
+    },
+    {
+      "id": "calib1",
+      "passport": "logic.calibration",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "offsetC": 0
+      }
+    },
+    {
+      "id": "program1",
+      "passport": "logic.program",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented"
+    },
+    {
+      "id": "purge1",
+      "passport": "logic.purge",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "targetC": 125,
+        "holdSeconds": 60,
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "id": "hyst1",
+      "passport": "logic.hysteresis",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "lowerOffsetC": -1,
+        "upperOffsetC": 1
+      }
+    },
+    {
+      "id": "pulse1",
+      "passport": "logic.pulse",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "onMs": 2000,
+        "offMs": 5000
+      }
+    },
+    {
+      "id": "relayDrv",
+      "passport": "logic.relay",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "componentId": "relay1"
+      }
+    },
+    {
+      "id": "btnStartLogic",
+      "passport": "logic.button",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "componentId": "btnStart"
+      }
+    },
+    {
+      "id": "btnResetLogic",
+      "passport": "logic.button",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "componentId": "btnReset"
+      }
+    },
+    {
+      "id": "web1",
+      "passport": "web.dashboard",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "auth": "basic"
+      }
+    },
+    {
+      "id": "orStart",
+      "passport": "logic.or",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {}
+    },
+    {
+      "id": "orReset",
+      "passport": "logic.or",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {}
+    },
+    {
+      "id": "andHeat",
+      "passport": "logic.and",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {}
+    },
+    {
+      "id": "safety1",
+      "passport": "logic.safety",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "maxTemperatureC": 140
+      }
+    },
+    {
+      "id": "andSafety",
+      "passport": "logic.and",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {}
+    },
+    {
+      "id": "orBuzzer",
+      "passport": "logic.or",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {}
+    },
+    {
+      "id": "buzzerDrv",
+      "passport": "logic.buzzer",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "componentId": "buzzer1",
+        "durationMs": 300,
+        "beeps": 3
+      }
+    },
+    {
+      "id": "lcdDrv",
+      "passport": "logic.lcd",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "componentId": "lcd1"
+      }
+    },
+    {
+      "id": "wifiDrv",
+      "passport": "logic.wifi",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "componentId": "wifi1"
+      }
+    },
+    {
+      "id": "wifiFallback",
+      "passport": "logic.wifi-fallback",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "nvsDrv",
+      "passport": "logic.nvs",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "componentId": "nvs1"
+      }
+    },
+    {
+      "id": "thermal1",
+      "passport": "logic.sim_thermal",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "roomC": 25,
+        "heatRateCPerSec": 3,
+        "coolTauSec": 600,
+        "minC": -40,
+        "maxC": 200
+      }
+    },
+    {
+      "id": "muxFloat1",
+      "passport": "logic.mux_float",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {}
+    },
+    {
+      "id": "muxBool1",
+      "passport": "logic.mux_bool",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {}
+    },
+    {
+      "id": "webSwBench",
+      "passport": "hmi.web_switch",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {
+        "key": "bench"
+      }
+    },
+    {
+      "id": "notBench",
+      "passport": "logic.not",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {}
+    },
+    {
+      "id": "andRelay",
+      "passport": "logic.and",
+      "version": "1.0.0",
+      "status": "proposed",
+      "implementation": "implemented",
+      "parameters": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w01",
+      "from": "ntcRead.celsius",
+      "to": "muxFloat1.a"
+    },
+    {
+      "id": "w02",
+      "from": "filter1.out",
+      "to": "calib1.in"
+    },
+    {
+      "id": "w03",
+      "from": "calib1.out",
+      "to": "hyst1.temperature"
+    },
+    {
+      "id": "w04",
+      "from": "program1.target",
+      "to": "hyst1.target"
+    },
+    {
+      "id": "w05",
+      "from": "hyst1.heat",
+      "to": "andHeat.in1"
+    },
+    {
+      "id": "w06",
+      "from": "program1.heating",
+      "to": "andHeat.in2"
+    },
+    {
+      "id": "w07",
+      "from": "andHeat.q",
+      "to": "pulse1.enable"
+    },
+    {
+      "id": "w08",
+      "from": "pulse1.output",
+      "to": "andSafety.in1"
+    },
+    {
+      "id": "w09",
+      "from": "safety1.heaterEnable",
+      "to": "andSafety.in2"
+    },
+    {
+      "id": "w10",
+      "from": "andSafety.q",
+      "to": "andRelay.in2"
+    },
+    {
+      "id": "w11",
+      "from": "calib1.out",
+      "to": "safety1.temperature"
+    },
+    {
+      "id": "w12",
+      "from": "muxBool1.out",
+      "to": "safety1.sensorValid"
+    },
+    {
+      "id": "w13",
+      "from": "calib1.out",
+      "to": "program1.temperature"
+    },
+    {
+      "id": "w14",
+      "from": "muxBool1.out",
+      "to": "program1.sensorValid"
+    },
+    {
+      "id": "w15",
+      "from": "btnStartLogic.pressed",
+      "to": "orStart.in1"
+    },
+    {
+      "id": "w16",
+      "from": "web1.start",
+      "to": "orStart.in2"
+    },
+    {
+      "id": "w17",
+      "from": "orStart.q",
+      "to": "program1.start"
+    },
+    {
+      "id": "w18",
+      "from": "btnResetLogic.pressed",
+      "to": "orReset.in1"
+    },
+    {
+      "id": "w19",
+      "from": "web1.reset",
+      "to": "orReset.in2"
+    },
+    {
+      "id": "w20",
+      "from": "orReset.q",
+      "to": "program1.reset"
+    },
+    {
+      "id": "w21",
+      "from": "program1.purgeActive",
+      "to": "purge1.start"
+    },
+    {
+      "id": "w22",
+      "from": "calib1.out",
+      "to": "purge1.temperature"
+    },
+    {
+      "id": "w23",
+      "from": "purge1.done",
+      "to": "program1.purgeReady"
+    },
+    {
+      "id": "w24",
+      "from": "program1.done",
+      "to": "orBuzzer.in1"
+    },
+    {
+      "id": "w25",
+      "from": "purge1.atTemp",
+      "to": "orBuzzer.in2"
+    },
+    {
+      "id": "w26",
+      "from": "orBuzzer.q",
+      "to": "buzzerDrv.trigger"
+    },
+    {
+      "id": "w27",
+      "from": "calib1.out",
+      "to": "lcdDrv.temperature"
+    },
+    {
+      "id": "w28",
+      "from": "program1.remaining",
+      "to": "lcdDrv.timer"
+    },
+    {
+      "id": "w29",
+      "from": "program1.progress",
+      "to": "lcdDrv.progress"
+    },
+    {
+      "id": "w30",
+      "from": "program1.heating",
+      "to": "lcdDrv.heating"
+    },
+    {
+      "id": "w31",
+      "from": "program1.status",
+      "to": "lcdDrv.status"
+    },
+    {
+      "id": "w32",
+      "from": "wifiDrv.staConnected",
+      "to": "wifiFallback.staConnected"
+    },
+    {
+      "id": "w33",
+      "from": "web1.save",
+      "to": "nvsDrv.save"
+    },
+    {
+      "id": "w34",
+      "from": "calib1.out",
+      "to": "web1.temperature"
+    },
+    {
+      "id": "w35",
+      "from": "program1.progress",
+      "to": "web1.progress"
+    },
+    {
+      "id": "w36",
+      "from": "program1.remaining",
+      "to": "web1.remaining"
+    },
+    {
+      "id": "w37",
+      "from": "program1.heating",
+      "to": "web1.heating"
+    },
+    {
+      "id": "w38",
+      "from": "safety1.fault",
+      "to": "web1.fault"
+    },
+    {
+      "id": "w40",
+      "from": "thermal1.temperature",
+      "to": "muxFloat1.b"
+    },
+    {
+      "id": "w41",
+      "from": "webSwBench.value",
+      "to": "muxFloat1.sel"
+    },
+    {
+      "id": "w42",
+      "from": "muxFloat1.out",
+      "to": "filter1.in"
+    },
+    {
+      "id": "w43",
+      "from": "ntcRead.valid",
+      "to": "muxBool1.a"
+    },
+    {
+      "id": "w44",
+      "from": "thermal1.valid",
+      "to": "muxBool1.b"
+    },
+    {
+      "id": "w45",
+      "from": "webSwBench.value",
+      "to": "muxBool1.sel"
+    },
+    {
+      "id": "w46",
+      "from": "webSwBench.value",
+      "to": "notBench.in"
+    },
+    {
+      "id": "w47",
+      "from": "notBench.q",
+      "to": "andRelay.in1"
+    },
+    {
+      "id": "w48",
+      "from": "andRelay.q",
+      "to": "relayDrv.enable"
+    }
+  ],
+  "ui": [
+    {
+      "id": "lcd-layout",
+      "passport": "ui.lcd1602",
+      "status": "proposed",
+      "lines": [
+        "T:121.5C  H:ON",
+        "P3 12:34  45%"
+      ],
+      "fields": [
+        "temperature",
+        "heating",
+        "program",
+        "remaining",
+        "progress"
+      ],
+      "requirements": [
+        "REQ-08"
+      ]
+    },
+    {
+      "id": "web-dashboard",
+      "passport": "web.dashboard",
+      "status": "proposed",
+      "pages": [
+        {
+          "id": "status",
+          "title": "Состояние",
+          "fields": [
+            "temperature",
+            "timer",
+            "progress",
+            "heating",
+            "program",
+            "fault"
+          ]
+        },
+        {
+          "id": "programs",
+          "title": "Программы",
+          "fields": [
+            "presets[10]"
+          ]
+        },
+        {
+          "id": "settings",
+          "title": "Настройки",
+          "fields": [
+            "filter.alpha",
+            "hysteresis.lowerOffsetC",
+            "hysteresis.upperOffsetC",
+            "relay.pulseOnMs",
+            "relay.pulseOffMs",
+            "calibration.offsetC",
+            "purge.targetC",
+            "purge.holdSeconds"
+          ]
+        },
+        {
+          "id": "wifi",
+          "title": "WiFi",
+          "fields": [
+            "sta.ssid",
+            "sta.password",
+            "ap.ssid",
+            "ap.password",
+            "ap.fallbackMs"
+          ]
+        }
+      ],
+      "auth": "basic",
+      "requirements": [
+        "REQ-05",
+        "REQ-06",
+        "REQ-10",
+        "REQ-14"
+      ]
+    }
+  ],
+  "safety": [
+    {
+      "id": "SAF-01",
+      "status": "proposed",
+      "implementation": "logic.safety + relay",
+      "note": "Реле обесточено при старте, сбросе и ошибке"
+    },
+    {
+      "id": "SAF-02",
+      "status": "proposed",
+      "implementation": "hardware",
+      "note": "Термопредохранитель 145 °C и предохранительный клапан"
+    },
+    {
+      "id": "SAF-03",
+      "status": "proposed",
+      "implementation": "logic.ntc + logic.safety",
+      "note": "Обрыв/замыкание NTC → нагрев выключен"
+    },
+    {
+      "id": "SAF-04",
+      "status": "proposed",
+      "implementation": "hardware",
+      "note": "Аппаратный watchdog"
+    },
+    {
+      "id": "SAF-05",
+      "status": "proposed",
+      "implementation": "logic.and",
+      "note": "Веб/кнопки не обходят разрешение безопасности"
+    },
+    {
+      "id": "SAF-06",
+      "status": "proposed",
+      "implementation": "logic.safety",
+      "note": "Максимум 140 °C и проверка границ"
+    }
+  ],
+  "templates": {
+    "source": "SiaPLC-AiStudio-TemplateBuilder",
+    "caseId": "autoclave",
+    "dir": "Templates/projects/autoclave",
+    "files": [
+      "device-settings.json",
+      "programs.json"
+    ],
+    "formats": [
+      "siaplc/programs/2",
+      "siaplc/device-settings/1"
+    ]
+  },
+  "safetyLimits": {
+    "maxTemperatureC": 140,
+    "minTemperatureC": 0,
+    "maxDurationMinutes": 600,
+    "maxPulseOnMs": 10000,
+    "maxPulseOffMs": 10000
+  },
+  "traceability": [
+    {
+      "requirementId": "REQ-01",
+      "hardware": [
+        "ntc1"
+      ],
+      "logic": [
+        "ntcRead",
+        "filter1",
+        "calib1"
+      ],
+      "tests": [
+        "T-01"
+      ]
+    },
+    {
+      "requirementId": "REQ-02",
+      "hardware": [],
+      "logic": [
+        "filter1"
+      ],
+      "tests": [
+        "T-02"
+      ]
+    },
+    {
+      "requirementId": "REQ-03",
+      "hardware": [
+        "relay1"
+      ],
+      "logic": [
+        "hyst1",
+        "andHeat",
+        "pulse1"
+      ],
+      "tests": [
+        "T-03"
+      ]
+    },
+    {
+      "requirementId": "REQ-04",
+      "hardware": [
+        "relay1"
+      ],
+      "logic": [
+        "pulse1"
+      ],
+      "tests": [
+        "T-04"
+      ]
+    },
+    {
+      "requirementId": "REQ-05",
+      "hardware": [
+        "nvs1"
+      ],
+      "logic": [
+        "program1",
+        "web1"
+      ],
+      "tests": [
+        "T-05"
+      ]
+    },
+    {
+      "requirementId": "REQ-06",
+      "hardware": [
+        "wifi1"
+      ],
+      "logic": [
+        "wifiDrv",
+        "wifiFallback",
+        "web1"
+      ],
+      "tests": [
+        "T-06"
+      ]
+    },
+    {
+      "requirementId": "REQ-07",
+      "hardware": [
+        "btnStart",
+        "btnReset"
+      ],
+      "logic": [
+        "btnStartLogic",
+        "btnResetLogic",
+        "orStart",
+        "orReset"
+      ],
+      "tests": [
+        "T-07"
+      ]
+    },
+    {
+      "requirementId": "REQ-08",
+      "hardware": [
+        "lcd1"
+      ],
+      "logic": [
+        "lcdDrv"
+      ],
+      "tests": [
+        "T-08"
+      ]
+    },
+    {
+      "requirementId": "REQ-09",
+      "hardware": [
+        "buzzer1"
+      ],
+      "logic": [
+        "buzzerDrv",
+        "orBuzzer"
+      ],
+      "tests": [
+        "T-09"
+      ]
+    },
+    {
+      "requirementId": "REQ-10",
+      "hardware": [
+        "nvs1"
+      ],
+      "logic": [
+        "nvsDrv",
+        "web1"
+      ],
+      "tests": [
+        "T-10"
+      ]
+    },
+    {
+      "requirementId": "REQ-11",
+      "hardware": [
+        "ntc1"
+      ],
+      "logic": [
+        "calib1"
+      ],
+      "tests": [
+        "T-11"
+      ]
+    },
+    {
+      "requirementId": "REQ-12",
+      "hardware": [
+        "buzzer1"
+      ],
+      "logic": [
+        "purge1",
+        "orBuzzer"
+      ],
+      "tests": [
+        "T-12"
+      ]
+    },
+    {
+      "requirementId": "REQ-13",
+      "hardware": [
+        "fuse1",
+        "relief1",
+        "heater1"
+      ],
+      "logic": [
+        "safety1",
+        "andSafety"
+      ],
+      "tests": [
+        "T-13"
+      ]
+    },
+    {
+      "requirementId": "REQ-14",
+      "hardware": [
+        "wifi1"
+      ],
+      "logic": [
+        "web1"
+      ],
+      "tests": [
+        "T-14"
+      ]
+    },
+    {
+      "requirementId": "REQ-BENCH",
+      "hardware": [
+        "ntc1"
+      ],
+      "logic": [
+        "thermal1",
+        "muxFloat1",
+        "muxBool1",
+        "webSwBench",
+        "notBench",
+        "andRelay"
+      ],
+      "tests": [
+        "T-BENCH"
+      ]
+    }
+  ],
+  "build": {
+    "allowed": false,
+    "reasons": [
+      "требуется проверка силовой части и аппаратных защит специалистом",
+      "нет валидных JSON в templates.files",
+      "IR ещё не утверждён после ручной проверки"
+    ]
+  }
+}

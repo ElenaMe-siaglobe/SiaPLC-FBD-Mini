@@ -35,6 +35,7 @@ public static class WidgetCatalog
         ["status_lamp"] = (170, 80),
         ["value_meter"] = (230, 96),
         ["info_value"] = (150, 70),
+        ["firmware_version"] = (660, 78),
         ["json_view"] = (992, 520),
         ["bench_panel"] = (992, 520),
         ["programs_board"] = (992, 520),
@@ -60,9 +61,9 @@ public static class WidgetCatalog
     };
 
     /// <summary>
-    /// Папка стандарта виджетов рядом с exe. Исторически мастер-файлы лежат в
-    /// кириллическом «Стандарт», а пустой каркас — в «Standards». Нельзя выбирать
-    /// каталог только по имени: пустой каркас приводил к панели без widget.html.
+    /// Канонический каталог виджетов принадлежит SiaPLC-HMI-Mini. Историческую
+    /// локальную копию в FBD читаем только если она ещё есть у старой сборки;
+    /// новые проекты берут виджеты из соседнего HMI-Mini без копирования в FBD.
     /// </summary>
     public static string Root(string baseDir)
     {
@@ -74,7 +75,7 @@ public static class WidgetCatalog
             try
             {
                 return Directory.Exists(dir)
-                    && Directory.EnumerateDirectories(dir).Any(sub => File.Exists(Path.Combine(sub, "widget.json")));
+                    && Directory.EnumerateFiles(dir, "widget.json", SearchOption.AllDirectories).Any();
             }
             catch
             {
@@ -84,7 +85,48 @@ public static class WidgetCatalog
 
         if (HasWidgetFiles(latin)) return latin;
         if (HasWidgetFiles(cyrillic)) return cyrillic;
+        try
+        {
+            var parent = Directory.GetParent(Path.GetFullPath(baseDir).TrimEnd(Path.DirectorySeparatorChar));
+            if (parent is not null)
+            {
+                var hmi = Path.Combine(parent.FullName, "SiaPLC-HMI-Mini", "Standards", "widgets");
+                if (HasWidgetFiles(hmi)) return hmi;
+            }
+        }
+        catch
+        {
+            // Нет соседнего HMI-Mini — работает прежний путь «каталога нет».
+        }
         return Directory.Exists(cyrillic) && !Directory.Exists(latin) ? cyrillic : latin;
+    }
+
+    /// <summary>Папка виджета по id в каноническом дереве HMI-Mini (в т.ч. вложенном).</summary>
+    public static string? FindDir(string baseDir, string id)
+    {
+        if (string.IsNullOrWhiteSpace(id) || id.Contains('/') || id.Contains('\\') || id.Contains("..")) return null;
+        try
+        {
+            var root = Root(baseDir);
+            var flat = Path.Combine(root, id);
+            if (File.Exists(Path.Combine(flat, "widget.json"))) return flat;
+            if (!Directory.Exists(root)) return null;
+            return Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories)
+                .FirstOrDefault(dir => Path.GetFileName(dir).Equals(id, StringComparison.OrdinalIgnoreCase)
+                    && File.Exists(Path.Combine(dir, "widget.json")));
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public static string? FindFile(string baseDir, string id, string name)
+    {
+        var dir = FindDir(baseDir, id);
+        if (dir is null || string.IsNullOrWhiteSpace(name) || name.Contains('/') || name.Contains('\\') || name.Contains("..")) return null;
+        var file = Path.Combine(dir, name);
+        return File.Exists(file) ? file : null;
     }
 
     /// <summary>
@@ -103,7 +145,9 @@ public static class WidgetCatalog
                 return result;
             }
 
-            foreach (var dir in Directory.GetDirectories(root).OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
+            foreach (var dir in Directory.GetDirectories(root, "*", SearchOption.AllDirectories)
+                         .Where(dir => File.Exists(Path.Combine(dir, "widget.json")))
+                         .OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
             {
                 var id = Path.GetFileName(dir);
                 var file = Path.Combine(dir, "widget.json");

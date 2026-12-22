@@ -30,9 +30,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private static Avalonia.Media.IBrush SuccessBrush => ThemeManager.Br("ThGreenBrush");
     private static Avalonia.Media.IBrush ErrorBrush => ThemeManager.Br("ThAlarmBrush");
 
-    /// <summary>Предупреждение схемы: наложение карточек — не ошибка сборки.</summary>
-    private static Avalonia.Media.IBrush WarnBrush => ThemeManager.Br("ThWarnBrush");
-
     private readonly DispatcherTimer _flashTimer;
     private readonly DispatcherTimer _taskTimer;
     private readonly DispatcherTimer _clockTimer;
@@ -181,8 +178,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     // ── центр полосы сообщений: наложение карточек ────────────────────────
     private IReadOnlyList<string> _overlapIds = Array.Empty<string>();
 
-    /// <summary>Центр полосы: пусто или ровно «Есть наложения блоков».</summary>
-    public string OverlapWarning => _overlapIds.Count > 0 ? "Есть наложения блоков" : string.Empty;
+    /// <summary>Центр полосы: пусто или контрастная плашка «⚠ Есть наложения блоков».</summary>
+    public string OverlapWarning => _overlapIds.Count > 0 ? "⚠ Есть наложения блоков" : string.Empty;
 
     /// <summary>Подсказка со списком ID перекрытых карточек.</summary>
     public string OverlapHint => _overlapIds.Count > 0
@@ -191,7 +188,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public bool HasOverlaps => _overlapIds.Count > 0;
 
-    public Avalonia.Media.IBrush OverlapBrush => WarnBrush;
+    public Avalonia.Media.IBrush OverlapBrush => ThemeManager.Br("ThOverlapTextBrush");
 
     /// <summary>
     /// Редактор прислал новый набор перекрытых блоков (порядок не важен).

@@ -225,6 +225,12 @@ public static class ThemeManager
         Put("ThWarnBrush", B(t.Warn));
         Put("ThAlarmBrush", B(t.Alarm));
         Put("ThAlarmSoftBrush", B(t.AlarmSoft));
+        // Статус наложения: на светлом фоне — контрастная красная капсула,
+        // в тёмных темах сохраняется прежний янтарный текст без подложки.
+        bool lightSurface = !IsDarkBackground(t.Bg);
+        Put("ThOverlapBackgroundBrush", B(lightSurface ? "#FEE2E2" : "#00000000"));
+        Put("ThOverlapBorderBrush", B(lightSurface ? "#EF4444" : "#00000000"));
+        Put("ThOverlapTextBrush", B(lightSurface ? "#991B1B" : t.Warn));
         Put("ThHeaderBrush", B(t.Header));
         Put("ThHeaderTextBrush", B(t.HeaderText));
         Put("ThInputBgBrush", B(t.InputBg));

@@ -84,7 +84,7 @@
         "capacity": 4
       }
     },
-    "libraries": [],
+    "libraries": ["ArduinoJson@^7.4.3"],
     "outputs": {},
     "state": {}
   },

@@ -10,6 +10,17 @@ class Hysteresis {
   void begin() {}
   void setTemperature(float value) { temperature_ = value; }
   void setTarget(float value) { target_ = value; }
+  // Полосы задаёт человек: нижний порог = цель − band, верхний = цель + band.
+  float lowerBand() const { return -lower_; }
+  float upperBand() const { return upper_; }
+  void setLowerBand(float value) {
+    if (!isfinite(value)) return;
+    lower_ = -(value < 0.0f ? 0.0f : value);
+  }
+  void setUpperBand(float value) {
+    if (!isfinite(value)) return;
+    upper_ = value < 0.0f ? 0.0f : value;
+  }
   void update(uint32_t) {
     if (isnan(temperature_) || temperature_ < min_ || temperature_ > max_) { heat_ = false; return; }
     if (temperature_ <= target_ + lower_) { heat_ = true; }

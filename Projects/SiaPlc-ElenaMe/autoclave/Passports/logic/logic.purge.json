@@ -1,0 +1,50 @@
+{
+  "format": "siaplc/passport/1",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "project",
+  "id": "logic.purge",
+  "version": "1.0.0",
+  "name": "Продувка",
+  "human": {
+    "icon": "💨",
+    "problem": "Паровой автоклав не должен оставлять воздух в камере — продукт не стерилизуется.",
+    "how": "Продувка выгоняет воздух: температура и время задаются, при таймауте — ошибка.",
+    "tip": "Для полной загрузки продувка дольше; timeout с запасом 1.5–2×."
+  },
+  "inputs": [
+    {
+      "id": "start",
+      "type": "bool"
+    },
+    {
+      "id": "temperature",
+      "type": "real"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "atTemp",
+      "type": "bool"
+    },
+    {
+      "id": "done",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "targetC": {
+      "type": "number",
+      "default": 125
+    },
+    "holdSeconds": {
+      "type": "integer",
+      "default": 60
+    },
+    "timeoutSeconds": {
+      "type": "integer",
+      "default": 600
+    }
+  },
+  "codegenKey": "logic-purge"
+}

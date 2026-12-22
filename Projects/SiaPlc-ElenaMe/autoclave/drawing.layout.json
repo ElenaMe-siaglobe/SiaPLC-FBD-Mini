@@ -1,0 +1,15 @@
+{
+  "format": "siaplc/drawing-layout/1",
+  "project": "autoclave",
+  "savedAt": "2026-12-05 23:42:41",
+  "nodes": {
+    "wifiFallback": {
+      "x": 470,
+      "y": 167
+    },
+    "web1": {
+      "x": 2201,
+      "y": 639
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "format": "siaplc/passport/1",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "project",
+  "id": "logic.program",
+  "version": "1.0.0",
+  "name": "Программа стерилизации",
+  "human": {
+    "icon": "🔁",
+    "problem": "Программы (121/40 и другие) — это сценарий: нагрев → стерилизация → продувка → готово.",
+    "how": "Автомат хранит этапы, остаток времени и выбранный пресет; по завершении — «готово».",
+    "tip": "Один пуск — одна программа; на аварии нагрев выключается, сброс только руками."
+  },
+  "inputs": [
+    {
+      "id": "start",
+      "type": "bool"
+    },
+    {
+      "id": "reset",
+      "type": "bool"
+    },
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "sensorValid",
+      "type": "bool"
+    },
+    {
+      "id": "purgeReady",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "heating",
+      "type": "bool"
+    },
+    {
+      "id": "target",
+      "type": "real"
+    },
+    {
+      "id": "purgeActive",
+      "type": "bool"
+    },
+    {
+      "id": "done",
+      "type": "bool"
+    },
+    {
+      "id": "progress",
+      "type": "real"
+    },
+    {
+      "id": "remaining",
+      "type": "integer"
+    },
+    {
+      "id": "status",
+      "type": "string"
+    },
+    {
+      "id": "program",
+      "type": "integer"
+    }
+  ],
+  "parameters": {
+    "presetCount": {
+      "type": "integer",
+      "default": 10
+    }
+  },
+  "codegenKey": "logic-program"
+}

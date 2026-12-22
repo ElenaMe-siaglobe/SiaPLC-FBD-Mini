@@ -262,11 +262,17 @@
                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                      ToolTip.Tip="Путь к файлу проекта" />
           <!-- Справа: предупреждение схемы (пересечения блоков), если оно есть. -->
-          <TextBlock Grid.Column="1" x:Name="OverlapWarningText" Classes="mono"
-                     Text="{Binding OverlapWarning}" IsVisible="{Binding HasOverlaps}"
-                     Foreground="{Binding OverlapBrush}" FontWeight="SemiBold"
-                     VerticalAlignment="Center" Margin="16,0,0,0"
-                     ToolTip.Tip="{Binding OverlapHint}" />
+          <Border Grid.Column="1" x:Name="OverlapWarningBadge"
+                  IsVisible="{Binding HasOverlaps}" VerticalAlignment="Center"
+                  Margin="16,0,0,0" Padding="9,2,10,3" CornerRadius="999"
+                  BorderThickness="1"
+                  Background="{DynamicResource ThOverlapBackgroundBrush}"
+                  BorderBrush="{DynamicResource ThOverlapBorderBrush}"
+                  ToolTip.Tip="{Binding OverlapHint}">
+            <TextBlock x:Name="OverlapWarningText" Classes="mono"
+                       Text="{Binding OverlapWarning}"
+                       Foreground="{DynamicResource ThOverlapTextBrush}" FontWeight="SemiBold" />
+          </Border>
           <!-- Пользователь переехал сюда: справа, рядом с полным путём проекта. -->
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
                       VerticalAlignment="Center" Margin="16,0,0,0">

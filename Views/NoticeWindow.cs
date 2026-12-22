@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using SiaPLC.FbdMini.Services;
 
 namespace SiaPLC.FbdMini.Views;
@@ -19,16 +20,7 @@ namespace SiaPLC.FbdMini.Views;
 /// </summary>
 public sealed class NoticeWindow : Window
 {
-    private const string BetaHeading = "Программа в бета-тестировании";
-    private const string BetaFirst =
-        "Идёт проверка и стандартизация всех блоков и виджетов. Мы приводим их к единому стандарту: некоторые блоки могут получить новые названия, быть разделены на части или изменить набор портов и параметров.";
-    private const string BetaSecond =
-        "Поэтому схема, собранная в бета-версии, после обновления может потребоваться проверить и поправить. Это не значит, что изменится всё — затронуты будут только блоки, которых коснулась стандартизация.";
-    private const string BetaHintHeading = "Как двигать схему";
-    private const string BetaHint =
-        "Колесо мыши — масштаб. Чтобы сдвинуть схему, нажмите на колесо мыши (среднюю кнопку), удерживайте его и потяните холст в нужную сторону.";
-    private const string BetaManualUpdate =
-        "Запустить обновление можно вручную из папки проекта — нажмите кнопку «Запустить SiaUpdater» ниже.";
+    private const string BetaHeading = "Проект развивается · Следите за обновлениями";
     private const string BetaStartUpdater = "Запустить SiaUpdater";
     private const string ShotSavedBody =
         "Файл сохранён в папке проекта «Скриншоты». Путь к файлу:";
@@ -55,7 +47,13 @@ public sealed class NoticeWindow : Window
     private readonly string _headingSource;
     private readonly string? _actionSource;
     private readonly Action? _actionHandler;
+    private readonly bool _largeHeading;
     private string? _storeAvailableVersion;
+    private readonly TimeSpan _autoHideAfter;
+    private readonly Border? _autoHideTrack;
+    private readonly Border? _autoHideFill;
+    private readonly DispatcherTimer? _autoHideTimer;
+    private DateTime _autoHideStartedUtc;
 
     private NoticeWindow(
         string titleSource,
@@ -67,15 +65,21 @@ public sealed class NoticeWindow : Window
         Action? action = null,
         string? hintHeadingSource = null,
         string? hintSource = null,
-        bool primaryAction = false)
+        bool primaryAction = false,
+        double? autoHideSeconds = null,
+        bool largeHeading = false)
     {
         _titleSource = titleSource;
         _headingSource = headingSource;
         _paragraphSources.AddRange(paragraphSources);
         _actionSource = actionSource;
         _actionHandler = action;
+        _largeHeading = largeHeading;
         _hintHeadingSource = hintHeadingSource;
         _hintSource = hintSource;
+        _autoHideAfter = autoHideSeconds is double seconds && seconds > 0
+            ? TimeSpan.FromSeconds(Math.Clamp(seconds, UiSettings.NoticeSecondsMin, UiSettings.NoticeSecondsMax))
+            : TimeSpan.Zero;
 
         WindowDecorations = WindowDecorations.None;
         TransparencyLevelHint = new[] { Avalonia.Controls.WindowTransparencyLevel.Transparent };
@@ -87,13 +91,14 @@ public sealed class NoticeWindow : Window
         CanMaximize = false;
         WindowStartupLocation = WindowStartupLocation.Manual;
         SizeToContent = SizeToContent.Height;
-        Width = 880;
+        Width = largeHeading ? 1000 : 880;
         AutomationProperties.SetAutomationId(this, "Notice");
 
         _heading = new TextBlock
         {
             FontWeight = FontWeight.Bold,
             TextWrapping = TextWrapping.Wrap,
+            TextAlignment = largeHeading ? TextAlignment.Center : TextAlignment.Left,
             Foreground = ThemeManager.Br("ThAccentBrush")
         };
 
@@ -222,6 +227,40 @@ public sealed class NoticeWindow : Window
         buttons.Children.Add(_ok);
         text.Children.Add(buttons);
 
+        if (_autoHideAfter > TimeSpan.Zero)
+        {
+            // Тонкая полоса под кнопками: заполняется ровно за время показа
+            // стартового сообщения, после чего окно закрывается само.
+            _autoHideFill = new Border
+            {
+                Background = ThemeManager.Br("ThAccentBrush"),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                CornerRadius = new CornerRadius(2),
+                Width = 0
+            };
+            _autoHideTrack = new Border
+            {
+                Height = 4,
+                Margin = new Thickness(0, 4, 0, 0),
+                Background = ThemeManager.Br("ThAccentSoftBrush"),
+                CornerRadius = new CornerRadius(2),
+                ClipToBounds = true,
+                Child = _autoHideFill
+            };
+            AutomationProperties.SetAutomationId(_autoHideTrack, "NoticeProgress");
+            text.Children.Add(_autoHideTrack);
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+            _autoHideTimer = timer;
+            timer.Tick += (_, _) => UpdateAutoHideProgress();
+            Opened += (_, _) =>
+            {
+                _autoHideStartedUtc = DateTime.UtcNow;
+                timer.Start();
+                UpdateAutoHideProgress();
+            };
+            Closed += (_, _) => timer.Stop();
+        }
+
         _card = new Border
         {
             Background = ThemeManager.Br("ThPanelBrush"),
@@ -254,19 +293,19 @@ public sealed class NoticeWindow : Window
         ApplyLook();
     }
 
-    /// <summary>Стартовое уведомление о бете — крупным текстом, до «Понятно».</summary>
+    /// <summary>Стартовое уведомление о бете — одна короткая строка крупным шрифтом.</summary>
     public static NoticeWindow ForBeta(Action startUpdater)
     {
         return new NoticeWindow(
-            "SiaPLC-FBD-Mini — бета-тестирование",
+            "SiaPLC-FBD-Mini — проект развивается",
             BetaHeading,
-            new[] { BetaFirst, BetaSecond, BetaManualUpdate },
+            Array.Empty<string>(),
             "Понятно",
             actionSource: BetaStartUpdater,
             action: startUpdater,
-            hintHeadingSource: BetaHintHeading,
-            hintSource: BetaHint,
-            primaryAction: true);
+            primaryAction: true,
+            autoHideSeconds: UiSettingsStore.Current.NoticeSeconds,
+            largeHeading: true);
     }
 
     /// <summary>Предупреждение по кнопке «?», если локальный SiaPLC-Atlas не отвечает.</summary>
@@ -298,6 +337,11 @@ public sealed class NoticeWindow : Window
     {
         Title = Loc.T(_titleSource);
         _heading.Text = Loc.T(_headingSource);
+        if (_largeHeading)
+        {
+            // Стартовая фраза всегда ровно в две строки: первая заканчивается разделительной точкой.
+            _heading.Text = _heading.Text.Replace(" · ", " ·\n");
+        }
         for (var i = 0; i < _paragraphs.Count && i < _paragraphSources.Count; i++)
         {
             _paragraphs[i].Text = Loc.T(_paragraphSources[i]);
@@ -320,12 +364,37 @@ public sealed class NoticeWindow : Window
         AutomationProperties.SetName(_ok, Loc.T("Понятно"));
     }
 
+    private void UpdateAutoHideProgress()
+    {
+        if (_autoHideTrack is null || _autoHideFill is null || _autoHideAfter <= TimeSpan.Zero)
+        {
+            return;
+        }
+
+        double elapsed = Math.Max(0, (DateTime.UtcNow - _autoHideStartedUtc).TotalMilliseconds);
+        double progress = Math.Clamp(elapsed / _autoHideAfter.TotalMilliseconds, 0, 1);
+        double width = _autoHideTrack.Bounds.Width;
+        if (width > 0)
+        {
+            _autoHideFill.Width = width * progress;
+        }
+        if (progress >= 1)
+        {
+            _autoHideTimer?.Stop();
+            Close();
+        }
+    }
+
     private void ApplyLook()
     {
         _card.CornerRadius = new CornerRadius(Math.Max(0, ThemeManager.Current.CardRadius));
         FontFamily = new FontFamily(ThemeManager.Current.UiFont);
         var size = Math.Clamp(UiSettingsStore.Current.FontSize, 16, 28);
-        _heading.FontSize = size * 1.18;
+        _heading.FontSize = _largeHeading ? size * 2.36 : size * 1.18;
+        if (_largeHeading)
+        {
+            _heading.LineHeight = _heading.FontSize * 1.16;
+        }
         _updateCard.CornerRadius = new CornerRadius(Math.Max(0, ThemeManager.Current.CardRadius));
         _updateText.FontSize = size;
         _updateText.LineHeight = size * 1.4;

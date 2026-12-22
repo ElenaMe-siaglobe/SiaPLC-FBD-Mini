@@ -1,0 +1,237 @@
+{
+  "format": "siaplc/programs/2",
+  "schemaVersion": 2,
+  "id": "autoclave",
+  "name": "Автоклав",
+  "devices": [
+    "autoclave"
+  ],
+  "templateId": "groups-queue-v1",
+  "templateVersion": 1,
+  "description": "Программы, группы и очередь автоклава",
+  "queueEnabled": true,
+  "fields": [
+    {
+      "id": "name",
+      "label": "Название",
+      "type": "string",
+      "unit": "",
+      "hint": "до 16 символов на LCD"
+    },
+    {
+      "id": "temp",
+      "label": "Температура",
+      "type": "temperature",
+      "unit": "°C",
+      "hint": "обычно 110–134 °C",
+      "min": 0,
+      "max": 140,
+      "step": 1
+    },
+    {
+      "id": "holdMin",
+      "label": "Выдержка",
+      "type": "duration",
+      "unit": "мин",
+      "hint": "1–600 мин по желанию",
+      "min": 0,
+      "max": 600,
+      "step": 1
+    },
+    {
+      "id": "purge",
+      "label": "Продувка",
+      "type": "profile",
+      "unit": "",
+      "hint": "профиль продувки"
+    },
+    {
+      "id": "load",
+      "label": "Загрузка",
+      "type": "string",
+      "unit": "",
+      "hint": "что кладут в камеру"
+    }
+  ],
+  "purgeProfiles": [
+    {
+      "id": "meat",
+      "name": "Пар: мясо / рыба",
+      "cutoff": 125,
+      "holdMin": 1,
+      "valve": true
+    },
+    {
+      "id": "milk",
+      "name": "Пар: молоко / деликатная",
+      "cutoff": 97,
+      "holdMin": 2,
+      "valve": true
+    },
+    {
+      "id": "veg",
+      "name": "Пар: овощи / пастеризация",
+      "cutoff": 93,
+      "holdMin": 1,
+      "valve": true
+    },
+    {
+      "id": "water",
+      "name": "Вода / без продувки",
+      "cutoff": 0,
+      "holdMin": 0,
+      "valve": false
+    }
+  ],
+  "steps": [
+    {
+      "name": "Ожидание",
+      "desc": "нажмите «ПУСК»"
+    },
+    {
+      "name": "Нагрев",
+      "desc": "до температуры продувки"
+    },
+    {
+      "name": "Продувка",
+      "desc": "выпуск пара"
+    },
+    {
+      "name": "Стерилизация",
+      "desc": "выход на рабочую температуру"
+    },
+    {
+      "name": "Выдержка",
+      "desc": "держим температуру"
+    },
+    {
+      "name": "Завершение",
+      "desc": "остывание до 60 °C"
+    }
+  ],
+  "programs": [
+    {
+      "id": "p1",
+      "name": "Инструменты 121°C / 20",
+      "temp": 121,
+      "holdMin": 20,
+      "purge": "meat",
+      "load": "инструменты"
+    },
+    {
+      "id": "p2",
+      "name": "Инструменты 134°C / 10",
+      "temp": 134,
+      "holdMin": 10,
+      "purge": "meat",
+      "load": "инструменты"
+    },
+    {
+      "id": "p3",
+      "name": "Хирург. комплект 134°C / 18",
+      "temp": 134,
+      "holdMin": 18,
+      "purge": "meat",
+      "load": "хирургический комплект"
+    },
+    {
+      "id": "p4",
+      "name": "Мягкие материалы 121°C / 30",
+      "temp": 121,
+      "holdMin": 30,
+      "purge": "milk",
+      "load": "мягкие материалы"
+    },
+    {
+      "id": "p5",
+      "name": "Стекло · лаборатория 121°C / 15",
+      "temp": 121,
+      "holdMin": 15,
+      "purge": "veg",
+      "load": "стекло"
+    },
+    {
+      "id": "p6",
+      "name": "Медицинские отходы 121°C / 60",
+      "temp": 121,
+      "holdMin": 60,
+      "purge": "meat",
+      "load": "медицинские отходы"
+    },
+    {
+      "id": "p7",
+      "name": "Жидкости (молоко) 110°C / 20",
+      "temp": 110,
+      "holdMin": 20,
+      "purge": "milk",
+      "load": "жидкости в закрытой таре"
+    },
+    {
+      "id": "p8",
+      "name": "Резина · силикон 121°C / 20",
+      "temp": 121,
+      "holdMin": 20,
+      "purge": "milk",
+      "load": "резину и силикон"
+    },
+    {
+      "id": "p9",
+      "name": "Быстрая 125°C / 8",
+      "temp": 125,
+      "holdMin": 8,
+      "purge": "meat",
+      "load": "инструменты"
+    },
+    {
+      "id": "p10",
+      "name": "Сухой жар 135°C / 25",
+      "temp": 135,
+      "holdMin": 25,
+      "purge": "water",
+      "load": "сухие изделия"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g1",
+      "name": "Хирургия",
+      "programIds": [
+        "p2",
+        "p3"
+      ]
+    },
+    {
+      "id": "g2",
+      "name": "Мягкие материалы",
+      "programIds": [
+        "p4",
+        "p8"
+      ]
+    },
+    {
+      "id": "g3",
+      "name": "Медицинские отходы",
+      "programIds": [
+        "p6"
+      ]
+    },
+    {
+      "id": "g4",
+      "name": "Жидкости",
+      "programIds": [
+        "p7",
+        "p5"
+      ]
+    }
+  ],
+  "queue": [
+    {
+      "kind": "program",
+      "programId": "p1"
+    },
+    {
+      "kind": "program",
+      "programId": "p9"
+    }
+  ]
+}

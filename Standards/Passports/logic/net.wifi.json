@@ -109,7 +109,17 @@
         "method": "apSsid"
       }
     },
-    "libraries": []
+    "libraries": [],
+    "runtimeSettings": [
+      {
+        "tag": "wifi.fallbackMs",
+        "get": "fallbackMs",
+        "set": "setFallbackMs",
+        "type": "integer",
+        "min": 120000,
+        "max": 120000
+      }
+    ]
   },
   "short": "WIFI"
 }

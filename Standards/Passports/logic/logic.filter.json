@@ -57,7 +57,17 @@
       "out": "float"
     },
     "constructor": "(@alpha)",
-    "libraries": []
+    "libraries": [],
+    "runtimeSettings": [
+      {
+        "tag": "filter.alpha",
+        "get": "alpha",
+        "set": "setAlpha",
+        "type": "number",
+        "min": 0.01,
+        "max": 1
+      }
+    ]
   },
   "short": "FILTER"
 }

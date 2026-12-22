@@ -1,0 +1,688 @@
+{
+  "format": "siaplc-aistudio/hmi/1",
+  "generatedBy": "SiaPLC-AiStudio",
+  "caseId": "autoclave",
+  "project": "Автоклав",
+  "device": "ESP32-S3-DevKitC-1 N16R8",
+  "board": "esp32-s3-devkitc-1-n16r8",
+  "source": "project.ir.json",
+  "api": {
+    "state": "api/state",
+    "command": "api/command",
+    "pollMs": 1000
+  },
+  "pages": [
+    {
+      "id": "status",
+      "title": "Состояние"
+    },
+    {
+      "id": "programs",
+      "title": "Программы"
+    },
+    {
+      "id": "settings",
+      "title": "Настройки"
+    },
+    {
+      "id": "wifi",
+      "title": "WiFi"
+    },
+    {
+      "id": "events",
+      "title": "Журнал"
+    }
+  ],
+  "status": {
+    "eyebrow": "ТЕМПЕРАТУРА",
+    "primary": {
+      "tag": "temperature",
+      "unit": "°C",
+      "decimals": 1
+    },
+    "stage": {
+      "tag": "stageText",
+      "toneTag": "stageTone"
+    },
+    "secondary": [
+      {
+        "label": "Цель",
+        "tag": "target",
+        "kind": "num",
+        "unit": "°C",
+        "decimals": 0
+      },
+      {
+        "label": "Осталось",
+        "tag": "remaining",
+        "kind": "time"
+      },
+      {
+        "label": "Нагрев",
+        "tag": "heating",
+        "kind": "bool",
+        "on": "вкл",
+        "off": "выкл"
+      }
+    ],
+    "progress": {
+      "tag": "progress",
+      "labelTag": "programLabel",
+      "decimals": 0
+    },
+    "timeline": [
+      {
+        "id": "idle",
+        "label": "Ожидание"
+      },
+      {
+        "id": "purge",
+        "label": "Продувка"
+      },
+      {
+        "id": "heat",
+        "label": "Нагрев"
+      },
+      {
+        "id": "sterilize",
+        "label": "Стерилизация"
+      },
+      {
+        "id": "done",
+        "label": "Готово"
+      }
+    ],
+    "hintTag": "hint",
+    "actions": [
+      {
+        "action": "start",
+        "label": "Старт",
+        "kind": "primary"
+      },
+      {
+        "action": "stop",
+        "label": "Стоп",
+        "kind": "danger"
+      },
+      {
+        "action": "reset",
+        "label": "Сброс",
+        "kind": "ghost"
+      }
+    ],
+    "table": {
+      "title": "Параметры",
+      "columns": [
+        "Параметр",
+        "Значение",
+        "Норма",
+        "Статус"
+      ],
+      "rows": [
+        {
+          "label": "Температура",
+          "tag": "temperature",
+          "kind": "range",
+          "norm": "по уставке",
+          "unit": "°C",
+          "decimals": 1,
+          "min": 0,
+          "max": 140,
+          "toneTag": "temperatureTone",
+          "statusTag": "temperatureStatus"
+        },
+        {
+          "label": "Цель программы",
+          "tag": "target",
+          "kind": "num",
+          "norm": "по программе",
+          "unit": "°C"
+        },
+        {
+          "label": "Этап",
+          "tag": "stageText",
+          "kind": "text",
+          "norm": "IDLE → DONE",
+          "toneTag": "stageTone",
+          "statusTag": "stageStatus"
+        },
+        {
+          "label": "Нагрев",
+          "tag": "heating",
+          "kind": "bool",
+          "norm": "по гистерезису",
+          "on": "включён",
+          "off": "выключен",
+          "toneTag": "heatingTone",
+          "statusTag": "heatingStatus"
+        },
+        {
+          "label": "Реле",
+          "tag": "relay",
+          "kind": "bool",
+          "norm": "импульсный выход",
+          "on": "вкл",
+          "off": "выкл",
+          "toneTag": "relayTone",
+          "statusTag": "relayStatus"
+        },
+        {
+          "label": "Датчик NTC",
+          "tag": "sensorText",
+          "kind": "text",
+          "norm": "исправен",
+          "toneTag": "sensorTone",
+          "statusTag": "sensorStatus"
+        },
+        {
+          "label": "WiFi",
+          "tag": "wifiText",
+          "kind": "text",
+          "norm": "STA или AP",
+          "toneTag": "wifiTone",
+          "statusTag": "wifiStatus"
+        },
+        {
+          "label": "Защита",
+          "tag": "safetyText",
+          "kind": "text",
+          "norm": "≤ 140 °C",
+          "toneTag": "safetyTone",
+          "statusTag": "safetyStatus"
+        }
+      ]
+    }
+  },
+  "presets": {
+    "title": "Программы стерилизации",
+    "hint": "Выберите программу до пуска. Во время цикла выбор заблокирован.",
+    "tag": "activePreset",
+    "items": [
+      {
+        "id": "p1",
+        "no": 1,
+        "name": "Инструменты 121°C / 20",
+        "steps": [
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 121,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 1200,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "выкл",
+        "temperatureText": "121 °C",
+        "durationText": "20 мин"
+      },
+      {
+        "id": "p2",
+        "no": 2,
+        "name": "Инструменты 134°C / 10",
+        "steps": [
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 134,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 600,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "выкл",
+        "temperatureText": "134 °C",
+        "durationText": "10 мин"
+      },
+      {
+        "id": "p3",
+        "no": 3,
+        "name": "Хирург. комплект 134°C / 18",
+        "steps": [
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 134,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 1080,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "выкл",
+        "temperatureText": "134 °C",
+        "durationText": "18 мин"
+      },
+      {
+        "id": "p4",
+        "no": 4,
+        "name": "Мягкие материалы 121°C / 30",
+        "steps": [
+          {
+            "type": "purge",
+            "enabled": true,
+            "targetC": 97,
+            "seconds": 120,
+            "doorSafeC": 0
+          },
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 121,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 1800,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "97 °C · 120 с",
+        "temperatureText": "121 °C",
+        "durationText": "30 мин"
+      },
+      {
+        "id": "p5",
+        "no": 5,
+        "name": "Стекло · лаборатория 121°C / 15",
+        "steps": [
+          {
+            "type": "purge",
+            "enabled": true,
+            "targetC": 93,
+            "seconds": 60,
+            "doorSafeC": 0
+          },
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 121,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 900,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "93 °C · 60 с",
+        "temperatureText": "121 °C",
+        "durationText": "15 мин"
+      },
+      {
+        "id": "p6",
+        "no": 6,
+        "name": "Медицинские отходы 121°C / 60",
+        "steps": [
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 121,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 3600,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "выкл",
+        "temperatureText": "121 °C",
+        "durationText": "60 мин"
+      },
+      {
+        "id": "p7",
+        "no": 7,
+        "name": "Жидкости (молоко) 110°C / 20",
+        "steps": [
+          {
+            "type": "purge",
+            "enabled": true,
+            "targetC": 97,
+            "seconds": 120,
+            "doorSafeC": 0
+          },
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 110,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 1200,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "97 °C · 120 с",
+        "temperatureText": "110 °C",
+        "durationText": "20 мин"
+      },
+      {
+        "id": "p8",
+        "no": 8,
+        "name": "Резина · силикон 121°C / 20",
+        "steps": [
+          {
+            "type": "purge",
+            "enabled": true,
+            "targetC": 97,
+            "seconds": 120,
+            "doorSafeC": 0
+          },
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 121,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 1200,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "97 °C · 120 с",
+        "temperatureText": "121 °C",
+        "durationText": "20 мин"
+      },
+      {
+        "id": "p9",
+        "no": 9,
+        "name": "Быстрая 125°C / 8",
+        "steps": [
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 125,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 480,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "выкл",
+        "temperatureText": "125 °C",
+        "durationText": "8 мин"
+      },
+      {
+        "id": "p10",
+        "no": 10,
+        "name": "Сухой жар 135°C / 25",
+        "steps": [
+          {
+            "type": "heat",
+            "enabled": true,
+            "targetC": 135,
+            "seconds": 0,
+            "doorSafeC": 0
+          },
+          {
+            "type": "hold",
+            "enabled": true,
+            "targetC": 0,
+            "seconds": 1500,
+            "doorSafeC": 0
+          }
+        ],
+        "stepsFormat": "siaplc/program-steps/1",
+        "purgeText": "выкл",
+        "temperatureText": "135 °C",
+        "durationText": "25 мин"
+      }
+    ]
+  },
+  "settings": {
+    "title": "Настройки",
+    "hint": "Настройки хранятся в LittleFS. Стендовый режим — на вкладке «Стенд».",
+    "groups": [
+      {
+        "title": "Регулирование",
+        "fields": [
+          {
+            "id": "filter.alpha",
+            "label": "Фильтр α",
+            "type": "number",
+            "min": 0.01,
+            "max": 1,
+            "step": 0.01,
+            "unit": "",
+            "value": 0.2,
+            "hint": "0.01…1.0, меньше — плавнее",
+            "options": []
+          },
+          {
+            "id": "hysteresis.lowerOffsetC",
+            "label": "Гистерезис: нижний",
+            "type": "number",
+            "min": -20,
+            "max": 0,
+            "step": 0.5,
+            "unit": "°C",
+            "value": -1,
+            "hint": "Включение ниже цели",
+            "options": []
+          },
+          {
+            "id": "hysteresis.upperOffsetC",
+            "label": "Гистерезис: верхний",
+            "type": "number",
+            "min": 0,
+            "max": 20,
+            "step": 0.5,
+            "unit": "°C",
+            "value": 1,
+            "hint": "Выключение выше цели",
+            "options": []
+          },
+          {
+            "id": "relay.pulseOnMs",
+            "label": "Импульс: включение",
+            "type": "integer",
+            "min": 100,
+            "max": 10000,
+            "step": 100,
+            "unit": "мс",
+            "value": 2000,
+            "hint": "100…10000 мс",
+            "options": []
+          },
+          {
+            "id": "relay.pulseOffMs",
+            "label": "Импульс: пауза",
+            "type": "integer",
+            "min": 100,
+            "max": 10000,
+            "step": 100,
+            "unit": "мс",
+            "value": 5000,
+            "hint": "100…10000 мс",
+            "options": []
+          },
+          {
+            "id": "calibration.offsetC",
+            "label": "Калибровка",
+            "type": "number",
+            "min": -10,
+            "max": 10,
+            "step": 0.1,
+            "unit": "°C",
+            "value": 0,
+            "hint": "−10…+10 °C",
+            "options": []
+          }
+        ]
+      },
+      {
+        "title": "Безопасность",
+        "fields": [
+          {
+            "id": "safety.maxTemperatureC",
+            "label": "Максимум температуры",
+            "type": "number",
+            "min": 0,
+            "max": 140,
+            "step": 1,
+            "unit": "°C",
+            "value": 140,
+            "hint": "Аварийный порог нагрева",
+            "options": []
+          }
+        ]
+      }
+    ]
+  },
+  "wifi": {
+    "title": "WiFi",
+    "hint": "STA — основной режим. AP поднимается через заданное время без связи.",
+    "fields": [
+      {
+        "id": "wifi.staSsid",
+        "label": "Сеть (SSID)",
+        "type": "text",
+        "hint": "Имя домашней сети",
+        "value": ""
+      },
+      {
+        "id": "wifi.staPassword",
+        "label": "Пароль сети",
+        "type": "password",
+        "hint": "Пароль STA",
+        "value": ""
+      },
+      {
+        "id": "wifi.apSsid",
+        "label": "Точка доступа",
+        "type": "text",
+        "hint": "Имя сети платы",
+        "value": "SiaGlobe-autoclave"
+      },
+      {
+        "id": "wifi.apPassword",
+        "label": "Пароль AP",
+        "type": "password",
+        "hint": "Сменить перед установкой",
+        "value": "siaglobe"
+      },
+      {
+        "id": "wifi.fallbackMs",
+        "label": "Переход в AP через",
+        "type": "integer",
+        "hint": "После потери STA",
+        "min": 120000,
+        "max": 120000,
+        "step": 1000,
+        "unit": "мс",
+        "value": 120000
+      },
+      {
+        "id": "web.user",
+        "label": "Веб-логин",
+        "type": "text",
+        "hint": "Basic Auth для изменения настроек",
+        "value": "admin"
+      },
+      {
+        "id": "web.password",
+        "label": "Веб-пароль",
+        "type": "password",
+        "hint": "Сменить перед установкой",
+        "value": "siaglobe"
+      }
+    ]
+  },
+  "bench": {
+    "title": "Стендовый режим",
+    "hint": "Подменяется только чтение датчиков. Автомат, защиты и реле работают по-настоящему. Режим не сохраняется в NVS.",
+    "persisted": false,
+    "actions": {
+      "toggle": "bench.set",
+      "temperature": "bench.temperature",
+      "fault": "bench.fault"
+    },
+    "sensors": [
+      {
+        "id": "ntc1",
+        "label": "NTC",
+        "kind": "ntc",
+        "unit": "°C",
+        "min": -40,
+        "max": 200,
+        "step": 0.5,
+        "start": 25
+      }
+    ]
+  },
+  "diagnostics": {
+    "title": "Диагностика (демо)",
+    "demoOnly": true,
+    "hint": "Проверка реакции панели на аварии. На плате этих кнопок не будет.",
+    "actions": [
+      {
+        "action": "diag.sensorFault",
+        "label": "Обрыв NTC",
+        "kind": "ghost"
+      },
+      {
+        "action": "diag.overheat",
+        "label": "Перегрев",
+        "kind": "ghost"
+      },
+      {
+        "action": "diag.clearFault",
+        "label": "Сбросить аварию",
+        "kind": "ghost"
+      }
+    ]
+  },
+  "notes": {
+    "demo": "Демо-сервер Studio · значения из IR",
+    "firmware": "Эта же панель уходит на ESP32-S3"
+  }
+}
