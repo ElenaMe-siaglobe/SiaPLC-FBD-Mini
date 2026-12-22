@@ -70,3 +70,7 @@ Projects/**/.pio/
 # Документация не отдаётся в GitHub — папка docs остаётся только локально.
 docs/
 **/docs/
+
+# HANDOFF.md — внутренний документ, на GitHub не заливается (передача смены).
+HANDOFF.md
+**/HANDOFF.md
