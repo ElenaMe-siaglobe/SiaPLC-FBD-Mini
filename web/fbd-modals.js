@@ -556,7 +556,7 @@
     document.getElementById('projectsSearch').value = '';
     document.getElementById('projectsBoard').value = '';
     document.getElementById('projectsStatus').value = '';
-    document.getElementById('projectsSort').value = nextSource === 'atlas' ? 'name' : 'updated';
+    document.getElementById('projectsSort').value = projectsSource === 'atlas' ? 'name' : 'updated';
     renderProjects();
   });
 
@@ -602,7 +602,7 @@
     document.getElementById('projectsSearch').value = '';
     document.getElementById('projectsBoard').value = '';
     document.getElementById('projectsStatus').value = '';
-    document.getElementById('projectsSort').value = 'updated';
+    document.getElementById('projectsSort').value = nextSource === 'atlas' ? 'name' : 'updated';
     renderProjects();
   });
 
