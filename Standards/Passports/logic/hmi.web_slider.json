@@ -31,6 +31,11 @@
     "key": {
       "type": "string",
       "default": "web_slider"
+    },
+    "default": {
+      "type": "number",
+      "title": "Значение по умолчанию",
+      "default": 0
     }
   },
   "widget": "slider_control",
@@ -53,7 +58,7 @@
     "snippet": "blocks/web_control.cpp.tpl",
     "init": "begin",
     "update": "update",
-    "constructor": "(@key)",
+    "constructor": "(@key, false, @default)",
     "registry": {
       "numbers": {
         "toggle": "setNumber",

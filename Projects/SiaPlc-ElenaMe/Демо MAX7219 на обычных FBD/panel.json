@@ -1,0 +1,637 @@
+{
+  "format": "sia-panel/2",
+  "name": "Демо MAX7219 на обычных FBD",
+  "mode": "tablet",
+  "settings": {
+    "grid": true,
+    "snap": true,
+    "gridSize": 10,
+    "editMode": true,
+    "autoSave": false,
+    "header": {
+      "show": true,
+      "showClock": false,
+      "showStatus": true
+    }
+  },
+  "activePageId": "main",
+  "pageOrder": [
+    "main",
+    "clock",
+    "network"
+  ],
+  "pages": {
+    "main": {
+      "id": "main",
+      "name": "Часы",
+      "widgets": [
+        {
+          "id": "matrix",
+          "type": "matrix_64x8",
+          "props": {
+            "title": "ВРЕМЯ NTP",
+            "bind": "matrix_time"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 136,
+              "w": 984,
+              "h": 190
+            },
+            "phone": {
+              "x": 10,
+              "y": 118,
+              "w": 358,
+              "h": 130
+            }
+          }
+        },
+        {
+          "id": "wifiState",
+          "type": "status_lamp",
+          "props": {
+            "title": "WI-FI",
+            "on": false,
+            "colorOn": "#34d399",
+            "colorOff": "#334155",
+            "bind": "wifi_connected"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 346,
+              "w": 240,
+              "h": 96
+            },
+            "phone": {
+              "x": 10,
+              "y": 260,
+              "w": 170,
+              "h": 78
+            }
+          }
+        },
+        {
+          "id": "ntpState",
+          "type": "status_lamp",
+          "props": {
+            "title": "NTP",
+            "on": false,
+            "colorOn": "#34d399",
+            "colorOff": "#334155",
+            "bind": "ntp_synced"
+          },
+          "layout": {
+            "tablet": {
+              "x": 280,
+              "y": 346,
+              "w": 240,
+              "h": 96
+            },
+            "phone": {
+              "x": 198,
+              "y": 260,
+              "w": 170,
+              "h": 78
+            }
+          }
+        },
+        {
+          "id": "ntpServerView",
+          "type": "info_value",
+          "props": {
+            "title": "NTP-СЕРВЕР",
+            "label": "NTP-СЕРВЕР",
+            "value": "—",
+            "unit": "",
+            "hint": "имя сервера времени",
+            "tone": "normal",
+            "bind": "ntp_server"
+          },
+          "layout": {
+            "tablet": {
+              "x": 540,
+              "y": 346,
+              "w": 300,
+              "h": 96
+            },
+            "phone": {
+              "x": 10,
+              "y": 350,
+              "w": 358,
+              "h": 88
+            }
+          }
+        }
+      ]
+    },
+    "clock": {
+      "id": "clock",
+      "name": "Настройки часов",
+      "widgets": [
+        {
+          "id": "matrixPreview",
+          "type": "matrix_64x8",
+          "props": {
+            "title": "ПРЕДПРОСМОТР",
+            "bind": "matrix_time"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 136,
+              "w": 984,
+              "h": 145
+            },
+            "phone": {
+              "x": 10,
+              "y": 118,
+              "w": 358,
+              "h": 115
+            }
+          }
+        },
+        {
+          "id": "wShowSeconds",
+          "type": "switch",
+          "props": {
+            "title": "Показывать секунды",
+            "bind": "showSeconds",
+            "tag": "",
+            "targetKey": "",
+            "action": "toggle",
+            "value": true,
+            "disabled": false,
+            "textOn": "ВКЛ",
+            "textOff": "ВЫКЛ"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 300,
+              "w": 312,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 250,
+              "w": 358,
+              "h": 62
+            }
+          }
+        },
+        {
+          "id": "wSecondsSmall",
+          "type": "switch",
+          "props": {
+            "title": "Секунды мелким шрифтом",
+            "bind": "secondsSmall",
+            "tag": "",
+            "targetKey": "",
+            "action": "toggle",
+            "value": true,
+            "disabled": false,
+            "textOn": "ВКЛ",
+            "textOff": "ВЫКЛ"
+          },
+          "layout": {
+            "tablet": {
+              "x": 348,
+              "y": 300,
+              "w": 312,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 318,
+              "w": 358,
+              "h": 62
+            }
+          }
+        },
+        {
+          "id": "wBlinkColon",
+          "type": "switch",
+          "props": {
+            "title": "Мигать двоеточием",
+            "bind": "blinkColon",
+            "tag": "",
+            "targetKey": "",
+            "action": "toggle",
+            "value": true,
+            "disabled": false,
+            "textOn": "ВКЛ",
+            "textOff": "ВЫКЛ"
+          },
+          "layout": {
+            "tablet": {
+              "x": 676,
+              "y": 300,
+              "w": 312,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 386,
+              "w": 358,
+              "h": 62
+            }
+          }
+        },
+        {
+          "id": "wPadHour",
+          "type": "switch",
+          "props": {
+            "title": "Ведущий ноль у часов",
+            "bind": "padHour",
+            "tag": "",
+            "targetKey": "",
+            "action": "toggle",
+            "value": true,
+            "disabled": false,
+            "textOn": "ВКЛ",
+            "textOff": "ВЫКЛ"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 388,
+              "w": 312,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 454,
+              "w": 358,
+              "h": 62
+            }
+          }
+        },
+        {
+          "id": "wAlternate",
+          "type": "switch",
+          "props": {
+            "title": "Чередовать время и дату",
+            "bind": "alternate",
+            "tag": "",
+            "targetKey": "",
+            "action": "toggle",
+            "value": true,
+            "disabled": false,
+            "textOn": "ВКЛ",
+            "textOff": "ВЫКЛ"
+          },
+          "layout": {
+            "tablet": {
+              "x": 348,
+              "y": 388,
+              "w": 312,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 522,
+              "w": 358,
+              "h": 62
+            }
+          }
+        },
+        {
+          "id": "wShowYear",
+          "type": "switch",
+          "props": {
+            "title": "Добавлять год к дате",
+            "bind": "showYear",
+            "tag": "",
+            "targetKey": "",
+            "action": "toggle",
+            "value": false,
+            "disabled": false,
+            "textOn": "ВКЛ",
+            "textOff": "ВЫКЛ"
+          },
+          "layout": {
+            "tablet": {
+              "x": 676,
+              "y": 388,
+              "w": 312,
+              "h": 80
+            },
+            "phone": {
+              "x": 10,
+              "y": 590,
+              "w": 358,
+              "h": 62
+            }
+          }
+        },
+        {
+          "id": "wBrightness",
+          "type": "slider",
+          "props": {
+            "title": "Яркость матрицы",
+            "value": 8,
+            "min": 0,
+            "max": 15,
+            "step": 1,
+            "unit": "из 15",
+            "decimals": 0,
+            "bind": "clockBrightness",
+            "tag": "",
+            "targetKey": "clockBrightness",
+            "action": "setNumber",
+            "disabled": false
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 500,
+              "w": 470,
+              "h": 92
+            },
+            "phone": {
+              "x": 10,
+              "y": 670,
+              "w": 358,
+              "h": 82
+            }
+          }
+        },
+        {
+          "id": "wTimeSeconds",
+          "type": "number_field",
+          "props": {
+            "title": "Время на экране",
+            "value": 55,
+            "min": 1,
+            "max": 3600,
+            "step": 1,
+            "unit": "с",
+            "bind": "timeSeconds",
+            "targetKey": "timeSeconds",
+            "action": "setNumber"
+          },
+          "layout": {
+            "tablet": {
+              "x": 510,
+              "y": 500,
+              "w": 234,
+              "h": 92
+            },
+            "phone": {
+              "x": 10,
+              "y": 760,
+              "w": 358,
+              "h": 80
+            }
+          }
+        },
+        {
+          "id": "wDateSeconds",
+          "type": "number_field",
+          "props": {
+            "title": "Дата на экране",
+            "value": 5,
+            "min": 1,
+            "max": 3600,
+            "step": 1,
+            "unit": "с",
+            "bind": "dateSeconds",
+            "targetKey": "dateSeconds",
+            "action": "setNumber"
+          },
+          "layout": {
+            "tablet": {
+              "x": 750,
+              "y": 500,
+              "w": 244,
+              "h": 92
+            },
+            "phone": {
+              "x": 10,
+              "y": 850,
+              "w": 358,
+              "h": 80
+            }
+          }
+        },
+        {
+          "id": "wDateFormat",
+          "type": "select",
+          "props": {
+            "title": "Показывать вместо времени",
+            "name": "dateFormat",
+            "bind": "dateFormat",
+            "targetKey": "dateFormat",
+            "options": [
+              "16 декабря",
+              "16.12",
+              "16 12",
+              "вторник",
+              "вт"
+            ],
+            "value": 0,
+            "action": "mode",
+            "disabled": false
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 612,
+              "w": 470,
+              "h": 94
+            },
+            "phone": {
+              "x": 10,
+              "y": 940,
+              "w": 358,
+              "h": 84
+            }
+          }
+        }
+      ]
+    },
+    "network": {
+      "id": "network",
+      "name": "Сеть",
+      "widgets": [
+        {
+          "id": "wifi",
+          "type": "wifi_setup",
+          "props": {
+            "title": "ДОМАШНЯЯ СЕТЬ",
+            "buttonSave": "Сохранить",
+            "buttonForget": "Забыть сеть",
+            "sensitive": true,
+            "bind": "wifi"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 136,
+              "w": 420,
+              "h": 300
+            },
+            "phone": {
+              "x": 10,
+              "y": 118,
+              "w": 358,
+              "h": 320
+            }
+          }
+        }
+      ]
+    }
+  },
+  "sharedWidgets": [
+    {
+      "id": "header",
+      "type": "web_header",
+      "props": {
+        "title": "Демо MAX7219 на обычных FBD",
+        "status": "",
+        "alarm": false,
+        "showClock": false,
+        "showModes": true,
+        "showSim": false,
+        "bind": "header"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 16,
+          "w": 984,
+          "h": 56
+        },
+        "phone": {
+          "x": 10,
+          "y": 10,
+          "w": 358,
+          "h": 52
+        }
+      }
+    },
+    {
+      "id": "tabs",
+      "type": "tab_menu",
+      "props": {},
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 80,
+          "w": 984,
+          "h": 44
+        },
+        "phone": {
+          "x": 10,
+          "y": 68,
+          "w": 358,
+          "h": 40
+        }
+      }
+    }
+  ],
+  "selectedId": "matrix",
+  "widgets": [
+    {
+      "id": "matrix",
+      "type": "matrix_64x8",
+      "props": {
+        "title": "ВРЕМЯ NTP",
+        "bind": "matrix_time"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 136,
+          "w": 984,
+          "h": 190
+        },
+        "phone": {
+          "x": 10,
+          "y": 118,
+          "w": 358,
+          "h": 130
+        }
+      }
+    },
+    {
+      "id": "wifiState",
+      "type": "status_lamp",
+      "props": {
+        "title": "WI-FI",
+        "on": false,
+        "colorOn": "#34d399",
+        "colorOff": "#334155",
+        "bind": "wifi_connected"
+      },
+      "layout": {
+        "tablet": {
+          "x": 20,
+          "y": 346,
+          "w": 240,
+          "h": 96
+        },
+        "phone": {
+          "x": 10,
+          "y": 260,
+          "w": 170,
+          "h": 78
+        }
+      }
+    },
+    {
+      "id": "ntpState",
+      "type": "status_lamp",
+      "props": {
+        "title": "NTP",
+        "on": false,
+        "colorOn": "#34d399",
+        "colorOff": "#334155",
+        "bind": "ntp_synced"
+      },
+      "layout": {
+        "tablet": {
+          "x": 280,
+          "y": 346,
+          "w": 240,
+          "h": 96
+        },
+        "phone": {
+          "x": 198,
+          "y": 260,
+          "w": 170,
+          "h": 78
+        }
+      }
+    },
+    {
+      "id": "ntpServerView",
+      "type": "info_value",
+      "props": {
+        "title": "NTP-СЕРВЕР",
+        "label": "NTP-СЕРВЕР",
+        "value": "—",
+        "unit": "",
+        "hint": "имя сервера времени",
+        "tone": "normal",
+        "bind": "ntp_server"
+      },
+      "layout": {
+        "tablet": {
+          "x": 540,
+          "y": 346,
+          "w": 300,
+          "h": 96
+        },
+        "phone": {
+          "x": 10,
+          "y": 350,
+          "w": 358,
+          "h": 88
+        }
+      }
+    }
+  ]
+}

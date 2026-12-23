@@ -46,7 +46,7 @@ public partial class MainWindow : ChromeWindow
     private HmiSimulator? _hmi;
     private PultWindow? _hmiWindow;
     private ComboBox? _portBox;
-    private TextBlock? _serialStateText;
+    private Border? _serialStateBadge;
     private Avalonia.Controls.Shapes.Ellipse? _serialStateDot;
     private DispatcherTimer? _portsTimer;
     private string _savedSerialPort = string.Empty;
@@ -55,6 +55,7 @@ public partial class MainWindow : ChromeWindow
     private string _serialUiSignature = string.Empty;
     private Button? _buildButton;
     private Button? _flashButton;
+    private Button? _pageButton;
     private string _chromeTitle = string.Empty;
     private TextBlock? _chromeTitleBlock;
     private Button? _bottomButton;
@@ -143,6 +144,7 @@ public partial class MainWindow : ChromeWindow
     private Window? _formWindow;
     private Border? _formShell;
     private Grid? _formHost;
+    private LayoutTransformControl? _formScaleHost;
     private DispatcherTimer? _formHideTimer;
 
     // Журнал — тоже своё окно поверх холста: панелью он сдвигал схему и сужал вебвью,
@@ -150,6 +152,7 @@ public partial class MainWindow : ChromeWindow
     // главного окна при первом открытии (см. EnsureLogWindow).
     private Window? _logWindow;
     private Border? _logShell;
+    private LayoutTransformControl? _logScaleHost;
     private Avalonia.Media.TranslateTransform? _logSlide;
     private DispatcherTimer? _logHideTimer;
 
@@ -473,11 +476,6 @@ public partial class MainWindow : ChromeWindow
         if (_serialUiMode != mode)
         {
             _serialUiMode = mode;
-            if (_serialStateText is not null)
-            {
-                UiLocalizer.SetText(_serialStateText, SerialUiModeCaption(mode));
-            }
-
             if (_serialStateDot is not null)
             {
                 _serialStateDot.Fill = mode switch
@@ -487,6 +485,28 @@ public partial class MainWindow : ChromeWindow
                     _ => ThemeManager.Br("ThMutedBrush"),
                 };
             }
+        }
+
+        if (_serialStateBadge is not null)
+        {
+            var status = mode switch
+            {
+                "monitor" => "COM-порт занят монитором",
+                "flashing" => "COM-порт занят прошивкой",
+                _ => "COM-порт свободен",
+            };
+            var tip = status;
+            if (!string.IsNullOrWhiteSpace(_vm.SelectedPort))
+            {
+                tip += " · порт " + _vm.SelectedPort;
+            }
+
+            if (mode is "monitor" or "flashing")
+            {
+                tip += " · " + _monitorBaud + " бод";
+            }
+
+            ToolTip.SetTip(_serialStateBadge, tip);
         }
 
         var signature = mode + "|" + (_serial.IsOpen ? "1" : "0") + "|" +
@@ -547,6 +567,10 @@ public partial class MainWindow : ChromeWindow
         {
             _formWindow.FontSize = font;
         }
+        if (_logWindow is not null)
+        {
+            _logWindow.FontSize = font;
+        }
 
         // Текст кнопок панели — цвет шапки активной темы (Стандарт №2: LUMA-1 светлая,
         // VECTRA-9 и QUBIT-11 тёмные, KIBER-7 светлая). Вариант Fluent уже выставлен ThemeManager.
@@ -558,6 +582,33 @@ public partial class MainWindow : ChromeWindow
             GlobalScale.InvalidateMeasure();
         }
 
+        // Форма «Доп. настройки» и журнал — отдельные окна поверх холста.
+        // Масштаб интерфейса должен сразу менять и их содержимое, и размеры окон.
+        if (_formScaleHost is not null && _formShell is not null && _formWindow is not null)
+        {
+            // Новый LayoutTransformControl пересобирает меру вложенного ScrollViewer
+            // с нуля: при возврате масштаба вниз старый контейнер мог сохранить
+            // ширину увеличенного листа и показать лишнюю горизонтальную прокрутку.
+            _formScaleHost.Child = null;
+            _formScaleHost = new LayoutTransformControl
+            {
+                LayoutTransform = new Avalonia.Media.ScaleTransform(zoom, zoom),
+                Child = _formShell
+            };
+            _formWindow.Content = _formScaleHost;
+        }
+
+        if (_logScaleHost is not null && _logShell is not null && _logWindow is not null)
+        {
+            _logScaleHost.Child = null;
+            _logScaleHost = new LayoutTransformControl
+            {
+                LayoutTransform = new Avalonia.Media.ScaleTransform(zoom, zoom),
+                Child = _logShell
+            };
+            _logWindow.Content = _logScaleHost;
+        }
+
         // Страница редактора масштабируется тем же отношением: 14 px — база.
         if (WebHost is not null)
         {
@@ -566,9 +617,26 @@ public partial class MainWindow : ChromeWindow
 
         // Масштаб меняет доступную ширину панели команд — бейдж цели пересчитываем после раскладки.
         Dispatcher.UIThread.Post(LayoutTargetBadge);
+        Dispatcher.UIThread.Post(RelayoutScaledChildren, DispatcherPriority.Background);
         PaintBackgroundSwatch();
 
         Log.Write($"оболочка: шрифт {font:0.#}, масштаб формы {zoom:0.##}, тема {ThemeManager.Current.Id}");
+    }
+
+    private static double UiZoomFactor
+    {
+        get
+        {
+            var zoom = UiSettingsStore.Current.Zoom;
+            return zoom > 0.1 ? zoom : 1.0;
+        }
+    }
+
+    private void RelayoutScaledChildren()
+    {
+        PlaceFormWindow();
+        PlaceLogWindow();
+        PlaceHelpWindow();
     }
     // ── размер окна: как в прежней сборке ──────────────────────────────────
     /// <summary>
@@ -1220,6 +1288,10 @@ public partial class MainWindow : ChromeWindow
         if (ToolBarCenterHost is not null)
         {
             ToolBarCenterHost.Children.Add(BuildPortTypeModeSwitch());
+            _pageButton = ToolButton("Страница 1 ▾", "Страницы схемы: выбрать, создать, переименовать или перенести выбранные блоки",
+                () => PostJson("{\"type\":\"cmd:pages-panel\"}"));
+            AutomationProperties.SetAutomationId(_pageButton, "PagesSwitch");
+            ToolBarCenterHost.Children.Add(_pageButton);
         }
 
         // С «Вписать» и до «Симуляции» — правая группа: прижата к правому краю панели.
@@ -1276,23 +1348,16 @@ public partial class MainWindow : ChromeWindow
             Fill = ThemeManager.Br("ThMutedBrush"),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
         };
-        _serialStateText = new TextBlock
+        _serialStateBadge = new Border
         {
-            Text = "Свободен",
-            FontSize = 12,
-            Foreground = ThemeManager.Br("ThTextBrush"),
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-        };
-        var serialStateBadge = new StackPanel
-        {
-            Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing = 5,
-            Margin = new Avalonia.Thickness(2, 0, 0, 0),
+            Padding = new Avalonia.Thickness(4),
+            Background = Avalonia.Media.Brushes.Transparent,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            Children = { _serialStateDot, _serialStateText }
+            Child = _serialStateDot
         };
-        ToolTip.SetTip(serialStateBadge, "Состояние COM-порта: свободен, монитор или прошивка");
-        right.Children.Add(serialStateBadge);
+        ToolTip.SetTip(_serialStateBadge, "COM-порт свободен");
+        AutomationProperties.SetAutomationId(_serialStateBadge, "SerialStateDot");
+        right.Children.Add(_serialStateBadge);
 
         right.Children.Add(ToolSeparator());
 
@@ -1380,6 +1445,31 @@ public partial class MainWindow : ChromeWindow
         ToolTip.SetTip(box, "Типы контактов на карточках: Понятно — человеческие подписи, Код — машинные типы");
         AutomationProperties.SetAutomationId(box, "PortTypeSwitch");
         return box;
+    }
+
+    /// <summary>
+    /// Кнопка активного листа рядом с «Понятно | Код». Название и счётчик
+    /// приходят из web-слоя: страницы — UI-метаданные схемы, не логика.
+    /// </summary>
+    private void UpdateActivePageButton(string name, string comment, int count, int index)
+    {
+        if (_pageButton is null)
+        {
+            return;
+        }
+
+        var full = string.IsNullOrWhiteSpace(name) ? "Страница 1" : name.Trim();
+        var shown = full.Length > 28 ? full[..27] + "…" : full;
+        _pageButton.Content = shown + " ▾";
+        var total = Math.Max(1, count);
+        var ordinal = Math.Max(1, Math.Min(index, total));
+        var tip = "Страница " + ordinal + " из " + total;
+        if (!string.IsNullOrWhiteSpace(comment))
+        {
+            tip += " — " + comment.Trim();
+        }
+
+        ToolTip.SetTip(_pageButton, tip);
     }
 
     private ToggleButton TypeModeOption(string text, string mode, string automationId, string tip, string name)
@@ -2116,6 +2206,11 @@ public partial class MainWindow : ChromeWindow
                 Easing = new Avalonia.Animation.Easings.CubicEaseOut()
             }
         };
+        _logScaleHost = new LayoutTransformControl
+        {
+            LayoutTransform = new Avalonia.Media.ScaleTransform(UiZoomFactor, UiZoomFactor),
+            Child = _logShell
+        };
 
         _logWindow = new Window
         {
@@ -2129,7 +2224,8 @@ public partial class MainWindow : ChromeWindow
             Height = _logHeight + LogSplitterHeight,
             Background = ThemeManager.Br("ThBgBrush"),
             Title = "Журнал",
-            Content = _logShell
+            FontSize = UiSettingsStore.Current.FontSize,
+            Content = _logScaleHost
         };
         UiLocalizer.Attach(_logWindow, watchContent: false);
         _logWindow.Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(
@@ -2185,13 +2281,16 @@ public partial class MainWindow : ChromeWindow
         }
 
         _logWindow.Position = new PixelPoint(left, top);
-        var width = Math.Max(320.0, (right - left) / scale);
+        var fullWidth = Math.Max(320.0, (right - left) / scale);
+        var zoom = UiZoomFactor;
+        // Журнал, как и форма, — полоса во всю ширину главного окна.
+        var width = fullWidth;
         if (Math.Abs(_logWindow.Width - width) > 0.5)
         {
             _logWindow.Width = width;
         }
 
-        var height = Math.Clamp(_logHeight, LogPanelSettings.Min, LogPanelSettings.Max) + LogSplitterHeight;
+        var height = (Math.Clamp(_logHeight, LogPanelSettings.Min, LogPanelSettings.Max) + LogSplitterHeight) * zoom;
         if (Math.Abs(_logWindow.Height - height) > 0.5)
         {
             _logWindow.Height = height;
@@ -3040,6 +3139,11 @@ public partial class MainWindow : ChromeWindow
                 Content = FormSurface()
             }
         };
+        _formScaleHost = new LayoutTransformControl
+        {
+            LayoutTransform = new Avalonia.Media.ScaleTransform(UiZoomFactor, UiZoomFactor),
+            Child = _formShell
+        };
         _formShell.Transitions = new Transitions
         {
             new DoubleTransition
@@ -3063,7 +3167,8 @@ public partial class MainWindow : ChromeWindow
             Width = Math.Max(320, WebHost.Bounds.Width),
             Background = ThemeManager.Br("ThPanelAltBrush"),
             Title = "Доп. настройки",
-            Content = _formShell
+            FontSize = UiSettingsStore.Current.FontSize,
+            Content = _formScaleHost
         };
         UiLocalizer.Attach(_formWindow, watchContent: false);
         _formWindow.Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(
@@ -3105,7 +3210,10 @@ public partial class MainWindow : ChromeWindow
 
         // Точки уже в физических пикселях экрана: PixelPoint по ним и ставим.
         _formWindow.Position = new PixelPoint(left, top);
-        var width = Math.Max(320.0, (right - left) / scale);
+        var fullWidth = Math.Max(320.0, (right - left) / scale);
+        // Форма «Доп. настройки» всегда занимает всю ширину окна, независимо
+        // от масштаба интерфейса: масштабируется только её содержимое/высота.
+        var width = fullWidth;
         if (Math.Abs(_formWindow.Width - width) > 0.5)
         {
             _formWindow.Width = width;
@@ -3507,12 +3615,13 @@ public partial class MainWindow : ChromeWindow
             }
 
             var screenY = LogSplitter.PointToScreen(e.GetPosition(LogSplitter)).Y;
-            var height = Math.Clamp(startHeight + (screenY - startY),
+            var renderScale = RenderScaling > 0.1 ? RenderScaling : 1.0;
+            var height = Math.Clamp(startHeight + (screenY - startY) / renderScale / UiZoomFactor,
                 LogPanelSettings.Min, LogPanelSettings.Max);
             _logHeight = height;
             if (_logWindow is not null)
             {
-                _logWindow.Height = height + LogSplitterHeight;
+                _logWindow.Height = (height + LogSplitterHeight) * UiZoomFactor;
             }
 
             e.Handled = true;
@@ -3906,6 +4015,22 @@ public partial class MainWindow : ChromeWindow
                     break;
 
                 // Страница сообщает, есть ли что отменять/возвращать и не блокирует ли симуляция.
+                case "ui:page":
+                {
+                    var pageName = Text(root, "name");
+                    var pageComment = Text(root, "comment");
+                    var pageCount = root.TryGetProperty("count", out var pageCountEl) &&
+                                    pageCountEl.TryGetInt32(out var pageCountValue)
+                        ? pageCountValue
+                        : 0;
+                    var pageIndex = root.TryGetProperty("index", out var pageIndexEl) &&
+                                    pageIndexEl.TryGetInt32(out var pageIndexValue)
+                        ? pageIndexValue
+                        : 1;
+                    UpdateActivePageButton(pageName, pageComment, pageCount, pageIndex);
+                    break;
+                }
+
                 case "ui:history":
                 {
                     var canUndo = root.TryGetProperty("canUndo", out var undoEl) && undoEl.GetBoolean();

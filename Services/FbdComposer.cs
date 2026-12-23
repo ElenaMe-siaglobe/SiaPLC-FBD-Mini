@@ -2160,7 +2160,6 @@ internal static class FbdComposer
         var clockShowSeconds = true;
         var clockSecondsSmall = true;
         var clockBlinkColon = true;
-        var clockSecondsColon = true;
         var clockAlternate = true;
         var clockTimeSeconds = 55;
         var clockDateSeconds = 5;
@@ -2205,7 +2204,6 @@ internal static class FbdComposer
                         clockShowSeconds = ReadBoolSetting(clock["showSeconds"], clockShowSeconds);
                         clockSecondsSmall = ReadBoolSetting(clock["secondsSmall"], clockSecondsSmall);
                         clockBlinkColon = ReadBoolSetting(clock["blinkColon"], clockBlinkColon);
-                        clockSecondsColon = ReadBoolSetting(clock["secondsColon"], clockSecondsColon);
                         clockAlternate = ReadBoolSetting(clock["alternate"], clockAlternate);
                         clockTimeSeconds = ReadIntSetting(clock["timeSeconds"], clockTimeSeconds, 1, 3600);
                         clockDateSeconds = ReadIntSetting(clock["dateSeconds"], clockDateSeconds, 1, 3600);
@@ -2252,7 +2250,6 @@ internal static class FbdComposer
             .Replace("@@CLOCK_DEFAULT_SHOW_SECONDS@@", clockShowSeconds ? "true" : "false")
             .Replace("@@CLOCK_DEFAULT_SECONDS_SMALL@@", clockSecondsSmall ? "true" : "false")
             .Replace("@@CLOCK_DEFAULT_BLINK_COLON@@", clockBlinkColon ? "true" : "false")
-            .Replace("@@CLOCK_DEFAULT_SECONDS_COLON@@", clockSecondsColon ? "true" : "false")
             .Replace("@@CLOCK_DEFAULT_ALTERNATE@@", clockAlternate ? "true" : "false")
             .Replace("@@CLOCK_DEFAULT_TIME_SECONDS@@", clockTimeSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture))
             .Replace("@@CLOCK_DEFAULT_DATE_SECONDS@@", clockDateSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture))

@@ -4,10 +4,14 @@
 class WebControl {
  public:
   explicit WebControl(const char* key) : key_(key) {}
+  // Необязательные значения по умолчанию для стандартных экранных органов:
+  // ими пользуются hmi.web_switch и hmi.web_slider, пока в NVS ещё нет записи.
+  WebControl(const char* key, bool defaultBool, float defaultNumber)
+      : key_(key), defaultBool_(defaultBool), defaultNumber_(defaultNumber) {}
   void begin() {
     prefs_.begin("blockcomp", false);
-    value_ = prefs_.getBool(key_.c_str(), false);
-    number_ = prefs_.getFloat((String(key_) + "_n").c_str(), 0);
+    value_ = prefs_.getBool(key_.c_str(), defaultBool_);
+    number_ = prefs_.getFloat((String(key_) + "_n").c_str(), defaultNumber_);
     numberSet_ = prefs_.isKey((String(key_) + "_n").c_str());
   }
   void update(uint32_t now) {
@@ -48,6 +52,8 @@ class WebControl {
   static const int kEventOpenByButton = 2;
 
   String key_;
+  bool defaultBool_ = false;
+  float defaultNumber_ = 0;
   Preferences prefs_;
   bool value_ = false;
   float number_ = 0;

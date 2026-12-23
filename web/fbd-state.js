@@ -84,7 +84,7 @@
     panelLinkWidgets: {},
     panelLinksReady: false,
     byId: new Map(),
-    scheme: { format: 'siaplc/fbd-mini/1', board: 'esp32-s3-devkitc-1', blocks: [], wires: [], groups: [] },
+    scheme: { format: 'siaplc/fbd-mini/1', board: 'esp32-s3-devkitc-1', blocks: [], wires: [], groups: [], ui: { pages: [{ id: 'page1', name: 'Страница 1', comment: '' }], activePageId: 'page1' } },
     selected: null,
     selection: [],
     drag: null,
@@ -469,13 +469,155 @@
   }
 
 
+  // ── Страницы схемы (листы) ─────────────────────────────────────────────
+  // Листы — только визуальный слой: blocks/wires остаются единым графом.
+  function pageUi() {
+    if (!state.scheme.ui || typeof state.scheme.ui !== 'object') state.scheme.ui = {};
+    if (!Array.isArray(state.scheme.ui.pages) || !state.scheme.ui.pages.length) {
+      state.scheme.ui.pages = [{ id: 'page1', name: 'Страница 1', comment: '' }];
+    }
+    if (!state.scheme.ui.pages.some((page) => page.id === state.scheme.ui.activePageId)) {
+      state.scheme.ui.activePageId = state.scheme.ui.pages[0].id;
+    }
+    return state.scheme.ui;
+  }
+
+  function pages() {
+    return pageUi().pages;
+  }
+
+  function activePageId() {
+    return pageUi().activePageId;
+  }
+
+  function pageById(id) {
+    return pages().find((page) => page.id === id) || null;
+  }
+
+  function pageIdOfBlock(block) {
+    const raw = block && block.ui && typeof block.ui === 'object' ? block.ui.pageId : '';
+    return raw && pageById(raw) ? raw : pages()[0].id;
+  }
+
+  function setActivePage(id) {
+    if (!pageById(id)) return false;
+    pageUi().activePageId = id;
+    return true;
+  }
+
+  function newPageId() {
+    let n = pages().length + 1;
+    let id = 'page' + n;
+    while (pageById(id)) { n += 1; id = 'page' + n; }
+    return id;
+  }
+
+  function addPage(name, comment) {
+    const ui = pageUi();
+    const page = {
+      id: newPageId(),
+      name: String(name == null ? '' : name).trim() || ('Страница ' + (ui.pages.length + 1)),
+      comment: String(comment == null ? '' : comment).trim()
+    };
+    ui.pages.push(page);
+    return page;
+  }
+
+  function updatePage(id, name, comment) {
+    const page = pageById(id);
+    if (!page) return false;
+    const nextName = String(name == null ? '' : name).trim();
+    if (nextName) page.name = nextName;
+    page.comment = String(comment == null ? '' : comment).trim();
+    return true;
+  }
+
+  function deletePage(id) {
+    const ui = pageUi();
+    if (ui.pages.length <= 1) return false;
+    const index = ui.pages.findIndex((page) => page.id === id);
+    if (index < 0) return false;
+    ui.pages.splice(index, 1);
+    const fallback = ui.pages[0];
+    state.scheme.blocks.forEach((block) => {
+      if (block.ui && block.ui.pageId === id) {
+        block.ui.pageId = fallback.id;
+      }
+    });
+    if (ui.activePageId === id) ui.activePageId = fallback.id;
+    return true;
+  }
+
+  function moveBlocksToPage(ids, pageId) {
+    if (!pageById(pageId)) return 0;
+    const selected = new Set(ids || []);
+    let moved = 0;
+    state.scheme.blocks.forEach((block) => {
+      if (!selected.has(block.id)) return;
+      if (!block.ui || typeof block.ui !== 'object' || Array.isArray(block.ui)) block.ui = {};
+      block.ui.pageId = pageId;
+      moved += 1;
+    });
+    return moved;
+  }
+
+  function endpointBlockId(endpoint) {
+    const text = String(endpoint || '');
+    const dot = text.indexOf('.');
+    return dot > 0 ? text.slice(0, dot) : text;
+  }
+
+  function wirePageIds(wire) {
+    const fromBlock = state.scheme.blocks.find((block) => block.id === endpointBlockId(wire.from));
+    const toBlock = state.scheme.blocks.find((block) => block.id === endpointBlockId(wire.to));
+    return {
+      fromPageId: pageIdOfBlock(fromBlock),
+      toPageId: pageIdOfBlock(toBlock)
+    };
+  }
+
+  function wireCrossPage(wire) {
+    const info = wirePageIds(wire);
+    return info.fromPageId !== info.toPageId;
+  }
+
+  function wireAutoTerminalName(wire) {
+    return wireCrossPage(wire) ? String(wire.from || '') : '';
+  }
+
+  function wireEffectiveTerminalName(wire) {
+    return wireTerminalName(wire) || wireAutoTerminalName(wire);
+  }
+
   function normalizeScheme(value) {
+    const rawUi = value.ui && typeof value.ui === 'object' && !Array.isArray(value.ui) ? value.ui : {};
+    const pages = [];
+    const usedPageIds = new Set();
+    (Array.isArray(rawUi.pages) ? rawUi.pages : []).forEach((page, index) => {
+      if (!page || typeof page !== 'object') return;
+      let id = String(page.id == null ? '' : page.id).trim();
+      if (!id) id = 'page' + (index + 1);
+      while (usedPageIds.has(id)) id += '_' + (index + 1);
+      usedPageIds.add(id);
+      pages.push({
+        id,
+        name: String(page.name == null ? '' : page.name).trim() || ('Страница ' + (pages.length + 1)),
+        comment: String(page.comment == null ? '' : page.comment).trim()
+      });
+    });
+    if (!pages.length) pages.push({ id: 'page1', name: 'Страница 1', comment: '' });
+    let activePageId = String(rawUi.activePageId == null ? '' : rawUi.activePageId).trim();
+    if (!pages.some((page) => page.id === activePageId)) activePageId = pages[0].id;
+    const pageById = new Map(pages.map((page) => [page.id, page]));
+    const ui = Object.assign({}, rawUi, { pages, activePageId });
+
     const scheme = {
       format: value.format || 'siaplc/fbd-mini/1',
       board: value.board || 'esp32-s3-devkitc-1',
       blocks: Array.isArray(value.blocks) ? value.blocks : [],
       wires: Array.isArray(value.wires) ? value.wires : [],
-      groups: Array.isArray(value.groups) ? value.groups : []
+      groups: Array.isArray(value.groups) ? value.groups : [],
+      ui
     };
     // Виджеты — принадлежность панели HMI, на холсте схемы им не место:
     // старую схему с блоками ui.widget чистим при загрузке вместе с их проводами.
@@ -484,14 +626,22 @@
       .map((block) => String(block.id)));
     scheme.blocks = scheme.blocks
       .filter((block) => block && block.id && block.passport && !widgetIds.has(String(block.id)))
-      .map((block) => ({
-        id: String(block.id),
-        passport: String(block.passport),
-        x: Number(block.x) || 0,
-        y: Number(block.y) || 0,
-        view: (block.view === 'symbol' || block.view === 'compact') ? 'compact' : 'text',
-        params: block.params && typeof block.params === 'object' ? block.params : {}
-      }));
+      .map((block) => {
+        const blockUi = block.ui && typeof block.ui === 'object' && !Array.isArray(block.ui) ? Object.assign({}, block.ui) : {};
+        const rawPageId = String(block.pageId || blockUi.pageId || '').trim();
+        if (rawPageId && pageById.has(rawPageId)) blockUi.pageId = rawPageId;
+        else delete blockUi.pageId;
+        const mapped = {
+          id: String(block.id),
+          passport: String(block.passport),
+          x: Number(block.x) || 0,
+          y: Number(block.y) || 0,
+          view: (block.view === 'symbol' || block.view === 'compact') ? 'compact' : 'text',
+          params: block.params && typeof block.params === 'object' ? block.params : {}
+        };
+        if (Object.keys(blockUi).length) mapped.ui = blockUi;
+        return mapped;
+      });
     scheme.wires = scheme.wires
       .filter((wire) => wire && wire.from && wire.to)
       .filter((wire) => ![...widgetIds].some((id) =>
@@ -522,11 +672,72 @@
     return scheme;
   }
 
+  // ── Клеммы провода ──────────────────────────────────────────────────────
+  // Это только оформление холста. Провод как был одним ребром from→to, так
+  // им и остаётся; кодогенератор поле wire.ui не читает.
+  function wireTerminalName(wire) {
+    if (!wire || !wire.ui || typeof wire.ui !== 'object') return '';
+    const raw = wire.ui.terminal;
+    const name = typeof raw === 'string' ? raw : (raw && typeof raw === 'object' ? raw.name : '');
+    return String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 64);
+  }
+
+  function setWireTerminal(index, name) {
+    const wire = state.scheme.wires[index];
+    if (!wire) return false;
+    const clean = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 64);
+    if (!clean) return clearWireTerminal(index);
+    if (!wire.ui || typeof wire.ui !== 'object' || Array.isArray(wire.ui)) wire.ui = {};
+    const previous = wire.ui.terminal && typeof wire.ui.terminal === 'object' ? wire.ui.terminal : {};
+    wire.ui.terminal = Object.assign({}, previous, { name: clean });
+    return true;
+  }
+
+  function clearWireTerminal(index) {
+    const wire = state.scheme.wires[index];
+    if (!wire) return false;
+    if (wire.ui && typeof wire.ui === 'object') {
+      delete wire.ui.terminal;
+      if (!Object.keys(wire.ui).length) delete wire.ui;
+    }
+    return true;
+  }
+
+  function wireTerminalOffset(wire, side) {
+    if ((side !== 'source' && side !== 'receiver') || !wire || !wire.ui || typeof wire.ui !== 'object') {
+      return { x: 0, y: 0 };
+    }
+    const terminal = wire.ui.terminal;
+    const offset = terminal && typeof terminal === 'object' ? terminal[side] : null;
+    const x = Number(offset && offset.x);
+    const y = Number(offset && offset.y);
+    return { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 };
+  }
+
+  function setWireTerminalOffset(index, side, x, y) {
+    const wire = state.scheme.wires[index];
+    if (!wire || !wire.ui || !wire.ui.terminal || typeof wire.ui.terminal !== 'object') return false;
+    if (side !== 'source' && side !== 'receiver') return false;
+    const nx = Math.round((Number(x) || 0) * 10) / 10;
+    const ny = Math.round((Number(y) || 0) * 10) / 10;
+    if (Math.abs(nx) < 0.05 && Math.abs(ny) < 0.05) delete wire.ui.terminal[side];
+    else wire.ui.terminal[side] = { x: nx, y: ny };
+    return true;
+  }
+
+  function resetWireTerminalOffsets(index) {
+    const wire = state.scheme.wires[index];
+    if (!wire || !wire.ui || !wire.ui.terminal || typeof wire.ui.terminal !== 'object') return false;
+    delete wire.ui.terminal.source;
+    delete wire.ui.terminal.receiver;
+    return true;
+  }
+
 
   FBD.el = {
     canvas, canvasWrap, blocksEl, wiresSvg, groupsEl, propsEl, searchEl, portSel, serialPortLabel, serialBaud, serialToggle, serialAutoScroll, portLabel, serialLog, serialState, projectName, ideaModal, ideaKind, ideaCategory, ideaProject, ideaAuthor, ideaText, ideaStatus, ideaSend, ideaSendAnon, ideaTabForm, ideaTabFeed, ideaFormPane, ideaFeedPane, ideaFeedFilters, ideaFeedList, ideaFeedStatus, statusEl, emptyHint
   };
   Object.assign(FBD, {
-    canvas, canvasWrap, blocksEl, wiresSvg, groupsEl, propsEl, searchEl, portSel, serialPortLabel, serialBaud, serialToggle, serialAutoScroll, portLabel, serialLog, serialState, projectName, ideaModal, ideaKind, ideaCategory, ideaProject, ideaAuthor, ideaText, ideaStatus, ideaSend, ideaSendAnon, ideaTabForm, ideaTabFeed, ideaFormPane, ideaFeedPane, ideaFeedFilters, ideaFeedList, ideaFeedStatus, statusEl, emptyHint, state, studioParams, studioPassport, studioClean, numericTypes, GRID, loadGrid, saveGrid, applyGrid, BG, loadBg, saveBg, applyBg, gridStep, snapTo, gridUp, gridDown, html, setStatus, toastTimer, toast, flashFooter, setFooterLeft, blockById, passportById, groupById, groupForBlock, groupOfBlock, newGroupId, VISUAL_MULTI, visualChannels, portsOf, paramDefs, defaultParam, newBlockId, blockSizeEstimate, deleteBlock, deleteWire, isBlockSelected, setSelection, clearSelection, typeCompatible, wireToInput, makeWire, normalizeScheme,
+    canvas, canvasWrap, blocksEl, wiresSvg, groupsEl, propsEl, searchEl, portSel, serialPortLabel, serialBaud, serialToggle, serialAutoScroll, portLabel, serialLog, serialState, projectName, ideaModal, ideaKind, ideaCategory, ideaProject, ideaAuthor, ideaText, ideaStatus, ideaSend, ideaSendAnon, ideaTabForm, ideaTabFeed, ideaFormPane, ideaFeedPane, ideaFeedFilters, ideaFeedList, ideaFeedStatus, statusEl, emptyHint, state, studioParams, studioPassport, studioClean, numericTypes, GRID, loadGrid, saveGrid, applyGrid, BG, loadBg, saveBg, applyBg, gridStep, snapTo, gridUp, gridDown, html, setStatus, toastTimer, toast, flashFooter, setFooterLeft, blockById, passportById, groupById, groupForBlock, groupOfBlock, newGroupId, VISUAL_MULTI, visualChannels, portsOf, paramDefs, defaultParam, newBlockId, blockSizeEstimate, deleteBlock, deleteWire, isBlockSelected, setSelection, clearSelection, typeCompatible, wireToInput, makeWire, normalizeScheme, wireTerminalName, setWireTerminal, clearWireTerminal, wireTerminalOffset, setWireTerminalOffset, resetWireTerminalOffsets, pageUi, pages, activePageId, pageById, pageIdOfBlock, setActivePage, addPage, updatePage, deletePage, moveBlocksToPage, wirePageIds, wireCrossPage, wireAutoTerminalName, wireEffectiveTerminalName,
   });
 })(window.FBD = window.FBD || {});

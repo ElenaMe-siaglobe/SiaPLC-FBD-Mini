@@ -34,7 +34,6 @@ class ClockFace {
     s += "\"showSeconds\":" + String(showSeconds_ ? "true" : "false") + ",";
     s += "\"secondsSmall\":" + String(secondsSmall_ ? "true" : "false") + ",";
     s += "\"blinkColon\":" + String(blinkColon_ ? "true" : "false") + ",";
-    s += "\"secondsColon\":" + String(secondsColon_ ? "true" : "false") + ",";
     s += "\"alternate\":" + String(alternate_ ? "true" : "false") + ",";
     s += "\"timeSeconds\":" + String(timeSeconds_) + ",";
     s += "\"dateSeconds\":" + String(dateSeconds_) + ",";
@@ -107,10 +106,6 @@ class ClockFace {
       if (blinkColon_ != parsed) { blinkColon_ = parsed; saveBool_("blinkCol", blinkColon_); }
       return true;
     }
-    if (field == "secondsColon") {
-      if (secondsColon_ != parsed) { secondsColon_ = parsed; saveBool_("secCol", secondsColon_); }
-      return true;
-    }
     if (field == "alternate") {
       if (alternate_ != parsed) { alternate_ = parsed; saveBool_("altDate", alternate_); }
       return true;
@@ -171,7 +166,6 @@ class ClockFace {
     showSeconds_ = @@CLOCK_DEFAULT_SHOW_SECONDS@@;
     secondsSmall_ = @@CLOCK_DEFAULT_SECONDS_SMALL@@;
     blinkColon_ = @@CLOCK_DEFAULT_BLINK_COLON@@;
-    secondsColon_ = @@CLOCK_DEFAULT_SECONDS_COLON@@;
     alternate_ = @@CLOCK_DEFAULT_ALTERNATE@@;
     timeSeconds_ = @@CLOCK_DEFAULT_TIME_SECONDS@@;
     dateSeconds_ = @@CLOCK_DEFAULT_DATE_SECONDS@@;
@@ -191,7 +185,6 @@ class ClockFace {
     if (prefs.isKey("secShow")) showSeconds_ = prefs.getBool("secShow", showSeconds_);
     if (prefs.isKey("secSmall")) secondsSmall_ = prefs.getBool("secSmall", secondsSmall_);
     if (prefs.isKey("blinkCol")) blinkColon_ = prefs.getBool("blinkCol", blinkColon_);
-    if (prefs.isKey("secCol")) secondsColon_ = prefs.getBool("secCol", secondsColon_);
     if (prefs.isKey("altDate")) alternate_ = prefs.getBool("altDate", alternate_);
     if (prefs.isKey("timeSec")) {
       timeSeconds_ = prefs.getInt("timeSec", timeSeconds_);
@@ -299,7 +292,8 @@ class ClockFace {
     out += (blinkColon_ && (second % 2 == 1)) ? " " : ":";
     out += pad2_(minute);
     if (showSeconds_) {
-      out += secondsColon_ ? ":" : " ";
+      // Перед секундами всегда пробел: отдельной точки слева от секунд нет.
+      out += " ";
       String sec = pad2_(second);
       out += secondsSmall_ ? "[" + sec + "]" : sec;
     }
@@ -344,7 +338,6 @@ class ClockFace {
   bool showSeconds_ = true;
   bool secondsSmall_ = true;
   bool blinkColon_ = true;
-  bool secondsColon_ = true;
   bool alternate_ = true;
   int timeSeconds_ = 55;
   int dateSeconds_ = 5;

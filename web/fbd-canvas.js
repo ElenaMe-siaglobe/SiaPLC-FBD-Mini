@@ -387,6 +387,10 @@
         rec.el.style.left = Number(group.x || 0) + 'px';
         rec.el.style.top = Number(group.y || 0) + 'px';
         rec.el.style.zIndex = '60';
+        rec.el.style.display = group.blocks.some((id) => {
+          const member = FBD.blockById(id);
+          return member && typeof FBD.pageIdOfBlock === 'function' && FBD.pageIdOfBlock(member) === FBD.activePageId();
+        }) ? '' : 'none';
       } else {
         const staleCard = groupEls.get(group.id);
         if (staleCard) {
@@ -409,6 +413,7 @@
         frame.el.style.top = (rect.y - 42) + 'px';
         frame.el.style.width = (rect.w + 28) + 'px';
         frame.el.style.height = (rect.h + 56) + 'px';
+        frame.el.style.display = '';
         frame.el.innerHTML = '<button type="button" class="group-frame-btn" data-group-action="collapse" ' +
           'data-group="' + FBD.html(group.id) + '" title="Свернуть участников обратно в один блок">' +
           '▣ ' + FBD.html(group.title || 'Узел') + ' · свернуть</button>';
@@ -663,7 +668,11 @@
       rec.el.style.left = Number(block.x || 0) + 'px';
       rec.el.style.top = Number(block.y || 0) + 'px';
       // Участник свёрнутого узла живёт в схеме, но на холсте его заменяет макроблок.
-      rec.el.style.display = FBD.groupForBlock(block.id) ? 'none' : '';
+      // Блоки других листов остаются в том же графе, но не рисуются на активном.
+      const onActivePage = typeof FBD.pageIdOfBlock === 'function'
+        ? FBD.pageIdOfBlock(block) === FBD.activePageId()
+        : true;
+      rec.el.style.display = (FBD.groupForBlock(block.id) || !onActivePage) ? 'none' : '';
       // Порядок в DOM не переставляем: слои держит z-index.
       rec.el.style.zIndex = String(10 + index);
       applyCardBox(rec, block, kind);
@@ -691,7 +700,10 @@
 
     renderGroups();
 
-    emptyHint.style.display = state.scheme.blocks.length ? 'none' : 'flex';
+    const pageBlockCount = typeof FBD.pageIdOfBlock === 'function'
+      ? state.scheme.blocks.filter((block) => FBD.pageIdOfBlock(block) === FBD.activePageId()).length
+      : state.scheme.blocks.length;
+    emptyHint.style.display = pageBlockCount ? 'none' : 'flex';
     renderWires();
     renderPinStatus(conflicts);
     FBD.applyShowState();
@@ -908,8 +920,8 @@
   function applyWireFocus() {
     const focusGroup = wireFocus && typeof FBD.groupById === 'function' ? FBD.groupById(wireFocus) : null;
     const focusMembers = focusGroup ? new Set(focusGroup.blocks) : null;
-    wiresSvg.querySelectorAll('path[data-wire]').forEach((path) => {
-      const index = Number(path.getAttribute('data-wire'));
+    wiresSvg.querySelectorAll('path[data-wire], .wire-terminal-tag[data-wire], .wire-terminal-link[data-terminal-wire]').forEach((path) => {
+      const index = Number(path.getAttribute('data-wire') || path.getAttribute('data-terminal-wire'));
       const wire = state.scheme.wires[index];
       const related = !!wireFocus && !!wire && (focusMembers
         ? focusMembers.has(splitEndpoint(wire.from)[0]) || focusMembers.has(splitEndpoint(wire.to)[0])
@@ -933,9 +945,17 @@
     const rectById = new Map(rects.map((rect) => [rect.id, rect]));
     FBD.resetLanes();
     const parts = [];
+    const activePage = typeof FBD.activePageId === 'function' ? FBD.activePageId() : '';
     state.scheme.wires.forEach((wire, index) => {
       const [fromBlockId, fromPort] = splitEndpoint(wire.from);
       const [toBlockId, toPort] = splitEndpoint(wire.to);
+      const pageInfo = typeof FBD.wirePageIds === 'function'
+        ? FBD.wirePageIds(wire)
+        : { fromPageId: activePage, toPageId: activePage };
+      const crossPage = pageInfo.fromPageId !== pageInfo.toPageId;
+      // На листе рисуем только провода этого листа. Межстраничные связи
+      // показываются парными клеммами на каждом из двух листов ниже.
+      if (crossPage || (activePage && pageInfo.fromPageId !== activePage)) return;
       const fromGroup = FBD.groupForBlock(fromBlockId);
       const toGroup = FBD.groupForBlock(toBlockId);
       // Оба конца внутри одного свёрнутого узла — провод внутренний, снаружи не рисуется.
@@ -962,7 +982,189 @@
       parts.push('<path class="ghost" d="' + ghost + '" stroke="var(--blue)" stroke-dasharray="6 5"></path>');
     }
     wiresSvg.innerHTML = parts.join('');
+    renderWireTerminals();
     applyWireFocus();
+  }
+
+
+  // Клеммы рисуются поверх провода: длинный центральный пролёт скрыт,
+  // у портов остаются короткие подводящие отрезки по 22 px, а ярлыки
+  // стоят рядом со своими портами и перетаскиваются мышкой.
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const TERMINAL_LEAD = 22;
+  let terminalDrag = null;
+
+  function renderWireTerminals() {
+    const rects = FBD.blockRects();
+    const rectById = new Map(rects.map((rect) => [rect.id, rect]));
+    const activePage = typeof FBD.activePageId === 'function' ? FBD.activePageId() : '';
+    state.scheme.wires.forEach((wire, index) => {
+      const explicit = typeof FBD.wireTerminalName === 'function' ? FBD.wireTerminalName(wire) : '';
+      const pageInfo = typeof FBD.wirePageIds === 'function'
+        ? FBD.wirePageIds(wire)
+        : { fromPageId: activePage, toPageId: activePage };
+      const crossPage = pageInfo.fromPageId !== pageInfo.toPageId;
+      const name = crossPage
+        ? (typeof FBD.wireEffectiveTerminalName === 'function' ? FBD.wireEffectiveTerminalName(wire) : (explicit || String(wire.from || '')))
+        : explicit;
+      if (!name) return;
+      if (crossPage) {
+        if (activePage && activePage !== pageInfo.fromPageId && activePage !== pageInfo.toPageId) return;
+      } else if (activePage && activePage !== pageInfo.fromPageId) {
+        return;
+      }
+
+      const path = crossPage ? null : wiresSvg.querySelector('path[data-wire="' + index + '"]');
+      let start = null;
+      let end = null;
+      if (!crossPage) {
+        if (!path) return;
+        let length = 0;
+        try { length = path.getTotalLength(); } catch (e) { return; }
+        if (!length || length < 8) return;
+        // Длинный центральный пролёт маршрута полностью скрыт. Короткие
+        // подводящие отрезки — отдельные динамические сегменты, которые
+        // считаются от живых координат порта и края плашки при каждом рендере.
+        path.style.opacity = '0';
+        path.style.pointerEvents = 'none';
+        start = path.getPointAtLength(0);
+        end = path.getPointAtLength(length);
+      }
+      const selected = !!state.selected && state.selected.kind === 'wire' && state.selected.index === index;
+      const [fromBlockId, fromPort] = splitEndpoint(wire.from);
+      const [toBlockId, toPort] = splitEndpoint(wire.to);
+      const fromGroup = FBD.groupForBlock(fromBlockId);
+      const toGroup = FBD.groupForBlock(toBlockId);
+      const sourceCardId = fromGroup ? fromGroup.id : fromBlockId;
+      const receiverCardId = toGroup ? toGroup.id : toBlockId;
+      const showSource = !crossPage || activePage === pageInfo.fromPageId;
+      const showReceiver = !crossPage || activePage === pageInfo.toPageId;
+      if (crossPage) {
+        if (showSource) start = FBD.portCenter(fromBlockId, fromPort, 'out');
+        if (showReceiver) end = FBD.portCenter(toBlockId, toPort, 'in');
+      }
+      if ((showSource && !start) || (showReceiver && !end)) return;
+      const fromBlock = FBD.blockById(fromBlockId);
+      const type = fromBlock ? (FBD.portsOf(fromBlock, 'outputs').find((port) => port.id === fromPort) || {}).type : '';
+      const color = FBD.wireColor(type) || 'var(--blue)';
+
+      const makeTag = (kind, text, x, y) => {
+        const group = document.createElementNS(SVG_NS, 'g');
+        group.setAttribute('class', 'wire-terminal-tag ' + kind + (selected ? ' selected' : ''));
+        group.setAttribute('data-wire', String(index));
+        group.setAttribute('data-terminal', kind);
+
+        const box = document.createElementNS(SVG_NS, 'rect');
+        box.setAttribute('x', String(x));
+        box.setAttribute('y', String(y));
+        box.setAttribute('width', String(Math.max(42, 16 + text.length * 6.3)));
+        box.setAttribute('height', '20');
+        box.setAttribute('rx', '7');
+        const caption = document.createElementNS(SVG_NS, 'text');
+        caption.setAttribute('x', String(x + 8));
+        caption.setAttribute('y', String(y + 14));
+        caption.setAttribute('text-anchor', 'start');
+        caption.textContent = text;
+        group.appendChild(box);
+        group.appendChild(caption);
+        wiresSvg.appendChild(group);
+      };
+
+      const sourceText = name + ' >';
+      const receiverText = '> ' + name;
+      const sourceWidth = Math.max(42, 16 + sourceText.length * 6.3);
+      const receiverWidth = Math.max(42, 16 + receiverText.length * 6.3);
+      const sourceOffset = typeof FBD.wireTerminalOffset === 'function' ? FBD.wireTerminalOffset(wire, 'source') : { x: 0, y: 0 };
+      const receiverOffset = typeof FBD.wireTerminalOffset === 'function' ? FBD.wireTerminalOffset(wire, 'receiver') : { x: 0, y: 0 };
+      const sourceX = showSource && start ? start.x + TERMINAL_LEAD + sourceOffset.x : 0;
+      const sourceY = showSource && start ? start.y - 10 + sourceOffset.y : 0;
+      const receiverX = showReceiver && end ? end.x - TERMINAL_LEAD - receiverWidth + receiverOffset.x : 0;
+      const receiverY = showReceiver && end ? end.y - 10 + receiverOffset.y : 0;
+
+      const addLink = (kind, d) => {
+        const link = document.createElementNS(SVG_NS, 'path');
+        link.setAttribute('class', 'wire-terminal-link ' + kind + (selected ? ' selected' : ''));
+        link.setAttribute('d', d);
+        link.setAttribute('data-terminal-wire', String(index));
+        link.setAttribute('stroke', color);
+        wiresSvg.appendChild(link);
+      };
+      // Обе короткие линии ведём штатным ортогональным роутером с обходом
+      // карточек. Прямой горизонтальный подвод (обычно 22 px) — частный
+      // случай того же orthPath; остальное — routePoints с препятствиями.
+      const routeLead = (a, b, fromRect, toRect, skip) => {
+        if (Math.abs(a.y - b.y) < 1 && b.x >= a.x &&
+            FBD.hFree(FBD.obstacles(rects, skip, FBD.ROUTE.clear), a.x, b.x, a.y)) {
+          return FBD.orthPath([[a.x, a.y], [b.x, b.y]], FBD.ROUTE.radius);
+        }
+        return FBD.orthPath(
+          FBD.routePoints(a, b, fromRect, toRect, rects, skip), FBD.ROUTE.radius);
+      };
+      if (showSource && start) {
+        // Выходной порт → левый край исходящей клеммы.
+        addLink('source', routeLead(start, { x: sourceX, y: sourceY + 10 },
+          rectById.get(sourceCardId) || null, null, new Set([sourceCardId])));
+        makeTag('source', sourceText, sourceX, sourceY);
+      }
+      if (showReceiver && end) {
+        // Правый край принимающей клеммы → входной порт.
+        addLink('receiver', routeLead({ x: receiverX + receiverWidth, y: receiverY + 10 }, end,
+          null, rectById.get(receiverCardId) || null, new Set([receiverCardId])));
+        makeTag('receiver', receiverText, receiverX, receiverY);
+      }
+    });
+  }
+
+  function onWireTerminalMove(event) {
+    if (!terminalDrag) return;
+    const point = canvasPoint(event.clientX, event.clientY);
+    const dx = point.x - terminalDrag.start.x;
+    const dy = point.y - terminalDrag.start.y;
+    if (Math.abs(dx) + Math.abs(dy) > 1) terminalDrag.moved = true;
+    if (FBD.setWireTerminalOffset(terminalDrag.index, terminalDrag.side,
+        terminalDrag.base.x + dx, terminalDrag.base.y + dy)) {
+      renderWires();
+    }
+  }
+
+  function endWireTerminalDrag(event) {
+    if (!terminalDrag) return;
+    const drag = terminalDrag;
+    terminalDrag = null;
+    window.removeEventListener('pointermove', onWireTerminalMove);
+    window.removeEventListener('pointerup', endWireTerminalDrag);
+    window.removeEventListener('pointercancel', endWireTerminalDrag);
+    if (event && event.type === 'pointercancel') {
+      FBD.setWireTerminalOffset(drag.index, drag.side, drag.base.x, drag.base.y);
+      renderWires();
+      return;
+    }
+    if (drag.moved) {
+      FBD.toast('Положение клеммы сохранено', 'ok');
+      FBD.renderProps();
+    }
+  }
+
+  function beginWireTerminalDrag(event, tag) {
+    if (event.button !== 0) return;
+    const index = Number(tag.getAttribute('data-wire'));
+    const side = tag.getAttribute('data-terminal');
+    const wire = state.scheme.wires[index];
+    if (!wire || (side !== 'source' && side !== 'receiver')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    FBD.clearSelection();
+    state.selected = { kind: 'wire', index };
+    renderAll();
+    terminalDrag = {
+      index, side,
+      start: canvasPoint(event.clientX, event.clientY),
+      base: typeof FBD.wireTerminalOffset === 'function' ? FBD.wireTerminalOffset(wire, side) : { x: 0, y: 0 },
+      moved: false
+    };
+    window.addEventListener('pointermove', onWireTerminalMove);
+    window.addEventListener('pointerup', endWireTerminalDrag);
+    window.addEventListener('pointercancel', endWireTerminalDrag);
   }
 
 
@@ -976,6 +1178,7 @@
   function renderAll() {
     renderBlocks();
     FBD.renderProps();
+    if (typeof FBD.syncPagesUi === 'function') FBD.syncPagesUi();
   }
 
 
@@ -1331,18 +1534,30 @@
 
   // ── выбор провода ──────────────────────────────────────────────────────
   wiresSvg.addEventListener('pointerdown', (event) => {
-    const path = event.target.closest('path[data-wire]');
+    const target = event.target instanceof Element ? event.target : null;
+    const tag = target ? target.closest('.wire-terminal-tag') : null;
+    if (tag) { beginWireTerminalDrag(event, tag); return; }
+    const link = target ? target.closest('.wire-terminal-link[data-terminal-wire]') : null;
+    if (link) {
+      FBD.clearSelection();
+      state.selected = { kind: 'wire', index: Number(link.getAttribute('data-terminal-wire')) };
+      renderAll();
+      event.stopPropagation();
+      return;
+    }
+    const path = target ? target.closest('path[data-wire]') : null;
     if (!path) return;
     FBD.clearSelection();
     state.selected = { kind: 'wire', index: Number(path.getAttribute('data-wire')) };
     renderAll();
+    event.stopPropagation();
   });
 
 
   canvasWrap.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (target && target.closest('.fbd-block, path[data-wire]')) return;
+    if (target && target.closest('.fbd-block, [data-wire], .wire-terminal-link')) return;
 
     cancelScheduledFit();
     // Стрелка: протяжка по пустому месту — рамка выделения, как в обычном
@@ -1433,7 +1648,7 @@
     };
 
     blocksEl.querySelectorAll('.fbd-block').forEach((el) => include(el.getBoundingClientRect(), 0));
-    wiresSvg.querySelectorAll('path[data-wire]').forEach((path) => include(path.getBoundingClientRect(), WIRE_MARGIN));
+    wiresSvg.querySelectorAll('path[data-wire], .wire-terminal-tag, .wire-terminal-link').forEach((path) => include(path.getBoundingClientRect(), WIRE_MARGIN));
 
     // Плашки монитора — часть чертежа: без них «Вписать» их подрезает.
     const layer = document.getElementById('monitorLayer');

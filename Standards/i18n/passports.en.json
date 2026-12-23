@@ -1270,6 +1270,13 @@
       "human.problem": "The SSR needs fast PWM, and the relay is too slow for that.",
       "human.how": "Optocoupler PC817 and MOSFET switch 24 V DC; the signal passes through the block.",
       "human.tip": "Visual layer: PC817 + MOSFET · fast PWM output for SSR."
+    },
+    "logic.clock_face_io": {
+      "name": "Clock digits · settings via inputs",
+      "human.problem": "You need a clock/date text for MAX7219 with every setting supplied by its own standard FBD block and widget.",
+      "human.how": "Takes time fields from Time split plus individual setting inputs: show seconds, small seconds, blink colon, leading zero, alternate date, show year, time/date durations and date format. Returns the finished matrix text.",
+      "human.tip": "Connect the inputs to outputs of standard hmi.web_switch and hmi.web_slider blocks. Unlike logic.clock_face there are no hidden NVS settings — everything is visible in the scheme.",
+      "purpose": "builds clock/date text from settings supplied by separate wires"
     }
   }
 }

@@ -210,6 +210,7 @@
       state.scheme = FBD.normalizeScheme(JSON.parse(snapshot));
       FBD.clearSelection();
       FBD.renderAll();
+      if (typeof FBD.syncPagesUi === 'function') FBD.syncPagesUi();
       lastHistory = snapshot;
       reportDirty(true);
     } finally {
@@ -567,6 +568,9 @@
           FBD.setPortTypeMode(message.mode);
         }
         break;
+      case 'cmd:pages-panel':
+        if (typeof FBD.togglePagesPanel === 'function') FBD.togglePagesPanel();
+        break;
       case 'palette':
         state.palette = Array.isArray(message.blocks) ? message.blocks : [];
         if (!state.palette.some((item) => item.id === 'ui.note')) {
@@ -601,6 +605,7 @@
           state.panelLinksReady = false;
           FBD.clearSelection();
           FBD.renderAll();
+          if (typeof FBD.syncPagesUi === 'function') FBD.syncPagesUi();
           FBD.setStatus('загружено блоков: ' + state.scheme.blocks.length);
           // Открыли проект: схема совпадает с файлом, индикатор гаснет.
           markSaved('');

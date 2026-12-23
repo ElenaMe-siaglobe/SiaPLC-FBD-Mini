@@ -1,0 +1,83 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio / SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "displays",
+  "scope": "standard",
+  "group": "displays",
+  "id": "logic.clock_face_io",
+  "version": "1.0.0",
+  "name": "Цифры часов · настройки входами",
+  "human": {
+    "icon": "🕰",
+    "problem": "Нужно собрать строку времени и даты для MAX7219 так, чтобы каждую настройку задавал отдельный стандартный кубик и виджет.",
+    "how": "Принимает поля времени из «Разбора времени» и отдельные входы настроек: показывать секунды, мелкие секунды, мигать двоеточием, ведущий ноль, чередовать дату, показывать год, длительности времени и даты, формат даты. Возвращает готовую строку для матрицы.",
+    "tip": "Соединяйте входы с выходами стандартных hmi.web_switch и hmi.web_slider. В отличие от logic.clock_face здесь нет скрытых настроек в NVS — всё видно на схеме."
+  },
+  "purpose": "собирает строку времени и даты по настройкам, поданным отдельными проводами",
+  "inputs": [
+    { "id": "hour", "type": "integer" },
+    { "id": "minute", "type": "integer" },
+    { "id": "second", "type": "integer" },
+    { "id": "day", "type": "integer" },
+    { "id": "month", "type": "integer" },
+    { "id": "year", "type": "integer" },
+    { "id": "weekday", "type": "integer" },
+    { "id": "synced", "type": "bool" },
+    { "id": "showSeconds", "type": "bool" },
+    { "id": "secondsSmall", "type": "bool" },
+    { "id": "blinkColon", "type": "bool" },
+    { "id": "padHour", "type": "bool" },
+    { "id": "alternate", "type": "bool" },
+    { "id": "showYear", "type": "bool" },
+    { "id": "timeSeconds", "type": "integer" },
+    { "id": "dateSeconds", "type": "integer" },
+    { "id": "dateFormat", "type": "integer" }
+  ],
+  "outputs": [
+    { "id": "text", "type": "string" }
+  ],
+  "parameters": {},
+  "card": {
+    "lines": [
+      "цифры часов",
+      "каждая настройка — отдельный вход",
+      "строка для MAX7219 64×8"
+    ]
+  },
+  "codegenKey": "clock-face-io",
+  "codegen": {
+    "class": "ClockFaceIo",
+    "snippet": "blocks/clock_face_io.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "()",
+    "libraries": [],
+    "inputs": {
+      "hour": { "type": "integer", "method": "setHour", "default": "0" },
+      "minute": { "type": "integer", "method": "setMinute", "default": "0" },
+      "second": { "type": "integer", "method": "setSecond", "default": "0" },
+      "day": { "type": "integer", "method": "setDay", "default": "0" },
+      "month": { "type": "integer", "method": "setMonth", "default": "0" },
+      "year": { "type": "integer", "method": "setYear", "default": "0" },
+      "weekday": { "type": "integer", "method": "setWeekday", "default": "1" },
+      "synced": { "type": "bool", "method": "setSynced", "default": "false" },
+      "showSeconds": { "type": "bool", "method": "setShowSeconds", "default": "true" },
+      "secondsSmall": { "type": "bool", "method": "setSecondsSmall", "default": "true" },
+      "blinkColon": { "type": "bool", "method": "setBlinkColon", "default": "true" },
+      "padHour": { "type": "bool", "method": "setPadHour", "default": "true" },
+      "alternate": { "type": "bool", "method": "setAlternate", "default": "true" },
+      "showYear": { "type": "bool", "method": "setShowYear", "default": "false" },
+      "timeSeconds": { "type": "integer", "method": "setTimeSeconds", "default": "55" },
+      "dateSeconds": { "type": "integer", "method": "setDateSeconds", "default": "5" },
+      "dateFormat": { "type": "integer", "method": "setDateFormat", "default": "0" }
+    },
+    "outputs": {
+      "text": { "type": "string", "method": "text" }
+    },
+    "state": {
+      "text": "string"
+    }
+  },
+  "short": "CLK"
+}

@@ -1270,6 +1270,13 @@
       "human.problem": "SSR 需要快速 PWM，而继电器对此来说太慢了。",
       "human.how": "光耦合器 PC817 和 MOSFET 开关 24 V DC；信号穿过块。",
       "human.tip": "视觉层：PC817 + MOSFET · SSR 快速 PWM 输出。"
+    },
+    "logic.clock_face_io": {
+      "name": "时钟数字 · 输入设置",
+      "human.problem": "需要为 MAX7219 生成时间和日期字符串，并让每项设置由各自的标准 FBD 模块和控件提供。",
+      "human.how": "接收“时间拆分”的字段以及各项设置的单独输入：显示秒、小号秒、冒号闪烁、小时前导零、交替显示日期、显示年份、时间/日期持续时长和日期格式。输出矩阵用文本。",
+      "human.tip": "将输入接到标准 hmi.web_switch 和 hmi.web_slider 的输出。与 logic.clock_face 不同，这里没有隐藏的 NVS 设置，所有设置都能在方案中看到。",
+      "purpose": "根据各条电线输入的设置生成时间和日期字符串"
     }
   }
 }

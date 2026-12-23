@@ -77,6 +77,34 @@
 
 .wires path.dimmed { opacity: .32; }
 
+/* Клеммы провода: два парных ярлыка у разрыва. Это только слой холста. */
+.wires .wire-terminal-tag {
+  cursor: grab;
+  pointer-events: all;
+  touch-action: none;
+  transition: opacity .15s ease, filter .15s ease;
+}
+.wires .wire-terminal-tag:active { cursor: grabbing; }
+.wires .wire-terminal-tag rect {
+  fill: var(--panel);
+  stroke: var(--line-strong, var(--blue));
+  stroke-width: 1.2;
+}
+.wires .wire-terminal-tag text {
+  fill: var(--text);
+  font: 700 10.5px var(--font);
+  pointer-events: none;
+  user-select: none;
+}
+.wires .wire-terminal-tag.selected rect {
+  stroke: var(--blue);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px var(--blue));
+}
+.wires .wire-terminal-tag.selected text { fill: var(--blue); }
+.wires .wire-terminal-tag.hot { opacity: 1; }
+.wires .wire-terminal-tag.dimmed { opacity: .32; }
+
 .empty-hint {
   position: absolute;
   left: 50%;
@@ -155,7 +183,18 @@
 
 .view-option.active { background: var(--acc); border-color: var(--acc); color: #fff; }
 
-.fbd-block.selected { border-color: var(--acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent), 0 12px 26px rgba(0, 0, 0, .4); cursor: default; }
+.fbd-block.selected {
+  border-color: var(--acc);
+  outline: 3px solid var(--acc);
+  outline-offset: -1px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent),
+    0 0 8px color-mix(in srgb, var(--acc) 85%, transparent),
+    0 0 20px color-mix(in srgb, var(--acc) 52%, transparent),
+    0 0 40px color-mix(in srgb, var(--acc) 26%, transparent),
+    0 12px 26px rgba(0, 0, 0, .4);
+  cursor: default;
+}
 
 /* Взяли карточку (одну или группу) — курсор сжимается в кулак. */
 .fbd-block.dragging { cursor: grabbing; }
@@ -645,6 +684,13 @@
 
 .props .group-action:hover { border-color: var(--acc); color: #fff; }
 
+.props .wire-terminal-clear {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+}
+.props .wire-terminal-clear:hover { border-color: var(--acc); color: var(--text); }
+
 
 /* ── режим «Симуляция»: значения пинов и телеметрия карточек ───────────── */
 .mon-pin {
@@ -695,9 +741,9 @@ html[data-canvas-theme="vectra-9"] .fbd-block:not(.selected):not(.overlap):not(.
 html[data-canvas-theme="vectra-9"] .fbd-block.selected {
   border-color: var(--acc);
   box-shadow:
-    0 0 0 1px var(--acc),
-    0 0 22px color-mix(in srgb, var(--acc) 36%, transparent),
-    0 0 46px color-mix(in srgb, var(--acc) 16%, transparent),
+    0 0 8px color-mix(in srgb, var(--acc) 85%, transparent),
+    0 0 20px color-mix(in srgb, var(--acc) 52%, transparent),
+    0 0 44px color-mix(in srgb, var(--acc) 26%, transparent),
     0 12px 26px rgba(0, 0, 0, .55);
 }
 
@@ -777,6 +823,68 @@ html[data-canvas-theme="vectra-9"] .wires path.selected {
 html[data-canvas-theme="vectra-9"] .fbd-port:hover {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 20%, transparent), 0 0 10px var(--acc);
 }
+
+/* ── Страницы схемы (листы) ─────────────────────────────────────────────── */
+.pages-panel {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 90;
+  box-sizing: border-box;
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+  font: 12px var(--font);
+}
+.pages-panel[hidden] { display: none; }
+.pages-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.pages-head b { font-size: 14px; }
+.pages-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 2px; }
+.pages-close {
+  width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 7px;
+  background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.pages-close:hover { color: var(--text); border-color: var(--acc); }
+.pages-list { display: grid; gap: 5px; }
+.pages-row {
+  display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0;
+  padding: 7px 8px; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text);
+}
+.pages-row:hover { border-color: var(--acc); }
+.pages-row.active { border-color: var(--acc); background: var(--acc-soft); }
+.pages-dot { flex: 0 0 auto; color: var(--acc); font-size: 10px; }
+.pages-row-text { display: grid; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.pages-row-text b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pages-row-text small { font-size: 10px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pages-count { flex: 0 0 auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
+.pages-section { display: grid; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+.pages-section-title { font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.pages-field { display: grid; gap: 3px; color: var(--muted); font-size: 11px; }
+.pages-field input, .pages-move-row select {
+  box-sizing: border-box; width: 100%; min-width: 0; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--panel2); color: var(--text); font: inherit;
+}
+.pages-field input:focus, .pages-move-row select:focus { outline: none; border-color: var(--acc); }
+.pages-actions, .pages-move-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pages-primary, .pages-danger {
+  border: 1px solid var(--acc); border-radius: 7px; padding: 6px 9px;
+  background: var(--acc-soft); color: var(--text); font: 700 11px var(--font); cursor: pointer;
+}
+.pages-primary:hover { filter: brightness(1.08); }
+.pages-primary:disabled, .pages-danger:disabled { opacity: .42; cursor: default; filter: none; }
+.pages-danger { border-color: var(--err); background: var(--alarm-soft); color: var(--err); }
+.pages-selected { font-size: 11px; color: var(--muted); }
+.pages-move-row select { flex: 1 1 140px; }
+.pages-empty-move, .pages-note { color: var(--muted); font-size: 10.5px; line-height: 1.35; }
 
 html[data-canvas-theme="vectra-9"] .fbd-port.connected {
   box-shadow: 0 0 7px color-mix(in srgb, var(--acc) 65%, transparent);

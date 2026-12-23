@@ -561,9 +561,81 @@
     if (selected.kind === 'wire') {
       const wire = state.scheme.wires[selected.index];
       if (!wire) { state.selected = null; renderProps(); return; }
+      const explicitTerminal = typeof FBD.wireTerminalName === 'function' ? FBD.wireTerminalName(wire) : '';
+      const wirePages = typeof FBD.wirePageIds === 'function'
+        ? FBD.wirePageIds(wire)
+        : { fromPageId: '', toPageId: '' };
+      const crossPage = wirePages.fromPageId !== wirePages.toPageId;
+      const terminal = crossPage && typeof FBD.wireEffectiveTerminalName === 'function'
+        ? FBD.wireEffectiveTerminalName(wire)
+        : explicitTerminal;
+      const fromPage = typeof FBD.pageById === 'function' ? FBD.pageById(wirePages.fromPageId) : null;
+      const toPage = typeof FBD.pageById === 'function' ? FBD.pageById(wirePages.toPageId) : null;
+      const crossInfo = crossPage
+        ? '<div class="sub wire-cross-page">Межстраничная связь: «' + FBD.html(fromPage ? fromPage.name : wirePages.fromPageId) +
+          '» → «' + FBD.html(toPage ? toPage.name : wirePages.toPageId) + '»</div>'
+        : '';
+      const suggested = 'Клемма ' + (selected.index + 1);
+      const terminalState = terminal
+        ? '<div class="sub wire-terminal-state">' +
+            (crossPage
+              ? 'На листе «' + FBD.html(fromPage ? fromPage.name : '') + '»: <b>' + FBD.html(terminal) + ' &gt;</b> &nbsp;·&nbsp; на листе «' + FBD.html(toPage ? toPage.name : '') + '»: <b>&gt; ' + FBD.html(terminal) + '</b>'
+              : 'Парные клеммы: <b>' + FBD.html(terminal) + ' &gt;</b> у источника &nbsp;·&nbsp; <b>&gt; ' + FBD.html(terminal) + '</b> у приёмника') + '</div>'
+        : '<div class="sub wire-terminal-state">Линия пока сплошная.</div>';
+      const terminalMoved = terminal && ['source', 'receiver'].some((side) => {
+        const offset = typeof FBD.wireTerminalOffset === 'function' ? FBD.wireTerminalOffset(wire, side) : { x: 0, y: 0 };
+        return Math.abs(offset.x) + Math.abs(offset.y) > 0.05;
+      });
       propsEl.innerHTML = '<h2>Провод</h2><div class="sub">' + FBD.html(wire.from) + ' → ' + FBD.html(wire.to) + '</div>' +
+        crossInfo +
+        '<div class="field"><label for="wireTerminalName">Клеммы</label>' +
+          '<input id="wireTerminalName" type="text" maxlength="64" placeholder="' + FBD.html(suggested) + '" value="' + FBD.html(terminal) + '"></div>' +
+        terminalState +
+        '<button class="group-action" type="button" id="wireTerminalApply">' +
+          (terminal ? 'Переименовать клеммы' : 'Разделить на клеммы') + '</button>' +
+        (terminalMoved ? '<button class="group-action wire-terminal-clear" type="button" id="wireTerminalReset">Вернуть клеммы к портам</button>' : '') +
+        (terminal && !crossPage ? '<button class="group-action wire-terminal-clear" type="button" id="wireTerminalClear">Вернуть сплошную линию</button>' : '') +
         '<button class="delete" type="button" id="delWire">Удалить провод</button>' +
-        '<div class="hint">Один вход — один провод. Типы проверяются при соединении.</div>';
+        '<div class="hint">' +
+          (crossPage
+            ? 'Блоки находятся на разных листах, поэтому связь автоматически показана клеммами: на листе источника только «Имя &gt;», на листе приёмника только «&gt; Имя». Имя можно изменить здесь; вернуть сплошную линию нельзя, пока блоки находятся на разных листах. '
+            : 'Клеммы — только визуальное оформление провода. Длинный центральный пролёт скрыт; по умолчанию ярлыки стоят у портов: «Имя &gt;» справа от выхода источника и «&gt; Имя» слева от входа приёмника, с коротким подводящим отрезком 22 px. ') +
+          'Ярлыки можно перетаскивать мышью; имя и положение хранятся в scheme.json в <code>ui.terminal</code> провода (name, source, receiver). Подводящие сегменты строятся штатным ортогональным роутером. Логика, граф и C++ не меняются. При выборе провода обе клеммы подсвечиваются вместе.</div>';
+      const applyTerminal = () => {
+        const input = document.getElementById('wireTerminalName');
+        const value = String((input && input.value) || '').trim() || terminal || suggested;
+        if (!FBD.setWireTerminal(selected.index, value)) return;
+        FBD.renderWires();
+        renderProps();
+        FBD.toast('Клеммы «' + value + '» готовы', 'ok');
+      };
+      document.getElementById('wireTerminalApply').addEventListener('click', applyTerminal);
+      const terminalInput = document.getElementById('wireTerminalName');
+      if (terminalInput) {
+        terminalInput.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter') return;
+          event.preventDefault();
+          applyTerminal();
+        });
+      }
+      const clearTerminal = document.getElementById('wireTerminalClear');
+      if (clearTerminal) {
+        clearTerminal.addEventListener('click', () => {
+          FBD.clearWireTerminal(selected.index);
+          FBD.renderWires();
+          renderProps();
+          FBD.toast('Провод снова сплошной', 'ok');
+        });
+      }
+      const resetTerminal = document.getElementById('wireTerminalReset');
+      if (resetTerminal) {
+        resetTerminal.addEventListener('click', () => {
+          FBD.resetWireTerminalOffsets(selected.index);
+          FBD.renderWires();
+          renderProps();
+          FBD.toast('Клеммы снова у портов', 'ok');
+        });
+      }
       document.getElementById('delWire').addEventListener('click', () => FBD.deleteWire(selected.index));
       return;
     }

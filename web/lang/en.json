@@ -536,7 +536,8 @@
     "×": "×",
     "°C": "°C",
     "да": "Yes",
-    "нет": "No"
+    "нет": "No",
+    "Включён по умолчанию": "Initially on"
   },
   "patterns": [
     {
@@ -1815,6 +1816,12 @@
       "problem": "The board has its own screen, and the operator should see the panel directly on the case, without a phone or Wi-Fi.",
       "how": "Announces the built-in screen of the device: what it is according to the screen directory, how it is rotated and how bright it is. The widgets themselves on it are the same panel from the interface editor, only assembled for this screen.",
       "tip": "Preset “Square 480×480” - board screen (ST7701, touchscreen GT911). There is no scrolling on it: only what you need to see right away is put on the screen."
+    },
+    "logic.clock_face_io": {
+      "name": "Clock digits · settings via inputs",
+      "problem": "You need a clock/date text for MAX7219 with every setting supplied by its own standard FBD block and widget.",
+      "how": "Takes time fields from Time split plus individual setting inputs: show seconds, small seconds, blink colon, leading zero, alternate date, show year, time/date durations and date format. Returns the finished matrix text.",
+      "tip": "Connect the inputs to outputs of standard hmi.web_switch and hmi.web_slider blocks. Unlike logic.clock_face there are no hidden NVS settings — everything is visible in the scheme."
     }
   },
   "cards": {

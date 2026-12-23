@@ -78,6 +78,17 @@ public static class WindowChrome
         return Math.Floor(screen.WorkingArea.Height / screen.Scaling * fraction);
     }
 
+    public static double WorkAreaWidthLimit(Window window, double fraction = 0.94)
+    {
+        var screen = window.Screens.Primary ?? window.Screens.All.FirstOrDefault();
+        if (screen is null || screen.Scaling <= 0)
+        {
+            return double.PositiveInfinity;
+        }
+
+        return Math.Floor(screen.WorkingArea.Width / screen.Scaling * fraction);
+    }
+
     private static bool IsInteractive(Visual source, Control root)
     {
         for (Visual? current = source; current is not null && !ReferenceEquals(current, root); current = current.GetVisualParent())

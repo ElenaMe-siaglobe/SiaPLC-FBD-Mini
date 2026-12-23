@@ -47,6 +47,7 @@ public partial class SettingsWindow : Window
     private readonly SettingsContext _context;
     private readonly Action<string>? _setLanguage;
     private readonly Action? _startUpdater;
+    private readonly double _widthAtScaleOne;
     private readonly double _heightAtScaleOne;
     private bool _loading = true;
     private bool _updateCheckInFlight;
@@ -62,6 +63,7 @@ public partial class SettingsWindow : Window
         UiLocalizer.SetText(UpdateStatusText, _updateStatusSource);
 
         WindowChrome.ApplyWorkAreaFit(this, 1060, 800, 820, 640);
+        _widthAtScaleOne = Width;
         _heightAtScaleOne = Height;
         var titleBar = this.FindControl<Border>("TitleBar");
         if (titleBar is not null) WindowChrome.AttachDrag(this, titleBar);
@@ -261,20 +263,28 @@ public partial class SettingsWindow : Window
             host.LayoutTransform = Math.Abs(scale - 1.0) < 0.001 ? null : new ScaleTransform(scale, scale);
         if (WindowState != WindowState.Normal || _loading) return;
 
+        double contentWidthAtScaleOne = Math.Max(0, _widthAtScaleOne);
         double contentAtScaleOne = Math.Max(0, _heightAtScaleOne - TitleBarHeight);
+        double desiredWidth = contentWidthAtScaleOne * scale;
         double desired = TitleBarHeight + contentAtScaleOne * scale;
+        double minWidth = Math.Max(1, MinWidth);
         double minHeight = Math.Max(1, MinHeight);
+        double maxWidth = Math.Max(minWidth, WindowChrome.WorkAreaWidthLimit(this));
         double max = Math.Max(minHeight, WindowChrome.WorkAreaHeightLimit(this));
+        double targetWidth = Math.Clamp(desiredWidth, minWidth, maxWidth);
         double target = Math.Clamp(desired, minHeight, max);
+        double oldWidth = Width;
         double oldHeight = Height;
-        if (Math.Abs(target - oldHeight) <= 0.5) return;
+        if (Math.Abs(target - oldHeight) <= 0.5 && Math.Abs(targetWidth - oldWidth) <= 0.5) return;
+        Width = targetWidth;
         Height = target;
         if (IsVisible)
         {
             var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary ?? Screens.All.FirstOrDefault();
             double scaling = screen?.Scaling is > 0 ? screen.Scaling : 1.0;
-            int shift = (int)Math.Round((target - oldHeight) * scaling / 2.0);
-            Position = new PixelPoint(Position.X, Position.Y - shift);
+            int shiftX = (int)Math.Round((targetWidth - oldWidth) * scaling / 2.0);
+            int shiftY = (int)Math.Round((target - oldHeight) * scaling / 2.0);
+            Position = new PixelPoint(Position.X - shiftX, Position.Y - shiftY);
         }
     }
 
