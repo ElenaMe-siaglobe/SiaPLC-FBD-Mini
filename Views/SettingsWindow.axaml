@@ -181,77 +181,83 @@
 
         <LayoutTransformControl x:Name="SettingsScaleHost" Grid.Row="1">
           <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid Margin="18,16,18,18" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12">
+            <Grid Margin="10,10,10,10" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
 
-              <!-- Общие параметры: слева язык/тема/обновление (как раньше), справа выбор Атласа и пояснение -->
+              <!-- Верхняя строка: слева язык и тема, справа обновление. -->
               <controls:ThemeCard Grid.Row="0" Classes="card" Padding="18,14,18,16">
-                <StackPanel Spacing="10">
-                  <TextBlock Classes="cardTitle" Text="Общие параметры"/>
-                  <Grid ColumnDefinitions="*,Auto,2*" ColumnSpacing="18">
-                    <StackPanel Grid.Column="0" Spacing="10">
-                      <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                  <StackPanel Grid.Column="0" Spacing="8">
+                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="10">
+                      <StackPanel Grid.Column="0" Spacing="6">
                         <TextBlock Classes="caption" Text="Язык интерфейса"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
                           <Button x:Name="SettingsLangRuButton" Classes="choice" Content="RU" Tag="ru" Click="OnLanguageClick"/>
                           <Button x:Name="SettingsLangEnButton" Classes="choice" Content="EN" Tag="en" Click="OnLanguageClick"/>
                           <Button x:Name="SettingsLangZhButton" Classes="choice" Content="ZH" Tag="zh" Click="OnLanguageClick"/>
                         </StackPanel>
                       </StackPanel>
-                      <StackPanel Spacing="6">
+                      <StackPanel Grid.Column="1" Spacing="6">
                         <TextBlock Classes="caption" Text="Тема оформления"/>
-                        <ComboBox x:Name="ThemePicker" AutomationProperties.AutomationId="SettingsThemePicker" MinWidth="230" HorizontalAlignment="Left"/>
+                        <ComboBox x:Name="ThemePicker" AutomationProperties.AutomationId="SettingsThemePicker" MinWidth="190" HorizontalAlignment="Stretch"/>
                       </StackPanel>
-                      <Border Height="1" Background="{DynamicResource ThLineBrush}"/>
-                      <StackPanel Spacing="6">
-                        <TextBlock Text="Обновление" FontSize="13" FontWeight="Bold"
-                                   Foreground="{DynamicResource ThTextBrush}"/>
-                        <TextBlock x:Name="UpdateStatusText" Classes="small"/>
-                        <Button Classes="tool" Content="Проверить обновление"
-                                Click="OnUpdateClick" HorizontalAlignment="Left"/>
-                        <Button Classes="tool" Content="Запустить SiaUpdater"
-                                Click="OnRunUpdaterClick" HorizontalAlignment="Left"
-                                AutomationProperties.AutomationId="SettingsRunUpdater"/>
-                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+
+                  <StackPanel Grid.Column="2" Spacing="6" MinWidth="320" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="UpdateStatusText" Classes="small" TextWrapping="Wrap" MaxWidth="360"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button x:Name="UpdateCheckButton" Classes="tool" Click="OnUpdateClick"
+                              MinWidth="38" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                              AutomationProperties.Name="Проверить обновление" ToolTip.Tip="Проверить обновление">
+                        <Path Data="M21 12a9 9 0 1 1-2.64-6.36L21 8 M21 3v5h-5"
+                              Width="18" Height="18" Stretch="Uniform" Fill="Transparent"
+                              Stroke="{DynamicResource ThAccentBrush}" StrokeThickness="1.75"
+                              StrokeLineCap="Round" StrokeJoin="Round"/>
+                      </Button>
+                      <Button Classes="tool" Content="Запустить SiaUpdater"
+                              Click="OnRunUpdaterClick" HorizontalAlignment="Left"
+                              AutomationProperties.AutomationId="SettingsRunUpdater"/>
                     </StackPanel>
-                    <Border Grid.Column="1" Width="1" Background="{DynamicResource ThLineBrush}"/>
-                    <Border Grid.Column="2" Background="{DynamicResource ThPanelAltBrush}"
-                            BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="1"
-                            CornerRadius="{DynamicResource ThButtonRadius}" Padding="14,10,14,12">
-                      <StackPanel Spacing="6">
-                        <TextBlock Classes="cardTitle" Text="Атлас и справка"/>
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                          <TextBlock Text="Использовать Локальный Атлас" FontSize="13.5" FontWeight="Bold"
-                                     TextWrapping="Wrap" VerticalAlignment="Center"/>
-                          <ToggleSwitch Grid.Column="1" x:Name="LocalAtlasToggle"
-                                        AutomationProperties.AutomationId="SettingsLocalAtlasToggle"
-                                        OnContent="" OffContent="" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-                        <TextBlock x:Name="AtlasModeText" Classes="small" FontWeight="SemiBold"
-                                   Text="Выключено — справка открывается онлайн: https://siaplc.ru/atlas"/>
-                        <Border Height="1" Background="{DynamicResource ThLineBrush}"/>
-                        <StackPanel Spacing="2">
-                          <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThAccentBrush}" Text="Онлайн-Атлас"/>
-                          <TextBlock Classes="small" Text="Справочник на сайте siaplc.ru/atlas. Открывается в браузере, всегда актуальный, установка не нужна."/>
-                        </StackPanel>
-                        <StackPanel Spacing="2">
-                          <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThAccentBrush}" Text="Офлайн-Атлас"/>
-                          <TextBlock Classes="small" Text="Программа SiaPLC-Atlas на этом компьютере или в локальной сети. Работает без интернета."/>
-                        </StackPanel>
-                        <StackPanel Spacing="2">
-                          <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThAccentBrush}" Text="Как включить офлайн"/>
-                          <TextBlock Classes="small" Text="Скачайте SiaPLC-Atlas с сайта siaplc.ru/atlas и запустите на этом компьютере, затем включите тумблер. Если локальный Атлас не запущен, FBD покажет предупреждение."/>
-                        </StackPanel>
-                      </StackPanel>
-                    </Border>
+                  </StackPanel>
+                </Grid>
+              </controls:ThemeCard>
+
+              <!-- Атлас и справка: отдельная широкая карточка ниже верхней строки. -->
+              <controls:ThemeCard Grid.Row="1" Classes="card" Padding="18,14,18,16">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock Classes="cardTitle" Text="Атлас и справка" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <TextBlock Text="Использовать Локальный Атлас" FontSize="13" FontWeight="Bold"
+                                 TextWrapping="Wrap" VerticalAlignment="Center"/>
+                      <ToggleSwitch x:Name="LocalAtlasToggle"
+                                    AutomationProperties.AutomationId="SettingsLocalAtlasToggle"
+                                    OnContent="" OffContent="" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock x:Name="AtlasModeText" Classes="small" FontWeight="SemiBold"
+                             Text="Выключено — справка открывается онлайн: https://siaplc.ru/atlas"/>
+                  <Grid ColumnDefinitions="2*,2*,3*" ColumnSpacing="12" Margin="0,4,0,0">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThAccentBrush}" Text="Онлайн-Атлас"/>
+                      <TextBlock Classes="small" TextWrapping="Wrap" Text="Справочник на сайте siaplc.ru/atlas. Открывается в браузере, всегда актуальный, установка не нужна."/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThAccentBrush}" Text="Офлайн-Атлас"/>
+                      <TextBlock Classes="small" TextWrapping="Wrap" Text="Программа SiaPLC-Atlas на этом компьютере или в локальной сети. Работает без интернета."/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="2">
+                      <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource ThAccentBrush}" Text="Как включить офлайн"/>
+                      <TextBlock Classes="small" TextWrapping="Wrap" Text="Скачайте SiaPLC-Atlas с сайта siaplc.ru/atlas и запустите на этом компьютере, затем включите тумблер. Если локальный Атлас не запущен, FBD покажет предупреждение."/>
+                    </StackPanel>
                   </Grid>
                 </StackPanel>
               </controls:ThemeCard>
 
               <!-- Отображение: одна широкая карточка, три слайдера Slider.aged в ряд -->
-              <controls:ThemeCard Grid.Row="1" Classes="card" Padding="18,14,18,16">
+              <controls:ThemeCard Grid.Row="2" Classes="card" Padding="18,14,18,16">
                 <StackPanel Spacing="8">
-                  <TextBlock Classes="cardTitle" Text="Отображение"/>
-                  <Grid ColumnDefinitions="*,*,*" ColumnSpacing="18">
+                  <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                     <StackPanel Grid.Column="0" Spacing="6">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Classes="caption" Text="Размер шрифта"/>
@@ -275,22 +281,52 @@
                               Minimum="1" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True"/>
                     </StackPanel>
                   </Grid>
+                  <StackPanel Spacing="6" Margin="0,2,0,0">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <TextBlock Classes="caption" Text="Дополнительный зум после Вписать" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="FitExtraZoomValueText" Grid.Column="1" Foreground="{DynamicResource ThAccentBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Slider x:Name="FitExtraZoomSlider" Classes="aged" AutomationProperties.AutomationId="SettingsFitExtraZoomSlider"
+                            Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                  </StackPanel>
                 </StackPanel>
               </controls:ThemeCard>
 
-              <!-- Ярлык и трей: отдельная широкая карточка, два чекбокса в один ряд -->
-              <controls:ThemeCard Grid.Row="2" Classes="card" Padding="18,14,18,16">
-                <StackPanel Spacing="10">
-                  <TextBlock Classes="cardTitle" Text="Ярлык и трей"/>
-                  <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
-                    <CheckBox Grid.Column="0" x:Name="StartInTrayCheck" Content="Запускать свёрнуто в трей" VerticalAlignment="Center"/>
-                    <CheckBox Grid.Column="1" x:Name="OpenMaximizedCheck" Content="Открывать окно на весь экран" VerticalAlignment="Center"/>
-                  </Grid>
-                </StackPanel>
-              </controls:ThemeCard>
+              <!-- Ярлык и трей + зона попадания по проводу: две карточки рядом -->
+              <Grid Grid.Row="3" x:Name="ShortcutRow" ColumnDefinitions="*,*" ColumnSpacing="6">
+                <controls:ThemeCard x:Name="ShortcutTrayCard" Grid.Column="0" Classes="card" Padding="18,14,18,16">
+                  <StackPanel Spacing="8" VerticalAlignment="Center">
+                    <StackPanel Spacing="8">
+                      <CheckBox x:Name="StartInTrayCheck" Content="Запускать свёрнуто в трей" VerticalAlignment="Center"/>
+                      <CheckBox x:Name="OpenMaximizedCheck" Content="Открывать окно на весь экран" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </StackPanel>
+                </controls:ThemeCard>
+
+                <controls:ThemeCard x:Name="WireHitCard" Grid.Column="1" Classes="card" Padding="18,14,18,16">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <TextBlock Classes="caption" Text="Допуск зоны попадания по линии мышкой (px)" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="WireHitValueText" Grid.Column="1" Foreground="{DynamicResource ThAccentBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Slider x:Name="WireHitSlider" Classes="aged" AutomationProperties.AutomationId="SettingsWireHitSlider"
+                            Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                    <Border x:Name="WireHitPreview" Height="72" Background="{DynamicResource ThPanelAltBrush}"
+                            BorderBrush="{DynamicResource ThLineBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource ThButtonRadius}" ClipToBounds="True">
+                      <Grid Margin="18,0">
+                        <Border x:Name="WireHitPreviewZone" Height="12" VerticalAlignment="Center"
+                                Background="#3834D399" CornerRadius="5"/>
+                        <Border Height="2" VerticalAlignment="Center"
+                                Background="{DynamicResource ThAccentBrush}" CornerRadius="1"/>
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </controls:ThemeCard>
+              </Grid>
 
               <!-- О программе: полное каноническое описание и кликабельные ссылки -->
-              <controls:ThemeCard Grid.Row="3" Classes="card" Padding="18,14,18,16">
+              <controls:ThemeCard Grid.Row="4" Classes="card" Padding="18,14,18,16">
                 <StackPanel Spacing="8">
                   <TextBlock Classes="cardTitle" Text="О программе и разработчик"/>
                   <TextBlock x:Name="AboutPurposeText" Text="SiaPLC-FBD-Mini — мини-редактор FBD-схем." FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>

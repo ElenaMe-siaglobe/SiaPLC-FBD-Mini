@@ -153,176 +153,67 @@
           }
         },
         {
-          "id": "wShowSeconds",
-          "type": "switch",
+          "id": "clockToggles",
+          "type": "toggle-universal",
           "props": {
-            "title": "Показывать секунды",
-            "bind": "showSeconds",
-            "tag": "",
-            "targetKey": "",
-            "action": "toggle",
-            "value": true,
-            "disabled": false,
-            "textOn": "ВКЛ",
-            "textOff": "ВЫКЛ"
+            "title": "НАСТРОЙКИ ЧАСОВ",
+            "columns": 3,
+            "items": [
+              {
+                "id": "tShowSeconds",
+                "key": "showSeconds",
+                "label": "Показывать секунды",
+                "value": true
+              },
+              {
+                "id": "tSecondsSmall",
+                "key": "secondsSmall",
+                "label": "Секунды мелким шрифтом",
+                "value": true
+              },
+              {
+                "id": "tBlinkColon",
+                "key": "blinkColon",
+                "label": "Мигать двоеточием",
+                "value": true
+              },
+              {
+                "id": "tPadHour",
+                "key": "padHour",
+                "label": "Ведущий ноль у часов",
+                "value": true
+              },
+              {
+                "id": "tAlternate",
+                "key": "alternate",
+                "label": "Чередовать время и дату",
+                "value": true
+              },
+              {
+                "id": "tShowYear",
+                "key": "showYear",
+                "label": "Добавлять год к дате",
+                "value": false
+              }
+            ],
+            "colorOn": "#34D399",
+            "colorOff": "auto",
+            "background": true,
+            "themeMode": "auto",
+            "disabled": false
           },
           "layout": {
             "tablet": {
               "x": 20,
-              "y": 300,
-              "w": 312,
-              "h": 80
+              "y": 296,
+              "w": 984,
+              "h": 170
             },
             "phone": {
               "x": 10,
-              "y": 250,
+              "y": 245,
               "w": 358,
-              "h": 62
-            }
-          }
-        },
-        {
-          "id": "wSecondsSmall",
-          "type": "switch",
-          "props": {
-            "title": "Секунды мелким шрифтом",
-            "bind": "secondsSmall",
-            "tag": "",
-            "targetKey": "",
-            "action": "toggle",
-            "value": true,
-            "disabled": false,
-            "textOn": "ВКЛ",
-            "textOff": "ВЫКЛ"
-          },
-          "layout": {
-            "tablet": {
-              "x": 348,
-              "y": 300,
-              "w": 312,
-              "h": 80
-            },
-            "phone": {
-              "x": 10,
-              "y": 318,
-              "w": 358,
-              "h": 62
-            }
-          }
-        },
-        {
-          "id": "wBlinkColon",
-          "type": "switch",
-          "props": {
-            "title": "Мигать двоеточием",
-            "bind": "blinkColon",
-            "tag": "",
-            "targetKey": "",
-            "action": "toggle",
-            "value": true,
-            "disabled": false,
-            "textOn": "ВКЛ",
-            "textOff": "ВЫКЛ"
-          },
-          "layout": {
-            "tablet": {
-              "x": 676,
-              "y": 300,
-              "w": 312,
-              "h": 80
-            },
-            "phone": {
-              "x": 10,
-              "y": 386,
-              "w": 358,
-              "h": 62
-            }
-          }
-        },
-        {
-          "id": "wPadHour",
-          "type": "switch",
-          "props": {
-            "title": "Ведущий ноль у часов",
-            "bind": "padHour",
-            "tag": "",
-            "targetKey": "",
-            "action": "toggle",
-            "value": true,
-            "disabled": false,
-            "textOn": "ВКЛ",
-            "textOff": "ВЫКЛ"
-          },
-          "layout": {
-            "tablet": {
-              "x": 20,
-              "y": 388,
-              "w": 312,
-              "h": 80
-            },
-            "phone": {
-              "x": 10,
-              "y": 454,
-              "w": 358,
-              "h": 62
-            }
-          }
-        },
-        {
-          "id": "wAlternate",
-          "type": "switch",
-          "props": {
-            "title": "Чередовать время и дату",
-            "bind": "alternate",
-            "tag": "",
-            "targetKey": "",
-            "action": "toggle",
-            "value": true,
-            "disabled": false,
-            "textOn": "ВКЛ",
-            "textOff": "ВЫКЛ"
-          },
-          "layout": {
-            "tablet": {
-              "x": 348,
-              "y": 388,
-              "w": 312,
-              "h": 80
-            },
-            "phone": {
-              "x": 10,
-              "y": 522,
-              "w": 358,
-              "h": 62
-            }
-          }
-        },
-        {
-          "id": "wShowYear",
-          "type": "switch",
-          "props": {
-            "title": "Добавлять год к дате",
-            "bind": "showYear",
-            "tag": "",
-            "targetKey": "",
-            "action": "toggle",
-            "value": false,
-            "disabled": false,
-            "textOn": "ВКЛ",
-            "textOff": "ВЫКЛ"
-          },
-          "layout": {
-            "tablet": {
-              "x": 676,
-              "y": 388,
-              "w": 312,
-              "h": 80
-            },
-            "phone": {
-              "x": 10,
-              "y": 590,
-              "w": 358,
-              "h": 62
+              "h": 212
             }
           }
         },
@@ -346,13 +237,13 @@
           "layout": {
             "tablet": {
               "x": 20,
-              "y": 500,
+              "y": 488,
               "w": 470,
               "h": 92
             },
             "phone": {
               "x": 10,
-              "y": 670,
+              "y": 475,
               "w": 358,
               "h": 82
             }
@@ -375,13 +266,13 @@
           "layout": {
             "tablet": {
               "x": 510,
-              "y": 500,
+              "y": 488,
               "w": 234,
               "h": 92
             },
             "phone": {
               "x": 10,
-              "y": 760,
+              "y": 567,
               "w": 358,
               "h": 80
             }
@@ -404,13 +295,13 @@
           "layout": {
             "tablet": {
               "x": 750,
-              "y": 500,
+              "y": 488,
               "w": 244,
               "h": 92
             },
             "phone": {
               "x": 10,
-              "y": 850,
+              "y": 657,
               "w": 358,
               "h": 80
             }
@@ -438,13 +329,13 @@
           "layout": {
             "tablet": {
               "x": 20,
-              "y": 612,
+              "y": 600,
               "w": 470,
               "h": 94
             },
             "phone": {
               "x": 10,
-              "y": 940,
+              "y": 747,
               "w": 358,
               "h": 84
             }

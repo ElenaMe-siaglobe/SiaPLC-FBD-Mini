@@ -72,7 +72,7 @@
   function projectCaseId() {
     const path = String(state.currentProjectPath || '').replace(/\\/g, '/');
     // .../Projects/<caseId>/scheme.json — caseId это путь под Projects\:
-    // у проектов пользователей он вложенный (ElenaMe/Демо MAX7219), поэтому
+    // у проектов пользователей он вложенный (SiaPlc-ElenaMe/Демо MAX7219 на обычных FBD), поэтому
     // одной папки перед файлом мало — иначе программа ищет проект не там.
     const marker = '/projects/';
     const at = path.toLowerCase().lastIndexOf(marker);
@@ -566,6 +566,16 @@
       case 'cmd:port-type-mode':
         if (typeof FBD.setPortTypeMode === 'function') {
           FBD.setPortTypeMode(message.mode);
+        }
+        break;
+      case 'cmd:wire-hit':
+        if (typeof FBD.setWireHitTolerance === 'function') {
+          FBD.setWireHitTolerance(message.tolerance);
+        }
+        break;
+      case 'cmd:fit-extra-zoom':
+        if (typeof FBD.setFitExtraZoomPercent === 'function') {
+          FBD.setFitExtraZoomPercent(message.percent);
         }
         break;
       case 'cmd:pages-panel':

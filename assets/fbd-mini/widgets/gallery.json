@@ -412,6 +412,16 @@
           "image": "displays/logic.clock_face.png"
         },
         {
+          "id": "logic.clock_face_io",
+          "name": "Цифры часов · настройки входами",
+          "group": "Дисплеи и индикация",
+          "desc": "Нужно собрать строку времени и даты для MAX7219, когда каждая настройка приходит отдельным стандартным входом.",
+          "how": "Принимает поля времени из «Разбора времени» и отдельные входы настроек: секунды, мигание, ведущий ноль, дату, длительности и формат.",
+          "inputs": "hour, minute, second, day, month, year, weekday, synced, showSeconds, secondsSmall, blinkColon, padHour, alternate, showYear, timeSeconds, dateSeconds, dateFormat",
+          "outputs": "text",
+          "image": "displays/logic.clock_face_io.png"
+        },
+        {
           "id": "ui.screen_panel",
           "name": "Экран платы",
           "group": "Дисплеи и индикация",

@@ -56,6 +56,7 @@ public partial class MainWindow : ChromeWindow
     private Button? _buildButton;
     private Button? _flashButton;
     private Button? _pageButton;
+    private Button? _updateButton;
     private string _chromeTitle = string.Empty;
     private TextBlock? _chromeTitleBlock;
     private Button? _bottomButton;
@@ -944,6 +945,11 @@ public partial class MainWindow : ChromeWindow
         // «Доп. настройки» — слева от шестерёнки и без текста: значок ползунков.
         _formButton = CreateFormButton();
         rightBar.Children.Add(_formButton);
+        _updateButton = PanelButton("Обновление", Loc.T("Запустить SiaUpdater"), StartManualSiaUpdater,
+            icon: true, iconPath: PanelUpdateIcon);
+        AutomationProperties.SetAutomationId(_updateButton, "Update");
+        AutomationProperties.SetName(_updateButton, Loc.T("Обновление"));
+        rightBar.Children.Add(_updateButton);
         rightBar.Children.Add(PanelButton("\uE713", "Настройки", ShowSettings, icon: true));
         // «?» — вход в SiaPLC-Atlas: справка теперь живёт в локальном атласе,
         // а не в отдельном окне внутри программы. Открывается и клавишей F1.
@@ -1076,6 +1082,8 @@ public partial class MainWindow : ChromeWindow
     {
         ApplyKitLook(UiSettingsStore.Current);
         RefreshHelpButtonMode();
+        SendWireHitToleranceToWeb();
+        SendFitExtraZoomToWeb();
         if (!UiSettingsStore.Current.UseLocalAtlas)
         {
             _atlasNoticeWindow?.Close();
@@ -1130,6 +1138,7 @@ public partial class MainWindow : ChromeWindow
         // Переводим все открытые окна сразу: главное, форма, журнал, кит «Настройки»,
         // диалоги. Новое окно подключится само через UiLocalizer.Attach.
         UiLocalizer.ReapplyAll();
+        UpdateMonitorGlyph();
         _vm.RefreshLanguageFooter();
         RefreshLanguageButtons();
         PostJson("{\"type\":\"cmd:language\",\"code\":\"" + code + "\"}");
@@ -1184,6 +1193,9 @@ public partial class MainWindow : ChromeWindow
     private const string PanelSaveAsIcon =
         "M4 5h8l5 5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z " +
         "M6 5v4h5V5 M6 20v-5h8v5 M19 3v6 M16 6h6";
+
+    // Стандарт №1, вариант 01: круг с одной стрелкой — иконка обновления.
+    private const string PanelUpdateIcon = "M21 12a9 9 0 1 1-2.64-6.36L21 8 M21 3v5h-5";
 
     /// <summary>Кнопка панели кита: белый текст, мягкая подложка при наведении.</summary>
     private static Button PanelButton(string caption, string tip, Action click, bool bold = false, bool icon = false,
@@ -1285,22 +1297,26 @@ public partial class MainWindow : ChromeWindow
         AutomationProperties.SetName(shotFbdQuick, "Скриншот FBD");
         host.Children.Add(shotFbdQuick);
 
-        if (ToolBarCenterHost is not null)
-        {
-            ToolBarCenterHost.Children.Add(BuildPortTypeModeSwitch());
-            _pageButton = ToolButton("Страница 1 ▾", "Страницы схемы: выбрать, создать, переименовать или перенести выбранные блоки",
-                () => PostJson("{\"type\":\"cmd:pages-panel\"}"));
-            AutomationProperties.SetAutomationId(_pageButton, "PagesSwitch");
-            ToolBarCenterHost.Children.Add(_pageButton);
-        }
+        // Подписи типов и выбор страницы — сразу справа от левой группы (после
+        // «Скриншот FBD»), через стандартный разделитель. Центральная колонка
+        // больше не держит их посреди панели: свободное место уходит вправо.
+        host.Children.Add(ToolSeparator());
+        host.Children.Add(BuildPortTypeModeSwitch());
+        _pageButton = ToolButton("Страница 1 ▾", "Страницы схемы: выбрать, создать, переименовать или перенести выбранные блоки",
+            () => PostJson("{\"type\":\"cmd:pages-panel\"}"));
+        AutomationProperties.SetAutomationId(_pageButton, "PagesSwitch");
+        host.Children.Add(_pageButton);
 
         // С «Вписать» и до «Симуляции» — правая группа: прижата к правому краю панели.
         var right = ToolBarHostRight ?? host;
 
-        // «Вписать» — первым в правой группе и отдельно от «Лога»: центрирование
-        // схемы должно сразу бросаться в глаза, а не сливаться с отладкой и прошивкой.
-        var fit = ToolButton("Вписать", "Вписать схему в окно (F4)", () => PostJson("{\"type\":\"cmd:fit\"}"));
+        // «Вписать» — компактная контурная иконка по Стандарту №1 (как «Вписать по ширине»
+        // в SiaDeskClient): вертикальные стенки, стрелки в обе стороны и центральная линия.
+        var fit = ToolIconButton("Вписать схему в окно (F4)", FitIconGeometry,
+            () => PostJson("{\"type\":\"cmd:fit\"}"));
+        fit.Classes.Add("accent-tool");
         AutomationProperties.SetAutomationId(fit, "FitCanvas");
+        AutomationProperties.SetName(fit, "Вписать схему в окно");
         right.Children.Add(fit);
 
         // Тонкий разделитель между «Вписать» и группой журнала/прошивки.
@@ -1379,14 +1395,18 @@ public partial class MainWindow : ChromeWindow
         // PlatformIO: где лежит и куда ставить — переехало в «Доп. настройки»:
         // это настройка, а не ежедневная кнопка рядом со сборкой.
 
-        // Симуляция схемы: кнопка с иконкой и подписью (полная локализация RU/EN/ZH).
-        // Строку не переводим при сборке: иначе UiLocalizer запомнит уже переведённый
-        // текст как оригинал и смена языка не вернёт английский.
-        _monitorToggle = ToolToggle("▶ Симуляция", false, MonitorHint(false), ToggleMonitor);
+        // Симуляция схемы: крупная плеерная иконка ▶ / ■ без текста, подсказка — в tooltip.
+        _monitorToggle = ToolToggle(string.Empty, false, MonitorHint(false), ToggleMonitor);
+        _monitorToggle.MinWidth = 40;
+        _monitorToggle.Padding = new Thickness(0);
+        _monitorToggle.HorizontalContentAlignment = HorizontalAlignment.Center;
+        _monitorToggle.VerticalContentAlignment = VerticalAlignment.Center;
+        _monitorToggle.IsCheckedChanged += (_, _) => UpdateMonitorGlyph();
         AutomationProperties.SetAutomationId(_monitorToggle, "Simulation");
         AutomationProperties.SetName(_monitorToggle, "Симуляция схемы");
         _monitorToggle.PointerEntered += (_, _) =>
             _vm.ShowFlash(MonitorHint(_monitorToggle?.IsChecked == true));
+        UpdateMonitorGlyph();
         right.Children.Add(_monitorToggle);
 
         // Статус рядом с кнопкой: подключение, IP и число сигналов либо ошибка связи.
@@ -1418,12 +1438,12 @@ public partial class MainWindow : ChromeWindow
     /// </summary>
     private Control BuildPortTypeModeSwitch()
     {
-        _plainTypeModeToggle = TypeModeOption("Понятно", "plain", "PortTypePlain",
+        _plainTypeModeToggle = TypeModeOption("Да/Нет", "plain", "PortTypePlain",
             "Понятные подписи типов: Да/Нет, Целое, Дробное, Строка",
-            "Понятно");
-        _codeTypeModeToggle = TypeModeOption("Код", "code", "PortTypeCode",
+            "Да/Нет");
+        _codeTypeModeToggle = TypeModeOption("bool", "code", "PortTypeCode",
             "Машинные типы как в паспортах: bool, int, real, string",
-            "Код");
+            "bool");
 
         var current = AppConfig.NormalizePortTypeMode(AppConfig.PortTypeMode);
         _suppressTypeModeEvent = true;
@@ -1442,7 +1462,7 @@ public partial class MainWindow : ChromeWindow
             Classes = { "ptype-switch" },
             Child = stack
         };
-        ToolTip.SetTip(box, "Типы контактов на карточках: Понятно — человеческие подписи, Код — машинные типы");
+        ToolTip.SetTip(box, "Подписи типов контактов: Да/Нет, Целое, Дробное, Строка ↔ bool, int, real, string. Переключение меняет только подписи на карточках.");
         AutomationProperties.SetAutomationId(box, "PortTypeSwitch");
         return box;
     }
@@ -1537,6 +1557,32 @@ public partial class MainWindow : ChromeWindow
 
         PostJson("{\"type\":\"cmd:port-type-mode\",\"mode\":\"" +
                  AppConfig.NormalizePortTypeMode(AppConfig.PortTypeMode) + "\"}");
+    }
+
+    /// <summary>Допуск невидимой зоны захвата проводов на холсте, px в каждую сторону.</summary>
+    private void SendWireHitToleranceToWeb()
+    {
+        if (!_pageReady)
+        {
+            return;
+        }
+
+        int tolerance = Math.Clamp(UiSettingsStore.Current.WireHitTolerance,
+            UiSettings.WireHitToleranceMin, UiSettings.WireHitToleranceMax);
+        PostJson("{\"type\":\"cmd:wire-hit\",\"tolerance\":" + tolerance + "}");
+    }
+
+    /// <summary>Дополнительный зум после «Вписать», проценты от базового масштаба.</summary>
+    private void SendFitExtraZoomToWeb()
+    {
+        if (!_pageReady)
+        {
+            return;
+        }
+
+        int percent = Math.Clamp(UiSettingsStore.Current.FitExtraZoomPercent,
+            UiSettings.FitExtraZoomMin, UiSettings.FitExtraZoomMax);
+        PostJson("{\"type\":\"cmd:fit-extra-zoom\",\"percent\":" + percent + "}");
     }
 
 
@@ -1946,6 +1992,12 @@ public partial class MainWindow : ChromeWindow
         VerticalAlignment = VerticalAlignment.Center
     };
 
+    // Контурные значки тулбара по Стандарту №1: сетка 24×24, штрих 1.75, круглые концы.
+    private const string FitIconGeometry =
+        "M2,4 L2,20 M22,4 L22,20 M17,8 L21,12 L17,16 M7,8 L3,12 L7,16 M3,12 L21,12";
+    private const string PlayIconGeometry = "M8 5 L19 12 L8 19 Z";
+    private const string StopIconGeometry = "M7 7 H17 V17 H7 Z";
+
     private static Button ToolButton(string text, string tip, Action click, string? extraClass = null)
     {
         var button = new Button { Content = text, Classes = { "tool" } };
@@ -1957,6 +2009,71 @@ public partial class MainWindow : ChromeWindow
         ToolTip.SetTip(button, tip);
         button.Click += (_, _) => click();
         return button;
+    }
+
+    private static Button ToolIconButton(string tip, string geometry, Action click, bool filled = false)
+    {
+        var glyph = new Avalonia.Controls.Shapes.Path
+        {
+            Data = Avalonia.Media.Geometry.Parse(geometry),
+            Width = 18,
+            Height = 18,
+            Stretch = Avalonia.Media.Stretch.Uniform,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        if (!filled)
+        {
+            glyph.StrokeThickness = 1.75;
+            glyph.StrokeLineCap = Avalonia.Media.PenLineCap.Round;
+            glyph.StrokeJoin = Avalonia.Media.PenLineJoin.Round;
+        }
+
+        var button = new Button
+        {
+            Content = glyph,
+            Classes = { "tool" },
+            MinWidth = 38,
+            Padding = new Thickness(0),
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center
+        };
+        if (filled)
+            glyph.Bind(Avalonia.Controls.Shapes.Shape.FillProperty,
+                button.GetObservable(TemplatedControl.ForegroundProperty));
+        else
+            glyph.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,
+                button.GetObservable(TemplatedControl.ForegroundProperty));
+        ToolTip.SetTip(button, tip);
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    /// <summary>Плеерная иконка симуляции: ▶ запуск, ■ стоп; подсказка меняется вместе с ней.</summary>
+    private void UpdateMonitorGlyph()
+    {
+        if (_monitorToggle is null)
+        {
+            return;
+        }
+
+        bool running = _monitorToggle.IsChecked == true;
+        var glyph = new Avalonia.Controls.Shapes.Path
+        {
+            Data = Avalonia.Media.Geometry.Parse(running ? StopIconGeometry : PlayIconGeometry),
+            Width = running ? 16 : 20,
+            Height = running ? 16 : 20,
+            Stretch = Avalonia.Media.Stretch.Uniform,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            // Треугольник ▶ оптически сдвигаем на 1 px влево, чтобы его остриё
+            // не казалось прижатым к правому краю кнопки. Квадрат ■ — по центру.
+            RenderTransform = new Avalonia.Media.TranslateTransform(running ? 0 : -1, 0)
+        };
+        glyph.Bind(Avalonia.Controls.Shapes.Shape.FillProperty,
+            _monitorToggle.GetObservable(TemplatedControl.ForegroundProperty));
+        _monitorToggle.Content = glyph;
+        ToolTip.SetTip(_monitorToggle, MonitorHint(running));
     }
 
     private ToggleButton ToolToggle(string text, bool isChecked, string tip, Action<bool> changed)
@@ -2048,16 +2165,15 @@ public partial class MainWindow : ChromeWindow
     /// </summary>
     private Button CreateLogButton()
     {
-        var content = new StackPanel
+        var button = new Button
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 7,
-            VerticalAlignment = VerticalAlignment.Center
+            Content = LogIcon(),
+            Classes = { "tool" },
+            MinWidth = 38,
+            Padding = new Thickness(0),
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center
         };
-        content.Children.Add(LogIcon());
-        content.Children.Add(new TextBlock { Text = "Лог", VerticalAlignment = VerticalAlignment.Center });
-
-        var button = new Button { Content = content, Classes = { "tool" } };
         AutomationProperties.SetName(button, "Лог");
         // AutomationId — латиницей: по нему кнопку находят смоук-скрипты без кириллицы.
         AutomationProperties.SetAutomationId(button, "Log");
@@ -2913,17 +3029,6 @@ public partial class MainWindow : ChromeWindow
         // а место в панели кнопок дороже.
         var background = CreateBackgroundControl();
 
-        // «Панель HMI» и «Пульт» здесь не нужны: они уже есть на верхней панели в шапке.
-        // Два разных снимка: всё окно программы или только холст FBD.
-        var shotProgram = ToolButton("Снимок программы",
-            "Снимок всего окна программы в папку проекта — покажу, куда сохранён файл",
-            () => _ = SaveProgramShotWithNoticeAsync("кнопка Снимок программы"));
-        AutomationProperties.SetAutomationId(shotProgram, "ProgramShot");
-        var shotScheme = ToolButton("Скриншот FBD",
-            "Скриншот FBD — только холст схемы в папку проекта «Скриншот FBD»",
-            () => _ = SaveFbdShotAsync("кнопка Скриншот FBD в Доп. настройках"));
-        AutomationProperties.SetAutomationId(shotScheme, "SchemeShot");
-
         // «PlatformIO» переехал сюда из рабочей полосы: где лежит комплект и куда его
         // ставить — это настройка, а не ежедневная кнопка рядом со сборкой.
         var platformIo = ToolButton("PlatformIO",
@@ -2950,10 +3055,7 @@ public partial class MainWindow : ChromeWindow
         {
             _gridBox, _snapToggle, _serialToggle, _panelsIconsBox,
             ToolSeparator(),
-            background,
-            ToolSeparator(),
-            shotProgram,
-            shotScheme
+            background
         };
         var rightCells = new Control[]
         {
@@ -3454,7 +3556,7 @@ public partial class MainWindow : ChromeWindow
                 WorkingDirectory = AppContext.BaseDirectory,
                 UseShellExecute = true
             });
-            Log.Write("SiaUpdater: ручной запуск из стартового окна — " + exe);
+            Log.Write("SiaUpdater: ручной запуск по кнопке «Обновление» — " + exe);
         }
         catch (Exception ex)
         {
@@ -3930,6 +4032,8 @@ public partial class MainWindow : ChromeWindow
                     ApplyOverlayButtons();
                     SendThemeToWeb();
                     SendPortTypeModeToWeb();
+                    SendWireHitToleranceToWeb();
+                    SendFitExtraZoomToWeb();
                     ApplyMonitorAfterReady();
                     // Новая/перезагруженная страница ещё не знает выбранный порт,
                     // скорость и состояние монитора — отдаём их даже без изменений.
@@ -6988,9 +7092,14 @@ public partial class MainWindow : ChromeWindow
         }
     }
 
-    /// <summary>Запустить отдельную программу панели и передать ей проект (флаг --case).</summary>
-    private static bool TryOpenHmiApp(string caseId)
+    /// <summary>
+    /// Запустить отдельную программу панели и передать ей проект (--case) вместе с
+    /// фактической папкой проектов текущего FBD (--projects). HMI может лежать в
+    /// другой папке и иметь свой старый config.json — корень проекта берём из FBD.
+    /// </summary>
+    private bool TryOpenHmiApp(string caseId)
     {
+        var projectsDir = _projects.ProjectsDir;
         foreach (var candidate in HmiAppCandidates())
         {
             if (string.IsNullOrWhiteSpace(candidate) || !File.Exists(candidate))
@@ -7004,13 +7113,19 @@ public partial class MainWindow : ChromeWindow
                 WorkingDirectory = Path.GetDirectoryName(candidate) ?? AppContext.BaseDirectory,
                 UseShellExecute = true
             };
+            var args = new List<string>();
             if (!string.IsNullOrWhiteSpace(caseId))
             {
-                start.Arguments = "--case \"" + caseId + "\"";
+                args.Add("--case \"" + caseId + "\"");
             }
+            if (!string.IsNullOrWhiteSpace(projectsDir))
+            {
+                args.Add("--projects \"" + projectsDir + "\"");
+            }
+            start.Arguments = string.Join(" ", args);
 
             System.Diagnostics.Process.Start(start);
-            SessionLog.System("редактор HMI: " + candidate + " · " + caseId);
+            SessionLog.System("редактор HMI: " + candidate + " · " + caseId + " · проекты " + projectsDir);
             return true;
         }
 

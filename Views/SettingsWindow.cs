@@ -52,6 +52,11 @@ public partial class SettingsWindow : Window
     private bool _loading = true;
     private bool _updateCheckInFlight;
     private string _updateStatusSource = InitialUpdateStatus;
+    private readonly Slider? _wireHitSlider;
+    private readonly TextBlock? _wireHitValueText;
+    private readonly Border? _wireHitPreviewZone;
+    private readonly Slider? _fitExtraZoomSlider;
+    private readonly TextBlock? _fitExtraZoomValueText;
 
     public SettingsWindow(SettingsContext context, Action<string>? setLanguage = null, Action? startUpdater = null)
     {
@@ -59,6 +64,19 @@ public partial class SettingsWindow : Window
         _setLanguage = setLanguage;
         _startUpdater = startUpdater;
         InitializeComponent();
+        // Карточка попадания по проводу относится к холсту FBD; в общем окне HMI её нет.
+        _wireHitSlider = this.FindControl<Slider>("WireHitSlider");
+        _wireHitValueText = this.FindControl<TextBlock>("WireHitValueText");
+        _wireHitPreviewZone = this.FindControl<Border>("WireHitPreviewZone");
+        _fitExtraZoomSlider = this.FindControl<Slider>("FitExtraZoomSlider");
+        _fitExtraZoomValueText = this.FindControl<TextBlock>("FitExtraZoomValueText");
+        var wireHitCard = this.FindControl<ThemeCard>("WireHitCard");
+        var shortcutTrayCard = this.FindControl<ThemeCard>("ShortcutTrayCard");
+        if (wireHitCard is not null && !string.Equals(_context.ProgramId, "SiaPLC-FBD-Mini", StringComparison.OrdinalIgnoreCase))
+        {
+            wireHitCard.IsVisible = false;
+            if (shortcutTrayCard is not null) Grid.SetColumnSpan(shortcutTrayCard, 2);
+        }
         UiLocalizer.Attach(this);
         UiLocalizer.SetText(UpdateStatusText, _updateStatusSource);
 
@@ -78,6 +96,10 @@ public partial class SettingsWindow : Window
         FontSlider.Value = Math.Clamp(cfg.FontSize, 14, 32);
         ZoomSlider.Value = Math.Clamp(cfg.Zoom, 0.8, 1.4);
         NoticeSlider.Value = Math.Clamp(cfg.NoticeSeconds, UiSettings.NoticeSecondsMin, UiSettings.NoticeSecondsMax);
+        if (_wireHitSlider is not null)
+            _wireHitSlider.Value = Math.Clamp(cfg.WireHitTolerance, UiSettings.WireHitToleranceMin, UiSettings.WireHitToleranceMax);
+        if (_fitExtraZoomSlider is not null)
+            _fitExtraZoomSlider.Value = Math.Clamp(cfg.FitExtraZoomPercent, UiSettings.FitExtraZoomMin, UiSettings.FitExtraZoomMax);
         StartInTrayCheck.IsChecked = cfg.StartInTray;
         OpenMaximizedCheck.IsChecked = cfg.OpenMaximized;
         LocalAtlasToggle.IsChecked = cfg.UseLocalAtlas;
@@ -87,6 +109,10 @@ public partial class SettingsWindow : Window
         FontSlider.ValueChanged += (_, _) => OnScaleChanged();
         ZoomSlider.ValueChanged += (_, _) => OnScaleChanged();
         NoticeSlider.ValueChanged += (_, _) => OnNoticeSecondsChanged();
+        if (_wireHitSlider is not null)
+            _wireHitSlider.ValueChanged += (_, _) => OnWireHitToleranceChanged();
+        if (_fitExtraZoomSlider is not null)
+            _fitExtraZoomSlider.ValueChanged += (_, _) => OnFitExtraZoomChanged();
         StartInTrayCheck.PropertyChanged += (_, e) => { if (e.Property == ToggleButton.IsCheckedProperty && !_loading) OnOptionChanged(); };
         OpenMaximizedCheck.PropertyChanged += (_, e) => { if (e.Property == ToggleButton.IsCheckedProperty && !_loading) OnOptionChanged(); };
         LocalAtlasToggle.PropertyChanged += (_, e) => { if (e.Property == ToggleButton.IsCheckedProperty && !_loading) OnOptionChanged(); };
@@ -169,6 +195,10 @@ public partial class SettingsWindow : Window
             if (Math.Abs(FontSlider.Value - cfg.FontSize) > 0.01) FontSlider.Value = cfg.FontSize;
             if (Math.Abs(ZoomSlider.Value - cfg.Zoom) > 0.001) ZoomSlider.Value = cfg.Zoom;
             if (Math.Abs(NoticeSlider.Value - cfg.NoticeSeconds) > 0.01) NoticeSlider.Value = cfg.NoticeSeconds;
+            if (_wireHitSlider is not null && Math.Abs(_wireHitSlider.Value - cfg.WireHitTolerance) > 0.01)
+                _wireHitSlider.Value = cfg.WireHitTolerance;
+            if (_fitExtraZoomSlider is not null && Math.Abs(_fitExtraZoomSlider.Value - cfg.FitExtraZoomPercent) > 0.01)
+                _fitExtraZoomSlider.Value = cfg.FitExtraZoomPercent;
             if (StartInTrayCheck.IsChecked != cfg.StartInTray) StartInTrayCheck.IsChecked = cfg.StartInTray;
             if (OpenMaximizedCheck.IsChecked != cfg.OpenMaximized) OpenMaximizedCheck.IsChecked = cfg.OpenMaximized;
             if (LocalAtlasToggle.IsChecked != cfg.UseLocalAtlas) LocalAtlasToggle.IsChecked = cfg.UseLocalAtlas;
@@ -207,7 +237,18 @@ public partial class SettingsWindow : Window
         ZoomValueText.Text = $"{Math.Round(cfg.Zoom * 100):0}%";
         string secondsUnit = Loc.Language == "en" ? "s" : Loc.Language == "zh" ? "秒" : "с";
         NoticeValueText.Text = $"{cfg.NoticeSeconds} {secondsUnit}";
+        if (_wireHitValueText is not null) _wireHitValueText.Text = $"{cfg.WireHitTolerance} px";
+        if (_fitExtraZoomValueText is not null) _fitExtraZoomValueText.Text = $"+{cfg.FitExtraZoomPercent}%";
+        UpdateWireHitPreview(cfg.WireHitTolerance);
         UpdateAtlasModeText();
+    }
+
+    /// <summary>Мини-схема в карточке: зона захвата растёт вместе с допуском, линия остаётся тонкой.</summary>
+    private void UpdateWireHitPreview(int tolerance)
+    {
+        int px = Math.Clamp(tolerance, UiSettings.WireHitToleranceMin, UiSettings.WireHitToleranceMax);
+        // Линия в мини-схеме — 2 px; вокруг неё добавляется по px с каждой стороны.
+        if (_wireHitPreviewZone is not null) _wireHitPreviewZone.Height = 2 + px * 2;
     }
 
     /// <summary>Подпись под тумблером и доступное имя переключателя следуют выбранному режиму и языку.</summary>
@@ -240,6 +281,28 @@ public partial class SettingsWindow : Window
         if (seconds != UiSettingsStore.Current.NoticeSeconds)
         {
             UiSettingsStore.Update(state => state.NoticeSeconds = seconds);
+        }
+        UpdateLabels();
+    }
+
+    private void OnWireHitToleranceChanged()
+    {
+        if (_loading || _wireHitSlider is null) return;
+        int px = Math.Clamp((int)Math.Round(_wireHitSlider.Value), UiSettings.WireHitToleranceMin, UiSettings.WireHitToleranceMax);
+        if (px != UiSettingsStore.Current.WireHitTolerance)
+        {
+            UiSettingsStore.Update(state => state.WireHitTolerance = px);
+        }
+        UpdateLabels();
+    }
+
+    private void OnFitExtraZoomChanged()
+    {
+        if (_loading || _fitExtraZoomSlider is null) return;
+        int percent = Math.Clamp((int)Math.Round(_fitExtraZoomSlider.Value), UiSettings.FitExtraZoomMin, UiSettings.FitExtraZoomMax);
+        if (percent != UiSettingsStore.Current.FitExtraZoomPercent)
+        {
+            UiSettingsStore.Update(state => state.FitExtraZoomPercent = percent);
         }
         UpdateLabels();
     }

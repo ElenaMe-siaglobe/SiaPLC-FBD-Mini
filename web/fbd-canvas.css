@@ -77,6 +77,25 @@
 
 .wires path.dimmed { opacity: .32; }
 
+/* Наведение на провод: подсветка видимой линии в пределах зоны захвата. */
+.wires path.wire-visual.hover:not(.selected) {
+  stroke-width: 3.4;
+  opacity: 1;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+/* Невидимая полоса захвата вокруг провода. Ширину задаёт допуск из Настроек:
+   она не влияет на толщину видимой линии и пересчитывается под масштаб холста. */
+.wires path.wire-hit {
+  stroke: transparent;
+  fill: none;
+  pointer-events: stroke;
+  cursor: pointer;
+  stroke-linecap: round;
+  transition: none;
+  filter: none !important;
+}
+
 /* Клеммы провода: два парных ярлыка у разрыва. Это только слой холста. */
 .wires .wire-terminal-tag {
   cursor: grab;
@@ -614,7 +633,9 @@
 
 .group-port { display: flex; align-items: center; gap: 5px; padding: 0 8px; min-height: 20px; max-width: 100%; }
 
-.group-port.out { flex-direction: row-reverse; }
+/* Выход: подпись слева, контакт справа у края карточки — провод уходит наружу,
+   а не проходит сквозь текст. */
+.group-port.out { flex-direction: row; }
 
 .group-port .fbd-port { width: 10px; height: 10px; min-width: 10px; }
 

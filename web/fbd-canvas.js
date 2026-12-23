@@ -12,6 +12,11 @@
   const emptyHint = FBD.el.emptyHint;
   const state = FBD.state;
   const ROUTE = FBD.ROUTE;
+  const WIRE_STROKE_WIDTH = 2.4;
+  // Невидимая зона захвата провода на экране: допуск в px с каждой стороны.
+  let wireHitTolerance = 5;
+  let wireHoverIndex = -1;
+  let fitExtraZoomPercent = 0;
 
   // ── карточки блоков ────────────────────────────────────────────────────
   // Карточка строится строкой, но ставится на холст по ключу (id блока):
@@ -862,6 +867,7 @@
     canvasWrap.style.setProperty('--grid-screen-size', gridSize + 'px');
     canvasWrap.style.setProperty('--grid-offset-x', mod(state.cameraX) + 'px');
     canvasWrap.style.setProperty('--grid-offset-y', mod(state.cameraY) + 'px');
+    updateWireHitAreas();
   }
 
 
@@ -920,7 +926,7 @@
   function applyWireFocus() {
     const focusGroup = wireFocus && typeof FBD.groupById === 'function' ? FBD.groupById(wireFocus) : null;
     const focusMembers = focusGroup ? new Set(focusGroup.blocks) : null;
-    wiresSvg.querySelectorAll('path[data-wire], .wire-terminal-tag[data-wire], .wire-terminal-link[data-terminal-wire]').forEach((path) => {
+    wiresSvg.querySelectorAll('path.wire-visual[data-wire], .wire-terminal-tag[data-wire], .wire-terminal-link[data-terminal-wire]').forEach((path) => {
       const index = Number(path.getAttribute('data-wire') || path.getAttribute('data-terminal-wire'));
       const wire = state.scheme.wires[index];
       const related = !!wireFocus && !!wire && (focusMembers
@@ -937,6 +943,51 @@
     if (next === wireFocus) return;
     wireFocus = next;
     applyWireFocus();
+  }
+
+  // Ширина невидимой полосы захвата в мировых единицах: 2.4 — сама линия,
+  // плюс допуск с каждой стороны. Допуск задан в экранных px, поэтому при
+  // масштабе холста делим его на zoom — визуальная толщина линии не меняется.
+  function normalizedWireHitTolerance() {
+    const value = Number(wireHitTolerance);
+    return Number.isFinite(value) ? Math.max(0, Math.min(10, Math.round(value))) : 0;
+  }
+
+  function wireHitWidth() {
+    const zoom = state.zoom || 1;
+    return WIRE_STROKE_WIDTH + (2 * normalizedWireHitTolerance()) / zoom;
+  }
+
+  function updateWireHitAreas() {
+    const width = wireHitWidth().toFixed(2) + 'px';
+    wiresSvg.querySelectorAll('path.wire-hit[data-wire-hit]').forEach((path) => {
+      path.style.strokeWidth = width;
+    });
+  }
+
+  function setWireHitTolerance(value) {
+    const next = Number(value);
+    wireHitTolerance = Number.isFinite(next) ? Math.max(0, Math.min(10, Math.round(next))) : 0;
+    updateWireHitAreas();
+  }
+
+  function setFitExtraZoomPercent(value) {
+    const next = Number(value);
+    fitExtraZoomPercent = Number.isFinite(next) ? Math.max(0, Math.min(10, Math.round(next))) : 0;
+  }
+
+  function applyWireHover() {
+    wiresSvg.querySelectorAll('path.wire-visual.hover').forEach((path) => path.classList.remove('hover'));
+    if (wireHoverIndex < 0) return;
+    const path = wiresSvg.querySelector('path.wire-visual[data-wire="' + wireHoverIndex + '"]');
+    if (path) path.classList.add('hover');
+  }
+
+  function setWireHover(index) {
+    const next = Number.isFinite(Number(index)) && Number(index) >= 0 ? Number(index) : -1;
+    if (next === wireHoverIndex) return;
+    wireHoverIndex = next;
+    applyWireHover();
   }
 
 
@@ -973,8 +1024,10 @@
       const fromBlock = FBD.blockById(fromBlockId);
       const type = fromBlock ? (FBD.portsOf(fromBlock, 'outputs').find((p) => p.id === fromPort) || {}).type : '';
       const selected = state.selected && state.selected.kind === 'wire' && state.selected.index === index;
-      parts.push('<path data-wire="' + index + '" d="' + d + '" stroke="' + FBD.wireColor(type) + '"' +
-        (selected ? ' class="selected"' : '') + '></path>');
+      parts.push('<path class="wire-visual' + (selected ? ' selected' : '') + '" data-wire="' + index +
+        '" d="' + d + '" stroke="' + FBD.wireColor(type) + '"></path>');
+      parts.push('<path class="wire-hit" data-wire-hit="' + index + '" d="' + d + '" style="stroke-width:' +
+        wireHitWidth().toFixed(2) + 'px"></path>');
     });
     if (state.wireDrag) {
       const { from, x, y } = state.wireDrag;
@@ -984,6 +1037,7 @@
     wiresSvg.innerHTML = parts.join('');
     renderWireTerminals();
     applyWireFocus();
+    applyWireHover();
   }
 
 
@@ -1545,19 +1599,37 @@
       event.stopPropagation();
       return;
     }
-    const path = target ? target.closest('path[data-wire]') : null;
-    if (!path) return;
+    const windex = target ? target.closest('path.wire-visual[data-wire], path.wire-hit[data-wire-hit]') : null;
+    if (!windex) return;
     FBD.clearSelection();
-    state.selected = { kind: 'wire', index: Number(path.getAttribute('data-wire')) };
+    state.selected = {
+      kind: 'wire',
+      index: Number(windex.getAttribute('data-wire-hit') ?? windex.getAttribute('data-wire'))
+    };
     renderAll();
     event.stopPropagation();
+  });
+
+  // Наведение на провод: подсвечиваем видимую линию, если курсор попал в её
+  // невидимую зону захвата (в том числе за пределами 2.4-px штриха).
+  wiresSvg.addEventListener('pointerover', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const path = target ? target.closest('path.wire-visual[data-wire], path.wire-hit[data-wire-hit]') : null;
+    if (!path) return;
+    setWireHover(Number(path.getAttribute('data-wire-hit') ?? path.getAttribute('data-wire')));
+  });
+
+  wiresSvg.addEventListener('pointerout', (event) => {
+    const next = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+    if (next && wiresSvg.contains(next)) return;
+    setWireHover(-1);
   });
 
 
   canvasWrap.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (target && target.closest('.fbd-block, [data-wire], .wire-terminal-link')) return;
+    if (target && target.closest('.fbd-block, [data-wire], [data-wire-hit], .wire-terminal-link')) return;
 
     cancelScheduledFit();
     // Стрелка: протяжка по пустому месту — рамка выделения, как в обычном
@@ -1686,7 +1758,11 @@
     const padY = Math.min(FIT_EDGE, Math.round(viewport.height * 0.1));
     const usableWidth = Math.max(160, viewport.width - padX * 2);
     const usableHeight = Math.max(120, viewport.height - padY * 2);
-    const zoom = Math.max(MIN_ZOOM, Math.min(FIT_MAX_ZOOM, Math.min(usableWidth / bw, usableHeight / bh)));
+    const baseZoom = Math.max(MIN_ZOOM, Math.min(FIT_MAX_ZOOM, Math.min(usableWidth / bw, usableHeight / bh)));
+    // «Вписать» считает базовый масштаб как раньше; дополнительный процент
+    // приближает результат вокруг того же центра экрана — centerWorld остаётся в центре.
+    const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM,
+      baseZoom * (1 + Math.max(0, Math.min(10, fitExtraZoomPercent)) / 100)));
     const centerWorldX = (bounds.minX + bounds.maxX) / 2;
     const centerWorldY = (bounds.minY + bounds.maxY) / 2;
     setCamera(zoom, viewport.centerX - centerWorldX * zoom, viewport.centerY - centerWorldY * zoom);
@@ -1770,6 +1846,6 @@
 
 
   Object.assign(FBD, {
-    renderBlocks, canvasPoint, applyCamera, setCamera, viewCenter, wireFocus, applyWireFocus, focusWires, renderWires, renderPinStatus, renderAll, selectBlock, drawingBounds, fitToWindow, scheduleFit, cancelScheduledFit, autoFitTimer, autoFitAttempts, autoFitAfterOpen, overlapIds, updateOverlaps, cardEls, groupEls, frameEls, groupPins, groupSelection, collapseGroup, expandGroup, ungroupGroup, selectGroup
+    renderBlocks, canvasPoint, applyCamera, setCamera, viewCenter, wireFocus, applyWireFocus, focusWires, renderWires, renderPinStatus, renderAll, selectBlock, drawingBounds, fitToWindow, scheduleFit, cancelScheduledFit, autoFitTimer, autoFitAttempts, autoFitAfterOpen, overlapIds, updateOverlaps, cardEls, groupEls, frameEls, groupPins, groupSelection, collapseGroup, expandGroup, ungroupGroup, selectGroup, setWireHitTolerance, setFitExtraZoomPercent
   });
 })(window.FBD = window.FBD || {});

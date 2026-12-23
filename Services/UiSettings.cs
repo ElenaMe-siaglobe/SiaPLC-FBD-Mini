@@ -20,6 +20,12 @@ public sealed class UiSettings
     public const int NoticeSecondsMin = 1;
     public const int NoticeSecondsMax = 30;
     public const int NoticeSecondsDefault = 10;
+    public const int WireHitToleranceMin = 0;
+    public const int WireHitToleranceMax = 10;
+    public const int WireHitToleranceDefault = 5;
+    public const int FitExtraZoomMin = 0;
+    public const int FitExtraZoomMax = 10;
+    public const int FitExtraZoomDefault = 0;
 
     public double FontSize { get; set; } = 20;
     public double Zoom { get; set; } = 1.0;
@@ -29,6 +35,10 @@ public sealed class UiSettings
     public bool UseLocalAtlas { get; set; }
     /// <summary>Сколько секунд показывается стартовое окно сообщения (бета: от 1 до 30, не отключается).</summary>
     public int NoticeSeconds { get; set; } = NoticeSecondsDefault;
+    /// <summary>Невидимая зона захвата вокруг провода на холсте, px в каждую сторону (0…10).</summary>
+    public int WireHitTolerance { get; set; } = WireHitToleranceDefault;
+    /// <summary>Дополнительное приближение после «Вписать», проценты (0…10) от базового масштаба.</summary>
+    public int FitExtraZoomPercent { get; set; } = FitExtraZoomDefault;
 }
 
 /// <summary>
@@ -74,6 +84,12 @@ public static class UiSettingsStore
                 if (root.TryGetProperty("notice_seconds", out var notice) && notice.TryGetDouble(out double noticeSeconds)
                     && double.IsFinite(noticeSeconds))
                     settings.NoticeSeconds = Math.Clamp((int)Math.Round(noticeSeconds), UiSettings.NoticeSecondsMin, UiSettings.NoticeSecondsMax);
+                if (root.TryGetProperty("wire_hit_tolerance", out var wireHit) && wireHit.TryGetDouble(out double wireHitPx)
+                    && double.IsFinite(wireHitPx))
+                    settings.WireHitTolerance = Math.Clamp((int)Math.Round(wireHitPx), UiSettings.WireHitToleranceMin, UiSettings.WireHitToleranceMax);
+                if (root.TryGetProperty("fit_extra_zoom_percent", out var fitExtra) && fitExtra.TryGetDouble(out double fitExtraPct)
+                    && double.IsFinite(fitExtraPct))
+                    settings.FitExtraZoomPercent = Math.Clamp((int)Math.Round(fitExtraPct), UiSettings.FitExtraZoomMin, UiSettings.FitExtraZoomMax);
             }
         }
         catch (Exception error)
@@ -109,6 +125,8 @@ public static class UiSettingsStore
             root["window"] = window;
             root["use_local_atlas"] = _current.UseLocalAtlas;
             root["notice_seconds"] = Math.Clamp(_current.NoticeSeconds, UiSettings.NoticeSecondsMin, UiSettings.NoticeSecondsMax);
+            root["wire_hit_tolerance"] = Math.Clamp(_current.WireHitTolerance, UiSettings.WireHitToleranceMin, UiSettings.WireHitToleranceMax);
+            root["fit_extra_zoom_percent"] = Math.Clamp(_current.FitExtraZoomPercent, UiSettings.FitExtraZoomMin, UiSettings.FitExtraZoomMax);
 
             if (File.Exists(path))
             {

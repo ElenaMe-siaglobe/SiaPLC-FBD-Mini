@@ -60,6 +60,17 @@ public sealed class PlatformIoDialog : ChromeWindow
 
         // Шрифт, цвета и роли — из настроек «Оформление», один в один как в программе.
         UiSettingsStore.ApplyToWindow(this, _ui);
+        // Контрастная акцентная рамка и тень: в светлой LUMA-1 белое окно не сливается с фоном.
+        SquareWindowFrame = true;
+        FrameMargin = new Thickness(10, 6, 10, 14);
+        FrameShadow = new BoxShadows(new BoxShadow
+        {
+            OffsetX = 0,
+            OffsetY = 6,
+            Blur = 24,
+            Spread = 0,
+            Color = Color.FromArgb(95, 0, 0, 0)
+        });
         var baseSize = _ui.FontSize;
 
         HeaderLeft = new TextBlock

@@ -40,6 +40,20 @@ public class ChromeWindow : Window
         }
     }
 
+    /// <summary>Отступ внешней рамки от границ окна — место для тени у отдельных окон.</summary>
+    public Thickness FrameMargin
+    {
+        get => _frame.Margin;
+        set => _frame.Margin = value;
+    }
+
+    /// <summary>Тень внешней рамки; по умолчанию её нет, окна включают при необходимости.</summary>
+    public BoxShadows FrameShadow
+    {
+        get => _frame.BoxShadow;
+        set => _frame.BoxShadow = value;
+    }
+
     /// <summary>Левый слот шапки: свой блок вместо стандартного «S + название». Пусто — стандартный.</summary>
     public static readonly StyledProperty<Control?> HeaderLeftProperty =
         AvaloniaProperty.Register<ChromeWindow, Control?>(nameof(HeaderLeft));

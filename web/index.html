@@ -345,28 +345,31 @@
       </div>
 
       <div id="ideaFormPane">
-        <p class="modal-hint">Напишите, что хочется добавить или поправить. Заявка сразу появится на сайте SiaGlobe в общей ленте; Основатель может скрыть её или изменить статус.</p>
-        <div class="modal-row">
-          <label>Тип
-            <select id="ideaKind">
-              <option value="idea">Идея</option>
-              <option value="improvement">Доработка</option>
-              <option value="error">Ошибка</option>
-            </select>
-          </label>
-          <label>Раздел
-            <select id="ideaCategory">
-              <option value="hardware">Блоки и железо</option>
-              <option value="logic">Логика и прошивка</option>
-              <option value="ui">Интерфейс и кнопки</option>
-              <option value="errors">Ошибки</option>
-              <option value="cooperation">Сотрудничество</option>
-              <option value="other">Другое</option>
-            </select>
-          </label>
-        </div>
-        <label>Программа
-          <select id="ideaProject">
+        <div class="idea-form-cards">
+          <p class="modal-hint idea-form-hint">Напишите, что хочется добавить или поправить. Заявка сразу появится на сайте SiaGlobe в общей ленте; Основатель может скрыть её или изменить статус.</p>
+          <section class="idea-card">
+            <h3 class="idea-card-title">О заявке</h3>
+            <div class="modal-row">
+              <label>Тип
+                <select id="ideaKind">
+                  <option value="idea">Идея</option>
+                  <option value="improvement">Доработка</option>
+                  <option value="error">Ошибка</option>
+                </select>
+              </label>
+              <label>Раздел
+                <select id="ideaCategory">
+                  <option value="hardware">Блоки и железо</option>
+                  <option value="logic">Логика и прошивка</option>
+                  <option value="ui">Интерфейс и кнопки</option>
+                  <option value="errors">Ошибки</option>
+                  <option value="cooperation">Сотрудничество</option>
+                  <option value="other">Другое</option>
+                </select>
+              </label>
+            </div>
+            <label>Программа
+              <select id="ideaProject">
             <option value="ecosystem">Вся экосистема</option>
             <option value="SiaPLC-FBD-Mini" selected>SiaPLC-FBD-Mini</option>
             <option value="SiaPLC-HMI-Mini">SiaPLC-HMI-Mini</option>
@@ -395,28 +398,37 @@
             <option value="SiaWebProf">SiaWebProf</option>
             <option value="SiaZapretYoutube">SiaZapretYoutube — доступ к YouTube</option>
             <option value="SiaCert1cEdo">Сертификаты для 1С-ЭДО</option>
-          </select>
-        </label>
-        <label>Как к вам обращаться
-          <input id="ideaAuthor" type="text" maxlength="80" placeholder="необязательно">
-        </label>
-        <label>Что предложить
-          <textarea id="ideaText" maxlength="4000" rows="5" placeholder="Например: хочу соединять несколько источников в один вход…"></textarea>
-        </label>
-        <p class="modal-consent">Отправляя идею, вы <a id="ideaTerms" href="https://siaplc.ru/terms" target="_blank" rel="noopener">соглашаетесь</a>
-          на её свободное и безвозмездное использование автором в любых версиях программы.
-          Пожалуйста, не присылайте чужой закрытый код.</p>
-        <div class="modal-actions">
-          <span id="ideaStatus" class="modal-status"></span>
-          <button id="ideaCancel" class="ghost" type="button">Отмена</button>
-          <button id="ideaSend" class="primary" type="button">Отправить</button>
-          <button id="ideaSendAnon" class="ghost" type="button">Отправить анонимно</button>
+              </select>
+            </label>
+          </section>
+          <section class="idea-card">
+            <h3 class="idea-card-title">От кого</h3>
+            <label>Как к вам обращаться
+              <input id="ideaAuthor" type="text" maxlength="80" placeholder="необязательно">
+            </label>
+            <p class="idea-anon-hint">Анонимно: полный текст увидит только Основатель, на сайте он появится со звёздочками.</p>
+          </section>
+          <section class="idea-card">
+            <h3 class="idea-card-title">Что предложить</h3>
+            <label>Текст идеи или доработки
+              <textarea id="ideaText" maxlength="4000" rows="5" placeholder="Например: хочу соединять несколько источников в один вход…"></textarea>
+            </label>
+            <p class="modal-consent">Отправляя идею, вы <a id="ideaTerms" href="https://siaplc.ru/terms" target="_blank" rel="noopener">соглашаетесь</a>
+              на её свободное и безвозмездное использование автором в любых версиях программы.
+              Пожалуйста, не присылайте чужой закрытый код.</p>
+          </section>
+          <div class="modal-actions idea-form-actions">
+            <span id="ideaStatus" class="modal-status"></span>
+            <button id="ideaCancel" class="ghost" type="button">Отмена</button>
+            <button id="ideaSend" class="primary" type="button">Отправить</button>
+            <button id="ideaSendAnon" class="ghost" type="button">Отправить анонимно</button>
+          </div>
         </div>
-        <p class="idea-anon-hint">Анонимно: полный текст увидит только Основатель, на сайте он появится со звёздочками.</p>
       </div>
 
-      <div id="ideaFeedPane" class="hidden">
-        <p class="modal-hint">Что уже предложили другие. Показаны только одобренные заявки.</p>
+      <div id="ideaFeedPane" class="hidden idea-card idea-feed-pane">
+        <h3 class="idea-card-title">Что уже предложили</h3>
+        <p class="modal-hint">Показаны только одобренные заявки.</p>
         <div id="ideaFeedFilters" class="idea-feed-filters">
           <button type="button" class="idea-filter on" data-cat="">Все</button>
           <button type="button" class="idea-filter" data-cat="hardware">Блоки и железо</button>

@@ -58,6 +58,34 @@
     {
       "title": "Built-in help",
       "text": "A clear guide to the canvas, blocks, building and the operator panel."
+    },
+    {
+      "title": "Block overlap control",
+      "text": "A red dashed highlight of the intersection and the warning “Blocks overlap” in the bottom status bar help you spot and separate overlapping cards immediately."
+    },
+    {
+      "title": "Visual terminals",
+      "text": "A pair of named terminals “Клемма 1 >” and “> Клемма 1” replaces a long wire between blocks: the diagram is easier to read, while logic and generated C++ stay the same."
+    },
+    {
+      "title": "Contact type labels Да/Нет | bool",
+      "text": "The toolbar switch shows contact types in plain words — Да/Нет, Целое, Дробное, Строка — or machine codes bool, int, real, string. Code generation is unchanged."
+    },
+    {
+      "title": "Grouping blocks into a Node",
+      "text": "Related blocks collapse into a compact “Узел 1” with external pins; expanding restores the original cards. Output pins sit to the right of their label and wires leave outward."
+    },
+    {
+      "title": "Multi-page diagrams",
+      "text": "A diagram can be split into sheets; the active page button in the toolbar shows the sheet name, and links between sheets automatically appear as paired terminals."
+    },
+    {
+      "title": "One-click PlatformIO setup and check",
+      "text": "The wizard selects the disk and path, downloads with progress and pause, and verifies the PlatformIO kit. The window now has a contrast frame and shadow so it stands out on light backgrounds."
+    },
+    {
+      "title": "Live simulation on the canvas",
+      "text": "In simulation mode values flow along wires and contacts, while the bench and block telemetry stay visible on the diagram — verify a scenario before flashing the board."
     }
   ],
   "themes": [
@@ -84,6 +112,38 @@
       "title": "KIBER-7",
       "preview": "preview-kiber-7.webp",
       "screen": "screen-kiber-7.png"
+    }
+  ],
+  "extra_screens": [
+    {
+      "id": "types",
+      "title": "Type labels Да/Нет ↔ bool: click switches contact labels between plain words and string/bool codes",
+      "file": "motion-type-labels.webp"
+    },
+    {
+      "id": "pages",
+      "title": "Sheets and terminals: switch Приём ↔ Передача and follow the signal through paired terminals",
+      "file": "motion-pages-terminals.webp"
+    },
+    {
+      "id": "terminals",
+      "title": "Split wire into terminals: click wire → Разделить на клеммы → drag the terminal tags",
+      "file": "motion-terminal-split.webp"
+    },
+    {
+      "id": "overlap",
+      "title": "Overlap control: red hatched intersection and warning appear on overlap and disappear when moved apart",
+      "file": "motion-overlap.webp"
+    },
+    {
+      "id": "node",
+      "title": "Node: select two blocks → Свернуть в блок → compact node with clean outputs on the right",
+      "file": "motion-node.webp"
+    },
+    {
+      "id": "simulation",
+      "title": "Live simulation: board values change right on wires and pins",
+      "file": "motion-simulation.webp"
     }
   ]
 }

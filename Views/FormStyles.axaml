@@ -59,6 +59,30 @@
     <Setter Property="BorderBrush" Value="{DynamicResource ThPrimaryHoverBorderBrush}" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource ThPrimaryFgBrush}" />
   </Style>
+  <!-- Акцентная кнопка «Вписать»: оранжевый accent и белая контурная иконка по центру. -->
+  <Style Selector="Button.tool.accent-tool">
+    <Setter Property="Background" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThPrimaryFgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="40" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.tool.accent-tool /template/ ContentPresenter">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThPrimaryFgBrush}" />
+  </Style>
+  <Style Selector="Button.tool.accent-tool:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThPrimaryFgBrush}" />
+  </Style>
+  <Style Selector="Button.tool.accent-tool:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThPrimaryHoverBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ThPrimaryFgBrush}" />
+  </Style>
   <Style Selector="Button.tool.danger">
     <Setter Property="Background" Value="{DynamicResource ThAlarmSoftBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ThAlarmBrush}" />

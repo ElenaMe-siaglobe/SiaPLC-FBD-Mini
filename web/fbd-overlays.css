@@ -647,6 +647,50 @@ html[data-canvas-theme="vectra-9"] .ps-open-primary:focus-visible { outline-colo
 
 .idea-feed-text { white-space: pre-wrap; word-break: break-word; font-size: 13px; }
 
+/* Окно «Идея или доработка»: как Настройки — окно-карточка и логические блоки полей. */
+#ideaModal .modal-card {
+  width: min(1080px, calc(100vw - 32px));
+  margin: 22px auto 30px;
+  padding: 22px 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .38);
+}
+
+#ideaModal .modal-head { margin-bottom: 6px; }
+#ideaModal .idea-tabs { margin: 4px 0 14px; }
+#ideaModal .idea-card { margin-bottom: 0; }
+
+.idea-form-cards { display: flex; flex-direction: column; gap: 12px; }
+.idea-form-hint { margin: 0 2px; line-height: 1.45; }
+
+.idea-card {
+  padding: 15px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.idea-card-title {
+  margin: 0 0 11px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.idea-card label:last-child { margin-bottom: 0; }
+.idea-card .modal-consent { margin-bottom: 0; }
+.idea-form-actions { margin: 0 2px; padding-top: 2px; }
+.idea-feed-pane { margin-top: 2px; }
+.idea-feed-pane .modal-hint { margin-bottom: 10px; }
+
+@media (max-width: 720px) {
+  #ideaModal .modal-card { width: calc(100vw - 12px); margin: 6px auto 12px; padding: 16px 14px 18px; border-radius: 12px; }
+  .idea-card { padding: 13px 12px 14px; }
+}
+
 /* ── Фотостудия блока ─────────────────────────────────────────────── */
 .studio-bar { display: none; }
 
