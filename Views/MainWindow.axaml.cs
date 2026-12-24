@@ -7203,9 +7203,8 @@ public partial class MainWindow : ChromeWindow
     {
         const string exe = "SiaPLC-AiStudio.exe";
         yield return Path.Combine(AppContext.BaseDirectory, exe);
-        yield return @"C:\SiaGlobe\NoArhive\SiaSync\Projects\SiaPLC-AiStudio\" + exe;
-        yield return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "SiaPLC-AiStudio", exe));
-        yield return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Arhive", "SiaSync", "Projects", "SiaPLC-AiStudio", exe));
+        yield return @"C:\SiaGlobe\core\SiaPLC-AiStudio\" + exe;
+        yield return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "SiaPLC-AiStudio", exe));
     }
 
     /// <summary>Идентификатор активного проекта — путь папки с scheme.json относительно Projects.</summary>

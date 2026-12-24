@@ -9,9 +9,10 @@ using System.Security.Cryptography;
 namespace SiaPLC.FbdMini.Services;
 
 /// <summary>
-/// Скачивание комплекта PlatformIO по частям. Первый источник — GitHub Release
-/// (адреса в pio-tools.lock.json); если GitHub не отдал часть, берём ту же часть
-/// с запасного склада siaplc.ru/kits. Адреса, размеры и SHA-256 — из lock-файла.
+/// Скачивание комплекта PlatformIO по частям. Основной и всегда включённый источник —
+/// GitHub Release (адреса в pio-tools.lock.json). Запасной склад siaplc.ru/kits —
+/// только по явному выбору человека, если GitHub не работает. Адреса, размеры и
+/// SHA-256 — из lock-файла.
 ///
 /// Зачем отдельно от PlatformIoToolsRelease: колхознику нужен прогресс, пауза и
 /// продолжение. Часть недокачалась — она лежит в &lt;папка&gt;.partial и в следующий
@@ -48,7 +49,8 @@ public static class PlatformIoDownload
         string lockPath,
         string root,
         IProgress<Progress>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool allowFallback = false)
     {
         var lines = new List<string>();
 
@@ -134,7 +136,7 @@ public static class PlatformIoDownload
                 await DownloadPartAsync(client, part, path, delta =>
                 {
                     Report(Stage.Download, i + 1, delta, part.Size, part.Name, before + delta, "Скачиваю");
-                }, cancellationToken);
+                }, cancellationToken, allowFallback);
 
                 var length = new FileInfo(path).Length;
                 if (length != part.Size)
@@ -214,7 +216,8 @@ public static class PlatformIoDownload
         PlatformIoToolsRelease.Part part,
         string path,
         Action<long> onBytes,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool allowFallback)
     {
         try
         {
@@ -226,6 +229,15 @@ public static class PlatformIoDownload
         }
         catch (Exception primaryError)
         {
+            if (!allowFallback)
+            {
+                throw new InvalidOperationException(
+                    part.Name + ": GitHub недоступен — " + primaryError.Message +
+                    ". Запасной склад с сайта выключен. Если GitHub действительно не работает, " +
+                    "включите «Разрешить запасной склад» в окне PlatformIO и повторите установку.",
+                    primaryError);
+            }
+
             if (string.IsNullOrWhiteSpace(part.FallbackUrl)
                 || string.Equals(part.FallbackUrl, part.Url, StringComparison.OrdinalIgnoreCase))
             {

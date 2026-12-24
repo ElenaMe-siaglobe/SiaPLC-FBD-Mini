@@ -28,6 +28,11 @@ public sealed class PlatformIoDialog : ChromeWindow
     private readonly TextBlock _notes;
     private readonly TextBlock _hint;
     private readonly TextBlock _downloadHint;
+    private readonly TextBlock _primarySourceHead;
+    private readonly TextBlock _primarySourceInfo;
+    private readonly TextBlock _fallbackSourceHead;
+    private readonly TextBlock _fallbackSourceInfo;
+    private readonly CheckBox _fallbackToggle;
     private readonly ComboBox _disk;
     private readonly TextBox _target;
     private readonly ProgressBar _partBar;
@@ -51,9 +56,9 @@ public sealed class PlatformIoDialog : ChromeWindow
         AutomationProperties.SetAutomationId(this, "PlatformIoDialog");
         AutomationProperties.SetName(this, "PlatformIO");
         Width = 1280;
-        Height = 640;
+        Height = 780;
         MinWidth = 1080;
-        MinHeight = 560;
+        MinHeight = 680;
         CanResize = true;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -154,7 +159,7 @@ public sealed class PlatformIoDialog : ChromeWindow
         install.MinWidth = 160;
         install.IsEnabled = PlatformIoSetup.InstallAvailable;
         ToolTip.SetTip(install, PlatformIoSetup.InstallAvailable
-            ? "Скачать PlatformIO в эту папку: сначала с GitHub, при недоступности — с запасного склада; с прогрессом, паузой и продолжением"
+            ? "Скачать PlatformIO в эту папку с GitHub. Запасной склад сайта используется только если он отдельно разрешён ниже"
             : PlatformIoSetup.InstallBlockedReason);
         install.Click += async (_, _) => await InstallAsync();
         _install = install;
@@ -206,6 +211,64 @@ public sealed class PlatformIoDialog : ChromeWindow
             TextWrapping = TextWrapping.Wrap
         };
         AutomationProperties.SetAutomationId(_downloadHint, "pioDownloadHint");
+
+        // Источники — отдельными смысловыми блоками. По умолчанию включён GitHub;
+        // запасной склад с сайта виден по ссылке, но его скачивание выключено.
+        _primarySourceHead = new TextBlock
+        {
+            FontSize = baseSize + 1,
+            FontWeight = FontWeight.Bold,
+            TextWrapping = TextWrapping.Wrap,
+            Text = "1 · ОСНОВНОЙ ИСТОЧНИК — GITHUB RELEASES · ВКЛЮЧЁН",
+            Margin = new Thickness(0, 4, 0, 0)
+        };
+        AutomationProperties.SetAutomationId(_primarySourceHead, "pioPrimarySourceHead");
+        if (Resources["HeadingBrush"] is IBrush primaryBrush)
+        {
+            _primarySourceHead.Foreground = primaryBrush;
+        }
+
+        _primarySourceInfo = new TextBlock
+        {
+            FontSize = baseSize,
+            TextWrapping = TextWrapping.Wrap,
+            Text = "Откуда: GitHub Releases → тег tools-v4 → репозиторий ElenaMe-siaglobe/SiaPLC-FBD-Mini.\n" +
+                   "Ссылка: https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/tag/tools-v4\n" +
+                   "GitHub — основной путь: 15 частей архива PlatformIO 6.2.0 закреплены в pio-tools.lock.json."
+        };
+        AutomationProperties.SetAutomationId(_primarySourceInfo, "pioPrimarySourceInfo");
+
+        _fallbackToggle = new CheckBox
+        {
+            Content = "Разрешить запасной склад с сайта — только в крайнем случае, если GitHub недоступен",
+            IsChecked = false,
+            FontSize = baseSize,
+            Margin = new Thickness(0, 4, 0, 0)
+        };
+        AutomationProperties.SetAutomationId(_fallbackToggle, "pioAllowFallback");
+        AutomationProperties.SetName(_fallbackToggle, "Разрешить запасной склад с сайта");
+        _fallbackToggle.IsCheckedChanged += (_, _) => RefreshSourceState();
+
+        _fallbackSourceHead = new TextBlock
+        {
+            FontSize = baseSize + 1,
+            FontWeight = FontWeight.Bold,
+            TextWrapping = TextWrapping.Wrap,
+            Text = "2 · ЗАПАСНОЙ ИСТОЧНИК — СКЛАД НА САЙТЕ · ВЫКЛЮЧЕН",
+            Margin = new Thickness(0, 4, 0, 0)
+        };
+        AutomationProperties.SetAutomationId(_fallbackSourceHead, "pioFallbackSourceHead");
+        if (Resources["MutedBrush"] is IBrush fallbackBrush)
+        {
+            _fallbackSourceHead.Foreground = fallbackBrush;
+        }
+
+        _fallbackSourceInfo = new TextBlock
+        {
+            FontSize = baseSize,
+            TextWrapping = TextWrapping.Wrap
+        };
+        AutomationProperties.SetAutomationId(_fallbackSourceInfo, "pioFallbackSourceInfo");
 
         _notes = new TextBlock
         {
@@ -291,7 +354,12 @@ public sealed class PlatformIoDialog : ChromeWindow
         stack.Children.Add(row);
         stack.Children.Add(why);
         stack.Children.Add(_hint);
+        stack.Children.Add(_primarySourceHead);
+        stack.Children.Add(_primarySourceInfo);
         stack.Children.Add(_downloadHint);
+        stack.Children.Add(_fallbackSourceHead);
+        stack.Children.Add(_fallbackToggle);
+        stack.Children.Add(_fallbackSourceInfo);
         stack.Children.Add(_notes);
         stack.Children.Add(_partText);
         stack.Children.Add(_partBar);
@@ -309,6 +377,7 @@ public sealed class PlatformIoDialog : ChromeWindow
         UiLocalizer.Attach(this);
         RefreshStatus();
         UpdateTargetHint();
+        RefreshSourceState();
     }
 
     /// <summary>Выбрали диск — в поле сразу путь, который получится: &lt;диск&gt;PlatformIO.</summary>
@@ -401,11 +470,23 @@ public sealed class PlatformIoDialog : ChromeWindow
         var root = CurrentTarget();
         _downloadHint.Text =
             "Что скачается: PlatformIO Core 6.2.0, Python, платформа espressif32 6.13.0, компилятор xtensa и esptool — " +
-            "15 частей, около 692 МБ.\n" +
-            "Откуда: сначала GitHub Release tools-v4 — github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini (раздел Releases). " +
-            "Если GitHub не отдаст часть — та же часть с запасного склада siaplc.ru/kits/platformio/6.2.0.\n" +
+            "15 частей, около 692 МБ. Части сверяются по SHA-256 и склеиваются в один архив при распаковке.\n" +
             "Куда: " + root + " — внутри появятся tools\\platformio и drivers. Недокачанное лежит в " + root +
             ".partial: можно нажать «Пауза» и продолжить позже.";
+    }
+
+    /// <summary>Показывает, какой источник включён: GitHub всегда основной, сайт — только резерв по выбору.</summary>
+    private void RefreshSourceState()
+    {
+        var allowed = _fallbackToggle.IsChecked == true;
+        _fallbackSourceHead.Text = allowed
+            ? "2 · ЗАПАСНОЙ ИСТОЧНИК — СКЛАД НА САЙТЕ · ВКЛЮЧЁН КАК РЕЗЕРВ"
+            : "2 · ЗАПАСНОЙ ИСТОЧНИК — СКЛАД НА САЙТЕ · ВЫКЛЮЧЕН";
+        _fallbackSourceInfo.Text =
+            "Ссылка: https://siaplc.ru/siaplc (раздел о комплекте PlatformIO)\n" +
+            (allowed
+                ? "Скачивание с сайта разрешено только как резерв: оно начнётся, если GitHub не отдаст часть. Контрольные суммы те же."
+                : "Скачивание с сайта по умолчанию заблокировано. Включайте этот пункт только в крайнем случае, если GitHub действительно не работает.");
     }
 
     private void RefreshInstallState()
@@ -417,6 +498,7 @@ public sealed class PlatformIoDialog : ChromeWindow
 
         var fits = CurrentTarget().Length <= PlatformIoSetup.PracticalPathLimit;
         _install.IsEnabled = !_busy && PlatformIoSetup.InstallAvailable && fits;
+        _fallbackToggle.IsEnabled = !_busy;
     }
 
     private void UseRecommendedRoot()
@@ -471,10 +553,13 @@ public sealed class PlatformIoDialog : ChromeWindow
         _partText.IsVisible = false;
         _partBar.IsVisible = false;
         _progressText.IsVisible = true;
-        _progressText.Text = "Начинаю: сначала GitHub → если недоступен, запасной склад. Куда: " + root;
+        var allowFallback = _fallbackToggle.IsChecked == true;
+        _progressText.Text = allowFallback
+            ? "Начинаю с GitHub; если часть не отдаст — запасной склад сайта (включён). Куда: " + root
+            : "Начинаю с GitHub. Запасной склад сайта выключен. Куда: " + root;
 
         var report = new Progress<PlatformIoDownload.Progress>(ShowProgress);
-        var result = await PlatformIoDownload.RunAsync(lockPath, root, report, _cts.Token);
+        var result = await PlatformIoDownload.RunAsync(lockPath, root, report, _cts.Token, allowFallback);
 
         SetBusy(false);
 

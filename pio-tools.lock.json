@@ -2,7 +2,7 @@
   "format": "siaplc/pio-tools-release/2",
   "tag": "tools-v4",
   "page": "https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/tag/tools-v4",
-  "note": "Первый источник — GitHub Release tools-v4 (github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini); если GitHub не отдал часть — запасной склад siaplc.ru/kits. Части нарезаны по 48 МиБ, склеиваются по порядку в один zip; размеры и SHA-256 закреплены здесь, а не на сайте.",
+  "note": "Основной источник — GitHub Release tools-v4 (github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini). Запасной склад siaplc.ru/kits включается только явно в окне PlatformIO в крайнем случае, когда GitHub не работает. Части нарезаны по 48 МиБ, склеиваются по порядку в один zip; размеры и SHA-256 закреплены здесь, а не на сайте.",
   "expected": [
     "tools/platformio",
     "drivers"
