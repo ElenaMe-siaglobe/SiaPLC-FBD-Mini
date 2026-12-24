@@ -1,12 +1,14 @@
 # SiaPLC-FBD-Mini — мини-редактор FBD-схем
 
+🏠 **Все программы экосистемы SiaGlobe:** [github.com/SiaGlobe-dev](https://github.com/SiaGlobe-dev)
+
 > 🛠 **Программа ещё дорабатывается.** Иногда обновления могут менять проекты — сохраняйте свои схемы на всякий случай.
 
 ## Скачать
 
 - **Sia Store:** https://siaplc.ru/download/SiaPLC-FBD-Mini
 - **Страница программы:** https://siaplc.ru/fbd-mini
-- **GitHub Releases:** https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases
+- **GitHub Releases:** https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini/releases
 - **Основные программы SiaGlobe:** https://siaplc.ru/core
 
 Готовый архив содержит программу, шаблоны, библиотеки, справку и `SiaUpdater.exe` для обновлений.
@@ -218,7 +220,7 @@ python server.py 48960
 
 В окне **PlatformIO** выберите короткий путь (по умолчанию `C:\PlatformIO`) и нажмите
 **«Установить»**. **Основной источник — GitHub Releases**, он включён всегда: репозиторий
-`ElenaMe-siaglobe/SiaPLC-FBD-Mini`, тег [`tools-v4`](https://github.com/ElenaMe-siaglobe/SiaPLC-FBD-Mini/releases/tag/tools-v4).
+`SiaGlobe-dev/SiaPLC-FBD-Mini`, тег [`tools-v4`](https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini/releases/tag/tools-v4).
 Там лежат **15 частей** комплекта `platformio-6.2.0-win64.zip.001…015`: первые 14 по
 48 МиБ (50 331 648 байт), последняя — 20 426 414 байт; всего 725 069 486 байт (≈692 МиБ).
 Исходный zip не заливается на GitHub одним файлом: он заранее нарезан на части и загружен
