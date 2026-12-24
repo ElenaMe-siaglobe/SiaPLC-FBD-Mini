@@ -45,10 +45,10 @@ public sealed class Chip : Border
         Child = _label = new TextBlock
         {
             Text = caption,
-            FontSize = fontSize,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center
         };
+        SetFontSize(fontSize);
 
         PointerEntered += (_, _) => { _hover = true; Paint(); };
         PointerExited += (_, _) => { _hover = false; _pressed = false; Paint(); };
@@ -70,6 +70,19 @@ public sealed class Chip : Border
         };
 
         Paint();
+    }
+
+    /// <summary>
+    /// Размер шрифта плашки задаёт окно-владелец из пользовательских настроек.
+    /// Высота и боковые поля растут вместе с ним, чтобы крупный шрифт не обрезался.
+    /// </summary>
+    public void SetFontSize(double fontSize)
+    {
+        var size = fontSize > 4 ? fontSize : 13;
+        _label.FontSize = size;
+        Height = Math.Max(30, Math.Ceiling(size + 17));
+        var pad = Math.Max(12, Math.Round(size * 0.82));
+        Padding = new Thickness(pad, 0, pad, 0);
     }
 
     /// <summary>Включённое состояние — для переключателей (плата / ПК-стенд).</summary>

@@ -12,6 +12,13 @@
   var API = window.__HMI_API || (window.location.pathname.indexOf('/hmi/') === 0 ? '/api/hmi' : '/api');
   var PANEL_URL = window.__HMI_PANEL || 'panel.json';
   var MODE_KEY = 'sia-hmi-mode';
+  var THEME_KEY = 'sia-hmi-theme';
+  var THEMES = [
+    { id: 'luma-1', label: 'LUMA-1' },
+    { id: 'vectra-9', label: 'VECTRA-9' },
+    { id: 'kiber-7', label: 'KIBER-7' },
+    { id: 'qubit-11', label: 'QUBIT-11' }
+  ];
   var MODE = 'auto';
   // ESP32 однопоточный: одного запроса состояния в секунду достаточно для
   // показаний и медленный ответ не копит соединения. Важно: 2-секундный опрос
@@ -36,6 +43,61 @@
   })();
 
   function modeStorageKey() { return CASE_ID ? MODE_KEY + ':' + CASE_ID : MODE_KEY; }
+  function themeStorageKey() { return CASE_ID ? THEME_KEY + ':' + CASE_ID : THEME_KEY; }
+
+  function isStandardTheme(id) {
+    for (var i = 0; i < THEMES.length; i++) { if (THEMES[i].id === id) { return true; } }
+    return false;
+  }
+
+  function readSavedTheme() {
+    try {
+      var id = localStorage.getItem(themeStorageKey()) || '';
+      return isStandardTheme(id) ? id : '';
+    } catch (e) { return ''; }
+  }
+
+  function projectTheme() {
+    var id = panel && panel.appearance && panel.appearance.theme;
+    return isStandardTheme(id) ? id : '';
+  }
+
+  // Приоритет: выбор оператора на этом устройстве → тема проекта →
+  // старая аудиторная тема страницы → QUBIT-11. Выбор оператора не пишется
+  // в panel.json и не отправляется на плату: это только оформление экрана.
+  function currentStandardTheme() {
+    if (savedTheme) { return savedTheme; }
+    var project = projectTheme();
+    if (project) { return project; }
+    return pageAudienceTheme() ? '' : 'qubit-11';
+  }
+
+  function paintRootTheme() {
+    var root = document.documentElement;
+    activeTheme = currentStandardTheme();
+    var visual = activeTheme || pageAudienceTheme();
+    if (activeTheme) { root.setAttribute('data-hmi-theme', activeTheme); }
+    else { root.removeAttribute('data-hmi-theme'); }
+    if (visual) { root.setAttribute('data-hmi-audience', visual); }
+    else { root.removeAttribute('data-hmi-audience'); }
+  }
+
+  function applyCurrentTheme(forcePush) {
+    paintRootTheme();
+    Object.keys(boxes).forEach(function (id) {
+      var entry = boxes[id];
+      try { themeFrame(entry.frame.contentDocument, entry.frame); } catch (e) {}
+      if (forcePush) { pushValues(id, true); }
+    });
+  }
+
+  function chooseTheme(id) {
+    if (!isStandardTheme(id)) { return; }
+    savedTheme = id;
+    try { localStorage.setItem(themeStorageKey(), id); } catch (e) {}
+    lastSent = {};
+    applyCurrentTheme(true);
+  }
 
   // ── Экраны устройства ────────────────────────────────────────────────────
   var PRESET_URL = window.__HMI_PRESETS || 'screen-presets.json';
@@ -131,6 +193,8 @@
   var lastSent = {};
   var simActive = false;
   var activePageId = '';
+  var savedTheme = '';
+  var activeTheme = '';
   var quietUntil = 0;
 
   function api(url, options) {
@@ -278,21 +342,38 @@
     frame.setAttribute('scrolling', 'no');
     frame.setAttribute('allowtransparency', 'true');
     frame.style.background = 'transparent';
+    // Кадр показываем только после применения темы: иначе виджет на долю
+    // секунды успевает блеснуть своей запасной тёмной палитрой.
+    frame.style.visibility = 'hidden';
     // Версия в адресе кадра: после обновления прошивки браузер не должен
     // подставить старые widget.html/widget.css/widget.js из своего кэша.
-    frame.src = 'widgets/' + widget.type + '/widget.html?v=20261222c';
+    frame.src = 'widgets/' + widget.type + '/widget.html?v=20261225a';
     frame.addEventListener('load', function () {
+      var shown = false;
+      function showThemedFrame() {
+        if (shown) { return; }
+        shown = true;
+        var readyToShow = boxes[widget.id];
+        if (readyToShow) { readyToShow.themed = true; }
+        entryReady(widget.id);
+        frame.style.visibility = '';
+      }
       try {
         var doc = frame.contentDocument;
         if (doc && doc.documentElement) {
           doc.documentElement.style.background = 'transparent';
-          themeFrame(doc, frame);
+          // Событие load самого виджета ещё не значит, что CSS темы,
+          // вставленный в его документ, уже загружен и применён. Ждём его.
+          themeFrame(doc, frame, showThemedFrame);
         }
         if (doc && doc.body) {
           doc.body.style.background = 'transparent';
         }
-      } catch (e) { /* чужой документ — не трогаем */ }
-      entryReady(widget.id);
+        if (!doc || !doc.documentElement) { showThemedFrame(); }
+      } catch (e) {
+        /* Чужой документ не разобрать, но пустым/невидимым виджет не оставляем. */
+        showThemedFrame();
+      }
     });
 
     box.appendChild(frame);
@@ -303,36 +384,63 @@
       box.addEventListener('click', function () { revealOne(box); });
     }
 
-    boxes[widget.id] = { def: widget, box: box, frame: frame, ready: false };
+    boxes[widget.id] = { def: widget, box: box, frame: frame, ready: false, themed: false };
   }
 
-  // Тема аудитории — свойство страницы panel.json (pages.<id>.theme). Это только
-  // цветовые роли, а не отдельная вёрстка: виджеты остаются универсальными.
-  function audienceTheme() {
+  // Старая тема аудитории — свойство страницы panel.json (pages.<id>.theme).
+  // Новый выбор оператора хранится отдельно и имеет приоритет выше неё.
+  function pageAudienceTheme() {
     var pages = (panel && panel.pages) || {};
     var page = pages[activePageId] || pages[Object.keys(pages)[0]] || {};
     var theme = String(page.theme || '');
     return /^[a-z0-9-]+$/.test(theme) ? theme : '';
   }
 
-  function themeFrame(doc, frame) {
-    if (!doc || !doc.documentElement) { return; }
-    var theme = audienceTheme();
+  function themeFrame(doc, frame, onReady) {
+    if (!doc || !doc.documentElement) {
+      if (typeof onReady === 'function') { onReady(); }
+      return;
+    }
+    var notified = false;
+    function ready() {
+      if (notified) { return; }
+      notified = true;
+      if (typeof onReady === 'function') { onReady(); }
+    }
+    var theme = activeTheme || pageAudienceTheme();
     var link = doc.getElementById('sia-audience-style');
+    if (activeTheme) { doc.documentElement.setAttribute('data-hmi-theme', activeTheme); }
+    else { doc.documentElement.removeAttribute('data-hmi-theme'); }
     if (!theme) {
       doc.documentElement.removeAttribute('data-hmi-audience');
       if (link && link.parentNode) { link.parentNode.removeChild(link); }
+      ready();
       return;
     }
     doc.documentElement.setAttribute('data-hmi-audience', theme);
+    function loaded() {
+      if (!link || !link.sheet) { return false; }
+      try { return !!(link.sheet.cssRules && link.sheet.cssRules.length > 0); }
+      catch (e) { return true; }
+    }
     if (!link) {
       link = doc.createElement('link');
       link.id = 'sia-audience-style';
       link.rel = 'stylesheet';
+      // Слушатели ставим до href: загрузка может завершиться мгновенно из кэша.
+      link.addEventListener('load', ready);
+      link.addEventListener('error', ready);
       // От /hmi/widgets/<тип>/widget.html на ПК и /widgets/<тип>/widget.html
       // на плате — в обоих случаях это файл рядом со страницей пульта.
-      link.setAttribute('href', '../../hmi-audience.css');
+      link.setAttribute('href', '../../hmi-audience.css?v=20261224a');
       (doc.head || doc.documentElement).appendChild(link);
+      return;
+    }
+    if (loaded()) {
+      ready();
+    } else {
+      link.addEventListener('load', ready);
+      link.addEventListener('error', ready);
     }
   }
 
@@ -372,6 +480,9 @@
   // Значения для виджета: его props плюс то, что даёт текущее состояние устройства.
   function valuesFor(widget) {
     var values = Object.assign({}, widget.props || {});
+    var visualTheme = activeTheme || pageAudienceTheme();
+    values.themeAppearance = (visualTheme === 'qubit-11' || visualTheme === 'vectra-9' || visualTheme === 'cockpit')
+      ? 'dark' : 'light';
 
     if (widget.type === 'tab_menu' || widget.type === 'settings_menu') {
       values.items = pageItems();
@@ -388,6 +499,12 @@
       values.showClock = !widget.props || widget.props.showClock !== false;
       values.showModes = !widget.props || widget.props.showModes !== false;
       values.showSim = !widget.props || widget.props.showSim !== false;
+    }
+    if (widget.type === 'theme_switch') {
+      values.title = (widget.props && widget.props.title) || 'Тема оформления';
+      values.theme = activeTheme || '';
+      values.themes = THEMES.map(function (theme) { return { id: theme.id, label: theme.label }; });
+      values.lang = LANG;
     }
 
     var st = state;
@@ -687,11 +804,18 @@
     stage.style.width = CURRENT.width + 'px';
     stage.style.height = CURRENT.height + 'px';
     var top = document.querySelector('.top');
-    var availWidth = document.documentElement.clientWidth || window.innerWidth;
-    var availHeight = (window.innerHeight || 0) - (top ? top.offsetHeight : 0);
+    // Небольшой запас по краям: при точном масштабе нижняя рамка формы
+    // упиралась в край WebView и последняя карточка обрезалась на пиксели.
+    var safety = 12;
+    var availWidth = (document.documentElement.clientWidth || window.innerWidth) - safety;
+    var availHeight = (window.innerHeight || 0) - (top ? top.offsetHeight : 0) - safety;
     if (!(availWidth > 0) || !(availHeight > 0)) { return; }
-    var scale = Math.min(availWidth / CURRENT.width, availHeight / CURRENT.height, 1);
-    if (scale > 0.2 && scale < 0.999) {
+    // Встроенный экран 480×480 на большом окне пульта/браузера масштабируем
+    // и вверх: иначе полноразмерное окно остаётся почти пустым вокруг
+    // маленького квадрата. Сверху ограничиваем 2×, чтобы на 4K-мониторе
+    // настенная форма не превращалась в чрезмерно увеличенный рисунок.
+    var scale = Math.min(availWidth / CURRENT.width, availHeight / CURRENT.height, 2);
+    if (scale > 0.2 && Math.abs(scale - 1) > 0.001) {
       stage.style.zoom = String(Math.floor(scale * 1000) / 1000);
     }
   }
@@ -723,11 +847,9 @@
     var list = (panel.sharedWidgets || []).concat(page.widgets || []);
     list.forEach(addWidget);
     bindEye();
-    // Аудитория меняется вместе со страницей: атрибут на корне включает палитру
-    // hmi-audience.css, а каждый загрузившийся iframe получает её из themeFrame().
-    var theme = audienceTheme();
-    if (theme) { document.documentElement.setAttribute('data-hmi-audience', theme); }
-    else { document.documentElement.removeAttribute('data-hmi-audience'); }
+    // Тема могла смениться вместе со страницей (старая аудиторная) — корень
+    // перекрашиваем сразу, а каждый загрузившийся iframe получит её в themeFrame().
+    paintRootTheme();
 
     var titleEl = document.getElementById('title');
     if (titleEl) { titleEl.textContent = panel.name || 'Пульт'; }
@@ -759,13 +881,22 @@
     if (!message || message.source !== 'sia-widget') { return; }
     if (message.type === 'ready') {
       var readyEntry = entryBySource(event.source);
-      if (readyEntry && readyEntry.def) {
+      // Ранний ready приходит ещё до загрузки hmi-audience.css. Не шлём
+      // значения в неподготовленный документ: showThemedFrame сам разбудит
+      // виджет, когда тема уже применена.
+      if (readyEntry && readyEntry.def && readyEntry.themed) {
         entryReady(readyEntry.def.id);
       }
       return;
     }
     if (message.type === 'mode' && message.mode) {
       setMode(String(message.mode));
+      return;
+    }
+    if (message.type === 'theme' && message.theme) {
+      // Только визуальный выбор оператора. На плату команда не уходит,
+      // panel.json не меняется; на устройстве запоминается localStorage.
+      chooseTheme(String(message.theme));
       return;
     }
     if (message.type === 'sim-toggle') {
@@ -794,6 +925,7 @@
 
   function boot() {
     try { MODE = URL_MODE || localStorage.getItem(modeStorageKey()) || 'auto'; } catch (e) { MODE = URL_MODE || 'auto'; }
+    savedTheme = readSavedTheme();
     applyMode();
 
     Object.keys(MODES).concat(['auto']).forEach(function (name) {

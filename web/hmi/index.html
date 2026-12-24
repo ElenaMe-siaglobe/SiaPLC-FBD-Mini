@@ -1,18 +1,37 @@
 <!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
 <!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-hmi-default-theme="{{HMI_DEFAULT_THEME}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Пульт · SiaPLC-FBD-Mini</title>
-  <link rel="stylesheet" href="hmi.css?v=20261223a">
-  <link rel="stylesheet" href="hmi-audience.css?v=20261223a">
+  <script>
+    // Тема операторского пульта известна до первой отрисовки. Сохранённый выбор
+    // важнее темы проекта; data-hmi-default-theme подставляет сервер/генератор.
+    (function () {
+      var known = ["luma-1", "vectra-9", "kiber-7", "qubit-11"];
+      var root = document.documentElement;
+      var fallback = root.getAttribute("data-hmi-default-theme") || "";
+      var chosen = "";
+      try {
+        var id = new URLSearchParams(window.location.search || "").get("case") || "";
+        chosen = localStorage.getItem("sia-hmi-theme" + (id ? ":" + id : "")) || "";
+      } catch (e) { chosen = ""; }
+      if (known.indexOf(chosen) < 0) chosen = known.indexOf(fallback) >= 0 ? fallback : "";
+      if (chosen) {
+        root.setAttribute("data-hmi-theme", chosen);
+        root.setAttribute("data-hmi-audience", chosen);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="hmi.css?v=20261225a">
+  <link rel="stylesheet" href="hmi-audience.css?v=20261224a">
 </head>
 <body>
   <main id="stage" class="stage"></main>
-  <script src="lang/current.js?v=20261223a"></script>
-  <script src="i18n.js?v=20261223a"></script>
-  <script src="hmi.js?v=20261223a"></script>
+  <script src="lang/current.js?v=20261225a"></script>
+  <script src="i18n.js?v=20261225a"></script>
+  <script src="hmi.js?v=20261225c"></script>
 </body>
 </html>

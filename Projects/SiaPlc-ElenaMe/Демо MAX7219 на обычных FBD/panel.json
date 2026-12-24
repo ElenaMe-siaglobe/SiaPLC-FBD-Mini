@@ -123,6 +123,27 @@
               "h": 88
             }
           }
+        },
+        {
+          "id": "themeSwitch",
+          "type": "theme_switch",
+          "props": {
+            "title": "Тема оформления"
+          },
+          "layout": {
+            "tablet": {
+              "x": 20,
+              "y": 460,
+              "w": 360,
+              "h": 150
+            },
+            "phone": {
+              "x": 10,
+              "y": 450,
+              "w": 358,
+              "h": 150
+            }
+          }
         }
       ]
     },
@@ -423,7 +444,7 @@
       }
     }
   ],
-  "selectedId": "matrix",
+  "selectedId": null,
   "widgets": [
     {
       "id": "matrix",
@@ -524,5 +545,8 @@
         }
       }
     }
-  ]
+  ],
+  "appearance": {
+    "theme": "qubit-11"
+  }
 }

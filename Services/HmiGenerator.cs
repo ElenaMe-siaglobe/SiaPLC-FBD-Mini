@@ -69,7 +69,14 @@ public static class HmiGenerator
                 bytes += new FileInfo(to).Length;
             }
 
-            Copy(Path.Combine(pageDir, "index.html"), Path.Combine(dataDir, "index.html"));
+            // Начальную тему подставляет генератор до записи на LittleFS:
+            // страница получает её в атрибуте до подключения CSS и не мигает.
+            var pageHtml = File.ReadAllText(Path.Combine(pageDir, "index.html"), System.Text.Encoding.UTF8)
+                .Replace("{{HMI_DEFAULT_THEME}}", HmiThemeDefaults.InitialTheme(panelFile));
+            var pageTarget = Path.Combine(dataDir, "index.html");
+            File.WriteAllText(pageTarget, pageHtml, new System.Text.UTF8Encoding(false));
+            files++;
+            bytes += new FileInfo(pageTarget).Length;
             Copy(Path.Combine(pageDir, "hmi.css"), Path.Combine(dataDir, "hmi.css"));
             Copy(Path.Combine(pageDir, "hmi.js"), Path.Combine(dataDir, "hmi.js"));
             // Панель собирается только из штатных виджетов HMI-Mini по

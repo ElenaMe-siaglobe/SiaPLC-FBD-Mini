@@ -37,18 +37,20 @@ public sealed class PultWindow : ChromeWindow
     private static string Bad => ThemeManager.Current.Alarm;
     private static string Input => ThemeManager.Current.InputBg;
     private static string HeaderInk => ThemeManager.Current.HeaderText;
-    private readonly double _kitFont;
+    private double _kitFont;
+    private readonly List<Chip> _fontChips = new();
+    private LayoutTransformControl? _bodyScaleHost;
 
     private readonly WebView2Panel _web = new() { UserDataName = "FBDMiniHmiPult" };
     private readonly BoardProxy _board;
     private readonly ProjectService _projects;
-    private readonly string _pcUrl;
+    private string _pcUrl;
 
     /// <summary>Экраны из общего справочника: что можно показать в пульте.</summary>
     private readonly IReadOnlyList<ScreenPreset> _presets;
 
     /// <summary>Экран, объявленный панелью проекта (panel.mode). Пусто — панель не называет.</summary>
-    private readonly string _declaredPreset;
+    private string _declaredPreset;
 
     /// <summary>Выбор человека в пульте. Пусто — показываем экран «по панели».</summary>
     private string _screenId = string.Empty;
@@ -76,7 +78,21 @@ public sealed class PultWindow : ChromeWindow
     {
         var kit = UiSettingsStore.Current;
         UiSettingsStore.ApplyToWindow(this, kit);
-        _kitFont = Math.Max(14, kit.FontSize);
+        // Пульт — самостоятельное окно оператора, а не карточка-диалог над FBD.
+        // Нативная рамка BorderOnly + ExtendClientArea даёт системный ресайз за
+        // любой край/угол; непрозрачный фон не превращает рамку в popup без зоны
+        // захвата. Оформление — прямоугольное, как у основной формы FBD.
+        WindowDecorations = WindowDecorations.BorderOnly;
+        ExtendClientAreaToDecorationsHint = true;
+        ExtendClientAreaTitleBarHeightHint = 46;
+        TransparencyLevelHint = new[] { WindowTransparencyLevel.None };
+        SquareWindowFrame = true;
+        CanResize = true;
+        ShowInTaskbar = true;
+        Topmost = false;
+        // Единственный источник типографики пульта — настройка FBD «Размер шрифта».
+        // Никакого собственного минимума или фиксированной базы у пульта нет.
+        _kitFont = kit.FontSize > 4 ? kit.FontSize : FontSize;
         _board = board;
         _projects = projects;
         _pcUrl = pcUrl;
@@ -89,8 +105,8 @@ public sealed class PultWindow : ChromeWindow
         RequestedThemeVariant = ThemeVariant.Dark;
         Background = Brush.Parse(Bg);
         FontFamily = new FontFamily("Segoe UI");
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        ApplyWindowSize(_presets.FirstOrDefault(p => p.Id == _declaredPreset));
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        ApplyWindowSize();
         Resources["TextBrush"] = new SolidColorBrush(Color.Parse(Ink));
 
         // Стили панели — как у полосы «Форма» главного окна: тот же тёмный язык.
@@ -101,7 +117,14 @@ public sealed class PultWindow : ChromeWindow
 
         HeaderLeft = BuildHeaderLeft();
         HeaderRight = BuildHeaderRight(out _dot, out _badge);
-        Body = BuildBody(out _address, out _boardChip, out _pcChip, out _status);
+        var body = BuildBody(out _address, out _boardChip, out _pcChip, out _status);
+        var zoom = kit.Zoom > 0.1 ? kit.Zoom : 1.0;
+        _bodyScaleHost = new LayoutTransformControl
+        {
+            LayoutTransform = new ScaleTransform(zoom, zoom),
+            Child = body
+        };
+        Body = _bodyScaleHost;
 
         _web.Ready += (_, _) => Navigate();
         _web.Failed += (_, message) => ShowStatus("WebView2: " + message, sticky: true);
@@ -129,12 +152,17 @@ public sealed class PultWindow : ChromeWindow
 
         BuildChrome();
         UiLocalizer.Attach(this);
+        ApplyPultLook();
+        UiSettingsStore.Changed += OnPultUiSettingsChanged;
+        Closed += (_, _) => UiSettingsStore.Changed -= OnPultUiSettingsChanged;
 
-        // Источник по умолчанию: плата, если программа знает её адрес. Иначе — ПК-стенд,
-        // чтобы пульт открылся не пустым, а с панелью проекта.
+        // Кнопка FBD «Пульт» обещает «панель проекта с симулятором устройства».
+        // Поэтому по умолчанию открываем именно текущий проект на ПК-стенде.
+        // Плата могла остаться с прошивкой другого проекта; живое железо — явный
+        // выбор кнопкой «Плата» с известным адресом.
         var host = _board.Current(out var source);
         _address.Text = host;
-        SetMode(Host().Length > 0, navigate: false);
+        SetMode(false, navigate: false);
         RestoreStatus();
         if (source.Length > 0 && source != "нет")
         {
@@ -159,6 +187,83 @@ public sealed class PultWindow : ChromeWindow
 
     /// <summary>Адрес платы в том виде, в каком он стоит в поле пульта.</summary>
     public string BoardHost => Host();
+
+    /// <summary>Плашка пульта с размером шрифта из настроек FBD.</summary>
+    private Chip MakeChip(string caption, bool accentWhenOn = false)
+    {
+        var chip = new Chip(caption, accentWhenOn, _kitFont);
+        _fontChips.Add(chip);
+        return chip;
+    }
+
+    private void OnPultUiSettingsChanged() => Dispatcher.UIThread.Post(ApplyPultLook);
+
+    /// <summary>
+    /// Применить к пульту те же «Размер шрифта» и «Масштаб интерфейса», что выбраны
+    /// в настройках FBD. Никаких собственных минимумов и коэффициентов пульта:
+    /// шрифт окна и всех плашек равен FontSize, тело масштабируется Zoom, встроенная
+    /// страница получает тот же коэффициент шрифта, что и редактор FBD (font / 14).
+    /// </summary>
+    private void ApplyPultLook()
+    {
+        var ui = UiSettingsStore.Current;
+        var font = ui.FontSize > 4 ? ui.FontSize : FontSize;
+        var zoom = ui.Zoom > 0.1 ? ui.Zoom : 1.0;
+        _kitFont = font;
+        FontSize = font;
+        foreach (var chip in _fontChips)
+        {
+            chip.SetFontSize(font);
+        }
+
+        var fieldHeight = Math.Max(30, Math.Ceiling(font + 16));
+        _address.Width = Math.Max(170, Math.Ceiling(font * 9.5));
+        _address.Height = fieldHeight;
+        _address.MinHeight = fieldHeight;
+        _status.MaxWidth = Math.Max(180, font * 20);
+        if (_bodyScaleHost is not null)
+        {
+            _bodyScaleHost.LayoutTransform = new ScaleTransform(zoom, zoom);
+            _bodyScaleHost.InvalidateMeasure();
+        }
+
+        // Встроенная панель — это экран устройства, а не текст редактора.
+        // Его масштаб уже подбирает hmi.js под размер WebView; дополнительный
+        // ZoomFactor от размера шрифта FBD только уменьшал бы саму панель.
+        _web.ZoomFactor = 1.0;
+    }
+
+    /// <summary>
+    /// FBD переключил проект, а пульт остался открыт. Обновляем проект ПК-стенда,
+    /// заголовок и объявленный экран, не создавая второе окно. Если пульт сейчас
+    /// смотрит на плату, его адрес не трогаем: плата показывает своё живое состояние.
+    /// </summary>
+    public void RebindProject(string pcUrl, string title, string? declaredPreset)
+    {
+        var nextPreset = (declaredPreset ?? string.Empty).Trim();
+        var changed = !string.Equals(_pcUrl, pcUrl, StringComparison.Ordinal)
+            || !string.Equals(_declaredPreset, nextPreset, StringComparison.Ordinal);
+        _pcUrl = pcUrl;
+        _declaredPreset = nextPreset;
+        Title = title;
+        if (!changed) return;
+
+        // В заголовке шапки — имя текущего проекта. Пересобираем только слот,
+        // содержимое WebView и введённые настройки при этом сохраняются.
+        HeaderLeft = BuildHeaderLeft();
+        if (OnBoard)
+        {
+            // Пользователь сменил проект, а пульт смотрел на плату с прошивкой
+            // прошлого проекта. Показываем новый проект на ПК-стенде; вернуться
+            // на плату можно явной кнопкой «Плата».
+            SetMode(false, navigate: true);
+        }
+        else
+        {
+            Navigate();
+        }
+        RestoreStatus();
+    }
 
     /// <summary>
     /// Плата назвала новый адрес после прошивки. Обновляем поле, статус и —
@@ -383,7 +488,6 @@ public sealed class PultWindow : ChromeWindow
         stack.Children.Add(new TextBlock
         {
             Text = "Пульт",
-            FontSize = _kitFont * (15 / 20.0),
             FontWeight = FontWeight.Bold,
             Foreground = new SolidColorBrush(Color.Parse(HeaderInk)),
             VerticalAlignment = VerticalAlignment.Center
@@ -392,7 +496,6 @@ public sealed class PultWindow : ChromeWindow
         stack.Children.Add(new TextBlock
         {
             Text = _projects.CurrentProjectLabel,
-            FontSize = _kitFont * (12 / 20.0),
             Foreground = new SolidColorBrush(Color.Parse(HeaderInk)),
             VerticalAlignment = VerticalAlignment.Center
         });
@@ -423,7 +526,6 @@ public sealed class PultWindow : ChromeWindow
         badge = new TextBlock
         {
             Text = "адрес не задан",
-            FontSize = _kitFont * (13 / 20.0),
             FontFamily = new FontFamily("Consolas"),
             Foreground = new SolidColorBrush(Color.Parse(HeaderInk)),
             VerticalAlignment = VerticalAlignment.Center
@@ -451,8 +553,8 @@ public sealed class PultWindow : ChromeWindow
     {
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
 
-        _boardChipRef = boardChip = new Chip("Плата", accentWhenOn: true);
-        _pcChipRef = pcChip = new Chip("ПК-стенд", accentWhenOn: true);
+        _boardChipRef = boardChip = MakeChip("Плата", accentWhenOn: true);
+        _pcChipRef = pcChip = MakeChip("ПК-стенд", accentWhenOn: true);
         boardChip.Click += () => SetMode(true, navigate: true);
         pcChip.Click += () => SetMode(false, navigate: true);
         ToolTip.SetTip(boardChip, "Показать настоящую плату по её адресу — то же, что откроет браузер");
@@ -461,7 +563,6 @@ public sealed class PultWindow : ChromeWindow
         var caption = new TextBlock
         {
             Text = "IP платы",
-            FontSize = _kitFont * (12 / 20.0),
             Foreground = new SolidColorBrush(Color.Parse(Dim)),
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(4, 0, 0, 0)
@@ -476,7 +577,6 @@ public sealed class PultWindow : ChromeWindow
             Padding = new Thickness(8, 4),
             VerticalContentAlignment = VerticalAlignment.Center,
             FontFamily = new FontFamily("Consolas"),
-            FontSize = _kitFont * (13 / 20.0),
             Background = new SolidColorBrush(Color.Parse(Input)),
             Foreground = new SolidColorBrush(Color.Parse(Ink)),
             BorderBrush = new SolidColorBrush(Color.Parse(Line)),
@@ -497,34 +597,42 @@ public sealed class PultWindow : ChromeWindow
             OpenAddressFromField();
         };
 
-        var open = new Chip("Открыть");
+        var open = MakeChip("Открыть");
         open.Click += OpenAddressFromField;
         ToolTip.SetTip(open, "Открыть этот адрес на плате (Enter в поле адреса делает то же)");
         AutomationProperties.SetAutomationId(open, "PultOpenAddress");
 
-        var shot = new Chip("📷 Скриншот HMI", fontSize: 14);
+        var shot = MakeChip("📷 Скриншот HMI");
         shot.Click += () => _ = ShotAsync("кнопка Скриншот HMI", 8000);
         ToolTip.SetTip(shot, "Скриншот HMI — то, что видно в пульте; файл в папке проекта «Скриншот HMI»");
         AutomationProperties.SetAutomationId(shot, "PultShot");
 
         status = new TextBlock
         {
-            FontSize = _kitFont * (12 / 20.0),
             Foreground = new SolidColorBrush(Color.Parse(Dim)),
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            Margin = new Thickness(6, 0, 0, 0)
+            MaxWidth = Math.Max(180, _kitFont * 20),
+            Margin = new Thickness(6, 0, 0, 6)
         };
 
-        var left = new StackPanel
+        // Шрифт и масштаб выбирает пользователь, вплоть до 32 px и 140 %.
+        // Поэтому верхние элементы тоже в WrapPanel: на крупном тексте они
+        // переносятся на следующую строку, а «Скриншот HMI» остаётся справа.
+        var left = new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 8,
             VerticalAlignment = VerticalAlignment.Center
         };
+        var separator = Separator();
+        boardChip.Margin = new Thickness(0, 0, 8, 6);
+        pcChip.Margin = new Thickness(0, 0, 8, 6);
+        caption.Margin = new Thickness(4, 0, 8, 6);
+        address.Margin = new Thickness(0, 0, 8, 6);
+        open.Margin = new Thickness(0, 0, 8, 6);
         left.Children.Add(boardChip);
         left.Children.Add(pcChip);
-        left.Children.Add(Separator());
+        left.Children.Add(separator);
         left.Children.Add(caption);
         left.Children.Add(address);
         left.Children.Add(open);
@@ -568,10 +676,11 @@ public sealed class PultWindow : ChromeWindow
     /// </summary>
     private Control ScreensStrip()
     {
-        var row = new StackPanel
+        // Ширина и шрифт — пользовательские. На крупном шрифте/масштабе ряд
+        // раскладывается на несколько строк, а не уезжает за правый край окна.
+        var row = new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
             Margin = new Thickness(0, 8, 0, 0),
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -579,13 +688,13 @@ public sealed class PultWindow : ChromeWindow
         row.Children.Add(new TextBlock
         {
             Text = "Экран",
-            FontSize = _kitFont * (12 / 20.0),
             Foreground = new SolidColorBrush(Color.Parse(Dim)),
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(4, 0, 0, 0)
+            Margin = new Thickness(4, 0, 10, 4)
         });
 
-        var auto = new Chip("По панели", accentWhenOn: true);
+        var auto = MakeChip("По панели", accentWhenOn: true);
+        auto.Margin = new Thickness(0, 0, 6, 4);
         auto.Click += () => SetScreen(string.Empty);
         ToolTip.SetTip(auto, "Экран, который объявила сама панель проекта (panel.mode)");
         AutomationProperties.SetAutomationId(auto, "PultScreenAuto");
@@ -594,7 +703,8 @@ public sealed class PultWindow : ChromeWindow
 
         foreach (var preset in _presets)
         {
-            var chip = new Chip(preset.Label, accentWhenOn: true);
+            var chip = MakeChip(preset.Label, accentWhenOn: true);
+            chip.Margin = new Thickness(0, 0, 6, 4);
             var id = preset.Id;
             chip.Click += () => SetScreen(id);
             ToolTip.SetTip(chip, preset.Width + "×" + preset.Height +
@@ -789,21 +899,16 @@ public sealed class PultWindow : ChromeWindow
         _ => source
     };
 
-    private void ApplyWindowSize(ScreenPreset? screen)
+    private void ApplyWindowSize()
     {
-        const double minWidth = 760;
-        const double minHeight = 520;
-        var designWidth = 1180.0;
-        var designHeight = 860.0;
-
-        // Встроенный экран имеет свой размер: окно пульта открываем так, чтобы
-        // панель была видна целиком, а не обрезана по краю. Ширину держим не меньше
-        // полосы инструментов: IP, источник, снимок и выбор экрана — одна строка.
-        if (screen is { Width: > 0, Height: > 0 })
-        {
-            designWidth = Math.Max(minWidth, screen.Width + 320);
-            designHeight = Math.Max(minHeight, screen.Height + 220);
-        }
+        const double minWidth = 920;
+        const double minHeight = 620;
+        // Размер окна пульта больше не привязан к диагонали встроенного экрана:
+        // это полноценное рабочее место оператора, которое занимает почти весь
+        // монитор и свободно меняется за рамку. Сама панель внутри выбирает свою
+        // форму кнопками «Планшет / Смартфон / Квадрат» и масштабируется в окно.
+        const double fallbackWidth = 1520;
+        const double fallbackHeight = 940;
 
         var work = Screens.Primary ?? Screens.All.FirstOrDefault();
         if (work != null && work.Scaling > 0)
@@ -812,14 +917,17 @@ public sealed class PultWindow : ChromeWindow
             var workHeight = work.WorkingArea.Height / work.Scaling;
             MinWidth = Math.Min(minWidth, Math.Floor(workWidth * 0.7));
             MinHeight = Math.Min(minHeight, Math.Floor(workHeight * 0.6));
-            Width = Math.Max(Math.Min(designWidth, Math.Floor(workWidth * 0.9)), MinWidth);
-            Height = Math.Max(Math.Min(designHeight, Math.Floor(workHeight * 0.9)), MinHeight);
+            // На 4K/8K не ограничиваем окно фиксированной «дизайнерской» шириной:
+            // берём 90 % рабочей области в DIP. На 1920×1080 получаются те же
+            // почти полные окна, а на большом мониторе пульт действительно большой.
+            Width = Math.Max(Math.Floor(workWidth * 0.9), MinWidth);
+            Height = Math.Max(Math.Floor(workHeight * 0.9), MinHeight);
             return;
         }
 
         MinWidth = minWidth;
         MinHeight = minHeight;
-        Width = designWidth;
-        Height = designHeight;
+        Width = fallbackWidth;
+        Height = fallbackHeight;
     }
 }

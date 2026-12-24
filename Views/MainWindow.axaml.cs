@@ -6945,20 +6945,24 @@ public partial class MainWindow : ChromeWindow
     /// </summary>
     private PultWindow? EnsurePultOpen()
     {
+        var url = "http://127.0.0.1:" + AppConfig.ApiPort + "/hmi/";
+        var caseId = ActiveProjectId();
+        if (!string.IsNullOrWhiteSpace(caseId))
+        {
+            url += "?case=" + Uri.EscapeDataString(caseId);
+        }
+        var title = "Пульт — " + _projects.CurrentProjectLabel;
+        var declaredPreset = ScreenPresets.DeclaredPanelMode(_projects.CurrentProjectPath);
+
         if (_hmiWindow is { } existing)
         {
+            // Пусть окно остаётся тем же, но проект в нём должен быть актуальным.
+            existing.RebindProject(url, title, declaredPreset);
             if (!existing.IsVisible)
             {
-                // Владелец только тогда, когда он сам виден: невидимому окну
-                // Windows отказывает («Cannot show window with non-visible owner»).
-                if (IsVisible)
-                {
-                    existing.Show(this);
-                }
-                else
-                {
-                    existing.Show();
-                }
+                // Пульт — самостоятельная задача в панели задач, без владельца:
+                // не висит поверх FBD и не выглядит модальным диалогом.
+                existing.Show();
             }
 
             existing.Activate();
@@ -6970,13 +6974,6 @@ public partial class MainWindow : ChromeWindow
             return null;
         }
 
-        var url = "http://127.0.0.1:" + AppConfig.ApiPort + "/hmi/";
-        var caseId = ActiveProjectId();
-        if (!string.IsNullOrWhiteSpace(caseId))
-        {
-            url += "?case=" + Uri.EscapeDataString(caseId);
-        }
-
         // Второй WebView2 со своим профилем: не делит папку с редактором панели.
         // Экраны — из общего справочника: в пульте человек выбирает ту же форму,
         // что и в редакторе, а «по панели» показывает объявленный экран устройства.
@@ -6984,21 +6981,13 @@ public partial class MainWindow : ChromeWindow
             _board,
             _projects,
             url,
-            "Пульт — " + _projects.CurrentProjectLabel,
+            title,
             ScreenPresets.Load(AppContext.BaseDirectory),
-            ScreenPresets.DeclaredPanelMode(_projects.CurrentProjectPath));
+            declaredPreset);
         pult.Closed += (_, _) => _hmiWindow = null;
         _hmiWindow = pult;
-        // Пульт можно открыть и когда главное окно спрятано в трей (просьба API или
-        // ярлык): тогда он показывается сам по себе, без невидимого владельца.
-        if (IsVisible)
-        {
-            pult.Show(this);
-        }
-        else
-        {
-            pult.Show();
-        }
+        // Без владельца: самостоятельное окно в панели задач, не модальная карточка.
+        pult.Show();
         SessionLog.System("пульт: " + url);
         return pult;
     }

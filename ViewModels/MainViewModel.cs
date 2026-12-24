@@ -32,8 +32,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private readonly DispatcherTimer _flashTimer;
     private readonly DispatcherTimer _taskTimer;
-    private readonly DispatcherTimer _clockTimer;
-    private string _buildStamp = BuildInfo.Tag + " · " + DateTime.Now.ToString("HH:mm");
+    private string _buildStamp = "v" + BuildInfo.Semver;
 
     private string _projectTitle = "проект не открыт";
     private string _zoomText = "масштаб: 100 %";
@@ -64,18 +63,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         _taskTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _taskTimer.Tick += (_, _) => RefreshTaskLine();
-
-        // Часы: первый тик — на границе следующей минуты, дальше ровно раз в минуту.
-        _clockTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromSeconds(61 - DateTime.Now.Second),
-        };
-        _clockTimer.Tick += (_, _) =>
-        {
-            _clockTimer.Interval = TimeSpan.FromSeconds(60);
-            BuildStamp = BuildInfo.Tag + " · " + DateTime.Now.ToString("HH:mm");
-        };
-        _clockTimer.Start();
 
         RefreshZoom();
     }
@@ -165,9 +152,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public Avalonia.Media.IBrush TaskBrush => BrushOf(_taskKind);
 
     /// <summary>
-    /// Правее задачи: версия сборки и местное время, вид «версия · ЧЧ:ММ».
-    /// Версия приходит из метаданных EXE (BuildInfo), время — из системных часов,
-    /// обновляется по смене минуты.
+    /// В подвале — только короткая версия из EXE, например «v0.5.477».
+    /// Служебный git-хеш из ProductVersion и минуты запуска в интерфейс не выводим.
     /// </summary>
     public string BuildStamp
     {

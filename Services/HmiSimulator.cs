@@ -458,6 +458,16 @@ public sealed class HmiSimulator : IDisposable
             return null;
         }
 
+        // Тема должна быть в HTML ещё до первой отрисовки. panel.json читаем
+        // только здесь, на отдаче страницы, а не после загрузки скриптов.
+        if (relative.Equals("index.html", StringComparison.OrdinalIgnoreCase))
+        {
+            var panelFile = Path.Combine(_root, "Projects", _caseId(), "panel.json");
+            var html = File.ReadAllText(file, System.Text.Encoding.UTF8)
+                .Replace("{{HMI_DEFAULT_THEME}}", HmiThemeDefaults.InitialTheme(panelFile));
+            return MiniResponse.File("text/html; charset=utf-8", System.Text.Encoding.UTF8.GetBytes(html));
+        }
+
         var type = Path.GetExtension(file).ToLowerInvariant() switch
         {
             ".html" => "text/html; charset=utf-8",

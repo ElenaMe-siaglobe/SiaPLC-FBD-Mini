@@ -1,0 +1,11 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-XML-PROJECT -->
+<Project>
+  <PropertyGroup>
+    <!-- Промежуточные файлы .NET не живут в папке программы: только в SiaSync-Build. -->
+    <FbdMiniBuildRoot>C:\SiaGlobe-NoArhive\SiaSync-Build\Projects\SiaPLC-FBD-Mini\</FbdMiniBuildRoot>
+    <BaseIntermediateOutputPath>$(FbdMiniBuildRoot)obj\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <RestoreOutputPath>$(BaseIntermediateOutputPath)</RestoreOutputPath>
+    <BaseOutputPath>$(FbdMiniBuildRoot)bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>
