@@ -249,7 +249,7 @@ Core 6.2.0, платформа espressif32 6.13.0, компилятор xtensa �
 
 ### Темы — четыре, выбор из списка
 
-Оформление задают внешние `web/themes/{luma-1,vectra-9,kiber-7,qubit-11}.json` (Стандарт №2:
+Оформление задают внешние `web/themes/{luma-1,vectra-9,kiber-7,qubit-11}.json` (Единый стандарт интерфейса программ SiaGlobe (`SiaGlobe.UI.Standard`):
 цвета, геометрия, шрифты). `Services/ThemeManager.cs` читает их и применяет к нативному окну,
 диалогам (ресурсы `Th*`) и — сообщением `cmd:theme` — к холсту; `web/fbd-theme.js` кладёт палитру
 в CSS-переменные. Четвёртая, QUBIT-11, — дополнительная по просьбе Капитана; по умолчанию
@@ -257,7 +257,7 @@ Core 6.2.0, платформа espressif32 6.13.0, компилятор xtensa �
 (ComboBox, AutomationId `ThemePicker`); выбранный id хранится в `config.json → theme`, доступен
 в `GET /api/state` (`theme`, `themes`) и меняется через `GET|POST /api/theme?code=qubit-11`.
 
-Оформление сверяется с SiaBlank 0.1.18 — её живым эталоном по Стандарту №2: подвал
+Оформление сверяется с живым эталоном SiaBlank по Единому стандарту интерфейса программ SiaGlobe (`SiaGlobe.UI.Standard`): подвал
 цветом `HeaderText` на фоне `HeaderBrush`, ссылки — `Accent`; обычные подписи не бледные;
 активные язык/тема — `AccentSoft` + `Accent`; выбранный CheckBox — Accent-заливка и
 контрастная галочка, форма из `ButtonRadius` (круглая в LUMA-1/KIBER-7/QUBIT-11,
