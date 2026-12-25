@@ -6162,6 +6162,13 @@ public partial class MainWindow : ChromeWindow
     // ── редактор интерфейса (panel.json) ───────────────────────────────────
     private MiniResponse? HandleExtraRequest(string method, string path, string query, string body)
     {
+        // Витрина: полный настоящий кадр окна по контуру, в выбранной теме,
+        // с маскировкой личного пути/пользователя и выгрузкой PNG или WebP.
+        if (path.Equals("/api/showcase-shot", StringComparison.OrdinalIgnoreCase))
+        {
+            return ShowcaseShotApi(query);
+        }
+
         // Пульт и снимки — свои методы: ИИ и человек управляют ими одинаково, через API.
         var pult = HandlePultRequest(path, query);
         if (pult is not null)
@@ -6969,6 +6976,122 @@ public partial class MainWindow : ChromeWindow
         });
 
         return MiniResponse.Json(json);
+    }
+
+    /// <summary>
+    /// GET|POST /api/showcase-shot?out=C:\foto\screen.png&amp;format=png|webp&amp;quality=78&amp;theme=luma-1&amp;privacy=1
+    /// Снимает главное окно через тот же WindowShot, что кнопка «Снимок». Privacy временно
+    /// убирает из кадра личный путь и имя пользователя; после кадра состояние возвращается.
+    /// </summary>
+    private MiniResponse ShowcaseShotApi(string query)
+    {
+        var output = Query(query, "out");
+        if (string.IsNullOrWhiteSpace(output))
+        {
+            return MiniResponse.Json("{\"ok\":false,\"error\":\"не задан out\"}");
+        }
+
+        output = Path.GetFullPath(output);
+        var format = Query(query, "format").TrimStart('.').ToLowerInvariant();
+        if (format.Length == 0) format = Path.GetExtension(output).TrimStart('.').ToLowerInvariant();
+        if (format is not ("png" or "webp"))
+        {
+            return MiniResponse.Json("{\"ok\":false,\"error\":\"формат только png или webp\"}");
+        }
+
+        var privacy = Query(query, "privacy") != "0";
+        var quality = int.TryParse(Query(query, "quality"), out var q) ? Math.Clamp(q, 1, 100) : 100;
+        var theme = Query(query, "theme").Trim().ToLowerInvariant();
+        var saved = OnUi(async () =>
+        {
+            var previousTheme = ThemeManager.Current.Id;
+            var oldPath = ProjectPathText.Text ?? "";
+            var oldTip = ToolTip.GetTip(ProjectPathText);
+            var oldBadge = UserBadge.IsVisible;
+            var oldUser = UserBadgeText.Text ?? "";
+            try
+            {
+                if (theme.Length > 0 && ThemeManager.Has(theme) && !theme.Equals(previousTheme, StringComparison.OrdinalIgnoreCase))
+                {
+                    SetAppTheme(ThemeManager.Resolve(theme).Id);
+                    await Task.Delay(320);
+                }
+
+                if (privacy)
+                {
+                    ProjectPathText.Text = "путь проекта скрыт";
+                    ToolTip.SetTip(ProjectPathText, "путь скрыт для публичного кадра");
+                    UserBadge.IsVisible = false;
+                    UserBadgeText.Text = "";
+                }
+
+                await Task.Delay(180);
+                await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Render);
+                await Task.Delay(80);
+
+                Directory.CreateDirectory(Path.GetDirectoryName(output) ?? ".");
+                string? result;
+                if (format == "png")
+                {
+                    result = WindowShot.Capture(TryGetPlatformHandle()?.Handle ?? IntPtr.Zero, output);
+                }
+                else
+                {
+                    var temp = Path.Combine(Path.GetTempPath(), "sia-fbd-showcase-" + Guid.NewGuid().ToString("N") + ".png");
+                    try
+                    {
+                        var captured = WindowShot.Capture(TryGetPlatformHandle()?.Handle ?? IntPtr.Zero, temp);
+                        result = captured is not null && ShowcaseExport.TryWebp(captured, output, quality, out _) ? output : null;
+                    }
+                    finally
+                    {
+                        try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                    }
+                }
+
+                var raster = result is null ? (0, 0) : ShowcaseExport.RasterSize(result);
+                return new
+                {
+                    ok = result is not null,
+                    path = result ?? "",
+                    format,
+                    theme = ThemeManager.Current.Id,
+                    privacy,
+                    language = Loc.Language,
+                    width = raster.Item1,
+                    height = raster.Item2
+                };
+            }
+            finally
+            {
+                if (privacy)
+                {
+                    ProjectPathText.Text = oldPath;
+                    ToolTip.SetTip(ProjectPathText, oldTip);
+                    UserBadge.IsVisible = oldBadge;
+                    UserBadgeText.Text = oldUser;
+                }
+
+                if (theme.Length > 0 && ThemeManager.Has(theme) && !theme.Equals(previousTheme, StringComparison.OrdinalIgnoreCase))
+                {
+                    SetAppTheme(ThemeManager.Resolve(previousTheme).Id);
+                }
+            }
+        }, 40000);
+
+        if (saved is null)
+        {
+            return MiniResponse.Json(JsonSerializer.Serialize(new
+            {
+                ok = false,
+                error = "снимок не получился или превышено время ожидания",
+                format,
+                theme = ThemeManager.Current.Id,
+                privacy
+            }));
+        }
+
+        return MiniResponse.Json(JsonSerializer.Serialize(saved));
     }
 
     /// <summary>

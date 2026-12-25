@@ -22,6 +22,12 @@ public static class WindowShot
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    private struct Point
+    {
+        public int X, Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     private struct BitmapInfoHeader
     {
         public uint Size;
@@ -46,6 +52,15 @@ public static class WindowShot
 
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr hWnd, out Rect rect);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetClientRect(IntPtr hWnd, out Rect rect);
+
+    [DllImport("user32.dll")]
+    private static extern bool ClientToScreen(IntPtr hWnd, ref Point point);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr hWnd, int attribute, out Rect value, int size);
 
     [DllImport("user32.dll")]
     private static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
@@ -90,6 +105,57 @@ public static class WindowShot
             return null;
         }
 
+        // GetWindowRect включает невидимые края DWM (снаружи реального контура окна).
+        // Клиентская область — ровно та форма, которую рисует программа: её экранный
+        // прямоугольник и есть внешний контур. DWM extended bounds — только запасной
+        // ориентир: у обычного окна он бывает на 1 px шире клиентской области.
+        var offsetX = 0;
+        var offsetY = 0;
+        var outWidth = width;
+        var outHeight = height;
+        try
+        {
+            var client = new Rect();
+            var origin = new Point();
+            var clientOk = GetClientRect(hwnd, out client) && ClientToScreen(hwnd, ref origin)
+                && client.Right > client.Left && client.Bottom > client.Top;
+            if (clientOk)
+            {
+                var left = origin.X - rect.Left;
+                var top = origin.Y - rect.Top;
+                var right = left + client.Right - client.Left;
+                var bottom = top + client.Bottom - client.Top;
+                if (left >= 0 && top >= 0 && right <= width && bottom <= height)
+                {
+                    offsetX = left;
+                    offsetY = top;
+                    outWidth = right - left;
+                    outHeight = bottom - top;
+                    clientOk = true;
+                }
+                else clientOk = false;
+            }
+            if (!clientOk && DwmGetWindowAttribute(hwnd, 9, out var visible, Marshal.SizeOf<Rect>()) == 0)
+            {
+                var left = visible.Left - rect.Left;
+                var top = visible.Top - rect.Top;
+                var right = visible.Right - rect.Left;
+                var bottom = visible.Bottom - rect.Top;
+                if (left >= 0 && top >= 0 && right <= width && bottom <= height
+                    && right > left && bottom > top)
+                {
+                    offsetX = left;
+                    offsetY = top;
+                    outWidth = right - left;
+                    outHeight = bottom - top;
+                }
+            }
+        }
+        catch
+        {
+            // Старая Windows без DWM — остаётся прямоугольник окна целиком.
+        }
+
         var screenDc = GetDC(IntPtr.Zero);
         var memoryDc = CreateCompatibleDC(screenDc);
         var bitmap = CreateCompatibleBitmap(screenDc, width, height);
@@ -128,12 +194,13 @@ public static class WindowShot
             }
 
             using var frame = new WriteableBitmap(
-                new PixelSize(width, height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
+                new PixelSize(outWidth, outHeight), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
             using (var buffer = frame.Lock())
             {
-                for (var row = 0; row < height; row++)
+                for (var row = 0; row < outHeight; row++)
                 {
-                    Marshal.Copy(pixels, row * stride, buffer.Address + row * buffer.RowBytes, stride);
+                    Marshal.Copy(pixels, (row + offsetY) * stride + offsetX * 4,
+                        buffer.Address + row * buffer.RowBytes, outWidth * 4);
                 }
             }
 
