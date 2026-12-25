@@ -6,7 +6,8 @@
   "scope": "standard",
   "group": "network",
   "id": "logic.wifi-fallback",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "deprecated": true,
   "name": "Fallback STA → AP",
   "human": {
     "icon": "🛰",

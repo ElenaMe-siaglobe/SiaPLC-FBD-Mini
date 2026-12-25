@@ -6,7 +6,7 @@
   "scope": "standard",
   "group": "displays",
   "id": "display.ws2812b-clock-matrix",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Часы с прокруткой цифр · WS2812B 48×8",
   "short": "ЧАСЫ WS2812",
   "symbol": "clock_matrix",
@@ -50,7 +50,7 @@
   ],
   "card": {
     "lines": [
-      "GPIO {pin} · {width}×{height} · ярк. {brightness}",
+      "{width}×{height} · ярк. {brightness}",
       "NTP → DS3231 → цифры WS2812B",
       "время ↔ дата · {switchSeconds} с"
     ]

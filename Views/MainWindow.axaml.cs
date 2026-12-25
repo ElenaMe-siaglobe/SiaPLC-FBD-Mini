@@ -112,6 +112,9 @@ public partial class MainWindow : ChromeWindow
     /// <summary>Страница ответила ready: можно посылать ей команды.</summary>
     private bool _pageReady;
 
+    /// <summary>В WebView сейчас редактируется поле: окно не перехватывает F1–F4, Ctrl+L/M, Ctrl+Z/Y.</summary>
+    private bool _webTextInputFocused;
+
     /// <summary>Выбор монитора, сделанный во время загрузки страницы: применим после ready.</summary>
     private bool? _monitorPending;
     private Button? _logButton;
@@ -120,6 +123,7 @@ public partial class MainWindow : ChromeWindow
     private Button? _ideaButton;
     private bool _projectsOpen;
     private bool _ideasOpen;
+    private Button? _hotkeysButton;
     private Button? _helpButton;
     private bool _helpOpen;
     private HelpWindow? _helpWindow;
@@ -915,7 +919,7 @@ public partial class MainWindow : ChromeWindow
         // с дискетой и плюсом; подписи, подсказки и обработчики прежние.
         rightBar.Children.Add(PanelButton("Сохранить", "Сохранить (Ctrl+S)",
             () => PostJson("{\"type\":\"cmd:save\"}"), iconPath: PanelSaveIcon));
-        var saveAs = PanelButton("Сохранить как", "Сохранить как…",
+        var saveAs = PanelButton("Сохранить как", "Сохранить как (Ctrl+Shift+S)",
             () => PostJson("{\"type\":\"cmd:save-as\"}"), icon: true, iconPath: PanelSaveAsIcon);
         AutomationProperties.SetAutomationId(saveAs, "SaveAs");
         AutomationProperties.SetName(saveAs, "Сохранить как");
@@ -951,6 +955,9 @@ public partial class MainWindow : ChromeWindow
         AutomationProperties.SetName(_updateButton, Loc.T("Обновление"));
         rightBar.Children.Add(_updateButton);
         rightBar.Children.Add(PanelButton("\uE713", "Настройки", ShowSettings, icon: true));
+        // Справочник клавиш — строго слева от «?»: две соседние кнопки помощи.
+        _hotkeysButton = CreateHotkeysButton();
+        rightBar.Children.Add(_hotkeysButton);
         // «?» — вход в SiaPLC-Atlas: справка теперь живёт в локальном атласе,
         // а не в отдельном окне внутри программы. Открывается и клавишей F1.
         _helpButton = CreateHelpButton();
@@ -1141,6 +1148,10 @@ public partial class MainWindow : ChromeWindow
         UpdateMonitorGlyph();
         _vm.RefreshLanguageFooter();
         RefreshLanguageButtons();
+        if (_hotkeysButton is not null)
+        {
+            AutomationProperties.SetName(_hotkeysButton, Loc.T("Горячие клавиши"));
+        }
         PostJson("{\"type\":\"cmd:language\",\"code\":\"" + code + "\"}");
         try
         {
@@ -1302,6 +1313,16 @@ public partial class MainWindow : ChromeWindow
         // больше не держит их посреди панели: свободное место уходит вправо.
         host.Children.Add(ToolSeparator());
         host.Children.Add(BuildPortTypeModeSwitch());
+        // Спецификация — перед переключателем страниц: компактная контурная
+        // иконка таблицы, без подписи, подсказка переводится UiLocalizer.
+        var specButton = ToolIconButton(
+            "Спецификация блоков схемы: таблица, фильтр, экспорт XLSX и TXT",
+            SpecificationIconGeometry,
+            () => PostJson("{\"type\":\"cmd:specification\"}"),
+            glyphSize: 24);
+        AutomationProperties.SetAutomationId(specButton, "BlockSpecification");
+        AutomationProperties.SetName(specButton, Loc.T("Спецификация блоков схемы"));
+        host.Children.Add(specButton);
         _pageButton = ToolButton("Страница 1 ▾", "Страницы схемы: выбрать, создать, переименовать или перенести выбранные блоки",
             () => PostJson("{\"type\":\"cmd:pages-panel\"}"));
         AutomationProperties.SetAutomationId(_pageButton, "PagesSwitch");
@@ -1641,10 +1662,10 @@ public partial class MainWindow : ChromeWindow
             return;
         }
 
-        _leftToggle = PanelToggle("Блоки", true, !_panels.left, "Показать/скрыть палитру блоков",
+        _leftToggle = PanelToggle("Блоки", true, !_panels.left, "Показать/скрыть палитру блоков (F2)",
             on => SendPanelState("left", !on), out _leftToggleText);
         AutomationProperties.SetAutomationId(_leftToggle, "PanelBlocks");
-        _rightToggle = PanelToggle("Свойства", false, !_panels.right, "Показать/скрыть панель свойств",
+        _rightToggle = PanelToggle("Свойства", false, !_panels.right, "Показать/скрыть панель свойств (F3)",
             on => SendPanelState("right", !on), out _rightToggleText);
         AutomationProperties.SetAutomationId(_rightToggle, "PanelProps");
         // «Блоки» — в верхнюю панель, левее кнопки отмены (↶);
@@ -1995,6 +2016,13 @@ public partial class MainWindow : ChromeWindow
     // Контурные значки тулбара по Стандарту №1: сетка 24×24, штрих 1.75, круглые концы.
     private const string FitIconGeometry =
         "M2,4 L2,20 M22,4 L22,20 M17,8 L21,12 L17,16 M7,8 L3,12 L7,16 M3,12 L21,12";
+    private const string SpecificationIconGeometry =
+        "M3 5 H21 V19 H3 Z M3 9 H21 M9 5 V19 M15 5 V19";
+    // Клавиатура: контур корпуса, два ряда клавиш и длинный пробел.
+    private const string HotkeysIconGeometry =
+        "M4 4 H20 C21.1 4 22 4.9 22 6 V18 C22 19.1 21.1 20 20 20 H4 C2.9 20 2 19.1 2 18 V6 C2 4.9 2.9 4 4 4 Z " +
+        "M6 8 H6.01 M10 8 H10.01 M14 8 H14.01 M18 8 H18.01 " +
+        "M8 12 H8.01 M12 12 H12.01 M16 12 H16.01 M7 16 H17";
     private const string PlayIconGeometry = "M8 5 L19 12 L8 19 Z";
     private const string StopIconGeometry = "M7 7 H17 V17 H7 Z";
 
@@ -2011,13 +2039,13 @@ public partial class MainWindow : ChromeWindow
         return button;
     }
 
-    private static Button ToolIconButton(string tip, string geometry, Action click, bool filled = false)
+    private static Button ToolIconButton(string tip, string geometry, Action click, bool filled = false, double glyphSize = 18)
     {
         var glyph = new Avalonia.Controls.Shapes.Path
         {
             Data = Avalonia.Media.Geometry.Parse(geometry),
-            Width = 18,
-            Height = 18,
+            Width = glyphSize,
+            Height = glyphSize,
             Stretch = Avalonia.Media.Stretch.Uniform,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
@@ -2177,7 +2205,7 @@ public partial class MainWindow : ChromeWindow
         AutomationProperties.SetName(button, "Лог");
         // AutomationId — латиницей: по нему кнопку находят смоук-скрипты без кириллицы.
         AutomationProperties.SetAutomationId(button, "Log");
-        ToolTip.SetTip(button, "Журнал: показать или скрыть вывод сборки");
+        ToolTip.SetTip(button, "Журнал: показать или скрыть вывод сборки (Ctrl+L)");
         button.Click += (_, _) => ToggleLog();
         return button;
     }
@@ -3389,6 +3417,45 @@ public partial class MainWindow : ChromeWindow
         return button;
     }
 
+    /// <summary>
+    /// Кнопка «Горячие клавиши» в верхней шапке: только контурная клавиатура
+    /// 24×24 со штрихом 1.75, без подписи. Справочник рисует WebView по команде,
+    /// поэтому он сразу получает активную тему окна и все три языка.
+    /// </summary>
+    private Button CreateHotkeysButton()
+    {
+        var glyph = new Avalonia.Controls.Shapes.Path
+        {
+            Data = Avalonia.Media.Geometry.Parse(HotkeysIconGeometry),
+            Width = 24,
+            Height = 24,
+            Stretch = Avalonia.Media.Stretch.Uniform,
+            StrokeThickness = 1.75,
+            StrokeLineCap = Avalonia.Media.PenLineCap.Round,
+            StrokeJoin = Avalonia.Media.PenLineJoin.Round,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var button = new Button
+        {
+            Content = glyph,
+            MinWidth = 34,
+            Height = 32,
+            Padding = new Avalonia.Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Classes = { "panelbar" }
+        };
+        glyph.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,
+            button.GetObservable(TemplatedControl.ForegroundProperty));
+        AutomationProperties.SetAutomationId(button, "Hotkeys");
+        AutomationProperties.SetName(button, Loc.T("Горячие клавиши"));
+        UiLocalizer.SetTip(button, "Горячие клавиши");
+        button.Click += (_, _) => PostJson("{\"type\":\"cmd:hotkeys\"}");
+        return button;
+    }
+
     /// <summary>Подсказка кнопки «?» и её доступное имя соответствуют выбранному режиму Атласа.</summary>
     private void RefreshHelpButtonMode()
     {
@@ -4014,6 +4081,7 @@ public partial class MainWindow : ChromeWindow
 
                 case "ready":
                     // Страница перезагрузилась: отдаём схему открытого проекта.
+                    _webTextInputFocused = false;
                     _projects.NotifyScheme(_projects.StartupSchemeJson ?? _projects.CurrentSchemeJson());
                     PostJson("{\"type\":\"project\",\"path\":" +
                              JsonSerializer.Serialize(_projects.CurrentProjectPath ?? string.Empty) +
@@ -4089,6 +4157,15 @@ public partial class MainWindow : ChromeWindow
 
                     break;
 
+                // F1, Ctrl+L из WebView: там клавиши не доходят до окна.
+                case "atlas-hotkey":
+                    OpenAtlasInBrowser();
+                    break;
+
+                case "log-hotkey":
+                    ToggleLog();
+                    break;
+
                 case "ui:language":
                     ChangeLanguage(Text(root, "code"));
                     break;
@@ -4098,6 +4175,13 @@ public partial class MainWindow : ChromeWindow
                     _panels.right = root.TryGetProperty("right", out var right) && right.GetBoolean();
                     _panels.serial = root.TryGetProperty("serial", out var serial) && serial.GetBoolean();
                     SyncPanelToggles();
+                    break;
+
+                // Фокус внутри поля WebView: даже если ключ дошёл до нативного окна,
+                // F1–F4 и Ctrl+L/M не должны переключать панели во время набора.
+                case "ui:typing":
+                    _webTextInputFocused = root.TryGetProperty("typing", out var typingElement) &&
+                                           typingElement.ValueKind == JsonValueKind.True;
                     break;
 
                 // Фактическая видимость окон «Проекты» и «Идея» из WebView.
@@ -5331,6 +5415,8 @@ public partial class MainWindow : ChromeWindow
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        var typing = FocusManager?.GetFocusedElement() is TextBox || _webTextInputFocused;
+        var plainKey = e.KeyModifiers == KeyModifiers.None;
         if (ctrl && e.Key == Key.O)
         {
             e.Handled = true;
@@ -5350,6 +5436,11 @@ public partial class MainWindow : ChromeWindow
         if (ctrl && e.Key == Key.L)
         {
             // Ctrl+L — журнал: открыть или закрыть панель под полосой сообщений.
+            if (typing)
+            {
+                return;
+            }
+
             e.Handled = true;
             ToggleLog();
             return;
@@ -5358,7 +5449,7 @@ public partial class MainWindow : ChromeWindow
         if (ctrl && (e.Key == Key.Z || e.Key == Key.Y))
         {
             // В текстовом поле Ctrl+Z/Y остаются его собственными.
-            if (FocusManager?.GetFocusedElement() is TextBox)
+            if (typing)
             {
                 return;
             }
@@ -5372,6 +5463,11 @@ public partial class MainWindow : ChromeWindow
         if (ctrl && e.Key == Key.M)
         {
             // Ctrl+M — живой монитор схемы (та же кнопка ▶ в панели команд справа от «Сборки»).
+            if (typing)
+            {
+                return;
+            }
+
             e.Handled = true;
             if (_monitorToggle is not null)
             {
@@ -5381,10 +5477,42 @@ public partial class MainWindow : ChromeWindow
             return;
         }
 
+        // F1–F4 — только без модификаторов и не во время набора: Alt+F4
+        // по-прежнему закрывает окно, а поле имени не теряет свои клавиши.
+        if (!plainKey || typing)
+        {
+            return;
+        }
+
+        if (e.Key == Key.F2)
+        {
+            e.Handled = true;
+            // Тот же тумблер и тот же путь, что у клика: IsCheckedChanged →
+            // SendPanelState → cmd:panel. Поэтому кнопка и панель синхронны.
+            if (_leftToggle is not null)
+            {
+                _leftToggle.IsChecked = _leftToggle.IsChecked != true;
+            }
+
+            return;
+        }
+
+        if (e.Key == Key.F3)
+        {
+            e.Handled = true;
+            if (_rightToggle is not null)
+            {
+                _rightToggle.IsChecked = _rightToggle.IsChecked != true;
+            }
+
+            return;
+        }
+
         if (e.Key == Key.F4)
         {
             e.Handled = true;
             PostJson("{\"type\":\"cmd:fit\"}");
+            return;
         }
 
         if (e.Key == Key.F1)

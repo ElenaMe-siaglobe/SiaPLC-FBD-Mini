@@ -6,7 +6,7 @@
   "scope": "standard",
   "group": "web",
   "id": "web.server",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "status": "visual",
   "name": "Веб-сервер",
   "human": {
@@ -47,7 +47,7 @@
   },
   "card": {
     "lines": [
-      "порт {port} · обновление {refreshMs} мс",
+      "обновление {refreshMs} мс",
       "адрес {host}"
     ]
   },

@@ -38,6 +38,9 @@ public static class PaletteService
                 {
                     continue;
                 }
+                var fromUser = UserStandart.IsUserFile(root, file);
+                var visual = UserStandart.IsVisualPassportFile(root, file);
+                var contour = ContourOf(id!, fromUser, visual);
 
                 var name = element.TryGetProperty("name", out var nameElement) ? nameElement.GetString() : id;
                 var symbol = element.TryGetProperty("symbol", out var symbolElement) ? symbolElement.GetString() : null;
@@ -128,13 +131,14 @@ public static class PaletteService
                 {
                     ["id"] = id,
                     ["name"] = name,
+                    ["contour"] = contour,
                     ["symbol"] = symbol,
                     ["short"] = shortName,
                     ["compactWidth"] = compactWidth > 0 ? compactWidth : null,
                     ["kind"] = kind,
                     ["icon"] = icon,
                     ["human"] = humanData.ValueKind == JsonValueKind.Undefined ? null : humanData,
-                    ["group"] = GroupOf(id, kind, category),
+                    ["group"] = GroupOf(id, kind, category, fromUser),
                     ["hidden"] = hidden ? (object?)true : null,
                     ["inputs"] = inputs,
                     ["outputs"] = outputs,
@@ -399,7 +403,7 @@ public static class PaletteService
             "display.seg_gpio", "display.tm1637",
             "output.rgb_led", "output.ws2812b-strip", "status.rgb_led",
             "output.buzzer", "output.piezo",
-            "logic.lcd", "logic.seven_seg", "logic.clock_display", "logic.clock_face", "logic.effects",
+            "logic.lcd", "logic.seven_seg", "logic.clock_display", "logic.clock_face", "logic.clock_face_io", "logic.effects",
             "logic.buzzer", "logic.tone",
             "load.lamp", "load.alarm");
 
@@ -408,7 +412,7 @@ public static class PaletteService
             "load.heater", "load.fan", "load.dc_motor", "load.stepper",
             "io.digital_output", "io.pwm", "io.servo",
             "output.gpio", "dac.mcp4725", "pwm.pca9685", "io.expander_74hc595",
-            "logic.decode", "logic.relay");
+            "logic.relay");
 
         Add("Связь и сеть",
             "net.wifi", "net.ntp", "net.web_client", "io.can",
@@ -418,15 +422,14 @@ public static class PaletteService
             "io.can_string_to_bytes", "io.can_bytes_to_string",
             "io.can_text_part", "io.can_text_collector",
             "logic.uart", "logic.modbus_master", "logic.modbus_slave",
-            "logic.wifi", "logic.wifi-fallback", "system.ntp_schedule");
+            "logic.wifi", "logic.wifi-fallback", "system.ntp_schedule", "web.server");
 
         Add("Логические операции",
             "logic.and", "logic.or", "logic.not", "logic.xor",
             "logic.eq", "logic.ne", "logic.lt", "logic.le", "logic.gt", "logic.ge",
             "logic.mux", "logic.mux_bool", "logic.mux_float", "logic.demux",
             "logic.select", "logic.switch_case",
-            "logic.hysteresis", "logic.safety", "logic.program", "logic.purge",
-            "logic.keybase", "logic.call", "logic.line", "logic.sim_line");
+            "logic.hysteresis", "logic.safety", "logic.program", "logic.purge");
 
         Add("Триггеры и счётчики",
             "logic.r_trig", "logic.f_trig", "logic.rs", "logic.sr",
@@ -455,22 +458,58 @@ public static class PaletteService
             "logic.array_find", "logic.array_get", "logic.array_push",
             "logic.array_sum", "logic.array_values",
             "logic.number_to_string", "logic.record_make", "logic.record_split",
-            "logic.ring_buffer", "logic.event_log",
+            "logic.ring_buffer",
             "storage.eeprom", "storage.sd", "storage.nvs",
             "logic.nvs", "system.nvs_value");
 
-        // Веб-часть — только системный сервер и однозадачные кубики (без комбайна).
+        // Прикладные блоки: узкоспециализированные алгоритмы домофонии.
+        // Паспорта лежат в Standards\Passports\user; принадлежность — по префиксу id.
+        Add("Прикладные блоки",
+            "user.call", "user.line", "user.sim_line",
+            "user.decode", "user.keybase", "user.event_log");
+
+        // Только HMI-кубики (id hmi.*). Системный web.server — стандартный сетевой блок.
         Add("Веб-кубики",
-            "web.server",
             "hmi.web_switch", "hmi.web_button", "hmi.web_slider", "hmi.web_number",
-            "hmi.web_display", "hmi.web_indicator", "hmi.web_gauge", "hmi.web_power");
+            "hmi.web_display", "hmi.web_indicator", "hmi.web_gauge", "hmi.web_power",
+            "hmi.web_control", "hmi.web_header");
 
         return map;
     }
 
-    /// <summary>Группа блока: явная таблица, для новых паспортов — по категории.</summary>
-    private static string GroupOf(string id, string kind, string? category)
+    /// <summary>
+    /// Контур левой палитры: папка Visual → «Визуал», файл из USER-STANDART → User,
+    /// затем hmi.* → HMI, user.* → User, остальное → Стандарт. Папка Visual важнее
+    /// префикса id: монтажные power.*/level.*/safety.*/storage.* сохраняют свои id.
+    /// </summary>
+    public static string ContourOf(string id, bool fromUser = false, bool visual = false)
     {
+        if (fromUser) return "user";
+        if (visual) return "visual";
+        var value = id ?? string.Empty;
+        if (value.StartsWith("hmi.", StringComparison.OrdinalIgnoreCase)) return "hmi";
+        if (value.StartsWith("user.", StringComparison.OrdinalIgnoreCase)) return "user";
+        return "standard";
+    }
+
+    /// <summary>Группа блока: явная таблица, для новых паспортов — по категории.</summary>
+    private static string GroupOf(string id, string kind, string? category, bool fromUser = false)
+    {
+        if (fromUser)
+        {
+            return "Прикладные блоки";
+        }
+
+        if (id.StartsWith("hmi.", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Веб-кубики";
+        }
+
+        if (id.StartsWith("user.", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Прикладные блоки";
+        }
+
         if (GroupById.TryGetValue(id, out var group))
         {
             return group;

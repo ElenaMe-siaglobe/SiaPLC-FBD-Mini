@@ -24,6 +24,7 @@
     'Таймеры',
     'Математика',
     'Строки и данные',
+    'Прикладные блоки',
     'Панель и управление',
     'Веб-кубики',
     'ПЛК (визуал)'
@@ -112,6 +113,18 @@
   const searchEmptyTitleEl = document.getElementById('paletteEmptyTitle');
   const searchEmptyHintEl = document.getElementById('paletteEmptyHint');
   const searchEmptyClearBtn = document.getElementById('paletteEmptyClear');
+  const contourTabsEl = document.getElementById('paletteContours');
+  const contourButtons = contourTabsEl
+    ? Array.from(contourTabsEl.querySelectorAll('.palette-contour[data-contour]'))
+    : [];
+  const CONTOURS = ['standard', 'hmi', 'user', 'visual'];
+  const CONTOUR_FALLBACK = {
+    standard: ['Стандарт', 'Базовые блоки МЭК и периферия'],
+    hmi: ['HMI', 'Веб-кубики и блоки панели оператора'],
+    user: ['User', 'Прикладные и пользовательские блоки'],
+    visual: ['Визуал', 'Монтажные и визуальные блоки платы и обвязки']
+  };
+  let activeContour = 'standard';
 
   try {
     const saved = JSON.parse(localStorage.getItem(GROUPS_KEY) || '[]');
@@ -126,7 +139,7 @@
 
   function allGroupNames() {
     const names = new Set();
-    state.palette.forEach((item) => { if (!item.hidden) names.add(item.group || 'Логические операции'); });
+    contourItems(activeContour).forEach((item) => names.add(item.group || 'Логические операции'));
     return [...names];
   }
 
@@ -141,6 +154,66 @@
     if (value) return value;
     return String(fallback || '').replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
       vars && Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match);
+  }
+
+
+  // Контур приходит готовым из палитры: папка Visual → visual, USER-STANDART → user,
+  // затем hmi.* → hmi, user.* → user, остальное → standard. Для старых снимков без
+  // поля contour оставляем прежнее правило по префиксу.
+  function contourOf(item) {
+    const declared = String((item && item.contour) || '');
+    if (CONTOURS.indexOf(declared) >= 0) return declared;
+    const id = String((item && item.id) || '');
+    if (id.indexOf('hmi.') === 0) return 'hmi';
+    if (id.indexOf('user.') === 0) return 'user';
+    return 'standard';
+  }
+
+
+  function contourItems(contour) {
+    return state.palette.filter((item) => item && !item.hidden && contourOf(item) === contour);
+  }
+
+
+  function contourLabel(code) {
+    const fb = CONTOUR_FALLBACK[code] || [code, ''];
+    return uiText('palette.contour.' + code, null, fb[0]);
+  }
+
+
+  function updateContourTexts() {
+    if (contourTabsEl) contourTabsEl.setAttribute('aria-label', uiText('palette.contour.label', null, 'Контур блоков'));
+    for (const button of contourButtons) {
+      const code = button.getAttribute('data-contour');
+      const fb = CONTOUR_FALLBACK[code] || [code, ''];
+      const label = contourLabel(code);
+      const hint = uiText('palette.contour.' + code + '.hint', null, fb[1]);
+      const on = code === activeContour;
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      button.classList.toggle('active', on);
+      button.textContent = label;
+      button.setAttribute('aria-label', label + ' — ' + hint);
+      button.setAttribute('title', hint);
+    }
+  }
+
+
+  function setPaletteContour(contour, announce) {
+    if (CONTOURS.indexOf(contour) < 0 || contour === activeContour) return false;
+    activeContour = contour;
+    searchCollapsedGroups.clear();
+    for (const button of contourButtons) {
+      const on = button.getAttribute('data-contour') === activeContour;
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      button.classList.toggle('active', on);
+    }
+    renderPalette();
+    if (groupsEl) groupsEl.scrollTop = 0;
+    if (announce !== false) {
+      const count = contourItems(activeContour).length;
+      FBD.setStatus(uiText('palette.contour.status', { contour: contourLabel(activeContour), count }, 'Контур: {contour} · блоков: {count}'));
+    }
+    return true;
   }
 
 
@@ -192,8 +265,7 @@
     searchTargets = new Map();
     const i18n = window.SiaI18n;
     const translate = i18n && typeof i18n.translate === 'function' ? i18n.translate : null;
-    for (const item of state.palette) {
-      if (!item || item.hidden) continue;
+    for (const item of contourItems(activeContour)) {
       const raw = [];
       addSearchValue(raw, item.name);
       addSearchValue(raw, item.id);
@@ -240,6 +312,7 @@
     if (searchEmptyTitleEl) searchEmptyTitleEl.textContent = uiText('palette.search.empty', null, 'Ничего не найдено');
     if (searchEmptyHintEl) searchEmptyHintEl.textContent = uiText('palette.search.emptyHint', null, 'Измените запрос или очистите поиск.');
     if (searchEmptyClearBtn) searchEmptyClearBtn.textContent = clearLabel;
+    updateContourTexts();
   }
 
 
@@ -325,8 +398,7 @@
 
   function renderPalette() {
     const groups = new Map();
-    for (const item of state.palette) {
-      if (!item || item.hidden) continue;
+    for (const item of contourItems(activeContour)) {
       const group = item.group || 'Логические операции';
       if (!groups.has(group)) groups.set(group, []);
       groups.get(group).push(item);
@@ -922,9 +994,12 @@
 
 
   document.addEventListener('sia-language', () => {
+    updateContourTexts();
     updateSearchTexts();
-    buildSearchTargets();
-    applyPaletteFilter();
+    // Пересобираем подписи групп под новый пакет языка, затем применяем поиск.
+    // Раньше уже созданные узлы полагались только на i18n-наблюдатель и могли
+    // остаться на прежнем языке до следующего перерисовывания палитры.
+    renderPalette();
     if (typeof FBD.renderAll === 'function' && state.scheme) FBD.renderAll();
   });
 
@@ -967,6 +1042,31 @@
         renderPalette();
       }
       FBD.setStatus('все группы палитры развёрнуты');
+    });
+  }
+
+  if (contourTabsEl) {
+    contourTabsEl.addEventListener('click', (event) => {
+      const button = event.target.closest('.palette-contour[data-contour]');
+      if (button && contourTabsEl.contains(button)) setPaletteContour(button.getAttribute('data-contour'));
+    });
+    contourTabsEl.addEventListener('keydown', (event) => {
+      const button = event.target.closest('.palette-contour[data-contour]');
+      if (!button) return;
+      const current = CONTOURS.indexOf(button.getAttribute('data-contour'));
+      if (current < 0) return;
+      let next = current;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % CONTOURS.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current + CONTOURS.length - 1) % CONTOURS.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = CONTOURS.length - 1;
+      else return;
+      event.preventDefault();
+      const target = contourButtons.find((item) => item.getAttribute('data-contour') === CONTOURS[next]);
+      if (target) {
+        target.focus();
+        setPaletteContour(CONTOURS[next]);
+      }
     });
   }
 

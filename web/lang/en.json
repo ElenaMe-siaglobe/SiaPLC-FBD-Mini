@@ -117,6 +117,7 @@
     "Черновик": "Draft",
     "Сбросить": "Reset",
     "Закрыть": "Close",
+    "Спецификация блоков схемы: таблица, фильтр, экспорт XLSX и TXT": "Block specification: table, filter, XLSX and TXT export",
     "Открыть": "Open",
     "Дублировать": "Duplicate",
     "Удалить": "Delete",
@@ -543,7 +544,12 @@
     "°C": "°C",
     "да": "Yes",
     "нет": "No",
-    "Включён по умолчанию": "Initially on"
+    "Включён по умолчанию": "Initially on",
+    "Прикладные блоки": "Applied blocks",
+    "Горячие клавиши": "Hotkeys",
+    "Показать/скрыть палитру блоков (F2)": "Show/hide the block palette (F2)",
+    "Показать/скрыть панель свойств (F3)": "Show/hide the properties panel (F3)",
+    "Журнал: показать или скрыть вывод сборки (Ctrl+L)": "Log: show or hide build output (Ctrl+L)"
   },
   "patterns": [
     {
@@ -1769,7 +1775,7 @@
       "how": "Publishes the title, status and alarm flag under its key; The standard header widget shows them in the browser.",
       "tip": "Without this link, the project cannot be assembled with the Web server: the header must be on the panel."
     },
-    "logic.call": {
+    "user.call": {
       "name": "Apartment call",
       "problem": "You need to call the apartment in the same way as the Metacom panel does: an address of “tens” and “units” and several ring pulses.",
       "how": "Takes the apartment number and arranges it according to the coordinate matrix: “tens” 0–5, “units” 1–6 (36 apartments). On the input front, the “call” first closes the keys of this line and waits for the “line to calm down” - only then looks at what is on it: an off-hook means “the line is busy”, a break means “the call did not go through”, otherwise calls are made: an impulse, a pause, an impulse again. Filmed during calls - the calls stop and a conversation begins. The conversation lasts no longer than “Talk time”, then the line is released (as in the Metacom passport); hang up earlier - the line is free immediately.",
@@ -1787,31 +1793,31 @@
       "how": "The block outputs the number that is written in its properties.",
       "tip": "The number changes in the block properties - without wires and unnecessary blocks."
     },
-    "logic.decode": {
+    "user.decode": {
       "name": "Line switching",
       "problem": "You need to select one apartment line from the tens/units matrix with your own keys, and not with the Metacom switch.",
       "how": "Takes the “tens/ones” address and produces 16 bits for shift registers (74HC595): the low byte is tens, the high byte is ones. One key is open in each group.",
       "tip": "Data pins, clock pins and latches - parameters: on the stand you can hang it on your free legs and watch the set in the monitor."
     },
-    "logic.event_log": {
+    "user.event_log": {
       "name": "Event Log",
       "problem": "You need to remember who opened it and when, who was rejected, and what was added to the database.",
       "how": "Each new number in the \"event\" input becomes a log entry along with a key code. An event lasts one scan, there is a zero between events - so two identical events in a row do not stick together. “Event 2” - button at the door, “event 3” - calling the apartment, “event 4” - line status (handset, button, open); the third and fourth have their own keys.",
       "tip": "Event codes: 1 opened by card, 2 opened by button, 3 refused, 4 key added, 5 key removed."
     },
-    "logic.keybase": {
+    "user.keybase": {
       "name": "Comparison with key database",
       "problem": "You need to let your own people in using the map and not let strangers in - without a computer.",
       "how": "The card code is checked against the database in the board's memory. The master card includes training: the next card is added, the familiar one is removed. For each action, the block sets an event code: 1 opened by card, 2 by button, 3 refused, 4 key added, 5 key removed.",
       "tip": "The base lives in the board's memory and undergoes flashing. The master card cannot be deleted. The “event” output lasts for one scan - it is read by the event log."
     },
-    "logic.line": {
+    "user.line": {
       "name": "Apartment line",
       "problem": "The panel must understand that the handset is in the apartment: lying down, removed, a button is pressed, or there is no line at all.",
       "how": "Based on the voltage of the selected line (millivolts from the divider or ADC), it distinguishes thresholds: below the “button” - the line is closed, up to “off-hook” - conversation, below the “break” - the handset is on, above - there is no line. Only a short when the handset is off-hook is considered a button: while the handset is on, 0 mV is a line fault, and not “open the door.” The block begins to count events only after the line has been selected and established: the first read state is a reference point, not an event, otherwise checking a busy line would write “On-hook.” The chatter is extinguished by time, events are written at the transition: picked up (7), button (8), break (9), put down (13), short circuit (14).",
       "tip": "The thresholds are from Metacom’s document on the comparator, but the scheme is its own: a divider and keys on our parts. Without a real line, turn on the “Stand Line” nearby, and keep the “permission” input from an active call - you can measure the line only at the selected apartment."
     },
-    "logic.sim_line": {
+    "user.sim_line": {
       "name": "Stand line",
       "problem": "There is no real tube and divider on the table, but you need to check the behavior of the panel.",
       "how": "It produces the same millivolts that the line would give: the handset is on, the handset is off, the button is pressed, there is a break. Switched by stand buttons on the panel.",
@@ -1901,7 +1907,7 @@
     "linkBadge.role.value_meter": "value meter",
     "palette.search.label": "Search blocks",
     "palette.search.placeholder": "Search: name, ID, purpose…",
-    "palette.search.focus": "Focus block search",
+    "palette.search.focus": "Focus block search (Ctrl+F)",
     "palette.search.clear": "Clear search",
     "palette.search.results": "Found: {found} of {total}",
     "palette.search.empty": "Nothing found",
@@ -1910,6 +1916,82 @@
     "portType.int": "Integer",
     "portType.real": "Decimal",
     "portType.string": "String",
-    "portType.any": "Any"
+    "portType.any": "Any",
+    "palette.contour.label": "Block contour",
+    "palette.contour.standard": "Standard",
+    "palette.contour.hmi": "HMI",
+    "palette.contour.user": "User",
+    "palette.contour.visual": "Visual",
+    "palette.contour.standard.hint": "Basic IEC blocks and peripherals",
+    "palette.contour.hmi.hint": "Web cubes and operator panel blocks",
+    "palette.contour.user.hint": "Application and user blocks",
+    "palette.contour.visual.hint": "Mounting and visual blocks for the board and wiring",
+    "palette.contour.status": "Contour: {contour} · blocks: {count}",
+    "spec.title": "Block scheme specification",
+    "spec.lead": "All blocks on every sheet of the current scheme: type, name, sheet, physical pins, key and HMI links.",
+    "spec.searchLabel": "Search the table",
+    "spec.searchPlaceholder": "Search: ID, type, title, sheet, pins…",
+    "spec.pageFilter": "Sheet:",
+    "spec.allPages": "All sheets",
+    "spec.reset": "Reset",
+    "spec.resetTitle": "Clear the search and sheet filter",
+    "spec.count": "Shown: {shown} of {total}",
+    "spec.empty": "Nothing found — change the search or sheet filter.",
+    "spec.exportXlsx": "Export XLSX",
+    "spec.exportTxt": "Export TXT",
+    "spec.exportTitle": "Export the visible table",
+    "spec.sortBy": "Sort by column “{column}”",
+    "spec.conflict": "GPIO conflict {numbers}",
+    "spec.selected": "Selected block: {id}",
+    "spec.exported": "File generated: {name}",
+    "spec.exportFailed": "Could not generate the file: {error}",
+    "spec.close": "Close",
+    "spec.navHint": "Click a row to open its sheet and select the block on the canvas.",
+    "spec.projectLine": "Project: {name}",
+    "spec.dateLine": "Date: {date}",
+    "spec.sheetName": "Specification",
+    "spec.col.id": "Block ID",
+    "spec.col.type": "Block type",
+    "spec.col.title": "Name / Title",
+    "spec.col.page": "Sheet",
+    "spec.col.pins": "Pins / Address",
+    "spec.col.key": "Key",
+    "spec.col.hmi": "HMI link",
+    "hotkeys.title": "Hotkeys",
+    "hotkeys.lead": "One reference for every shortcut and gesture — in the window, on the canvas and during build.",
+    "hotkeys.action": "Action",
+    "hotkeys.keys": "Shortcut",
+    "hotkeys.or": "or",
+    "hotkeys.close": "Close",
+    "hotkeys.footer": "F1–F4 and Ctrl+L/M work both in the native window and on the canvas. They are not intercepted while you type in an input field; Ctrl+S, Ctrl+Shift+S and Ctrl+O are always available. In an input field, Ctrl+Z and Ctrl+Y undo and redo text, not the scheme.",
+    "hotkeys.groups.panels": "Panels & view",
+    "hotkeys.groups.files": "Files & editing",
+    "hotkeys.groups.canvas": "Canvas & blocks",
+    "hotkeys.groups.build": "Build & bench",
+    "hotkeys.act.help": "Help: open SiaPLC-Atlas",
+    "hotkeys.act.blocks": "Show or hide the “Blocks” panel",
+    "hotkeys.act.props": "Show or hide the “Properties” panel",
+    "hotkeys.act.fit": "Fit the scheme to the window",
+    "hotkeys.act.log": "Show or hide the log",
+    "hotkeys.act.paletteSearch": "Go to block palette search",
+    "hotkeys.act.contours": "Switch the palette contour (focus on its tabs)",
+    "hotkeys.act.contourEnds": "Jump to the first or last palette contour",
+    "hotkeys.act.save": "Save the scheme",
+    "hotkeys.act.saveAs": "Save as / create your own copy",
+    "hotkeys.act.projects": "Open the project list",
+    "hotkeys.act.undo": "Undo",
+    "hotkeys.act.redo": "Redo",
+    "hotkeys.act.confirm": "Confirm in a dialog or name field",
+    "hotkeys.act.cancel": "Close a dialog; in search, first clear the query",
+    "hotkeys.act.delete": "Delete selected blocks, wire, or ungroup a node",
+    "hotkeys.act.zoom": "Zoom the canvas around the cursor",
+    "hotkeys.act.panWheel": "Pan the canvas with the wheel and Ctrl",
+    "hotkeys.act.panMiddle": "Pan the canvas by dragging",
+    "hotkeys.act.snap": "Temporarily toggle grid snapping",
+    "hotkeys.act.specRow": "Open a block from the specification (row focused)",
+    "hotkeys.act.simulate": "Start or stop scheme simulation",
+    "hotkeys.key.wheel": "Mouse wheel",
+    "hotkeys.key.middle": "Middle button",
+    "hotkeys.key.drag": "drag"
   }
 }

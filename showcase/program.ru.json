@@ -145,5 +145,27 @@
       "title": "Живая симуляция: значения с платы меняются прямо на проводах и пинах",
       "file": "motion-simulation.webp"
     }
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini",
+  "license": "MIT",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini/releases",
+  "kits": [
+    {
+      "id": "platformio",
+      "title": "Архивы PlatformIO для SiaPLC-FBD-Mini",
+      "meta": "PlatformIO 6.2.0 · 15 частей · ≈691 МБ",
+      "primary": {
+        "url": "https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini/releases/tag/tools-v4",
+        "label": "⬇ Скачать архив PlatformIO",
+        "sub": "GitHub Releases · tools-v4 · 15 частей"
+      },
+      "fallback": {
+        "url": "https://siaplc.ru/siaplc",
+        "enabled": false,
+        "label": "Запасной склад сайта · выключен",
+        "disabled_title": "Скачивание с сайта по умолчанию заблокировано. Включается в самой программе только в крайнем случае."
+      },
+      "note": "Основной источник — GitHub Releases, тег tools-v4. 15 частей закреплены по SHA-256; программа скачает и склеит их сама. Запасной склад: https://siaplc.ru/siaplc — ссылка есть, но скачивание с сайта по умолчанию заблокировано. Включается только в самой программе в крайнем случае, если GitHub не работает."
+    }
   ]
 }

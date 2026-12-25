@@ -6,7 +6,8 @@
   "scope": "standard",
   "group": "inputs",
   "id": "logic.button",
-  "version": "1.1.0",
+  "version": "1.1.1",
+  "deprecated": true,
   "name": "Кнопка",
   "human": {
     "icon": "🔘",

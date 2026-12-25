@@ -5,7 +5,7 @@
   "category": "logic",
   "scope": "standard",
   "group": "logic",
-  "id": "logic.sim_line",
+  "id": "user.sim_line",
   "version": "1.0.0",
   "name": "Стендовая линия",
   "human": {
@@ -68,7 +68,7 @@
       "step": 10
     }
   },
-  "codegenKey": "logic-sim-line",
+  "codegenKey": "user-sim-line",
   "codegen": {
     "class": "LineSim",
     "snippet": "blocks/line_sim.cpp.tpl",

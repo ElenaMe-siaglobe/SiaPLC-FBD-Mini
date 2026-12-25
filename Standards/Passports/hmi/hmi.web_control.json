@@ -6,7 +6,7 @@
   "scope": "standard",
   "group": "web",
   "id": "hmi.web_control",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Веб-кнопка/переключатель",
   "human": {
     "icon": "🖱",
@@ -26,6 +26,11 @@
     }
   ],
   "parameters": {
+    "title": {
+      "type": "string",
+      "title": "Название в схеме",
+      "default": ""
+    },
     "key": {
       "type": "string",
       "default": "web1"

@@ -6,7 +6,7 @@
   "scope": "standard",
   "group": "sensors",
   "id": "sensor.ntc",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "NTC-термистор",
   "human": {
     "icon": "🌡",
@@ -52,7 +52,7 @@
   "card": {
     "lines": [
       "NTC {r25} Ом · β {beta}",
-      "делитель {dividerOhms} Ом · GPIO{pin}"
+      "делитель {dividerOhms} Ом"
     ]
   },
   "codegenKey": "ntc",

@@ -289,9 +289,70 @@ body.serial-collapsed .serial { display: none; }
 
 .palette-head h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); }
 
+/* Контур палитры: четыре сегмента между заголовком «Блоки» и поиском.
+   У обычной панели это сетка 2×2, у широкой — один ряд, у очень узкой — столбец. Кнопка не уже
+   своего текста: подписи не обрезаются многоточием на узкой панели.
+   Цвета, рамка и радиусы берутся из активной темы (LUMA-1, VECTRA-9, KIBER-7,
+   QUBIT-11), поэтому переключатель не имеет собственной зашитой палитры. */
+.palette-contours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 0 9px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button, 8px);
+  background: var(--panel2);
+}
+
+.palette-contour {
+  flex: 1 1 calc(50% - 1px);
+  min-width: max-content;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: max(0px, calc(var(--radius-button, 8px) - 3px));
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: .15px;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+@container palette (min-width: 360px) {
+  .palette-contour { flex-basis: calc(25% - 1.5px); }
+}
+
+@container palette (max-width: 175px) {
+  .palette-contour { flex-basis: 100%; }
+}
+
+.palette-contour:hover {
+  color: var(--text);
+  background: var(--acc-soft);
+}
+
+.palette-contour[aria-pressed="true"] {
+  border-color: var(--acc);
+  background: var(--acc-soft);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+
+.palette-contour:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
 /* Поле поиска — обычная строка над списком, не оверлей. Шапка палитры
    остаётся на месте, а прокручивается только список групп ниже. */
-.palette { display: flex; flex-direction: column; overflow: hidden; }
+.palette { display: flex; flex-direction: column; overflow: hidden; container-type: inline-size; container-name: palette; }
 
 .palette-head { flex: 0 0 auto; }
 

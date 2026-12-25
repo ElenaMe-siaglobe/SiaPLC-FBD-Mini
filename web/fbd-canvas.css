@@ -149,10 +149,27 @@
   user-select: none;
 }
 
-/* Компактный вид «чип»: заголовок ТИП[номер], входы слева, выходы справа. */
+/* Компактный вид «чип»: без своего имени заголовок ТИП[номер], со своим —
+   имя главным, тип подзаголовком, id[N] справа. Входы слева, выходы справа.
+   Геометрия — общая с обычной карточкой: та же высота шапки с разделителем,
+   тот же .fbd-body, .port-col, .port-row и .fbd-port. Чип лишь скрывает .ptype. */
 .fbd-block.fbd-chip { width: var(--chip-w, 132px); }
 
-.fbd-chip-head { padding: 2px 6px; justify-content: center; }
+.fbd-head-typed,
+.fbd-chip-head {
+  height: 50px;
+  min-height: 50px;
+  padding: 6px 9px;
+  overflow: hidden;
+}
+
+.fbd-chip-head { justify-content: center; }
+
+.fbd-chip-head.fbd-has-instance-title { justify-content: flex-start; }
+.fbd-chip-head.fbd-has-instance-title .fbd-chip-copy { width: 100%; }
+.fbd-chip-head.fbd-has-instance-title .fbd-instance-name { font-size: 13px; }
+.fbd-chip-head.fbd-has-instance-title .fbd-type-subtitle { font-size: 9.5px; }
+.fbd-chip-head.fbd-has-instance-title .pid { font-size: 8.5px; line-height: 1.15; }
 
 .chip-title {
   flex: 1 1 auto;
@@ -160,6 +177,7 @@
   padding: 0 4px;
   font-size: 11px;
   font-weight: 900;
+  line-height: 1.2;
   letter-spacing: .2px;
   color: var(--text);
   text-align: center;
@@ -168,23 +186,7 @@
   text-overflow: ellipsis;
 }
 
-.fbd-chip-body { display: flex; justify-content: space-between; gap: 6px; padding: 6px 0 7px; }
-
-.chip-col { display: flex; flex-direction: column; gap: 4px; }
-
-.chip-col.out { align-items: flex-end; }
-
-.chip-port { display: flex; align-items: center; gap: 4px; padding: 0 6px; }
-
-.chip-col.out .chip-port { justify-content: flex-end; }
-
-.chip-port .fbd-port { width: 10px; height: 10px; min-width: 10px; }
-
-.chip-col.in .chip-port .fbd-port { margin-left: -5px; }
-
-.chip-col.out .chip-port .fbd-port { margin-right: -5px; }
-
-.chip-label { font-size: 11px; font-weight: 800; color: var(--text); white-space: nowrap; }
+.fbd-chip .ptype { display: none; }
 
 .view-switch { display: inline-flex; gap: 4px; }
 
@@ -404,18 +406,64 @@
   overflow: hidden;
 }
 
-/* Обычный FBD-блок: сверху русское имя типа из библиотеки и код типа,
-   ниже — пользовательское имя экземпляра. Обе строки остаются в шапке. */
-.fbd-head-typed { padding: 6px 9px; gap: 7px; }
+/* Обычный FBD-блок. Без своего имени слева иконка и крупный локализованный
+   тип, справа id[N]. Со своим именем крупным контрастным заголовком становится
+   оно, тип — спокойным подзаголовком, id[N] остаётся справа.
+   Высота шапки фиксирована и совпадает с чипом. */
+.fbd-head-typed { gap: 7px; }
 .fbd-head-copy { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.fbd-type-row { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 5px; row-gap: 0; min-width: 0; }
-.fbd-head-typed .fbd-type-name { flex: 0 1 auto; min-width: 0; font-size: 12px; line-height: 1.18; color: var(--acc-hover, var(--acc)); }
-.type-code { flex: 0 0 auto; color: var(--muted); font: 700 9.5px var(--mono); line-height: 1.25; white-space: nowrap; }
-.instance-title { font-size: 12px; line-height: 1.2; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.fbd-type-row { display: flex; align-items: baseline; flex-wrap: nowrap; min-width: 0; }
+.fbd-head-typed .fbd-type-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.18;
+  color: var(--acc-hover, var(--acc));
+  white-space: normal;
+  overflow: hidden;
+}
+.fbd-head-typed.fbd-has-instance-title .fbd-type-row { gap: 7px; align-items: baseline; }
+.fbd-instance-name {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: .05px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fbd-type-subtitle {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: .1px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .props .prop-type-name { color: var(--text); font-family: var(--font); font-weight: 700; }
 .props .prop-type-code { color: var(--acc-hover, var(--acc)); font-weight: 700; }
 
-.fbd-head .pid { margin-left: auto; color: var(--muted); font: 9px var(--mono); }
+.fbd-head .pid {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: var(--muted);
+  font: 9px var(--mono);
+  white-space: nowrap;
+}
 
 .pin-badge {
   padding: 2px 6px;
@@ -550,6 +598,27 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* Аппаратная привязка — последняя строка сводки. Это самый важный текст для
+   монтажа и печати, поэтому он не обрезается многоточием. Каждый токен
+   (например, «SEG DP 38») неразрывен; длинный список переносится только
+   между токенами, а разделитель остаётся в конце предыдущей строки. */
+.fbd-card span.fbd-binding {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: normal;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.fbd-card span.fbd-bind-token {
+  display: inline-block;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 .fbd-block.selected .fbd-card { color: var(--text); }
@@ -815,8 +884,8 @@ html[data-canvas-theme="vectra-9"] .fbd-chip .chip-title {
 html[data-canvas-theme="vectra-9"] .fbd-head .pid {
   color: var(--acc);
   font-weight: 700;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
+  letter-spacing: .2px;
+  text-transform: none;
   text-shadow: 0 0 8px color-mix(in srgb, var(--acc) 45%, transparent);
 }
 

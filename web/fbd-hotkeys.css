@@ -1,0 +1,260 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Единый справочник горячих клавиш. Карточка и бейджи берут цвета активной
+   темы (LUMA-1, VECTRA-9, KIBER-7, QUBIT-11); таблица прокручивается внутри. */
+
+.hotkeys-modal {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  z-index: 110;
+}
+
+.hotkeys-card {
+  display: flex;
+  flex-direction: column;
+  width: min(1240px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  outline: none;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 28px 84px rgba(2, 8, 18, .55);
+}
+
+.hotkeys-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 0 0 auto;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.hotkeys-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--acc-soft);
+  color: var(--text);
+}
+
+.hotkeys-head-icon svg { display: block; }
+.hotkeys-head-copy { flex: 1 1 auto; min-width: 0; }
+
+.hotkeys-title {
+  margin: 0;
+  font: 800 22px/1.2 var(--font);
+  letter-spacing: .1px;
+  color: var(--text);
+}
+
+.hotkeys-lead {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.hk-close {
+  flex: 0 0 auto;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--panel2);
+  color: var(--muted);
+  font: 400 24px/1 var(--font);
+  cursor: pointer;
+}
+
+.hk-close:hover { border-color: var(--acc); color: var(--text); }
+.hk-close:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+.hotkeys-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 24px 20px;
+  background: var(--panel);
+  overscroll-behavior: contain;
+}
+
+.hk-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.hk-group {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--panel2);
+}
+
+.hk-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hk-group-mark {
+  flex: 0 0 auto;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--acc);
+}
+
+.hk-group-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font: 800 13px/1.25 var(--font);
+  letter-spacing: .15px;
+}
+
+.hk-group-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 23px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font: 700 10px/1 var(--mono);
+}
+
+.hk-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.hk-table th {
+  padding: 8px 14px 5px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: .3px;
+  text-align: left;
+}
+
+.hk-table th:last-child { text-align: right; }
+
+.hk-row td {
+  padding: 7px 14px;
+  vertical-align: middle;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.hk-action { color: var(--text); font-weight: 500; }
+
+.hk-keys {
+  width: 42%;
+  color: var(--muted);
+  text-align: right;
+  white-space: normal;
+}
+
+.hk-combo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 100%;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.hk-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 27px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font: 700 11px/1 var(--font);
+  letter-spacing: .1px;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .08);
+}
+
+.hk-plus {
+  color: var(--muted);
+  font: 700 11px/1 var(--font);
+}
+
+.hk-or {
+  display: inline-block;
+  margin: 0 5px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.hk-row.is-gesture .hk-key {
+  border-style: dashed;
+  border-bottom-width: 2px;
+  background: var(--acc-soft);
+}
+
+.hotkeys-foot {
+  flex: 0 0 auto;
+  padding: 12px 24px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .hotkeys-modal { padding: 12px; }
+  .hotkeys-card { width: calc(100vw - 24px); max-height: calc(100vh - 24px); border-radius: 14px; }
+  .hotkeys-head { padding: 16px 16px 12px; gap: 10px; }
+  .hotkeys-head-icon { width: 38px; height: 38px; }
+  .hotkeys-title { font-size: 19px; }
+  .hotkeys-scroll { padding: 14px 16px 16px; }
+  .hk-groups { grid-template-columns: 1fr; gap: 12px; }
+  .hotkeys-foot { padding: 10px 16px 12px; }
+}
+
+@media (max-width: 520px) {
+  .hk-table th, .hk-row td { padding-left: 10px; padding-right: 10px; }
+  .hk-table th:first-child { width: 52%; }
+  .hk-keys { width: 48%; }
+  .hk-key { height: 24px; padding: 0 5px; font-size: 10px; }
+}

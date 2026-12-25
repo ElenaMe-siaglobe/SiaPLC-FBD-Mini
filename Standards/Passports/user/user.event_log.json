@@ -5,7 +5,7 @@
   "category": "logic",
   "scope": "standard",
   "group": "data",
-  "id": "logic.event_log",
+  "id": "user.event_log",
   "version": "1.4.0",
   "name": "Журнал событий",
   "human": {
@@ -70,7 +70,7 @@
       "default": 50
     }
   },
-  "codegenKey": "logic-event-log",
+  "codegenKey": "user-event-log",
   "codegen": {
     "class": "EventLog",
     "snippet": "blocks/event_log.cpp.tpl",

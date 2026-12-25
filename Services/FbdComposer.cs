@@ -80,6 +80,9 @@ internal sealed class PassportInfo
 
     /// <summary>Зависимости PlatformIO из codegen.libraries паспорта.</summary>
     public List<string> Libraries { get; } = new();
+
+    /// <summary>Паспорт из контура Visual: только схема/монтаж, в C++ не попадает.</summary>
+    public bool VisualOnly { get; init; }
 }
 
 internal sealed record BlockInfo(string Id, string PassportId, PassportInfo Passport, JsonObject Parameters, double X, double Y);
@@ -369,7 +372,7 @@ internal static class FbdComposer
 
             var passports = LoadPassports(root);
             var blocks = ReadBlocks(scheme, passports);
-            var wires = BypassVisualBlocks(scheme, ReadWires(scheme));
+            var wires = BypassVisualBlocks(scheme, ReadWires(scheme), passports);
             var order = OrderBlocks(blocks, wires);
             var code = Compose(blocks, wires, order, passports, root, projectDir);
             code = ApplySecrets(code, root, scheme);
@@ -413,7 +416,7 @@ internal static class FbdComposer
 
             var passports = LoadPassports(root);
             var blocks = ReadBlocks(scheme, passports);
-            var wires = BypassVisualBlocks(scheme, ReadWires(scheme));
+            var wires = BypassVisualBlocks(scheme, ReadWires(scheme), passports);
             var order = OrderBlocks(blocks, wires);
             var code = Compose(blocks, wires, order, passports, root, projectDir);
             code = ApplySecrets(code, root, scheme);
@@ -875,7 +878,34 @@ internal static class FbdComposer
 
                 var id = node["id"]?.GetValue<string>();
                 var kind = node["kind"]?.GetValue<string>();
-                if (string.IsNullOrWhiteSpace(id) || kind is not ("logic" or "hardware")) continue;
+                if (string.IsNullOrWhiteSpace(id)) continue;
+
+                // Визуальный контур задаёт папка, а не префикс id: пассивные
+                // power.*, level.*, safety.*, storage.* сохраняют свои имена.
+                // Держим их в карте с VisualOnly, чтобы обход проводов тоже
+                // понимал, сквозь какие блоки он проходит.
+                if (UserStandart.IsVisualPassportFile(root, file))
+                {
+                    result[id] = new PassportInfo
+                    {
+                        Id = id,
+                        Name = node["name"]?.GetValue<string>() ?? id,
+                        Kind = kind ?? "ui",
+                        VisualOnly = true,
+                        ClassName = string.Empty,
+                        Snippet = string.Empty,
+                        Constructor = "()",
+                        UpdateMethod = string.Empty,
+                        BeginMethod = string.Empty,
+                        Inputs = new Dictionary<string, PortInfo>(StringComparer.OrdinalIgnoreCase),
+                        Outputs = new Dictionary<string, PortInfo>(StringComparer.OrdinalIgnoreCase),
+                        Parameters = new JsonObject()
+                    };
+                    continue;
+                }
+                // Пользовательский паспорт с тем же id перекрывает мастер-визуал.
+                result.Remove(id);
+                if (kind is not ("logic" or "hardware")) continue;
 
                 var codegen = node["codegen"] as JsonObject ?? new JsonObject();
                 var className = codegen["class"]?.GetValue<string>() ?? string.Empty;
@@ -1111,12 +1141,15 @@ internal static class FbdComposer
             var id = item["id"]?.GetValue<string>();
             var passportId = item["passport"]?.GetValue<string>();
             if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(passportId)) continue;
-            // Визуальные заметки и аппаратная инфографика живут только в scheme.json.
-            if (passportId.StartsWith("ui.", StringComparison.OrdinalIgnoreCase)) continue;
+            // Встроенная заметка холста: паспорта у неё нет, в C++ не входит.
+            if (passportId.Equals("ui.note", StringComparison.OrdinalIgnoreCase)) continue;
             if (!passports.TryGetValue(passportId, out var passport))
             {
                 throw new InvalidOperationException("нет паспорта для блока " + passportId);
             }
+            // Визуальные заметки, монтаж и аппаратная инфографика живут только
+            // в scheme.json: их контур определён папкой Visual, а не префиксом id.
+            if (passport.VisualOnly) continue;
 
             result.Add(new BlockInfo(
                 id,
@@ -1135,7 +1168,8 @@ internal static class FbdComposer
         return result;
     }
 
-    private static List<WireInfo> BypassVisualBlocks(JsonObject scheme, List<WireInfo> wires)
+    private static List<WireInfo> BypassVisualBlocks(
+        JsonObject scheme, List<WireInfo> wires, Dictionary<string, PassportInfo> passports)
     {
         var visuals = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (scheme["blocks"] is JsonArray blocks)
@@ -1145,8 +1179,8 @@ internal static class FbdComposer
                 var id = block["id"]?.GetValue<string>();
                 var passport = block["passport"]?.GetValue<string>() ?? string.Empty;
                 if (!string.IsNullOrWhiteSpace(id)
-                    && passport.StartsWith("ui.", StringComparison.OrdinalIgnoreCase)
-                    && !passport.Equals("ui.note", StringComparison.OrdinalIgnoreCase))
+                    && passports.TryGetValue(passport, out var info)
+                    && info.VisualOnly)
                 {
                     visuals.Add(id);
                 }

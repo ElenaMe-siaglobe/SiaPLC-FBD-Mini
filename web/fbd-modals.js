@@ -52,6 +52,9 @@
     const block = {
       id: 'preview',
       passport: passportId,
+      // Фотостудия снимает полную текстовую карточку: на ней видны входы,
+      // выходы, сводка и аппаратная привязка (pin/address/port).
+      view: 'text',
       x: 0,
       y: 0,
       params: {}

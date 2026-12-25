@@ -148,6 +148,20 @@
   }
 
 
+  /**
+   * Пользовательское имя, достойное главного заголовка: непустое и отличное
+   * от имени типа паспорта (сравнение без учёта регистра и лишних пробелов).
+   * Пустая строка — показываем крупным тип, как раньше.
+   */
+  function instancePriorityTitle(block, passport) {
+    const own = String(block && block.params ? block.params.title || '' : '').trim();
+    if (!own) return '';
+    const type = String((passport && passport.name) || (block && block.passport) || '').trim();
+    const norm = (value) => String(value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+    return norm(own) === norm(type) ? '' : own;
+  }
+
+
   function plainCard(block, selected, conflicts) {
     const passport = FBD.passportById(block.passport) || { name: block.passport, icon: '◈' };
     const inputs = FBD.portsOf(block, 'inputs');
@@ -157,38 +171,54 @@
       state.scheme.wires.some((w) => w.from === block.id + '.' + p.id))).join('');
     const conflict = conflicts.has(block.id);
     const warn = FBD.needsName ? FBD.needsName(block) : false;
-    // Две строки шапки: сверху — русское имя типа из библиотеки и его код,
-    // ниже — пользовательское имя экземпляра в схеме. Раньше имя экземпляра
-    // затирало тип, и по карточке нельзя было понять, где MOD, а где DIV.
-    const ownTitle = String(block.params && block.params.title || '').trim();
+    // Шапка: при своём имени оно — крупный контрастный заголовок, тип ниже
+    // спокойным подзаголовком, полный id[N] справа. Без своего имени крупным
+    // остаётся локализованный тип паспорта, как раньше.
+    const ownTitle = instancePriorityTitle(block, passport);
     const typeName = String(passport.name || block.passport || 'Блок');
-    const typeCode = String(passport.id || block.passport || '');
-    const pinBadge = block.passport === 'status.rgb_led'
-      ? '<span class="pin-badge">GPIO' + FBD.html(block.params.pin ?? 48) + '</span>'
-      : '';
+    const passportId = String(passport.id || block.passport || '');
+    const instanceLabel = passportId + instanceNumber(block);
     // Сводка настроек внизу карточки: её состав задан паспортом (поле card).
     const summary = FBD.cardSummary ? FBD.cardSummary(block) : [];
-    const summaryHtml = summary.length
+    const binding = FBD.hardwareBinding ? FBD.hardwareBinding(block) : '';
+    const bindingParts = binding && FBD.hardwareBindingTokens ? FBD.hardwareBindingTokens(block) : [];
+    const bindingHtml = binding
+      ? '<span class="fbd-binding" title="' + FBD.html(binding) + '">' + bindingParts.map((part, index) =>
+          '<span class="fbd-bind-token">' + FBD.html(part) + (index < bindingParts.length - 1 ? ' · ' : '') + '</span>').join('') + '</span>'
+      : '';
+    const summaryHtml = (summary.length || binding)
       ? '<div class="fbd-card">' + summary.map((line) =>
-          '<span title="' + FBD.html(line) + '">' + FBD.html(line) + '</span>').join('') + '</div>'
+          '<span title="' + FBD.html(line) + '">' + FBD.html(line) + '</span>').join('') +
+          bindingHtml +
+        '</div>'
       : '';
     const className = 'fbd-block' + (selected ? ' selected' : '') + (conflict ? ' pin-conflict' : '') +
-      (warn ? ' needs-name' : '');
+      (warn ? ' needs-name' : '') + (ownTitle ? ' has-instance-title' : '');
     const nameBadge = warn
       ? '<span class="name-need" title="' + FBD.html('У блока нет своего названия. Откройте свойства и напишите, что он делает, — например «Веб-часы».') + '">назовите блок</span>'
       : '';
-    const footBadges = pinBadge + (FBD.linkBadge ? FBD.linkBadge(block) : '') + nameBadge;
-    const html = '<div class="fbd-head fbd-head-typed">' +
-      '<span class="ic">' + FBD.html(passport.icon || '◈') + '</span>' +
-      '<div class="fbd-head-copy">' +
-        '<div class="fbd-type-row">' +
-          '<span class="nm fbd-type-name" title="' + FBD.html(typeName + (typeCode ? ' · ' + typeCode : '')) + '">' + FBD.html(typeName) + '</span>' +
-          (typeCode ? '<span class="type-code" title="Код типа блока">' + FBD.html(typeCode) + '</span>' : '') +
-        '</div>' +
-        (ownTitle ? '<div class="instance-title" title="' + FBD.html('Название блока в схеме: ' + ownTitle) + '">' + FBD.html(ownTitle) + '</div>' : '') +
-      '</div>' +
-      '<span class="pid" title="ID экземпляра в схеме">' + FBD.html(block.id) + '</span>' +
-      '</div>' +
+    const footBadges = (FBD.linkBadge ? FBD.linkBadge(block) : '') + nameBadge;
+    const iconHtml = '<span class="ic">' + FBD.html(passport.icon || '◈') + '</span>';
+    const idHtml = '<span class="pid" title="Полный ID экземпляра: паспорт и порядковый номер">' + FBD.html(instanceLabel) + '</span>';
+    const headerHtml = ownTitle
+      ? '<div class="fbd-head fbd-head-typed fbd-has-instance-title">' + iconHtml +
+          '<div class="fbd-head-copy">' +
+            '<span class="fbd-instance-name" title="' + FBD.html(ownTitle) + '">' + FBD.html(ownTitle) + '</span>' +
+            '<div class="fbd-type-row">' +
+              '<span class="fbd-type-subtitle" title="' + FBD.html(typeName) + '">' + FBD.html(typeName) + '</span>' +
+              idHtml +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      : '<div class="fbd-head fbd-head-typed">' + iconHtml +
+          '<div class="fbd-head-copy">' +
+            '<div class="fbd-type-row">' +
+              '<span class="nm fbd-type-name" title="' + FBD.html(typeName + (instanceLabel ? ' · ' + instanceLabel : '')) + '">' + FBD.html(typeName) + '</span>' +
+            '</div>' +
+          '</div>' +
+          idHtml +
+        '</div>';
+    const html = headerHtml +
       '<div class="fbd-body">' +
         '<div class="port-col in">' + inRows + '</div>' +
         '<div class="port-col out">' + outRows + '</div>' +
@@ -209,8 +239,28 @@
   }
 
   function instanceNumber(block) {
-    const match = String(block && block.id || '').match(/(\d+)$/);
-    return match ? '[' + match[1] + ']' : '';
+    const id = String(block && block.id || '');
+    const match = id.match(/(\d+)$/);
+    if (match) return '[' + match[1] + ']';
+    // Старые и именованные экземпляры (andHeat, webStart) не имеют цифр в id.
+    // Даём им детерминированный порядковый номер внутри того же паспорта:
+    // сначала учитываем уже занятые числовые суффиксы, затем порядок в схеме.
+    const passportId = String(block && block.passport || '');
+    const siblings = (state.scheme.blocks || []).filter((item) => item && String(item.passport || '') === passportId);
+    const used = new Set();
+    for (const item of siblings) {
+      const m = String(item.id || '').match(/(\d+)$/);
+      if (m) used.add(Number(m[1]));
+    }
+    let ordinal = 1;
+    for (const item of siblings) {
+      if (/(\d+)$/.test(String(item.id || ''))) continue;
+      while (used.has(ordinal)) ordinal++;
+      if (item.id === id) return '[' + ordinal + ']';
+      used.add(ordinal);
+      ordinal++;
+    }
+    return '';
   }
 
   function portLabel(id) {
@@ -516,13 +566,24 @@
     FBD.toast('Узел разгруппирован: блоки и провода на месте', 'ok');
   }
 
-  function chipWidth(passport, title, inputs, outputs) {
+  function chipWidth(passport, title, inputs, outputs, meta) {
     const custom = Number(passport && passport.compactWidth);
     if (custom > 0) return Math.round(custom);
-    const titleWidth = String(title).length * 7.2 + 24;
-    const maxLabel = (list) => list.reduce((max, p) => Math.max(max, String(p.label || portLabel(p.id)).length), 0);
-    const portsWidth = (maxLabel(inputs) + maxLabel(outputs)) * 6.5 + 34;
-    return Math.max(100, Math.min(190, Math.round(Math.max(titleWidth, portsWidth))));
+    const titleWidth = meta
+      ? Math.ceil(proportionalTextWidth(title, 13, 800)) + 22
+      : String(title).length * 7.2 + 24;
+    // Тело чипа — та же двухколоночная сетка, что и у обычной карточки:
+    // слева/справа по 9 px padding, круг 12 px и gap 6 px. Скрытый .ptype
+    // больше не освобождает место, поэтому ширину задаём по самому длинному
+    // видимому имени пина, чтобы подписи не превращались в «i…».
+    const labels = (inputs || []).concat(outputs || []).map((p) => String(p.label || p.id || ''));
+    const longest = labels.reduce((max, label) => Math.max(max, monoTextWidth(label, 11)), 0);
+    const portsWidth = longest * 2 + 78;
+    const metaWidth = meta
+      ? Math.ceil(proportionalTextWidth(meta.subtitle, 9.5, 600) + 8 + monoTextWidth(meta.idLabel, 9)) + 22
+      : 0;
+    const limit = meta ? 320 : 240;
+    return Math.max(108, Math.min(limit, Math.ceil(Math.max(titleWidth, metaWidth, portsWidth))));
   }
 
   // Ширина обычной карточки по фактическому содержимому колонок портов.
@@ -549,6 +610,22 @@
     return width;
   }
 
+  function proportionalTextWidth(text, size, weight) {
+    const family = getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || 'Segoe UI, sans-serif';
+    const key = 'ui|' + weight + '|' + size + '|' + family + '|' + text;
+    if (measureCache.has(key)) return measureCache.get(key);
+    let width = String(text).length * size * 0.58;
+    try {
+      if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
+      if (measureContext) {
+        measureContext.font = weight + ' ' + size + 'px ' + family;
+        width = measureContext.measureText(String(text)).width;
+      }
+    } catch (_) { /* без canvas остаётся запас по длине строки */ }
+    measureCache.set(key, width);
+    return width;
+  }
+
   function plainWidth(inputs, outputs) {
     const listWidth = (list) => list.reduce((max, p) => {
       const label = String(p.label || p.id);
@@ -565,33 +642,60 @@
     return Math.min(560, Math.ceil(Math.max(250, column * 2 + 16)));
   }
 
+  // Своё имя в обычной карточке — главный заголовок, но и тип под ним
+  // должен читаться целиком. После первой раскладки измеряем реальную нехватку
+  // места у заголовка/подзаголовка и расширяем только эту карточку, не более 560 px.
+  // Карточки без своего имени и чипы этот запас не получают.
+  function fitPlainTitleHeader(rec) {
+    const el = rec && rec.el;
+    if (!el || !el.offsetWidth) return;
+    const title = el.querySelector('.fbd-instance-name');
+    if (!title) return;
+    const parts = [title, el.querySelector('.fbd-type-subtitle'), el.querySelector('.pid')].filter(Boolean);
+    const deficit = parts.reduce((max, node) =>
+      Math.max(max, Math.max(0, node.scrollWidth - node.clientWidth)), 0);
+    if (deficit <= 0) return;
+    const width = Math.min(560, el.offsetWidth + deficit + 2);
+    el.style.setProperty('--block-w', width + 'px');
+  }
+
 
   function chipCard(block, selected) {
     const passport = FBD.passportById(block.passport) || { id: block.passport, name: block.passport };
     const inputs = FBD.portsOf(block, 'inputs');
     const outputs = FBD.portsOf(block, 'outputs');
-    // Своё имя важнее короткого типа: в чипе тоже видно «Веб-часы [1]».
-    const ownTitle = FBD.hasOwnTitle && FBD.hasOwnTitle(block);
-    const title = (ownTitle ? FBD.instanceTitle(block) : shortTitle(passport)) + instanceNumber(block);
+    // Без своего имени компактный заголовок хранит ТИП[номер], как раньше.
+    // Со своим именем оно становится главным, тип — подзаголовком, id[N] справа.
+    const ownTitle = instancePriorityTitle(block, passport);
+    const title = shortTitle(passport) + instanceNumber(block);
+    const typeName = String(passport.name || block.passport || 'Блок');
+    const instanceLabel = String(passport.id || block.passport || '') + instanceNumber(block);
     const warn = FBD.needsName ? FBD.needsName(block) : false;
-    const port = (p, dir) => {
-      const connected = dir === 'in'
-        ? !!FBD.wireToInput(block.id, p.id)
-        : state.scheme.wires.some((w) => w.from === block.id + '.' + p.id);
-      const label = String(p.label || portLabel(p.id));
-      const dot = '<span class="fbd-port t-' + FBD.html(p.type || 'any') + (connected ? ' connected' : '') + '" ' +
-        'data-block="' + FBD.html(block.id) + '" data-port="' + FBD.html(p.id) + '" data-dir="' + dir + '" data-type="' + FBD.html(p.type || 'any') + '"></span>';
-      return '<div class="chip-port ' + dir + '">' + (dir === 'in'
-        ? dot + '<span class="chip-label">' + FBD.html(label) + '</span>'
-        : '<span class="chip-label">' + FBD.html(label) + '</span>' + dot) + '</div>';
-    };
-    const className = 'fbd-block fbd-chip' + (selected ? ' selected' : '') + (warn ? ' needs-name' : '');
-    const html = '<div class="fbd-head fbd-chip-head">' +
-      '<span class="chip-title" title="' + FBD.html(warn ? 'Без названия — напишите, что делает блок' : (passport.name || block.passport)) + '">' + FBD.html(title) + '</span>' +
-      '</div>' +
-      '<div class="fbd-chip-body">' +
-        '<div class="chip-col in">' + inputs.map((p) => port(p, 'in')).join('') + '</div>' +
-        '<div class="chip-col out">' + outputs.map((p) => port(p, 'out')).join('') + '</div>' +
+    // Тело «Чипа» — те же port-row / port-col / fbd-body, что и у обычной карточки.
+    // Скрывается только .ptype (текст типа); шаг строк, кружки, отступы и координаты
+    // пинов остаются общими, поэтому провода не сдвигаются при смене вида.
+    const inRows = inputs.map((p) => FBD.portRow(block, p, 'in', !!FBD.wireToInput(block.id, p.id))).join('');
+    const outRows = outputs.map((p) => FBD.portRow(block, p, 'out',
+      state.scheme.wires.some((w) => w.from === block.id + '.' + p.id))).join('');
+    const className = 'fbd-block fbd-chip' + (selected ? ' selected' : '') + (warn ? ' needs-name' : '') +
+      (ownTitle ? ' has-instance-title' : '');
+    const headerHtml = ownTitle
+      ? '<div class="fbd-head fbd-chip-head fbd-has-instance-title">' +
+          '<div class="fbd-head-copy fbd-chip-copy">' +
+            '<span class="fbd-instance-name" title="' + FBD.html(ownTitle) + '">' + FBD.html(ownTitle) + '</span>' +
+            '<div class="fbd-type-row">' +
+              '<span class="fbd-type-subtitle" title="' + FBD.html(typeName) + '">' + FBD.html(typeName) + '</span>' +
+              '<span class="pid" title="Полный ID экземпляра: паспорт и порядковый номер">' + FBD.html(instanceLabel) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      : '<div class="fbd-head fbd-chip-head">' +
+          '<span class="chip-title" title="' + FBD.html(warn ? 'Без названия — напишите, что делает блок' : (passport.name || block.passport)) + '">' + FBD.html(title) + '</span>' +
+        '</div>';
+    const html = headerHtml +
+      '<div class="fbd-body fbd-chip-body">' +
+        '<div class="port-col in">' + inRows + '</div>' +
+        '<div class="port-col out">' + outRows + '</div>' +
       '</div>';
     return { className: className, html: html };
   }
@@ -683,14 +787,29 @@
       applyCardBox(rec, block, kind);
       if (kind === 'plain' && block.view !== 'text') {
         const passport = FBD.passportById(block.passport) || {};
-        const title = shortTitle(passport) + instanceNumber(block);
-        const width = chipWidth(passport, title, FBD.portsOf(block, 'inputs'), FBD.portsOf(block, 'outputs'));
+        const ownTitle = instancePriorityTitle(block, passport);
+        const title = ownTitle || (shortTitle(passport) + instanceNumber(block));
+        const meta = ownTitle ? {
+          subtitle: String(passport.name || block.passport || 'Блок'),
+          idLabel: String(passport.id || block.passport || '') + instanceNumber(block)
+        } : null;
+        const width = chipWidth(passport, title, FBD.portsOf(block, 'inputs'), FBD.portsOf(block, 'outputs'), meta);
         rec.el.style.setProperty('--chip-w', width + 'px');
         rec.el.style.removeProperty('--block-w');
-      } else if (kind === 'plain' && FBD.passportById(block.passport)?.autoWidth === true) {
-        const width = plainWidth(FBD.portsOf(block, 'inputs'), FBD.portsOf(block, 'outputs'));
-        rec.el.style.setProperty('--block-w', width + 'px');
+      } else if (kind === 'plain') {
+        const passport = FBD.passportById(block.passport) || {};
+        const ownTitle = instancePriorityTitle(block, passport);
+        const autoWidth = passport.autoWidth === true;
         rec.el.style.removeProperty('--chip-w');
+        if (autoWidth || ownTitle) {
+          const width = autoWidth
+            ? plainWidth(FBD.portsOf(block, 'inputs'), FBD.portsOf(block, 'outputs'))
+            : 250;
+          rec.el.style.setProperty('--block-w', width + 'px');
+          if (ownTitle) fitPlainTitleHeader(rec);
+        } else {
+          rec.el.style.removeProperty('--block-w');
+        }
       } else {
         rec.el.style.removeProperty('--chip-w');
         rec.el.style.removeProperty('--block-w');
@@ -1846,6 +1965,6 @@
 
 
   Object.assign(FBD, {
-    renderBlocks, canvasPoint, applyCamera, setCamera, viewCenter, wireFocus, applyWireFocus, focusWires, renderWires, renderPinStatus, renderAll, selectBlock, drawingBounds, fitToWindow, scheduleFit, cancelScheduledFit, autoFitTimer, autoFitAttempts, autoFitAfterOpen, overlapIds, updateOverlaps, cardEls, groupEls, frameEls, groupPins, groupSelection, collapseGroup, expandGroup, ungroupGroup, selectGroup, setWireHitTolerance, setFitExtraZoomPercent
+    renderBlocks, canvasPoint, applyCamera, setCamera, viewCenter, wireFocus, applyWireFocus, focusWires, renderWires, renderPinStatus, renderAll, selectBlock, drawingBounds, fitToWindow, scheduleFit, cancelScheduledFit, autoFitTimer, autoFitAttempts, autoFitAfterOpen, overlapIds, updateOverlaps, cardEls, groupEls, frameEls, groupPins, groupSelection, collapseGroup, expandGroup, ungroupGroup, selectGroup, setWireHitTolerance, setFitExtraZoomPercent, instanceNumber
   });
 })(window.FBD = window.FBD || {});

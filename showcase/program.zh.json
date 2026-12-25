@@ -145,5 +145,27 @@
       "title": "实时仿真：板卡数值直接在导线和引脚上变化",
       "file": "motion-simulation.webp"
     }
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini",
+  "license": "MIT",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini/releases",
+  "kits": [
+    {
+      "id": "platformio",
+      "title": "SiaPLC-FBD-Mini 的 PlatformIO 档案",
+      "meta": "PlatformIO 6.2.0 · 15 个分卷 · ≈691 MB",
+      "primary": {
+        "url": "https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini/releases/tag/tools-v4",
+        "label": "⬇ 下载 PlatformIO 档案",
+        "sub": "GitHub Releases · tools-v4 · 15 个分卷"
+      },
+      "fallback": {
+        "url": "https://siaplc.ru/siaplc",
+        "enabled": false,
+        "label": "网站备用仓库 · 已禁用",
+        "disabled_title": "默认禁止从网站下载，仅在极端情况下于程序内启用。"
+      },
+      "note": "主要来源是 GitHub Releases 的 tools-v4 标签。15 个分卷均以 SHA-256 固定，程序会自行下载并合并。备用仓库：https://siaplc.ru/siaplc —— 链接可见，但默认禁止从网站下载；仅在 GitHub 无法使用时于程序内应急启用。"
+    }
   ]
 }

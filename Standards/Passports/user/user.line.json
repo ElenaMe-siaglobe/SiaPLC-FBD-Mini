@@ -5,7 +5,7 @@
   "category": "logic",
   "scope": "standard",
   "group": "logic",
-  "id": "logic.line",
+  "id": "user.line",
   "version": "1.2.0",
   "name": "Линия квартиры",
   "human": {
@@ -84,7 +84,7 @@
       "step": 10
     }
   },
-  "codegenKey": "logic-line",
+  "codegenKey": "user-line",
   "codegen": {
     "class": "LineSense",
     "snippet": "blocks/line_sense.cpp.tpl",

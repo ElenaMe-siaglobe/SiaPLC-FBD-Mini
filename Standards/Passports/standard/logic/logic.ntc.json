@@ -6,7 +6,8 @@
   "scope": "standard",
   "group": "sensors",
   "id": "logic.ntc",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "deprecated": true,
   "name": "Чтение NTC",
   "human": {
     "icon": "🌡",

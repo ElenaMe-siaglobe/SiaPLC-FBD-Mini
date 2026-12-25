@@ -5,7 +5,7 @@
   "category": "logic",
   "scope": "standard",
   "group": "logic",
-  "id": "logic.decode",
+  "id": "user.decode",
   "version": "1.0.0",
   "name": "Коммутация линий",
   "human": {
@@ -76,7 +76,7 @@
       "step": 1
     }
   },
-  "codegenKey": "logic-decode",
+  "codegenKey": "user-decode",
   "codegen": {
     "class": "LineSwitch",
     "snippet": "blocks/line_switch.cpp.tpl",

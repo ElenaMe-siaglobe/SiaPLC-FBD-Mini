@@ -5,7 +5,7 @@
   "category": "logic",
   "scope": "standard",
   "group": "logic",
-  "id": "logic.keybase",
+  "id": "user.keybase",
   "version": "1.1.0",
   "name": "Сравнение с базой ключей",
   "human": {
@@ -68,7 +68,7 @@
       "default": 1000000002
     }
   },
-  "codegenKey": "logic-keybase",
+  "codegenKey": "user-keybase",
   "codegen": {
     "class": "KeyBase",
     "snippet": "blocks/keybase.cpp.tpl",

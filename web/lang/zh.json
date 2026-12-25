@@ -115,6 +115,7 @@
     "Черновик": "草稿",
     "Сбросить": "重置",
     "Закрыть": "关闭",
+    "Спецификация блоков схемы: таблица, фильтр, экспорт XLSX и TXT": "模块规格：表格、筛选、XLSX 和 TXT 导出",
     "Открыть": "打开",
     "Дублировать": "复制",
     "Удалить": "删除",
@@ -541,7 +542,12 @@
     "°C": "°C",
     "да": "是",
     "нет": "否",
-    "Включён по умолчанию": "默认开启"
+    "Включён по умолчанию": "默认开启",
+    "Прикладные блоки": "应用模块",
+    "Горячие клавиши": "快捷键",
+    "Показать/скрыть палитру блоков (F2)": "显示/隐藏模块面板（F2）",
+    "Показать/скрыть панель свойств (F3)": "显示/隐藏属性面板（F3）",
+    "Журнал: показать или скрыть вывод сборки (Ctrl+L)": "日志：显示或隐藏构建输出（Ctrl+L）"
   },
   "patterns": [
     {
@@ -1767,7 +1773,7 @@
       "how": "发布其键下的标题、状态和报警标志；标准标题小部件在浏览器中显示它们。",
       "tip": "如果没有此链接，项目将无法与 Web 服务器组装：标题必须位于面板上。"
     },
-    "logic.call": {
+    "user.call": {
       "name": "公寓电话",
       "problem": "您需要以与 Metacom 面板相同的方式呼叫公寓：“十”和“个”的地址以及几个振铃脉冲。",
       "how": "获取公寓号并根据坐标矩阵进行排列：“十”0-5，“个”1-6（36 个公寓）。在输入端，“呼叫”首先关闭该线路的按键，等待线路“平静下来”——然后查看线路上的内容：摘机表示“线路繁忙”，中断表示“呼叫未接通”，否则会进行呼叫：一次脉冲，一次暂停，再次一次脉冲。在通话期间拍摄 - 通话停止并开始对话。通话持续时间不超过“通话时间”，然后线路被释放（如 Metacom 护照中所示）；早点挂断 - 线路立即空闲。",
@@ -1785,31 +1791,31 @@
       "how": "该块输出写入其属性中的数字。",
       "tip": "块属性的数量发生变化 - 没有电线和不必要的块。"
     },
-    "logic.decode": {
+    "user.decode": {
       "name": "线路切换",
       "problem": "您需要使用自己的按键（而不是使用 Metacom 开关）从十位/个位矩阵中选择一根公寓线。",
       "how": "获取“十/个”地址并为移位寄存器（74HC595）生成 16 位：低字节是十，高字节是个。每组有一把钥匙打开。",
       "tip": "数据引脚、时钟引脚和锁存器 - 参数：在支架上，您可以将其挂在空闲的腿上并观看显示器中的设置。"
     },
-    "logic.event_log": {
+    "user.event_log": {
       "name": "事件日志",
       "problem": "您需要记住谁打开了它、何时打开、谁被拒绝以及数据库中添加了哪些内容。",
       "how": "“事件”输入中的每个新数字都会成为一个日志条目以及一个关键代码。一个事件持续一次扫描，事件之间有一个零 - 因此连续两个相同的事件不会粘在一起。 “事件2”-门上的按钮，“事件3”-呼叫公寓，“事件4”-线路状态（听筒、按钮、打开）；第三个和第四个有自己的钥匙。",
       "tip": "事件代码：1通过卡打开，2通过按钮打开，3拒绝，4添加钥匙，5删除钥匙。"
     },
-    "logic.keybase": {
+    "user.keybase": {
       "name": "与关键数据库的比较",
       "problem": "你需要让自己的人使用地图，而不是让陌生人进来——没有电脑。",
       "how": "卡代码将根据主板内存中的数据库进行检查。主卡包括训练：添加下一张卡，删除熟悉的卡。对于每个操作，该块都会设置一个事件代码：1 由卡打开，2 通过按钮打开，3 拒绝，4 添加钥匙，5 删除钥匙。",
       "tip": "该基数存在于板的内存中并进行刷新。主卡无法删除。 “事件”输出持续一次扫描 - 由事件日志读取。"
     },
-    "logic.line": {
+    "user.line": {
       "name": "公寓线",
       "problem": "控制人员必须了解听筒位于公寓内：躺着、移开、按下按钮或根本没有线路。",
       "how": "根据所选线路的电压（来自分压器或 ADC 的毫伏），它区分阈值：“按钮”下方 - 线路闭合，直到“摘机” - 通话，“中断”下方 - 听筒打开，上方 - 没有线路。只有在听筒摘机时出现短路才被视为按钮：当听筒打开时，0 mV 是线路故障，而不是“开门”。仅在选择并建立线路后，该块才开始对事件进行计数：第一个读取状态是参考点，而不是事件，否则检查繁忙线路将写入“挂机”。喋喋不休的声音会随着时间的推移而消失，事件会在转换时被写入：拿起（7）、按钮（8）、断开（9）、放下（13）、短路（14）。",
       "tip": "阈值来自 Metacom 关于比较器的文档，但该方案是它自己的：我们部件上的分隔器和按键。如果没有真实的线路，请打开附近的“Stand Line”，并保留活动呼叫的“许可”输入 - 您只能在选定的公寓测量线路。"
     },
-    "logic.sim_line": {
+    "user.sim_line": {
       "name": "站线",
       "problem": "桌子上没有真正的管子和分隔器，但您需要检查面板的行为。",
       "how": "它产生的毫伏电压与线路所产生的电压相同：听筒打开、听筒关闭、按下按钮、中断。通过面板上的支架按钮进行切换。",
@@ -1899,7 +1905,7 @@
     "linkBadge.role.value_meter": "数值仪表",
     "palette.search.label": "搜索模块",
     "palette.search.placeholder": "搜索：名称、ID、用途…",
-    "palette.search.focus": "聚焦模块搜索",
+    "palette.search.focus": "聚焦模块搜索（Ctrl+F）",
     "palette.search.clear": "清除搜索",
     "palette.search.results": "找到：{found} / {total}",
     "palette.search.empty": "未找到结果",
@@ -1908,6 +1914,82 @@
     "portType.int": "整数",
     "portType.real": "小数",
     "portType.string": "字符串",
-    "portType.any": "任意"
+    "portType.any": "任意",
+    "palette.contour.label": "模块范围",
+    "palette.contour.standard": "标准",
+    "palette.contour.hmi": "HMI",
+    "palette.contour.user": "用户",
+    "palette.contour.visual": "可视化",
+    "palette.contour.standard.hint": "基础 IEC 模块与外设",
+    "palette.contour.hmi.hint": "Web 功能块与操作面板模块",
+    "palette.contour.user.hint": "应用模块与用户模块",
+    "palette.contour.visual.hint": "电路板与接线的安装及可视化模块",
+    "palette.contour.status": "范围：{contour} · 模块：{count}",
+    "spec.title": "模块规格表",
+    "spec.lead": "当前方案所有页面的全部模块：类型、名称、页面、物理引脚、键和 HMI 关联。",
+    "spec.searchLabel": "搜索表格",
+    "spec.searchPlaceholder": "搜索：ID、类型、名称、页面、引脚…",
+    "spec.pageFilter": "页面：",
+    "spec.allPages": "所有页面",
+    "spec.reset": "重置",
+    "spec.resetTitle": "清除搜索和页面筛选",
+    "spec.count": "显示：{shown}/{total}",
+    "spec.empty": "未找到结果——请更改搜索或页面筛选。",
+    "spec.exportXlsx": "导出 XLSX",
+    "spec.exportTxt": "导出 TXT",
+    "spec.exportTitle": "导出当前显示的表格",
+    "spec.sortBy": "按列排序：{column}",
+    "spec.conflict": "GPIO {numbers} 冲突",
+    "spec.selected": "已选模块：{id}",
+    "spec.exported": "已生成文件：{name}",
+    "spec.exportFailed": "无法生成文件：{error}",
+    "spec.close": "关闭",
+    "spec.navHint": "单击行以打开对应页面并在画布上选中模块。",
+    "spec.projectLine": "项目：{name}",
+    "spec.dateLine": "日期：{date}",
+    "spec.sheetName": "规格表",
+    "spec.col.id": "模块 ID",
+    "spec.col.type": "模块类型",
+    "spec.col.title": "名称 / Title",
+    "spec.col.page": "页面",
+    "spec.col.pins": "引脚 / 地址",
+    "spec.col.key": "键（key）",
+    "spec.col.hmi": "HMI 关联",
+    "hotkeys.title": "快捷键",
+    "hotkeys.lead": "一份完整速查：窗口、画布和构建中的全部组合键与手势。",
+    "hotkeys.action": "操作",
+    "hotkeys.keys": "组合键",
+    "hotkeys.or": "或",
+    "hotkeys.close": "关闭",
+    "hotkeys.footer": "F1–F4 和 Ctrl+L/M 在原生窗口与画布中均可使用；在输入框内打字时不会被拦截。Ctrl+S、Ctrl+Shift+S 和 Ctrl+O 始终可用。输入框中的 Ctrl+Z 和 Ctrl+Y 用于撤销和重做文字，而不是方案。",
+    "hotkeys.groups.panels": "面板与视图",
+    "hotkeys.groups.files": "文件与编辑",
+    "hotkeys.groups.canvas": "画布与模块",
+    "hotkeys.groups.build": "构建与测试台",
+    "hotkeys.act.help": "帮助：打开 SiaPLC-Atlas",
+    "hotkeys.act.blocks": "显示或隐藏“模块”面板",
+    "hotkeys.act.props": "显示或隐藏“属性”面板",
+    "hotkeys.act.fit": "将方案适配窗口",
+    "hotkeys.act.log": "显示或隐藏日志",
+    "hotkeys.act.paletteSearch": "转到模块面板搜索",
+    "hotkeys.act.contours": "切换面板范围（焦点在标签上时）",
+    "hotkeys.act.contourEnds": "跳到第一个或最后一个面板范围",
+    "hotkeys.act.save": "保存方案",
+    "hotkeys.act.saveAs": "另存为 / 创建自己的副本",
+    "hotkeys.act.projects": "打开项目列表",
+    "hotkeys.act.undo": "撤销操作",
+    "hotkeys.act.redo": "重做操作",
+    "hotkeys.act.confirm": "在对话框中确认，或在名称字段中应用",
+    "hotkeys.act.cancel": "关闭对话框；在搜索框中先清除内容",
+    "hotkeys.act.delete": "删除选中的模块、导线，或取消节点编组",
+    "hotkeys.act.zoom": "以光标为中心缩放画布",
+    "hotkeys.act.panWheel": "按住 Ctrl 滚动滚轮平移画布",
+    "hotkeys.act.panMiddle": "按住鼠标中键拖动平移画布",
+    "hotkeys.act.snap": "临时切换网格吸附",
+    "hotkeys.act.specRow": "从规格表打开模块（焦点在行上）",
+    "hotkeys.act.simulate": "启动或停止方案仿真",
+    "hotkeys.key.wheel": "鼠标滚轮",
+    "hotkeys.key.middle": "鼠标中键",
+    "hotkeys.key.drag": "拖动"
   }
 }

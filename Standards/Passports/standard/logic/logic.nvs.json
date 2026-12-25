@@ -6,7 +6,8 @@
   "scope": "standard",
   "group": "data",
   "id": "logic.nvs",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "deprecated": true,
   "name": "Сохранение настроек",
   "human": {
     "icon": "💾",

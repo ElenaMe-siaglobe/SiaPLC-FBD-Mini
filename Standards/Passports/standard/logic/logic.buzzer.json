@@ -6,7 +6,8 @@
   "scope": "standard",
   "group": "actuators",
   "id": "logic.buzzer",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "deprecated": true,
   "name": "Звуковая сигнализация",
   "human": {
     "icon": "🔔",

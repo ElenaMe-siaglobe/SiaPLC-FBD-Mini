@@ -29,6 +29,47 @@
     }
   }
 
+  // Окно Avalonia не видит, что фокус внутри WebView стоит в поле ввода.
+  // Сообщаем только смену состояния: тогда F1–F4 и Ctrl+L/M не срабатывают
+  // во время набора, даже если клавиша пришла нативному обработчику.
+  let textTypingReported = false;
+  let textBlurTimer = 0;
+  function isTextEditingElement(el) {
+    if (!el) return false;
+    if (el.isContentEditable === true) return true;
+    return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT';
+  }
+  function reportTextInputFocus(force) {
+    if (!(window.chrome && window.chrome.webview)) return;
+    const editing = isTextEditingElement(document.activeElement);
+    if (editing && textBlurTimer) {
+      clearTimeout(textBlurTimer);
+      textBlurTimer = 0;
+    }
+    if (!force && editing === textTypingReported) return;
+    textTypingReported = editing;
+    post({ type: 'ui:typing', typing: editing });
+  }
+  document.addEventListener('focusin', () => reportTextInputFocus(false), true);
+  document.addEventListener('focusout', () => setTimeout(() => reportTextInputFocus(false), 0), true);
+  window.addEventListener('focus', () => {
+    if (textBlurTimer) clearTimeout(textBlurTimer);
+    textBlurTimer = 0;
+    reportTextInputFocus(true);
+  });
+  window.addEventListener('blur', () => {
+    if (!(window.chrome && window.chrome.webview)) return;
+    // Не гасим признак сразу: фокус может вернуться в то же поле через
+    // несколько миллисекунд (например, программный ввод клавиши). Если
+    // пользователь действительно ушёл в нативную кнопку — таймер сообщит false.
+    if (textBlurTimer) clearTimeout(textBlurTimer);
+    textBlurTimer = setTimeout(() => {
+      textBlurTimer = 0;
+      textTypingReported = false;
+      post({ type: 'ui:typing', typing: false });
+    }, 60);
+  });
+
   // Учебный пример Атласа открывается для просмотра. Сохранение на месте и сборка
   // закрыты; Shift+Ctrl+S (или кнопка сохранения с плюсом) создаёт мою копию.
   function applyReadOnlyUi() {
@@ -126,7 +167,10 @@
     state.panelLinksReady = true;
     if (signature === linksSignature) {
       // Тот же ответ мог прийти уже после сброса при смене проекта.
-      if (!wasReady && state.scheme) FBD.renderBlocks();
+      if (!wasReady && state.scheme) {
+        FBD.renderBlocks();
+        if (typeof FBD.refreshSpecification === 'function') FBD.refreshSpecification();
+      }
       return;
     }
     linksSignature = signature;
@@ -134,6 +178,7 @@
     state.panelLinkNames = names;
     state.panelLinkWidgets = widgetsByKey;
     if (state.scheme) FBD.renderBlocks();
+    if (typeof FBD.refreshSpecification === 'function') FBD.refreshSpecification();
   }
 
   function startLinksRefresh() {
@@ -404,21 +449,18 @@
   });
 
 
-  // Горячие клавиши тулбара: Ctrl+O, Ctrl+S, Ctrl+Shift+S, F4.
+  // Горячие клавиши, когда фокус внутри WebView. Нативная шапка обрабатывает
+  // те же клавиши в MainWindow.OnWindowKeyDown; здесь — тот же результат.
+  // Одиночные F1–F4 не перехватывают ввод: в поле они принадлежат полю.
   document.addEventListener('keydown', (event) => {
     const key = String(event.key || '').toLowerCase();
     const ctrl = event.ctrlKey || event.metaKey;
     const target = event.target;
-    const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-    if (ctrl && !typing && (key === 'z' || key === 'y')) {
-      event.preventDefault();
-      if (key === 'y' || (key === 'z' && event.shiftKey)) {
-        redoStep();
-      } else {
-        undoStep();
-      }
-      return;
-    }
+    const typing = !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' ||
+      target.tagName === 'SELECT' || target.isContentEditable === true);
+    if (event.isComposing) return;
+
+    // Сохранение и выбор проекта доступны и во время набора текста.
     if (ctrl && key === 's') {
       event.preventDefault();
       document.getElementById(event.shiftKey ? 'saveAsBtn' : 'saveBtn').click();
@@ -429,16 +471,45 @@
       document.getElementById('openBtn').click();
       return;
     }
-    if (event.key === 'F4') {
+    if (ctrl && !typing && (key === 'z' || key === 'y')) {
       event.preventDefault();
-      document.getElementById('fitBtn').click();
+      if (key === 'y' || (key === 'z' && event.shiftKey)) {
+        redoStep();
+      } else {
+        undoStep();
+      }
       return;
     }
     // Ctrl+M, когда фокус в холсте: WebView не отдаёт клавишу окну, поэтому просим
     // программу переключить монитор — кнопка ▶ в панели команд и есть одно состояние.
-    if (ctrl && key === 'm') {
+    if (ctrl && !typing && key === 'm') {
       event.preventDefault();
       post({ type: 'monitor-hotkey' });
+      return;
+    }
+    // Ctrl+L — нативная панель журнала: просим окно переключить тот же тумблер.
+    if (ctrl && !typing && key === 'l') {
+      event.preventDefault();
+      post({ type: 'log-hotkey' });
+      return;
+    }
+
+    // F1–F4 — только чистые функциональные клавиши. Ctrl/Alt/Shift+… не
+    // перехватываем: Alt+F4 остаётся закрытием окна, как и в нативной шапке.
+    if (ctrl || event.altKey || event.shiftKey || typing) return;
+    if (event.key === 'F1') {
+      event.preventDefault();
+      post({ type: 'atlas-hotkey' });
+      return;
+    }
+    if (event.key === 'F2' || event.key === 'F3') {
+      event.preventDefault();
+      togglePanelByHotkey(event.key === 'F2' ? 'left' : 'right');
+      return;
+    }
+    if (event.key === 'F4') {
+      event.preventDefault();
+      document.getElementById('fitBtn').click();
     }
   });
 
@@ -581,6 +652,12 @@
       case 'cmd:pages-panel':
         if (typeof FBD.togglePagesPanel === 'function') FBD.togglePagesPanel();
         break;
+      case 'cmd:specification':
+        if (typeof FBD.openSpecification === 'function') FBD.openSpecification();
+        break;
+      case 'cmd:hotkeys':
+        if (typeof FBD.toggleHotkeys === 'function') FBD.toggleHotkeys();
+        break;
       case 'palette':
         state.palette = Array.isArray(message.blocks) ? message.blocks : [];
         if (!state.palette.some((item) => item.id === 'ui.note')) {
@@ -595,6 +672,7 @@
         state.byId = new Map(state.palette.map((item) => [item.id, item]));
         FBD.renderPalette();
         if (state.scheme) FBD.renderAll();
+        if (typeof FBD.refreshSpecification === 'function') FBD.refreshSpecification();
         FBD.setStatus('паспортов: ' + state.palette.length + ' · схема готова');
         if (studioPassport && !FBD.studioActive) FBD.enterStudio(studioPassport);
         break;
@@ -616,6 +694,7 @@
           FBD.clearSelection();
           FBD.renderAll();
           if (typeof FBD.syncPagesUi === 'function') FBD.syncPagesUi();
+          if (typeof FBD.refreshSpecification === 'function') FBD.refreshSpecification();
           FBD.setStatus('загружено блоков: ' + state.scheme.blocks.length);
           // Открыли проект: схема совпадает с файлом, индикатор гаснет.
           markSaved('');
@@ -907,8 +986,8 @@
     const left = document.getElementById('toggleLeft');
     const right = document.getElementById('toggleRight');
     const serial = document.getElementById('toggleSerial');
-    if (left) left.title = panelState.left ? 'Показать блоки' : 'Свернуть блоки';
-    if (right) right.title = panelState.right ? 'Показать свойства' : 'Свернуть свойства';
+    if (left) left.title = (panelState.left ? 'Показать блоки' : 'Свернуть блоки') + ' (F2)';
+    if (right) right.title = (panelState.right ? 'Показать свойства' : 'Свернуть свойства') + ' (F3)';
     if (serial) serial.title = panelState.serial ? 'Показать Serial-монитор' : 'Свернуть Serial-монитор';
     try { localStorage.setItem('fbd-panels-v2', JSON.stringify(panelState)); } catch (_) {}
     if (fitAfterLayout && FBD.scheduleFit) FBD.scheduleFit(250);
@@ -921,6 +1000,20 @@
     button.addEventListener('click', () => {
       panelState[key] = !panelState[key];
       applyPanels(true);
+    });
+  }
+
+  // F2/F3 из WebView: переключаем ту же panelState, что у кнопок, пересчитываем
+  // раскладку/вписывание и сразу отдаём состояние окну — его тумблеры синхронны.
+  function togglePanelByHotkey(key) {
+    if (key !== 'left' && key !== 'right') return;
+    panelState[key] = !panelState[key];
+    applyPanels(true);
+    post({
+      type: 'ui:panels',
+      left: !!panelState.left,
+      right: !!panelState.right,
+      serial: !!panelState.serial
     });
   }
 

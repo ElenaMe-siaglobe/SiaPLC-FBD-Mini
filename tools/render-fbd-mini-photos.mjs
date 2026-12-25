@@ -19,7 +19,7 @@
  *   node tools/render-fbd-mini-photos.mjs --all
  *       Re-shoot every live passport in LUMA-1 (canonical gallery refresh).
  *
- *   node tools/render-fbd-mini-photos.mjs --id=logic.event_log
+ *   node tools/render-fbd-mini-photos.mjs --id=user.event_log
  *       Re-shoot explicitly named blocks (repeat --id for several).
  *
  * The running program is only read through GET /api/palette. It is not rebuilt,
@@ -54,8 +54,8 @@ const RESTORED_IDS = Object.freeze([
   'io.can_bool_to_byte', 'io.can_byte_to_bool', 'io.can_bytes_to_float',
   'io.can_bytes_to_string', 'io.can_float_to_bytes', 'io.can_rx', 'io.can_rx_data',
   'io.can_string_to_bytes', 'io.can_text_collector', 'io.can_text_part',
-  'io.can_tx', 'io.can_tx_data', 'logic.call', 'logic.clock_face', 'logic.constant',
-  'logic.decode', 'logic.event_log', 'logic.keybase', 'logic.line', 'logic.sim_line',
+  'io.can_tx', 'io.can_tx_data', 'user.call', 'logic.clock_face', 'logic.constant',
+  'user.decode', 'user.event_log', 'user.keybase', 'user.line', 'user.sim_line',
   'time.split', 'ui.screen_panel', 'web.dashboard'
 ]);
 
@@ -257,6 +257,7 @@ async function main() {
     ['Исполнительные устройства', 'actuators'], ['Связь и сеть', 'network'],
     ['Логические операции', 'logic'], ['Триггеры и счётчики', 'triggers'], ['Таймеры', 'timers'],
     ['Математика', 'math'], ['Строки и данные', 'data'], ['Веб-кубики', 'web'],
+    ['Прикладные блоки', 'user'],
     ['ПЛК (визуал)', 'plc']
   ]);
   for (const block of targets) {

@@ -145,5 +145,27 @@
       "title": "Live simulation: board values change right on wires and pins",
       "file": "motion-simulation.webp"
     }
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini",
+  "license": "MIT",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini/releases",
+  "kits": [
+    {
+      "id": "platformio",
+      "title": "PlatformIO archives for SiaPLC-FBD-Mini",
+      "meta": "PlatformIO 6.2.0 · 15 parts · ≈691 MB",
+      "primary": {
+        "url": "https://github.com/SiaGlobe-dev/SiaPLC-FBD-Mini/releases/tag/tools-v4",
+        "label": "⬇ Download PlatformIO archive",
+        "sub": "GitHub Releases · tools-v4 · 15 parts"
+      },
+      "fallback": {
+        "url": "https://siaplc.ru/siaplc",
+        "enabled": false,
+        "label": "Website fallback store · disabled",
+        "disabled_title": "Website downloads are disabled by default. Enable inside the app only in an emergency."
+      },
+      "note": "Primary source — GitHub Releases, tag tools-v4. The 15 parts are pinned by SHA-256; the program downloads and joins them. Fallback store: https://siaplc.ru/siaplc — the link is shown, but website downloads are disabled by default. Enable it inside the app only in an emergency when GitHub is unavailable."
+    }
   ]
 }

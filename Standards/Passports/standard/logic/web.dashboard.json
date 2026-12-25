@@ -6,7 +6,7 @@
   "scope": "standard",
   "group": "web",
   "id": "web.dashboard",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "deprecated": true,
   "replacedBy": [
     "web.server",
@@ -50,7 +50,7 @@
   },
   "card": {
     "lines": [
-      "порт {port} · панель panel.json",
+      "панель panel.json",
       "Уставка по умолчанию: {setpoint} °C"
     ]
   },

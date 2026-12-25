@@ -83,8 +83,10 @@ JSON не поддерживает комментарии, поэтому тех
 
 Только в **публичных эталонах** — внутри `Standards/`:
 
-- `Standards/Passports/hardware/*.json`;
-- `Standards/Passports/logic/*.json`;
+- `Standards/Passports/standard/hardware/*.json`;
+- `Standards/Passports/standard/logic/*.json`;
+- `Standards/Passports/hmi/*.json`;
+- `Standards/Passports/user/*.json`;
 - `Standards/widgets/<widget>/widget.json`;
 - `Standards/widgets/STANDARD.json`;
 - `Standards/Network.json`.

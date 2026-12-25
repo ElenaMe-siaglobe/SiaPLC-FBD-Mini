@@ -1,10 +1,11 @@
-# Каталог Standards\Passports\hardware
+# Каталог Standards\Passports\standard\hardware
 
-Паспорта физических устройств и монтажных сущностей: датчики, реле, экраны,
-питание, защита, периферия чипа.
+Паспорта аппаратных драйверов, которые генерируют C++: датчики, реле, экраны,
+дискретные входы/выходы, периферия чипа. Пассивные элементы питания, защиты и
+монтажа для `Visual/` лежат в `Standards\Passports\Visual`.
 
 - Один файл — один паспорт: `<id>.json`, имя файла = поле `id`.
-- `kind` = `hardware`, папка = `hardware`; `scope` = `standard`.
+- `kind` = `hardware`, контур = `standard`; `scope` = `standard`.
 - У hardware есть `terminals` — физические контакты; у logic — `inputs`/`outputs`.
 - Специфичное для проекта оборудование (если появится) кладётся в
   `Projects\<проект>\Passports\hardware\` с `scope` = `project`.

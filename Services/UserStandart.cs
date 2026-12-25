@@ -16,6 +16,8 @@ public static class UserStandart
 {
     public const string FolderName = "USER-STANDART";
 
+    public const string VisualFolderName = "Visual";
+
     public static string Root(string root) => Path.Combine(root, FolderName);
 
     public static string PassportsFolder(string root) => Path.Combine(Root(root), "Passports");
@@ -57,6 +59,26 @@ public static class UserStandart
             var userRoot = Path.GetFullPath(Root(root)).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var filePath = Path.GetFullPath(file);
             return filePath.StartsWith(userRoot, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Лежит ли паспорт в мастер-контуре визуальных и монтажных блоков
+    /// <c>Standards\Passports\Visual</c>. Пользовательские файлы из
+    /// <c>USER-STANDART</c> сюда не входят: они остаются в контуре User.
+    /// </summary>
+    public static bool IsVisualPassportFile(string root, string file)
+    {
+        try
+        {
+            var visualRoot = Path.GetFullPath(Path.Combine(root, "Standards", "Passports", VisualFolderName))
+                .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            var filePath = Path.GetFullPath(file);
+            return filePath.StartsWith(visualRoot, StringComparison.OrdinalIgnoreCase);
         }
         catch
         {

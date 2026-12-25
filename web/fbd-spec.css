@@ -1,0 +1,308 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-FBD-Mini (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Спецификация блоков схемы: полноэкранная рабочая панель над холстом.
+   Цвета берутся из переменных активной темы (LUMA-1, VECTRA-9, KIBER-7,
+   QUBIT-11); ни один текст не обрезается, таблица прокручивается внутри. */
+
+.spec-modal {
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.spec-modal .spec-card {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 18px 24px 12px;
+  gap: 12px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.spec-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+}
+
+.spec-head-copy { min-width: 0; }
+
+.spec-title {
+  margin: 0;
+  font: 800 22px/1.2 var(--font);
+  letter-spacing: .1px;
+  color: var(--text);
+}
+
+.spec-lead {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.spec-close {
+  flex: 0 0 auto;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--muted);
+  font: 400 24px/1 var(--font);
+  cursor: pointer;
+}
+
+.spec-close:hover { border-color: var(--acc); color: var(--text); }
+.spec-close:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+.spec-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.spec-modal .modal-card label.spec-search-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 320px;
+  min-width: 220px;
+  max-width: 560px;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.spec-search-wrap svg { flex: 0 0 auto; }
+.spec-search-wrap:focus-within { outline: 2px solid var(--acc); outline-offset: 1px; }
+
+.spec-modal .modal-card input#specSearch {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/1.3 var(--font);
+}
+
+.spec-modal .modal-card input#specSearch::placeholder { color: var(--muted); opacity: .9; }
+
+.spec-modal .modal-card label.spec-page-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.spec-modal .modal-card select#specPage {
+  width: auto;
+  min-width: 140px;
+  max-width: 260px;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: 400 12px/1.2 var(--font);
+}
+
+.spec-modal .modal-card select#specPage:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+
+.spec-grow { flex: 1 1 auto; }
+
+.spec-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.spec-btn {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font: 700 12px/1 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.spec-btn:hover { border-color: var(--acc); }
+.spec-btn:active { background: var(--acc-soft); }
+.spec-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.spec-btn-quiet { color: var(--muted); }
+.spec-btn-quiet:hover { color: var(--text); }
+.spec-btn-primary {
+  border-color: var(--acc);
+  background: var(--acc-soft);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.spec-table-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--panel);
+}
+
+.spec-table {
+  width: 100%;
+  /* В окне с крупным шрифтом WebView эффективная ширина меньше 1080 px:
+     960 px позволяют семи столбцам уместиться без лишней горизонтальной
+     полосы, а на узком экране таблица честно прокручивается вбок. */
+  min-width: 960px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  color: var(--text);
+  font: 400 12px/1.38 var(--font);
+}
+
+.spec-table th:nth-child(1) { width: 17%; }
+.spec-table th:nth-child(2) { width: 15%; }
+.spec-table th:nth-child(3) { width: 16%; }
+.spec-table th:nth-child(4) { width: 9%; }
+.spec-table th:nth-child(5) { width: 19%; }
+.spec-table th:nth-child(6) { width: 10%; }
+.spec-table th:nth-child(7) { width: 14%; }
+
+.spec-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--panel2);
+  text-align: left;
+}
+
+.spec-sort {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 800 10px/1.25 var(--font);
+  letter-spacing: .15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.spec-sort:hover { color: var(--text); }
+.spec-sort:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.spec-arrow { flex: 0 0 auto; color: var(--muted); font-size: 10px; }
+.spec-table th[aria-sort="ascending"] .spec-arrow,
+.spec-table th[aria-sort="descending"] .spec-arrow { color: var(--acc-hover, var(--acc)); }
+
+.spec-row td {
+  padding: 8px 10px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.spec-row:last-child td { border-bottom: 0; }
+.spec-row:hover td { background: var(--acc-soft); }
+.spec-row:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.spec-row { cursor: pointer; }
+
+.spec-row code {
+  color: var(--text);
+  font: 700 11px/1.38 var(--mono);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.spec-col-id code { color: var(--text); }
+.spec-title-cell { font-weight: 700; }
+.spec-muted { color: var(--muted); }
+
+.spec-row.has-conflict td { background: color-mix(in srgb, var(--err) 10%, var(--panel)); }
+.spec-row.has-conflict td:first-child { box-shadow: inset 3px 0 0 var(--err); }
+/* Сигнал тревоги остаётся цветным, но на светлых темах не бледнеет:
+   небольшой текст обязан читаться, поэтому красный приглушается к цвету текста. */
+.spec-pins.has-conflict { color: color-mix(in srgb, var(--err) 58%, var(--text)); font-weight: 600; }
+.spec-conflict-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--err) 72%, var(--line-strong));
+  border-radius: 999px;
+  background: var(--panel);
+  color: color-mix(in srgb, var(--err) 58%, var(--text));
+  font: 800 10px/1.3 var(--font);
+  white-space: nowrap;
+}
+
+.spec-empty {
+  padding: 36px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.spec-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.spec-status { color: var(--text); overflow-wrap: anywhere; }
+.spec-nav-hint { margin-left: auto; text-align: right; }
+
+@media (max-width: 900px) {
+  .spec-modal .spec-card { padding: 12px 14px 10px; gap: 9px; }
+  .spec-title { font-size: 19px; }
+  .spec-tools { gap: 6px; }
+  .spec-count { flex: 1 1 auto; }
+  .spec-grow { display: none; }
+  .spec-search-wrap { max-width: none !important; }
+  .spec-modal .modal-card label.spec-search-wrap { flex-basis: 100%; }
+  .spec-nav-hint { margin-left: 0; text-align: left; }
+}

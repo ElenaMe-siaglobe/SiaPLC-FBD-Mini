@@ -42,8 +42,8 @@
       "status": "answered",
       "acceptance": "В панели и data/apartments.json ровно 36 квартир, 9 этажей, по 4 на этаже; коды 0001…0036 без пропусков",
       "implements": [
-        "logic.call",
-        "logic.decode",
+        "user.call",
+        "user.decode",
         "hmi.web_*"
       ],
       "tests": [
@@ -70,7 +70,7 @@
       "status": "proposed",
       "acceptance": "Мастер-карта добавляет и удаляет карты; выход из обучения по повторному прикладыванию или через 30 с; в базе не больше 64 карт",
       "implements": [
-        "logic.keybase"
+        "user.keybase"
       ],
       "tests": [
         "T-03"
@@ -84,7 +84,7 @@
       "status": "answered",
       "acceptance": "На вызов приходят три звонка; после второй неудачи вызов прекращается; разговор не длится дольше 60 с ожидания",
       "implements": [
-        "logic.call"
+        "user.call"
       ],
       "tests": [
         "T-04"
@@ -98,7 +98,7 @@
       "status": "proposed",
       "acceptance": "Маска (1 << десятки) | ((1 << единицы) << 8) включает ровно одну пару ключей; после сброса все ключи закрыты",
       "implements": [
-        "logic.decode"
+        "user.decode"
       ],
       "tests": [
         "T-05"
@@ -112,7 +112,7 @@
       "status": "proposed",
       "acceptance": "Пороги 350/1200/2900 мВ дают состояния по таблице; дребезг 150 мс; событие пишется только на переходе",
       "implements": [
-        "logic.line",
+        "user.line",
         "io.adc"
       ],
       "tests": [
@@ -127,7 +127,7 @@
       "status": "proposed",
       "acceptance": "Замыкание при лежащей трубке даёт событие «замыкание линии», а не открытие двери; обрыв провода не открывает дверь",
       "implements": [
-        "logic.line"
+        "user.line"
       ],
       "tests": [
         "T-07"
@@ -156,10 +156,10 @@
       "status": "proposed",
       "acceptance": "Каждый из трёх способов даёт импульс открытия; кнопка «Выход» удерживается 300 мс и не залипает",
       "implements": [
-        "logic.keybase",
+        "user.keybase",
         "webExit",
         "pulseExit",
-        "logic.line",
+        "user.line",
         "orOpen"
       ],
       "tests": [
@@ -174,7 +174,7 @@
       "status": "proposed",
       "acceptance": "После перезагрузки записи на месте; время совпадает с NTP; события вызова, открытия, отказа, ключей и линии пишутся с кодами",
       "implements": [
-        "logic.event_log",
+        "user.event_log",
         "ntp1",
         "log"
       ],

@@ -653,7 +653,7 @@
       "human.how": "Simple offset: reading = measured + offset.",
       "human.tip": "Calibrate at two points (ice/boiling water) and record the value in the project passport."
     },
-    "logic.call": {
+    "user.call": {
       "name": "Apartment call",
       "human.problem": "You need to call the apartment in the same way as the Metacom panel does: an address of “tens” and “units” and several ring pulses.",
       "human.how": "Takes the apartment number and arranges it according to the coordinate matrix: “tens” 0–5, “units” 1–6 (36 apartments). On the input front, the “call” first closes the keys of this line and waits for the “line to calm down” - only then looks at what is on it: an off-hook means “the line is busy”, a break means “the call did not go through”, otherwise calls are made: an impulse, a pause, an impulse again. Filmed during calls - the calls stop and a conversation begins. The conversation lasts no longer than “Talk time”, then the line is released (as in the Metacom passport); hang up earlier - the line is free immediately.",
@@ -713,7 +713,7 @@
       "human.how": "CU increases, CD decreases; reset/load sets the state.",
       "human.tip": "QU at CV>=PV, QD at CV<=0."
     },
-    "logic.decode": {
+    "user.decode": {
       "name": "Line switching",
       "human.problem": "You need to select one apartment line from the tens/units matrix with your own keys, and not with the Metacom switch.",
       "human.how": "Takes the “tens/ones” address and produces 16 bits for shift registers (74HC595): the low byte is tens, the high byte is ones. One key is open in each group.",
@@ -755,7 +755,7 @@
       "human.how": "The output is true when equal.",
       "human.tip": "Comparison of settings."
     },
-    "logic.event_log": {
+    "user.event_log": {
       "name": "Event Log",
       "human.problem": "You need to remember who opened it and when, who was rejected, and what was added to the database.",
       "human.how": "Each new number in the \"event\" input becomes a log entry along with a key code. An event lasts one scan, there is a zero between events - so two identical events in a row do not stick together. “Event 2” - button at the door, “event 3” - calling the apartment, “event 4” - line status (handset, button, open); the third and fourth have their own keys.",
@@ -797,7 +797,7 @@
       "human.how": "The output is true when min<=x<=max.",
       "human.tip": "For protection."
     },
-    "logic.keybase": {
+    "user.keybase": {
       "name": "Comparison with key database",
       "human.problem": "You need to let your own people in using the map and not let strangers in - without a computer.",
       "human.how": "The card code is checked against the database in the board's memory. The master card includes training: the next card is added, the familiar one is removed. For each action, the block sets an event code: 1 opened by card, 2 by button, 3 refused, 4 key added, 5 key removed.",
@@ -821,7 +821,7 @@
       "human.how": "The output is clamped to min..max.",
       "human.tip": "For safety."
     },
-    "logic.line": {
+    "user.line": {
       "name": "Apartment line",
       "human.problem": "The panel must understand that the handset is in the apartment: lying down, removed, a button is pressed, or there is no line at all.",
       "human.how": "Based on the voltage of the selected line (millivolts from the divider or ADC), it distinguishes thresholds: below the “button” - the line is closed, up to “off-hook” - conversation, below the “break” - the handset is on, above - there is no line. Only a short when the handset is off-hook is considered a button: while the handset is on, 0 mV is a line fault, and not “open the door.” The block begins to count events only after the line has been selected and established: the first read state is a reference point, not an event, otherwise checking a busy line would write “On-hook.” The chatter is extinguished by time, events are written at the transition: picked up (7), button (8), break (9), put down (13), short circuit (14).",
@@ -1019,7 +1019,7 @@
       "human.how": "value 0–15 → a..g and dp; low 4 bits.",
       "human.tip": "For 74HC595/GPIO and non-standard indicators."
     },
-    "logic.sim_line": {
+    "user.sim_line": {
       "name": "Stand line",
       "human.problem": "There is no real tube and divider on the table, but you need to check the behavior of the panel.",
       "human.how": "It produces the same millivolts that the line would give: the handset is on, the handset is off, the button is pressed, there is a break. Switched by stand buttons on the panel.",

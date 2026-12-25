@@ -313,7 +313,7 @@
       case 'logic.constant':
         return 'уставка ' + format(params.value == null ? 0 : Number(params.value)) +
           ' · выход ' + num(id + '.value');
-      case 'logic.keybase':
+      case 'user.keybase':
         return 'ключей ' + num(id + '.count') + ' / ' + format(params.capacity == null ? 64 : Number(params.capacity)) +
           ' · доступ ' + bin(id + '.allowed') + ' · обучение ' + bin(id + '.learn');
       case 'hmi.web_button':
