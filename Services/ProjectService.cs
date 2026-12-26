@@ -1109,7 +1109,7 @@ public sealed class ProjectService
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            foreach (var file in UserStandart.PassportFiles(AppContext.BaseDirectory))
+            foreach (var file in UserStandard.PassportFiles(AppContext.BaseDirectory))
             {
                 try
                 {

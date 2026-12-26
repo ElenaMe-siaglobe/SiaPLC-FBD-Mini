@@ -556,7 +556,7 @@ internal static class FbdComposer
     }
 
     /// <summary>
-    /// Все внешние библиотеки из паспортов: codegen.libraries по мастер-Standards\Passports и USER-STANDART.
+    /// Все внешние библиотеки из паспортов: codegen.libraries по мастер-Standards\Passports и USER-STANDARD.
     /// Нужны, чтобы один раз закачать общий кэш libs\ под текущий набор блоков.
     /// </summary>
     public static List<string> CollectPassportLibraries(string root)
@@ -863,7 +863,7 @@ internal static class FbdComposer
     private static Dictionary<string, PassportInfo> LoadPassports(string root)
     {
         var result = new Dictionary<string, PassportInfo>(StringComparer.OrdinalIgnoreCase);
-        var files = UserStandart.PassportFiles(root);
+        var files = UserStandard.PassportFiles(root);
         if (files.Count == 0)
         {
             throw new InvalidOperationException("нет паспортов: " + Path.Combine(root, "Standards", "Passports"));
@@ -884,7 +884,7 @@ internal static class FbdComposer
                 // power.*, level.*, safety.*, storage.* сохраняют свои имена.
                 // Держим их в карте с VisualOnly, чтобы обход проводов тоже
                 // понимал, сквозь какие блоки он проходит.
-                if (UserStandart.IsVisualPassportFile(root, file))
+                if (UserStandard.IsVisualPassportFile(root, file))
                 {
                     result[id] = new PassportInfo
                     {
@@ -1598,13 +1598,13 @@ internal static class FbdComposer
                     "блок " + passport.Id + " — визуальный эталон: генерация кода для него ещё не сделана");
             }
 
-            var snippetPath = UserStandart.FindTemplate(root, passport.Snippet);
+            var snippetPath = UserStandard.FindTemplate(root, passport.Snippet);
             if (snippetPath is null)
             {
                 var masterPath = Path.Combine(root, "Codegen", "Templates",
                     passport.Snippet.Replace('/', Path.DirectorySeparatorChar));
                 throw new InvalidOperationException("нет шаблона для " + passport.Id + ": " + masterPath +
-                    " (или в " + UserStandart.TemplatesFolder(root) + ")");
+                    " (или в " + UserStandard.TemplatesFolder(root) + ")");
             }
 
             var snippetText = File.ReadAllText(snippetPath);

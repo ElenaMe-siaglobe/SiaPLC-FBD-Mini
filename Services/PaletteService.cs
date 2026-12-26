@@ -14,7 +14,7 @@ public static class PaletteService
     public static List<object> Load(string root)
     {
         var loaded = new Dictionary<string, Dictionary<string, object?>>(StringComparer.OrdinalIgnoreCase);
-        var files = UserStandart.PassportFiles(root);
+        var files = UserStandard.PassportFiles(root);
         if (files.Count == 0)
         {
             SessionLog.System("паспорта не найдены: " + Path.Combine(root, "Standards", "Passports"));
@@ -38,8 +38,8 @@ public static class PaletteService
                 {
                     continue;
                 }
-                var fromUser = UserStandart.IsUserFile(root, file);
-                var visual = UserStandart.IsVisualPassportFile(root, file);
+                var fromUser = UserStandard.IsUserFile(root, file);
+                var visual = UserStandard.IsVisualPassportFile(root, file);
                 var contour = ContourOf(id!, fromUser, visual);
 
                 var name = element.TryGetProperty("name", out var nameElement) ? nameElement.GetString() : id;
@@ -478,7 +478,7 @@ public static class PaletteService
     }
 
     /// <summary>
-    /// Контур левой палитры: папка Visual → «Визуал», файл из USER-STANDART → User,
+    /// Контур левой палитры: папка Visual → «Визуал», файл из USER-STANDARD → User,
     /// затем hmi.* → HMI, user.* → User, остальное → Стандарт. Папка Visual важнее
     /// префикса id: монтажные power.*/level.*/safety.*/storage.* сохраняют свои id.
     /// </summary>

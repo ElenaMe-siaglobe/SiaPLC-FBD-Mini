@@ -266,7 +266,7 @@ public partial class MainWindow : ChromeWindow
         HelpService.Init(AppContext.BaseDirectory);
         StandardService.Init(AppContext.BaseDirectory);
         // Открытая папка пользователя рядом с Standards: нестандартные паспорта и .tpl.
-        UserStandart.Ensure(AppContext.BaseDirectory);
+        UserStandard.Ensure(AppContext.BaseDirectory);
 
         UiLocalizer.Attach(this, watchContent: false);
 

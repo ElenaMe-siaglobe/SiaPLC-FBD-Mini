@@ -51,9 +51,9 @@ public static class ProjectPackager
 
         var masterPassportRoot = Path.Combine(root, "Standards", "Passports");
 
-        // Паспорта: мастер-Standards, затем USER-STANDART — одинаковый id перекрывает мастер.
+        // Паспорта: мастер-Standards, затем USER-STANDARD — одинаковый id перекрывает мастер.
         var byId = new Dictionary<string, (string File, string Relative, JsonObject Passport)>(StringComparer.OrdinalIgnoreCase);
-        foreach (var file in UserStandart.PassportFiles(root))
+        foreach (var file in UserStandard.PassportFiles(root))
         {
             try
             {
@@ -71,9 +71,8 @@ public static class ProjectPackager
                     continue;
                 }
 
-                var relative = UserStandart.IsUserFile(root, file)
-                    ? Path.Combine(UserStandart.FolderName, Path.GetRelativePath(UserStandart.Root(root), file))
-                    : Path.GetRelativePath(masterPassportRoot, file);
+                var relative = UserStandard.UserRelativePath(root, file)
+                    ?? Path.GetRelativePath(masterPassportRoot, file);
                 var entry = (file, relative, passport);
                 byId[id] = entry;
                 if (!string.Equals(filenameId, id, StringComparison.OrdinalIgnoreCase))
@@ -112,7 +111,7 @@ public static class ProjectPackager
                 continue;
             }
 
-            var source = UserStandart.FindTemplate(root, snippet);
+            var source = UserStandard.FindTemplate(root, snippet);
             if (source is not null)
             {
                 templates[snippet] = source;

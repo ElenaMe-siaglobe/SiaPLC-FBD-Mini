@@ -5,16 +5,16 @@ using System.Text.Json.Nodes;
 namespace SiaPLC.FbdMini.Services;
 
 /// <summary>
-/// Открытая папка пользователя рядом с мастер-стандартом: <c>USER-STANDART</c>.
-/// Паспорта из <c>USER-STANDART\Passports</c> и шаблоны <c>.tpl</c> из
-/// <c>USER-STANDART\Templates</c> (или по пути сниппета прямо в <c>USER-STANDART</c>)
+/// Открытая папка пользователя рядом с мастер-стандартом: <c>USER-STANDARD</c>.
+/// Паспорта из <c>USER-STANDARD\Passports</c> и шаблоны <c>.tpl</c> из
+/// <c>USER-STANDARD\Templates</c> (или по пути сниппета прямо в <c>USER-STANDARD</c>)
 /// дополняют <c>Standards\Passports</c> и <c>Codegen\Templates</c>, перекрывая мастер
 /// по id/пути. Мастер-папка <c>Standards</c> не меняется: нестандартный блок и его
 /// шаблон создаются только здесь, в том числе когда <c>Standards</c> недоступна для записи.
 /// </summary>
-public static class UserStandart
+public static class UserStandard
 {
-    public const string FolderName = "USER-STANDART";
+    public const string FolderName = "USER-STANDARD";
 
     public const string VisualFolderName = "Visual";
 
@@ -34,13 +34,13 @@ public static class UserStandart
         }
         catch (Exception ex)
         {
-            Log.Write("USER-STANDART: папка не создана — " + ex.Message);
+            Log.Write("USER-STANDARD: папка не создана — " + ex.Message);
         }
     }
 
     /// <summary>
     /// Файлы паспортов: сначала мастер-<c>Standards\Passports</c>, затем всё в
-    /// <c>USER-STANDART</c>. Порядок важен: одинаковый id из USER-STANDART
+    /// <c>USER-STANDARD</c>. Порядок важен: одинаковый id из USER-STANDARD
     /// перекрывает мастер-паспорт.
     /// </summary>
     public static List<string> PassportFiles(string root)
@@ -51,14 +51,13 @@ public static class UserStandart
         return files;
     }
 
-    /// <summary>Лежит ли файл внутри USER-STANDART (а не в мастер-Standards).</summary>
+    /// <summary>Лежит ли файл внутри USER-STANDARD (а не в мастер-Standards).</summary>
     public static bool IsUserFile(string root, string file)
     {
         try
         {
-            var userRoot = Path.GetFullPath(Root(root)).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var filePath = Path.GetFullPath(file);
-            return filePath.StartsWith(userRoot, StringComparison.OrdinalIgnoreCase);
+            return Under(filePath, Root(root));
         }
         catch
         {
@@ -67,9 +66,38 @@ public static class UserStandart
     }
 
     /// <summary>
+    /// Путь пользовательского файла для упаковки проекта:
+    /// <c>USER-STANDARD\…</c> относительно корня программы.
+    /// Пусто — файл не из пользовательской папки.
+    /// </summary>
+    public static string? UserRelativePath(string root, string file)
+    {
+        try
+        {
+            var filePath = Path.GetFullPath(file);
+            var userRoot = Root(root);
+            if (!Under(filePath, userRoot)) return null;
+            var relative = Path.GetRelativePath(Path.GetFullPath(userRoot), filePath);
+            return Path.Combine(FolderName, relative);
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
+
+    private static bool Under(string filePath, string dir)
+    {
+        var rootPath = Path.GetFullPath(dir)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        return filePath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
     /// Лежит ли паспорт в мастер-контуре визуальных и монтажных блоков
     /// <c>Standards\Passports\Visual</c>. Пользовательские файлы из
-    /// <c>USER-STANDART</c> сюда не входят: они остаются в контуре User.
+    /// <c>USER-STANDARD</c> сюда не входят: они остаются в контуре User.
     /// </summary>
     public static bool IsVisualPassportFile(string root, string file)
     {
@@ -88,7 +116,7 @@ public static class UserStandart
 
     /// <summary>
     /// Шаблон кода по пути из паспорта (<c>codegen.snippet</c>): сначала в
-    /// <c>USER-STANDART\Templates</c>, затем прямо в <c>USER-STANDART</c> (по пути
+    /// <c>USER-STANDARD\Templates</c>, затем прямо в <c>USER-STANDARD</c> (по пути
     /// сниппета), затем в мастер-<c>Codegen\Templates</c>. Пользовательский шаблон
     /// перекрывает мастер.
     /// </summary>
@@ -108,11 +136,12 @@ public static class UserStandart
             return null;
         }
 
+        var userRoot = Root(root);
         var candidates = new[]
         {
-            Path.Combine(TemplatesFolder(root), rel),
-            Path.Combine(Root(root), rel),
-            Path.Combine(Root(root), "Codegen", "Templates", rel),
+            Path.Combine(userRoot, "Templates", rel),
+            Path.Combine(userRoot, rel),
+            Path.Combine(userRoot, "Codegen", "Templates", rel),
             Path.Combine(root, "Codegen", "Templates", rel)
         };
         foreach (var candidate in candidates)
@@ -134,16 +163,16 @@ public static class UserStandart
             return null;
         }
 
-        var userRoot = Root(root);
-        if (!Directory.Exists(userRoot))
-        {
-            return null;
-        }
-
         var wanted = id.Trim();
         var fileName = wanted + ".json";
         try
         {
+            var userRoot = Root(root);
+            if (!Directory.Exists(userRoot))
+            {
+                return null;
+            }
+
             foreach (var file in Directory.EnumerateFiles(userRoot, "*.json", SearchOption.AllDirectories)
                          .OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
             {
@@ -168,7 +197,7 @@ public static class UserStandart
         }
         catch (Exception ex)
         {
-            Log.Write("USER-STANDART: список паспортов — " + ex.Message);
+            Log.Write("USER-STANDARD: список паспортов — " + ex.Message);
         }
 
         return null;

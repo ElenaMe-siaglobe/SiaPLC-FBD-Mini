@@ -533,7 +533,7 @@ public sealed class PanelEditorApi
     {
         try
         {
-            var path = UserStandart.FindUserPassportFile(_root, id);
+            var path = UserStandard.FindUserPassportFile(_root, id);
             if (path is not null)
             {
                 return JsonNode.Parse(File.ReadAllText(path)) as JsonObject;
@@ -542,9 +542,9 @@ public sealed class PanelEditorApi
             // Паспорта разложены по контурам (standard/hardware, standard/logic,
             // Visual, hmi, user), поэтому ищем по всему дереву, а не по
             // прежнему жёсткому пути logic. Последний совпавший файл уважает
-            // перекрытие из USER-STANDART.
+            // перекрытие из USER-STANDARD.
             string? found = null;
-            foreach (var file in UserStandart.PassportFiles(_root))
+            foreach (var file in UserStandard.PassportFiles(_root))
             {
                 if (Path.GetFileName(file).Equals(id + ".json", StringComparison.OrdinalIgnoreCase))
                 {

@@ -157,7 +157,7 @@
   }
 
 
-  // Контур приходит готовым из палитры: папка Visual → visual, USER-STANDART → user,
+// Контур приходит готовым из палитры: папка Visual → visual, USER-STANDARD → user,
   // затем hmi.* → hmi, user.* → user, остальное → standard. Для старых снимков без
   // поля contour оставляем прежнее правило по префиксу.
   function contourOf(item) {
